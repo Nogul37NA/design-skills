@@ -1,0 +1,59 @@
+{
+  "name": "Nha khoa Sen - lấy cao răng lần đầu (minh hoạ)",
+  "persona": "Chị Hà, 32 tuổi, nhân viên văn phòng, lần đầu tới phòng khám này",
+  "scenario": "Đặt lịch và lấy cao răng vào giờ nghỉ trưa, phải quay lại làm lúc 13:30",
+  "source": "Dữ liệu minh hoạ - khi làm thật, thay bằng phỏng vấn, quan sát tại chỗ và số liệu lịch hẹn",
+  "phases": [
+    {"name": "Tìm hiểu", "steps": [
+      {"customer": "Tìm phòng khám gần công ty trên bản đồ", "channel": "Bản đồ trực tuyến", "evidence": ["Trang hồ sơ: ảnh, giờ mở cửa, đánh giá"],
+       "backstage": ["Lễ tân: trả lời đánh giá hằng tuần"], "support": ["Hồ sơ doanh nghiệp trên bản đồ"],
+       "time_min": 10, "emotion": 0, "thinking": "Chỗ nào làm nhanh mà không bị vẽ thêm việc?",
+       "pain": "Không thấy giá lấy cao răng ở đâu", "opportunity": "Ghi khoảng giá và thời gian làm ngay trên hồ sơ", "metric": "Lượt bấm gọi/ nhắn từ hồ sơ"}
+    ]},
+    {"name": "Đặt lịch", "steps": [
+      {"customer": "Nhắn tin hỏi giá và giờ trống", "channel": "Tin nhắn", "evidence": ["Tin trả lời tự động", "Bảng giá dạng ảnh"],
+       "frontstage": ["Lễ tân: trả lời, đề xuất 2 khung giờ"], "backstage": ["Lễ tân: xem lịch bác sĩ"], "support": ["Phần mềm lịch hẹn"],
+       "time_min": 5, "wait_min": 45, "emotion": -1, "thinking": "Sắp hết giờ nghỉ rồi mà chưa ai trả lời",
+       "pain": "Chờ 45 phút mới có người trả lời vào giờ trưa", "opportunity": "Cho tự chọn giờ trống ngay trong tin nhắn tự động",
+       "fail": "Tin nhắn giờ cao điểm bị trôi", "recovery": "Lễ tân rà hộp thư mỗi 15 phút; quá 30 phút thì gọi lại xin lỗi", "metric": "Thời gian phản hồi đầu tiên"},
+      {"customer": "Chốt lịch 12:00 thứ Năm", "channel": "Tin nhắn", "evidence": ["Tin xác nhận có giờ, địa chỉ, chỗ gửi xe"],
+       "frontstage": ["Lễ tân: xác nhận lịch"], "backstage": ["Lễ tân: ghi lịch, ghi chú 'khách cần xong trước 13:15'"], "support": ["Phần mềm lịch hẹn"],
+       "time_min": 2, "emotion": 1, "thinking": "Có ghi chỗ gửi xe, đỡ phải hỏi"},
+      {"customer": "Nhận tin nhắc lịch trước một ngày", "channel": "Tin nhắn", "evidence": ["Tin nhắc lịch kèm nút đổi giờ"],
+       "support": ["Phần mềm lịch hẹn: gửi nhắc tự động"], "time_min": 1, "emotion": 1}
+    ]},
+    {"name": "Tới phòng khám", "steps": [
+      {"customer": "Tới nơi, gửi xe, tìm lối vào", "channel": "Tại chỗ", "evidence": ["Biển hiệu", "Bảng chỉ chỗ gửi xe"],
+       "frontstage": ["Bảo vệ: chỉ chỗ gửi xe"], "time_min": 5, "emotion": 0,
+       "pain": "Biển hiệu bị cây che, đi quá một đoạn", "opportunity": "Thêm biển vẫy ở vỉa hè; gửi ảnh mặt tiền trong tin xác nhận"},
+      {"customer": "Báo tên ở quầy, điền phiếu thông tin", "channel": "Tại chỗ", "evidence": ["Quầy lễ tân", "Phiếu thông tin giấy", "Nước uống"],
+       "frontstage": ["Lễ tân: chào, đưa phiếu, mời nước"], "backstage": ["Lễ tân: nhập phiếu vào hồ sơ"], "support": ["Phần mềm hồ sơ bệnh nhân"],
+       "time_min": 6, "emotion": -1, "thinking": "Mấy thông tin này lúc đặt lịch đã nói rồi mà",
+       "pain": "Phải viết lại thông tin đã đưa khi đặt lịch", "opportunity": "Gửi phiếu điện tử kèm tin xác nhận, tới nơi chỉ cần ký"},
+      {"customer": "Ngồi chờ tới lượt", "channel": "Tại chỗ", "evidence": [], "frontstage": [],
+       "backstage": ["Trợ thủ: khử khuẩn ghế, chuẩn bị dụng cụ"], "support": ["Quy trình khử khuẩn"],
+       "time_min": 0, "wait_min": 15, "emotion": -2, "thinking": "12:20 rồi, có kịp về không?",
+       "pain": "Hẹn 12:00 nhưng 12:20 mới được gọi, không ai báo trễ bao lâu", "opportunity": "Lễ tân báo thời gian chờ dự kiến; lịch hẹn chừa đệm 10 phút giữa các ca",
+       "fail": "Ca trước kéo dài", "recovery": "Lễ tân báo ngay cho khách đang chờ và hỏi có cần đổi giờ không", "metric": "Số phút trễ so với giờ hẹn"}
+    ]},
+    {"name": "Điều trị", "steps": [
+      {"customer": "Được khám, nghe giải thích tình trạng răng", "channel": "Tại chỗ", "evidence": ["Ghế nha", "Ảnh chụp trong miệng trên màn hình"],
+       "frontstage": ["Bác sĩ: khám, cho xem ảnh, nói sẽ làm gì và mất bao lâu"], "backstage": ["Trợ thủ: ghi hồ sơ"], "support": ["Máy ảnh trong miệng", "Phần mềm hồ sơ bệnh nhân"],
+       "time_min": 8, "emotion": 1, "thinking": "Nhìn ảnh mới thấy cao răng nhiều vậy"},
+      {"customer": "Lấy cao răng và đánh bóng", "channel": "Tại chỗ", "evidence": ["Kính che mắt", "Khăn giấy"],
+       "frontstage": ["Bác sĩ: làm, hỏi han khi ê buốt", "Trợ thủ: hút nước"], "backstage": ["Trợ thủ: chuẩn bị dụng cụ theo ca"], "support": ["Máy lấy cao siêu âm", "Vật tư tiêu hao"],
+       "time_min": 25, "emotion": 1, "thinking": "Bác sĩ nhẹ tay, có dừng lại hỏi"}
+    ]},
+    {"name": "Thanh toán", "steps": [
+      {"customer": "Thanh toán ở quầy", "channel": "Tại chỗ", "evidence": ["Hoá đơn", "Mã QR chuyển khoản"],
+       "frontstage": ["Lễ tân: báo chi phí, nhận thanh toán"], "backstage": ["Lễ tân: đối chiếu dịch vụ đã làm"], "support": ["Phần mềm thu ngân"],
+       "time_min": 4, "emotion": 0, "thinking": "Đúng bằng giá đã báo, may quá",
+       "pain": "Được mời mua gói tẩy trắng lúc đang vội", "opportunity": "Chỉ gợi ý dịch vụ thêm qua tin nhắn sau điều trị, không ở quầy"}
+    ]},
+    {"name": "Sau điều trị", "steps": [
+      {"customer": "Nhận tin dặn chăm sóc và lịch tái khám 6 tháng", "channel": "Tin nhắn", "evidence": ["Tin dặn dò", "Lịch nhắc tái khám"],
+       "backstage": ["Lễ tân: đặt lịch nhắc"], "support": ["Phần mềm lịch hẹn: nhắc tái khám"],
+       "time_min": 2, "emotion": 2, "thinking": "Chu đáo, lần sau sẽ quay lại", "metric": "Tỉ lệ quay lại sau 6-8 tháng"}
+    ]}
+  ]
+}

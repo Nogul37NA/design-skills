@@ -1,0 +1,49 @@
+{
+  "type": "quote",
+  "name": "BG-2026-118",
+  "org": {
+    "name": "Công ty TNHH Lộc Trà (minh hoạ)",
+    "address": "12 Ngõ Sen, phường Minh Hoạ, Hà Nội",
+    "phone": "024 5550 0118",
+    "email": "kinhdoanh@loctra.example.com",
+    "website": "loctra.example.com",
+    "tax_code": "0100000000",
+    "logo": "logo.png"
+  },
+  "brand": {"primary": "#2F4A3A", "tint": "#F3EFE6"},
+  "doc": {
+    "number": "BG-2026-118",
+    "date": "2026-12-07",
+    "valid_until": "2026-12-21",
+    "subtitle": "Quà Tết doanh nghiệp 2027",
+    "subject": "Báo giá 120 hộp quà Tết cho nhân viên và đối tác"
+  },
+  "to": {
+    "name": "Công ty Cổ phần Bình An (minh hoạ)",
+    "contact": "Chị Trần Thu Hà - Phòng Hành chính",
+    "address": "45 Đường Mẫu, phường Minh Hoạ, Hà Nội",
+    "tax_code": "0100000001"
+  },
+  "blocks": [
+    {"type": "text", "text": "Cảm ơn Quý công ty đã quan tâm đến quà Tết Lộc Trà. Theo trao đổi ngày 03/12/2026, chúng tôi gửi báo giá cho 120 hộp quà, giao một lần tại văn phòng Quý công ty."},
+    {"type": "items", "vat": 8, "expect_total": 74023200, "items": [
+      {"name": "Hộp quà Sen Vàng", "desc": "Trà sen 100 g, trà nhài 100 g, mứt sen 150 g; hộp cứng ép kim", "unit": "hộp", "qty": 80, "price": 520000, "discount_pct": 5},
+      {"name": "Hộp quà Lộc Đỏ", "desc": "Trà shan tuyết 150 g, ấm gốm, 2 chén; hộp nam châm", "unit": "hộp", "qty": 40, "price": 690000, "discount_pct": 5},
+      {"name": "In logo doanh nghiệp lên bao lồng", "desc": "In một màu, một vị trí; duyệt mẫu trước khi in", "unit": "hộp", "qty": 120, "price": 12000},
+      {"name": "Thiệp chúc Tết theo tên người nhận", "unit": "thiệp", "qty": 120, "price": 8000},
+      {"name": "Giao hàng nội thành Hà Nội", "desc": "Một điểm giao, giờ hành chính", "unit": "chuyến", "qty": 1, "price": 400000}
+    ]},
+    {"type": "terms", "title": "Điều khoản", "items": [
+      "**Thanh toán:** đặt cọc 50% khi xác nhận đơn, 50% còn lại trong 7 ngày sau khi nhận hàng.",
+      "**Giao hàng:** trong 10 ngày làm việc kể từ khi duyệt mẫu in logo và nhận đặt cọc.",
+      "**Đổi trả:** đổi mới hộp móp, vỡ do vận chuyển nếu báo trong 3 ngày kể từ khi nhận.",
+      "**Phạm vi:** giá chưa gồm thiết kế riêng bao bì và giao nhiều điểm; các hạng mục này báo giá bổ sung khi có yêu cầu.",
+      "Báo giá có hiệu lực đến hết ngày 21/12/2026."
+    ]},
+    {"type": "bank", "account_name": "CONG TY TNHH LOC TRA (MINH HOA)", "number": "0000 0000 0000", "bank": "Ngân hàng mẫu", "branch": "Chi nhánh Hà Nội", "content": "BG-2026-118 dat coc"},
+    {"type": "signatures", "parties": [
+      {"role": "Xác nhận của khách hàng", "name": ""},
+      {"role": "Đại diện Lộc Trà", "title": "Trưởng phòng Kinh doanh", "name": "Nguyễn Minh Anh"}
+    ]}
+  ]
+}

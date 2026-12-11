@@ -1,0 +1,187 @@
+{
+  "_note": "Bản đồ chỉ dẫn sự kiện, dữ liệu là thị trấn giả định (toạ độ mét). Thay bằng GeoJSON thật (crs lonlat) - ví dụ trích từ OpenStreetMap và ghi nguồn.",
+  "name": "ban-do-hoi-cho",
+  "title": "Hội chợ Trà Tết - Công viên Hồ Sen",
+  "subtitle": "Đi bộ 5 phút từ bãi gửi xe · 8:00-21:00, 20-26/01/2027",
+  "source": "Dữ liệu giả định của skill map-design",
+  "note": "Bản đồ minh hoạ, không phải địa điểm thật",
+  "illustrative": true,
+  "crs": "local",
+  "size": [
+    1200,
+    900
+  ],
+  "bounds": [
+    150,
+    820,
+    2250,
+    1720
+  ],
+  "legend_position": "bottom-left",
+  "layers": [
+    {
+      "type": "polygon",
+      "name": "Khu dân cư",
+      "data": "thi-tran-sen.geojson",
+      "filter": {
+        "layer": "khu-pho"
+      },
+      "style": {
+        "fill": "#ECE7DC",
+        "stroke": "#F7F4EE",
+        "width": 3
+      }
+    },
+    {
+      "type": "polygon",
+      "name": "Công viên",
+      "data": "thi-tran-sen.geojson",
+      "filter": {
+        "layer": "cong-vien"
+      },
+      "style": {
+        "fill": "#D3E4C5",
+        "stroke": "#BFD3AF"
+      },
+      "label": "name",
+      "label_size": 12,
+      "italic": true,
+      "label_weight": 600,
+      "priority": 4
+    },
+    {
+      "type": "polygon",
+      "name": "Sông",
+      "data": "thi-tran-sen.geojson",
+      "filter": {
+        "layer": "nuoc",
+        "kind": "song"
+      },
+      "style": {
+        "fill": "#BFD6E6",
+        "stroke": "#A9C6DA"
+      }
+    },
+    {
+      "type": "polygon",
+      "name": "Hồ",
+      "data": "thi-tran-sen.geojson",
+      "filter": {
+        "layer": "nuoc",
+        "kind": "ho"
+      },
+      "style": {
+        "fill": "#BFD6E6",
+        "stroke": "#A9C6DA"
+      },
+      "label": "name",
+      "italic": true,
+      "label_color": "#2F5F8A",
+      "label_size": 14,
+      "priority": 3
+    },
+    {
+      "type": "line",
+      "name": "Nhãn sông",
+      "data": "thi-tran-sen.geojson",
+      "filter": {
+        "layer": "nhan-song"
+      },
+      "style": {
+        "stroke": "none",
+        "width": 0
+      },
+      "label": "name",
+      "label_on_line": true,
+      "italic": true,
+      "label_color": "#2F5F8A",
+      "label_size": 13,
+      "priority": 3
+    },
+    {
+      "type": "line",
+      "name": "Đường",
+      "data": "thi-tran-sen.geojson",
+      "filter": {
+        "layer": "duong"
+      },
+      "style_field": "cls",
+      "label": "name",
+      "label_size": 12,
+      "priority": 3,
+      "styles": {
+        "chinh": {
+          "stroke": "#FFFFFF",
+          "width": 10,
+          "casing": "#C6BEAD",
+          "legend": "Đường chính"
+        },
+        "phu": {
+          "stroke": "#FFFFFF",
+          "width": 6,
+          "casing": "#D2CBBC",
+          "casing_w": 1,
+          "legend": "Đường nhánh, ngõ"
+        },
+        "di-bo": {
+          "stroke": "#8C7B58",
+          "width": 2,
+          "dash": "5 4",
+          "legend": "Lối dạo"
+        }
+      },
+      "legend": true
+    },
+    {
+      "type": "line",
+      "name": "Lối tới hội chợ",
+      "data": "thi-tran-sen.geojson",
+      "filter": {
+        "layer": "lo-trinh"
+      },
+      "style": {
+        "stroke": "#B83A3A",
+        "width": 4,
+        "dash": "1 9"
+      },
+      "legend": "Lối đi bộ từ bãi xe",
+      "fit": false
+    },
+    {
+      "type": "point",
+      "name": "Mốc",
+      "data": "thi-tran-sen.geojson",
+      "filter": {
+        "layer": "moc"
+      },
+      "symbol": "square",
+      "size": 6,
+      "color": "#6B6458",
+      "label": "name",
+      "label_size": 12,
+      "priority": 2
+    },
+    {
+      "type": "point",
+      "name": "Điểm hội chợ",
+      "data": "thi-tran-sen.geojson",
+      "filter": {
+        "layer": "poi"
+      },
+      "symbol": "number",
+      "size": 9,
+      "category": "kind",
+      "colors": {
+        "Lối vào": "#B83A3A",
+        "Sự kiện": "#2F6B4F",
+        "Dịch vụ": "#2F5F8A"
+      },
+      "label": "name",
+      "legend_title": "Hội chợ",
+      "priority": 1
+    }
+  ],
+  "style": {
+    "bg": "#ECE7DC"
+  }
+}

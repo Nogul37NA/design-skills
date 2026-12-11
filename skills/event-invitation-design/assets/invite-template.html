@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thiệp mời - mẫu</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>
+/* =====================================================================
+   NỘI DUNG + MÀU: CHỈ CẦN SỬA Ở ĐÂY. Mọi chữ lấy nguyên văn từ brief.
+   Xem nhanh:   thiep.html?view=front | back | mobile | print   (thêm &debug để thấy mép cắt/an toàn)
+   Xuất in:     py ../print-production/scripts/render_print.py thiep.html --trim 127x178 --views front,back --name thiep
+   Xuất mobile: chụp ?view=mobile ở viewport 1080x1920 (xem SKILL.md)
+   ===================================================================== */
+const EVENT = {
+  kicker:   "Trân trọng kính mời",          // dòng nhỏ trên cùng
+  title:    ["Minh Anh", "&", "Gia Huy"],   // 1-3 dòng; "&" đứng riêng sẽ được làm nhỏ
+  intro:    "đến dự lễ thành hôn của chúng tôi",
+  weekday:  "",                              // để trống = tự tính từ ngày/tháng/năm (tránh sai thứ)
+  day:      "20",
+  month:    "12",
+  year:     "2026",
+  lunar:    "tức ngày … tháng … năm Bính Ngọ",      // GÕ TAY và kiểm lại bằng lịch âm; để "" nếu không dùng
+  time:     "Tiệc bắt đầu lúc 18:00",
+  venue:    "Trung tâm tiệc cưới Hoa Sen",
+  address:  "123 Đường Hoa, Quận 1, TP. Hồ Chí Minh",
+  hosts:    [ { label: "Nhà trai", lines: ["Ông Nguyễn Văn A", "Bà Trần Thị B"] },
+              { label: "Nhà gái",  lines: ["Ông Lê Văn C", "Bà Phạm Thị D"] } ],
+  rsvp:     "Xin vui lòng phản hồi trước ngày 10/12 · 090 000 0000",
+  guestLine:"Thân gửi",                      // dòng chấm viết tên khách ở mặt sau; "" để bỏ
+  quote:    "Cảm ơn bạn đã cùng chúng tôi đi qua những ngày yêu thương.",
+  c: { paper:"#F8F3EC", ink:"#38412F", sub:"#5C654F", accent:"#B08D4F", soft:"#EBCBC1", sage:"#8E9E80" },
+};
+</script>
+<style>
+/* khổ in (mm): đổi 3 dòng này khi đổi khổ thiệp */
+:root{
+  --trim-w:127mm; --trim-h:178mm; --bleed:3mm; --safe:5mm;
+  --w:calc(var(--trim-w) + 2*var(--bleed)); --h:calc(var(--trim-h) + 2*var(--bleed));
+  --f-script:"Great Vibes", "Segoe Script", cursive;
+  --f-serif:"Playfair Display", Georgia, serif;
+  --f-sans:"Be Vietnam Pro", "Segoe UI", sans-serif;
+}
+@page{ size:var(--w) var(--h); margin:0 }
+*{ box-sizing:border-box; margin:0; padding:0 }
+html,body{ background:#fff; -webkit-font-smoothing:antialiased }
+body{ font-family:var(--f-serif); color:var(--ink) }
+
+.sheet{ position:relative; width:var(--w); height:var(--h); overflow:hidden; break-after:page; background:var(--paper) }
+.sheet[hidden]{ display:none }
+/* vùng chữ: cách mép cắt = safe; có thể đổi inset tuỳ bố cục */
+.safe{ position:absolute; inset:calc(var(--bleed) + var(--safe)); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding-bottom:10mm }
+.frame{ position:absolute; inset:calc(var(--bleed) + 4mm); border:.25mm solid var(--accent); border-radius:50mm 50mm 2mm 2mm }
+.frame.inner{ inset:calc(var(--bleed) + 5.2mm); border-width:.15mm; opacity:.7 }
+
+.kicker{ font-family:var(--f-sans); font-weight:500; font-size:7pt; letter-spacing:.2em; text-transform:uppercase; color:var(--sub); margin-top:0 }
+.names{ margin-top:6mm; line-height:1.2; padding:1mm 0 }
+.names .n{ display:block; font-family:var(--f-script); font-size:34pt; color:var(--ink); line-height:1.25 }
+.names .amp{ display:block; font-family:var(--f-serif); font-style:italic; font-size:14pt; color:var(--accent); line-height:1.4 }
+.intro{ margin-top:4mm; font-size:10pt; font-style:italic; color:var(--sub); line-height:1.5 }
+
+.date{ margin-top:8mm; display:flex; align-items:center; gap:4mm }
+.date .d{ font-size:30pt; line-height:1; color:var(--ink) }
+.date .side{ font-family:var(--f-sans); font-size:7.5pt; letter-spacing:.14em; text-transform:uppercase; color:var(--sub); line-height:1.7; padding:0 4mm; border-left:.2mm solid var(--accent); border-right:.2mm solid var(--accent) }
+.lunar{ margin-top:2.5mm; font-size:8.5pt; font-style:italic; color:var(--sub) }
+.time{ margin-top:6mm; font-family:var(--f-sans); font-weight:500; font-size:8.5pt; letter-spacing:.06em }
+.venue{ margin-top:2mm; font-size:11pt; font-weight:500 }
+.addr{ margin-top:1mm; font-family:var(--f-sans); font-size:8pt; line-height:1.5; color:var(--sub); max-width:70mm }
+
+/* mặt sau */
+.hosts{ margin-top:0; width:100%; display:grid; grid-template-columns:1fr 1fr; gap:6mm }
+.host .lb{ font-family:var(--f-sans); font-weight:500; font-size:7pt; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); margin-bottom:2mm }
+.host .ln{ font-size:9.5pt; line-height:1.6 }
+.guest{ margin-top:14mm; font-style:italic; font-size:10pt; color:var(--sub); display:flex; align-items:flex-end; gap:3mm; width:75% }
+.guest i{ flex:1; border-bottom:.2mm dotted var(--sub); height:5mm }
+.quote{ margin-top:12mm; font-style:italic; font-size:9.5pt; line-height:1.6; color:var(--ink); max-width:70mm }
+.rsvp{ position:absolute; left:0; right:0; bottom:2mm; font-family:var(--f-sans); font-size:7.5pt; line-height:1.6; letter-spacing:.04em; color:var(--sub); padding-bottom:0 }
+
+/* bản điện thoại 1080 x 1920 px (đơn vị px, xem ở ?view=mobile) */
+.mobile{ display:none; width:1080px; height:1920px; background:var(--paper); position:relative; overflow:hidden; text-align:center }
+.mobile .in{ position:absolute; inset:150px 100px; display:flex; flex-direction:column; align-items:center }
+.mobile .kicker{ font-size:28px; margin-top:200px }
+.mobile .names{ margin-top:50px }
+.mobile .names .n{ font-size:150px }
+.mobile .names .amp{ font-size:56px }
+.mobile .intro{ font-size:38px; margin-top:30px }
+.mobile .date{ margin-top:70px; gap:30px }
+.mobile .date .d{ font-size:130px }
+.mobile .date .side{ font-size:28px; padding:0 30px }
+.mobile .lunar{ font-size:32px; margin-top:24px }
+.mobile .time{ font-size:34px; margin-top:60px }
+.mobile .venue{ font-size:46px; margin-top:16px }
+.mobile .addr{ font-size:32px; max-width:760px; margin-top:12px }
+.mobile .rsvp{ position:static; font-size:30px; padding-bottom:20px }
+.mobile .frame{ inset:60px; border-width:2px; border-radius:300px 300px 20px 20px }
+
+/* khung gỡ lỗi: ?debug */
+.debug .sheet::after{ content:""; position:absolute; inset:var(--bleed); outline:.2mm solid #e6007e; pointer-events:none }
+.debug .safe{ outline:.2mm dashed #00a0e3 }
+</style>
+</head>
+<body>
+
+<section class="sheet" data-side="front">
+  <div class="frame"></div><div class="frame inner"></div>
+  <div class="safe" id="front"></div>
+</section>
+
+<section class="sheet" data-side="back">
+  <div class="frame"></div><div class="frame inner"></div>
+  <div class="safe" id="back"></div>
+</section>
+
+<section class="mobile" id="mobile"><div class="frame"></div><div class="in" id="mobileIn"></div></section>
+
+<script>
+const q = new URLSearchParams(location.search);
+if (q.has('debug')) document.documentElement.classList.add('debug');
+const view = q.get('view') || 'print';
+const E = EVENT, c = E.c;
+if (!E.weekday) E.weekday = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][new Date(+E.year, +E.month - 1, +E.day).getDay()];
+for (const [k, v] of Object.entries({paper:c.paper, ink:c.ink, sub:c.sub, accent:c.accent})) document.documentElement.style.setProperty('--' + k, v);
+
+const esc = s => String(s).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const namesHtml = E.title.map(t => t === '&' ? `<span class="amp">&amp;</span>` : `<span class="n">${esc(t)}</span>`).join('');
+const frontHtml = (pre='') => `
+  <div class="kicker">${esc(E.kicker)}</div>
+  <div class="names">${namesHtml}</div>
+  <div class="intro">${esc(E.intro)}</div>
+  <div class="date"><div class="d">${esc(E.day)}</div>
+    <div class="side">${esc(E.weekday)}<br>Tháng ${esc(E.month)}<br>${esc(E.year)}</div></div>
+  ${E.lunar ? `<div class="lunar">${esc(E.lunar)}</div>` : ''}
+  <div class="time">${esc(E.time)}</div>
+  <div class="venue">${esc(E.venue)}</div>
+  <div class="addr">${esc(E.address)}</div>`;
+document.getElementById('front').innerHTML = frontHtml();
+document.getElementById('back').innerHTML = `
+  <div class="hosts">${E.hosts.map(h => `<div class="host"><div class="lb">${esc(h.label)}</div><div class="ln">${h.lines.map(esc).join('<br>')}</div></div>`).join('')}</div>
+  ${E.guestLine ? `<div class="guest">${esc(E.guestLine)}<i></i></div>` : ''}
+  <div class="quote">${esc(E.quote)}</div>
+  <div class="rsvp">${esc(E.rsvp)}</div>`;
+document.getElementById('mobileIn').innerHTML = frontHtml() + `<div class="rsvp" style="margin-top:auto">${esc(E.rsvp)}</div>`;
+
+document.querySelectorAll('.sheet').forEach(s => { s.hidden = view === 'mobile' ? true : !(view === 'print' || s.dataset.side === view); });
+document.getElementById('mobile').style.display = view === 'mobile' ? 'block' : 'none';
+</script>
+</body>
+</html>

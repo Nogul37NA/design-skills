@@ -1,0 +1,54 @@
+{
+  "name": "journey-dat-qua-tet",
+  "title": "Hành trình đặt quà Tết cho doanh nghiệp",
+  "subtitle": "Dữ liệu minh hoạ cho skill ux-research",
+  "persona": "Chị Hà - phụ trách hành chính, công ty 120 người",
+  "scenario": "Đặt 120 hộp quà có in logo, giao trước ngày 20 tháng Chạp",
+  "goal": "Quà đúng ngân sách, đúng người, đúng hạn",
+  "evidence": "6 phỏng vấn người phụ trách hành chính (P1-P6), tháng 11/2026.",
+  "stages": [
+    {
+      "name": "Nhận việc", "emotion": 0,
+      "actions": ["Nhận ngân sách đầu người từ giám đốc", "Hỏi các phòng ban số lượng"],
+      "touchpoints": ["Email nội bộ", "Nhóm chat"],
+      "thoughts": [{"text": "Năm nay được bao nhiêu một người?", "source": "P2"}],
+      "pains": [], "opportunities": []
+    },
+    {
+      "name": "Tìm và so sánh", "emotion": 1,
+      "actions": ["Lọc mẫu theo giá", "Xin ba báo giá"],
+      "touchpoints": ["Website", "Zalo nhà cung cấp"],
+      "thoughts": [{"text": "Mẫu này đẹp, nhưng có xuất hoá đơn không?", "source": "P6"}],
+      "pains": [{"text": "Báo giá mỗi nơi một kiểu, khó so", "source": "P3"}],
+      "opportunities": ["Báo giá tải về ngay, ghi rõ thuế và hạn giao"]
+    },
+    {
+      "name": "Trình duyệt", "emotion": -1,
+      "actions": ["Trình báo giá cho giám đốc", "Chờ ký"],
+      "touchpoints": ["Báo giá PDF", "Kế toán"],
+      "thoughts": [{"text": "Thiếu dòng thuế là bị trả về", "source": "P1"}],
+      "pains": [{"text": "Báo giá thiếu thông tin kế toán cần", "source": "P1, P4"}],
+      "opportunities": ["Mẫu báo giá theo yêu cầu kế toán"]
+    },
+    {
+      "name": "Gửi danh sách và logo", "emotion": -2,
+      "actions": ["Gom địa chỉ từ các phòng", "Gửi file logo", "Duyệt mẫu in"],
+      "touchpoints": ["Excel", "Email", "Ảnh mẫu"],
+      "thoughts": [{"text": "Sai tên sếp đối tác trên thiệp là tôi chết", "source": "P5"}],
+      "pains": [
+        {"text": "Gom và sửa danh sách mất tới hai ngày", "source": "P1, P2, P4"},
+        {"text": "Không chắc logo in ra giống bản duyệt", "source": "P1, P4, P5"},
+        {"text": "Không biết đổi địa chỉ sát ngày có kịp không"}
+      ],
+      "opportunities": ["Tải danh sách lên, báo lỗi từng dòng", "Gửi một hộp mẫu thật trước khi in"]
+    },
+    {
+      "name": "Nhận và phát quà", "emotion": 1,
+      "actions": ["Kiểm đếm", "Phát quà, theo dõi phản hồi"],
+      "touchpoints": ["Phiếu giao hàng", "Tin nhắn cảm ơn"],
+      "thoughts": [{"text": "Hộp nào đã tới tay ai rồi nhỉ?", "source": "P6"}],
+      "pains": [{"text": "Không theo dõi được từng hộp đã giao", "source": "P6"}],
+      "opportunities": ["Trạng thái giao theo từng người nhận"]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "3 lỗi khiến cà phê pha phin bị chua",
+  "platform": "tiktok",
+  "goal": "lưu video",
+  "duration": 30,
+  "beats": [
+    {"role": "hook", "dur": 2.5, "vo": "Cà phê phin của bạn bị chua? Do ba lỗi này.", "text": "Phin bị CHUA? 3 lỗi này", "visual": "Cận cảnh ly cà phê, nhăn mặt sau ngụm đầu"},
+    {"role": "bối cảnh", "dur": 3.5, "vo": "Mình pha phin mỗi sáng suốt năm năm, và đây là thứ mình ước biết sớm hơn.", "text": "", "visual": "Tay đặt phin lên ly, ánh sáng cửa sổ", "cuts": 2},
+    {"role": "ý 1", "dur": 7, "vo": "Một, nước chưa đủ nóng. Nước phải vừa sôi, khoảng chín mươi lăm độ, tráng phin trước khi pha.", "text": "1. Nước chưa đủ nóng → 95°C", "visual": "Rót nước sôi tráng phin, hơi bốc", "cuts": 3},
+    {"role": "ý 2", "dur": 7, "vo": "Hai, xay quá thô. Bột thô nước chảy nhanh, chưa kịp chiết hết vị ngọt.", "text": "2. Xay quá thô", "visual": "So hai mẫu bột trên tay", "cuts": 2},
+    {"role": "ý 3", "dur": 6, "vo": "Ba, bỏ qua bước ủ. Châm ít nước, chờ ba mươi giây rồi mới châm đầy.", "text": "3. Quên ủ 30 giây", "visual": "Đồng hồ đếm, bột nở", "cuts": 2},
+    {"role": "cta", "dur": 4, "vo": "Lưu lại để sáng mai thử, và cho mình biết ly của bạn thế nào nhé.", "text": "Lưu lại, mai thử", "visual": "Ly cà phê hoàn chỉnh, nhấp ngụm, gật đầu"}
+  ],
+  "caption": "3 lỗi khiến phin bị chua - sửa xong là khác hẳn. #caphephin #phacaphe #meovat"
+}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nhãn hộp trà (quấn trụ)</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  /* Nhãn quấn quanh trụ: chiều ngang = chu vi. Giữa trang (50%) là mặt hướng về máy ảnh.
+     Chỉ khoảng 1/3 giữa nhìn thấy trong ảnh chính diện -> đặt nội dung chính ở đó. */
+  html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; }
+  body { background: #2F4A3A; font-family: 'Be Vietnam Pro', sans-serif; color: #F3EBDD; }
+  .band { position: absolute; left: 0; right: 0; top: 18%; bottom: 18%; background: #F3EBDD; }
+  .rule { position: absolute; left: 0; right: 0; height: 1.2vh; background: #B8893B; }
+  .rule.t { top: 16%; } .rule.b { bottom: 16%; }
+  .front { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 30vw; text-align: center; color: #2F4A3A; }
+  .eyebrow { font-size: 3.2vh; letter-spacing: .3em; text-transform: uppercase; font-weight: 500; color: #8A6A2E; }
+  .name { font-family: 'Playfair Display', serif; font-size: 20vh; line-height: 1.1; margin: 1vh 0 2vh; }
+  .sub { font-size: 4.2vh; font-weight: 500; }
+  .net { font-size: 3.4vh; margin-top: 3vh; color: #4C5B52; }
+  .side { position: absolute; top: 50%; transform: translateY(-50%); width: 22vw; font-size: 2.8vh; line-height: 1.5; color: #2F4A3A; }
+  .side.l { left: 14%; } .side.r { right: 14%; text-align: right; }
+  .leaf { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); width: 6vh; height: 6vh; }
+</style>
+</head>
+<body>
+  <div class="rule t"></div><div class="band"></div><div class="rule b"></div>
+  <svg class="leaf" viewBox="0 0 40 40"><path d="M20 4C9 12 8 26 20 36 32 26 31 12 20 4Z" fill="#B8893B"/><path d="M20 8V34" stroke="#2F4A3A" stroke-width="1.6"/></svg>
+  <div class="front">
+    <div class="eyebrow">Trà xanh</div>
+    <div class="name">Lộc Trà</div>
+    <div class="sub">Búp non sao tay</div>
+    <div class="net">Khối lượng tịnh 100 g</div>
+  </div>
+  <div class="side l">Thông tin minh hoạ: thành phần, hướng dẫn pha, hạn dùng, nhà sản xuất đặt ở mặt bên (xem skill packaging-design).</div>
+  <div class="side r">Pha 3 g với 150 ml nước 80 °C, hãm 2 phút. Bảo quản nơi khô ráo, tránh ánh nắng.</div>
+</body>
+</html>

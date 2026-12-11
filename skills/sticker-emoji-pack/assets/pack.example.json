@@ -1,0 +1,24 @@
+{
+  "name": "Bé Lá mỗi ngày (minh hoạ)",
+  "character": "Bé Lá - một chiếc lá trà tròn mũm mĩm, màu xanh non, má hồng, mắt hạt đậu; hiền, hơi lười, hay ngại. Nét nhận diện: gân lá ngắn trên đầu, viền xanh đậm, viền trắng ngoài.",
+  "audience": "Nhân viên văn phòng 22-35 tuổi nhắn tin với đồng nghiệp và bạn bè",
+  "platform": "telegram",
+  "stickers": [
+    {"id": "01-chao", "use": "greet", "desc": "Giơ tay vẫy, cười mở miệng"},
+    {"id": "02-cam-on", "use": "thanks", "desc": "Nhắm mắt cười, ôm trái tim đỏ"},
+    {"id": "03-ok", "use": "ok", "desc": "Nháy mắt, giơ huy hiệu dấu tích vàng"},
+    {"id": "04-buon", "use": "sad", "desc": "Mắt cụp, miệng mếu, một giọt nước mắt"},
+    {"id": "05-cuoi", "use": "laugh", "desc": "Ngửa ra sau cười, nước mắt văng hai bên"},
+    {"id": "06-thuong", "use": "love", "desc": "Mắt hình tim, hai tay ôm má"},
+    {"id": "07-xin-loi", "use": "sorry", "desc": "Cúi đầu, hai tay chắp, mồ hôi nhỏ giọt"},
+    {"id": "08-khong", "use": "no", "desc": "Hai tay bắt chéo trước ngực, mặt nghiêm"},
+    {"id": "09-met", "use": "tired", "desc": "Nằm bẹp như lá héo, linh hồn bay ra"},
+    {"id": "10-gian", "use": "angry", "desc": "Phồng má, chuyển xanh đậm, khói bốc trên đầu"},
+    {"id": "11-chuc-mung", "use": "celebrate", "desc": "Tung hoa giấy, nhảy lên", "text": "Quá đỉnh"},
+    {"id": "12-ngu-ngon", "use": "bye", "desc": "Đắp chăn, trăng nhỏ bên cạnh", "text": "Ngủ ngon"},
+    {"id": "13-dang-toi", "use": "wait", "desc": "Chạy hớt hải, vệt gió phía sau", "text": "Tới liền"},
+    {"id": "14-ban", "use": "work", "desc": "Ngồi sau máy tính, mắt quầng thâm"},
+    {"id": "15-an", "use": "eat", "desc": "Cầm ly trà sữa to hơn người, mắt long lanh"},
+    {"id": "16-nghi", "use": "think", "desc": "Chống cằm, dấu hỏi trên đầu"}
+  ]
+}

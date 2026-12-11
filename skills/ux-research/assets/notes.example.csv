@@ -1,0 +1,20 @@
+participant,type,theme,note
+P1,pain,Gom danh sách người nhận là việc tốn công nhất,Mất gần hai ngày gom địa chỉ từ ba phòng ban vào một file Excel
+P2,pain,Gom danh sách người nhận là việc tốn công nhất,Sát ngày vẫn có người đổi địa chỉ nên phải gọi lại nhà cung cấp
+P4,behavior,Gom danh sách người nhận là việc tốn công nhất,Tự đối chiếu từng dòng giữa file gửi đi và phiếu giao hàng
+P5,quote,Gom danh sách người nhận là việc tốn công nhất,Sai tên sếp đối tác trên thiệp là tôi chết
+P6,pain,Gom danh sách người nhận là việc tốn công nhất,Không biết hộp nào đã giao tới ai cho tới khi người nhận nhắn cảm ơn
+P1,need,Cần chứng từ rõ ràng để trình duyệt,Phải có báo giá ghi rõ thuế để trình giám đốc ký
+P3,behavior,Cần chứng từ rõ ràng để trình duyệt,Xin ba báo giá để so sánh vì quy định công ty
+P4,need,Cần chứng từ rõ ràng để trình duyệt,Kế toán yêu cầu hoá đơn xuất đúng tên hàng trên hợp đồng
+P6,quote,Cần chứng từ rõ ràng để trình duyệt,Đẹp mấy mà không có hoá đơn là tôi không đặt được
+P2,behavior,Chọn quà theo ngân sách đầu người trước,Bắt đầu bằng con số 500 nghìn một người rồi mới xem mẫu
+P3,behavior,Chọn quà theo ngân sách đầu người trước,Lọc theo giá là thao tác đầu tiên trên mọi trang
+P5,need,Chọn quà theo ngân sách đầu người trước,Muốn thấy tổng tiền cho cả danh sách ngay khi đổi mẫu
+P1,pain,Lo logo in ra không giống bản duyệt,Năm ngoái logo in bị lệch màu nhưng hàng đã về không kịp làm lại
+P4,need,Lo logo in ra không giống bản duyệt,Muốn xem ảnh chụp mẫu thật trước khi in hàng loạt
+P5,quote,Lo logo in ra không giống bản duyệt,Tôi cần cầm một cái hộp thật rồi mới dám chốt
+P2,idea,Lo logo in ra không giống bản duyệt,Gợi ý gửi một hộp mẫu tới văn phòng trước
+P3,pain,Sợ hàng giao trễ sát Tết,Hàng về ngày 27 Tết khi nửa công ty đã nghỉ
+P6,behavior,Sợ hàng giao trễ sát Tết,Đặt sớm từ đầu tháng Chạp vì đã từng bị trễ
+P2,behavior,,Hỏi ý kiến đồng nghiệp trên nhóm chat trước khi chốt mẫu

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lộc Trà (minh hoạ) - Đặt hộp quà</title>
+<style>
+  :root {
+    --ink: #1F2A24; --ink-soft: #55635B; --paper: #FAF7F0; --card: #FFFFFF; --line: #DAD5C8;
+    --brand: #1F5E3F; --brand-ink: #FFFFFF; --accent: #B4532A;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px;
+    --r-sm: 8px; --r-md: 16px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--paper); }
+  header { display: flex; align-items: center; justify-content: space-between; padding: var(--s4) var(--s8); border-bottom: 1px solid var(--line); }
+  .logo { font-weight: 700; font-size: 20px; }
+  nav a { display: inline-block; padding: var(--s3) var(--s4); color: var(--ink); text-decoration: none; }
+  main { max-width: 1120px; margin: 0 auto; padding: var(--s12) var(--s8); }
+  h1 { font-size: 40px; line-height: 1.2; margin: 0 0 var(--s4); }
+  .lead { font-size: 20px; color: var(--ink-soft); margin: 0 0 var(--s8); max-width: 640px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s6); display: flex; flex-direction: column; gap: var(--s3); }
+  .card h2 { font-size: 20px; line-height: 1.3; margin: 0; }
+  .card p { margin: 0; color: var(--ink-soft); }
+  .price { font-size: 24px; font-weight: 700; color: var(--accent); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: var(--s3) var(--s6); border: 0; border-radius: var(--r-sm); background: var(--brand); color: var(--brand-ink); font: 600 16px/1.5 "Segoe UI", Arial, sans-serif; cursor: pointer; }
+  .btn:hover { background: #174A31; }
+  .btn:focus-visible { outline: 3px solid #B4532A; outline-offset: 2px; }
+  form { margin-top: var(--s12); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s8); max-width: 560px; display: grid; gap: var(--s4); }
+  form h2 { font-size: 24px; margin: 0; }
+  label { display: grid; gap: var(--s2); font-weight: 600; }
+  input { min-height: 48px; padding: var(--s3) var(--s4); border: 1px solid #8A8F87; border-radius: var(--r-sm); font: inherit; }
+  .hint { font-size: 14px; color: var(--ink-soft); font-weight: 400; }
+  @media (max-width: 760px) {
+    header { padding: var(--s3) var(--s4); } nav a { padding: var(--s3) var(--s2); }
+    main { padding: var(--s8) var(--s4); } h1 { font-size: 32px; } .grid { grid-template-columns: 1fr; }
+    form { padding: var(--s6); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Lộc Trà</div>
+  <nav><a href="#hop-qua">Hộp quà</a><a href="#dat">Đặt hàng</a></nav>
+</header>
+<main>
+  <h1>Hộp quà trà cho mùa Tết</h1>
+  <p class="lead">Ba cỡ hộp, giao trong nội thành. Giá và sản phẩm trên trang này là ví dụ minh hoạ.</p>
+  <div class="grid" id="hop-qua">
+    <div class="card"><h2>Hộp An</h2><p>Hai loại trà, một ấm nhỏ.</p><div class="price">450.000 đ</div><button class="btn" type="button">Chọn hộp An</button></div>
+    <div class="card"><h2>Hộp Lộc</h2><p>Bốn loại trà, bộ ấm chén.</p><div class="price">850.000 đ</div><button class="btn" type="button">Chọn hộp Lộc</button></div>
+    <div class="card"><h2>Hộp Phúc</h2><p>Sáu loại trà, bộ ấm chén, khay gỗ.</p><div class="price">1.450.000 đ</div><button class="btn" type="button">Chọn hộp Phúc</button></div>
+  </div>
+  <form id="dat" action="#" onsubmit="return false">
+    <h2>Để lại thông tin</h2>
+    <label>Họ và tên<input type="text" name="name" autocomplete="name"></label>
+    <label>Số điện thoại<span class="hint">Chúng tôi gọi xác nhận trong giờ hành chính.</span><input type="tel" name="phone" autocomplete="tel"></label>
+    <button class="btn" type="submit">Gửi yêu cầu</button>
+  </form>
+</main>
+</body>
+</html>

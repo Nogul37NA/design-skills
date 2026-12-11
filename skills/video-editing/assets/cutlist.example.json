@@ -1,0 +1,10 @@
+{
+ "title": "Vi du ban dung tho",
+ "fps": 25,
+ "clips": [
+  {"src": "A001.mp4", "in": 12.4, "out": 18.92, "note": "hook: ket qua cuoi"},
+  {"src": "A001.mp4", "in": "0:00:02.0", "out": "0:00:09.5", "note": "gioi thieu"},
+  {"src": "broll/tay.mp4", "in": 3.5, "out": 6.0, "note": "B-roll thao tac"},
+  {"src": "A002.mp4", "in": 40.0, "out": 52.3, "note": "buoc 1"}
+ ]
+}

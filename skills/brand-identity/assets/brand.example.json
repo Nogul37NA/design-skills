@@ -1,0 +1,41 @@
+{
+  "_ghi_chu": "DỮ LIỆU MẪU. Thay bằng thông tin thật của thương hiệu. Chạy: py scripts/brand_kit.py assets/brand.example.json --out-dir ./brand",
+  "name": "Nhà Trà Mẫu",
+  "tagline": "Chậm lại một chút",
+  "positioning": "Cho người bận rộn, Nhà Trà Mẫu là trà nhỏ lô giúp một ngày dịu lại, vì mỗi gói đều ghi rõ ngày thu hái.",
+  "values": ["Tử tế", "Tỉ mỉ", "Gần gũi"],
+  "personality": ["Ấm", "Tinh tế", "Hơi tinh nghịch"],
+  "not": ["Cầu kỳ", "Rẻ tiền", "Lạnh lùng"],
+  "voice": {
+    "pronoun": "mình - bạn",
+    "rules": ["Câu ngắn, ấm, có hình ảnh", "Không dùng khẩu hiệu sáo", "Nói thật về nguồn gốc"],
+    "examples": {
+      "chao": "Chào bạn, ấm trà đã sẵn sàng rồi.",
+      "mo_ta": "Trà hoa cúc sấy nhẹ, thơm như buổi chiều không vội.",
+      "xin_loi": "Mình xin lỗi vì giao chậm. Mình đã gửi lại một gói nhỏ để bạn thư thả hơn."
+    }
+  },
+  "logo": {
+    "file": "logo-example.svg",
+    "clearspace_ratio": 0.5,
+    "min_width_mm": 20,
+    "min_width_px": 80
+  },
+  "colors": {
+    "primary":  { "hex": "#2F3B2C", "role": "Chủ đạo: chữ, logo, nền đậm" },
+    "accent":   { "hex": "#9C4F1E", "role": "Nhấn: nút, nhãn nhỏ, điểm nhìn" },
+    "paper":    { "hex": "#FBF6EC", "role": "Nền chính (kem)" },
+    "soft":     { "hex": "#E9DFC8", "role": "Nền phụ, dải màu" },
+    "sage":     { "hex": "#8E9E80", "role": "Họa tiết, đường kẻ" },
+    "white":    { "hex": "#FFFFFF", "role": "Chữ trên nền đậm" }
+  },
+  "text_pairs": [
+    ["primary", "paper"], ["primary", "soft"], ["accent", "paper"],
+    ["white", "primary"], ["paper", "primary"], ["white", "accent"]
+  ],
+  "fonts": {
+    "display": { "family": "Playfair Display", "weights": "500", "use": "Tiêu đề, tên sản phẩm" },
+    "body":    { "family": "Be Vietnam Pro",   "weights": "400, 500", "use": "Nội dung, nhãn, thông tin" }
+  },
+  "tokens": { "radius": "4px", "base": 8 }
+}

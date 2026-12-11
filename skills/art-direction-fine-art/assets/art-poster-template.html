@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Art poster - mẫu</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>
+/* =====================================================================
+   NỘI DUNG: CHỈ SỬA Ở ĐÂY (DỮ LIỆU MẪU).
+   Tranh: art.svg do genart.py sinh (hoặc ảnh của người dùng). Đổi đường dẫn ART.
+   Xem:  poster.html?view=print (&debug thấy mép cắt/an toàn)
+   Xuất: py ../print-production/scripts/render_print.py poster.html --trim 297x420 --safe 10 --views print --name poster
+   ===================================================================== */
+const POSTER = {
+  art:     "art-example.svg",
+  title:   "Dòng chảy",
+  sub:     "Loạt tranh generative, 2026",
+  info:    ["Triển lãm cá nhân", "12 – 28.02.2027", "Số 1 Đường Hoa, Quận 1, TP. Hồ Chí Minh"],
+  seed:    "seed 7",                 // ghi seed/ thông số để tái lập; "" để bỏ
+  ink:     "#2f3b2c", paper:"#f4efe6", accent:"#9c4f1e",
+};
+</script>
+<style>
+:root{
+  --trim-w:297mm; --trim-h:420mm; --bleed:3mm; --safe:12mm;
+  --w:calc(var(--trim-w) + 2*var(--bleed)); --h:calc(var(--trim-h) + 2*var(--bleed));
+  --f-d:"Playfair Display", Georgia, serif; --f-b:"Be Vietnam Pro","Segoe UI",sans-serif;
+}
+@page{ size:var(--w) var(--h); margin:0 }
+*{ box-sizing:border-box; margin:0; padding:0 }
+html,body{ background:#fff }
+.sheet{ position:relative; width:var(--w); height:var(--h); overflow:hidden; break-after:page }
+.sheet[hidden]{ display:none }
+.art{ position:absolute; left:0; top:0; width:100%; height:78%; object-fit:cover; object-position:center }
+.panel{ position:absolute; left:0; right:0; bottom:0; height:22%; }
+.safe{ position:absolute; inset:calc(var(--bleed) + var(--safe)) }
+.title{ font-family:var(--f-d); font-weight:500; font-size:50pt; line-height:1.15; padding-top:1mm }
+.sub{ margin-top:2mm; font-family:var(--f-b); font-size:12pt; letter-spacing:.04em }
+.info{ position:absolute; right:0; bottom:0; text-align:right; font-family:var(--f-b); font-size:10pt; line-height:1.6 }
+.info b{ font-weight:500; letter-spacing:.14em; text-transform:uppercase; font-size:9pt }
+.seed{ position:absolute; left:0; bottom:0; font-family:var(--f-b); font-size:8pt; letter-spacing:.14em; text-transform:uppercase; opacity:.75 }
+.debug .sheet::after{ content:""; position:absolute; inset:var(--bleed); outline:.4mm solid #e6007e; pointer-events:none }
+.debug .safe{ outline:.4mm dashed #00a0e3 }
+</style>
+</head>
+<body>
+<section class="sheet" data-side="print" id="s">
+  <img class="art" id="art" alt="">
+  <div class="panel" id="panel"><div class="safe" id="safe"></div></div>
+</section>
+<script>
+const q = new URLSearchParams(location.search);
+if (q.has('debug')) document.documentElement.classList.add('debug');
+const P = POSTER, esc = s => String(s).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+document.getElementById('art').src = P.art;
+const sh = document.getElementById('s'), pn = document.getElementById('panel');
+sh.style.background = P.paper; pn.style.background = P.paper; pn.style.color = P.ink;
+document.getElementById('safe').innerHTML = `
+  <div class="title">${esc(P.title)}</div><div class="sub" style="color:${P.accent}">${esc(P.sub)}</div>
+  ${P.seed ? `<div class="seed">${esc(P.seed)}</div>` : ''}
+  <div class="info">${P.info.map((l, i) => i === 0 ? `<b>${esc(l)}</b>` : esc(l)).join('<br>')}</div>`;
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "product": "Lộc Trà (minh hoạ) - Đặt hộp quà",
+  "lang": "vi",
+  "pronoun": "bạn",
+  "allow": ["email"],
+  "glossary": [
+    {"use": "đăng nhập", "avoid": ["login", "sign in", "đăng nhập vào hệ thống"], "note": "động từ; danh từ cũng là 'đăng nhập'"},
+    {"use": "giỏ hàng", "avoid": ["cart", "giỏ đồ"]},
+    {"use": "hộp quà", "avoid": ["set quà", "gift box"]},
+    {"use": "xoá", "avoid": ["xóa"], "note": "bỏ dấu kiểu oà, uỷ cho cả sản phẩm"},
+    {"use": "huỷ", "avoid": ["hủy"]}
+  ],
+  "strings": [
+    {"key": "list.title", "type": "title", "text": "Hộp quà trà cho mùa Tết"},
+    {"key": "list.card.cta", "type": "button", "text": "Chọn hộp {name}", "note": "name: An, Lộc, Phúc"},
+    {"key": "list.error", "type": "error", "text": "Chưa tải được danh sách hộp quà. Bạn kiểm tra mạng rồi thử lại nhé."},
+    {"key": "list.retry", "type": "button", "text": "Thử lại"},
+
+    {"key": "cart.title", "type": "title", "text": "Giỏ hàng"},
+    {"key": "cart.empty.title", "type": "title", "text": "Giỏ hàng đang trống"},
+    {"key": "cart.empty.body", "type": "empty", "text": "Bạn chưa chọn hộp quà nào. Xem ba cỡ hộp và chọn một hộp hợp ý."},
+    {"key": "cart.empty.cta", "type": "button", "text": "Xem hộp quà"},
+    {"key": "cart.remove.confirm", "type": "confirm", "text": "Bỏ hộp {name} khỏi giỏ hàng?"},
+    {"key": "cart.remove.yes", "type": "button", "text": "Bỏ khỏi giỏ"},
+    {"key": "cart.remove.no", "type": "button", "text": "Giữ lại"},
+    {"key": "cart.removed.toast", "type": "toast", "text": "Đã bỏ hộp {name} khỏi giỏ hàng."},
+    {"key": "cart.undo", "type": "button", "text": "Hoàn tác"},
+    {"key": "cart.total", "type": "label", "text": "Tổng cộng"},
+
+    {"key": "form.title", "type": "title", "text": "Để lại thông tin"},
+    {"key": "form.name.label", "type": "label", "text": "Họ và tên"},
+    {"key": "form.name.error", "type": "error", "text": "Nhập họ và tên để chúng tôi biết gọi bạn thế nào."},
+    {"key": "form.phone.label", "type": "label", "text": "Số điện thoại"},
+    {"key": "form.phone.hint", "type": "hint", "text": "Chúng tôi gọi xác nhận trong giờ hành chính."},
+    {"key": "form.phone.placeholder", "type": "placeholder", "text": "0901 234 567"},
+    {"key": "form.phone.error", "type": "error", "text": "Số điện thoại cần đủ 10 chữ số, ví dụ 0901 234 567."},
+    {"key": "form.submit", "type": "button", "text": "Gửi yêu cầu"},
+    {"key": "form.submitting", "type": "button", "text": "Đang gửi…"},
+    {"key": "form.server.error", "type": "error", "text": "Chưa gửi được yêu cầu. Thông tin bạn nhập vẫn còn, hãy thử lại sau ít phút."},
+    {"key": "form.success.title", "type": "title", "text": "Đã nhận yêu cầu"},
+    {"key": "form.success.body", "type": "success", "text": "Chúng tôi sẽ gọi số {phone} để xác nhận hộp {name}."},
+
+    {"key": "price.format", "type": "body", "text": "450.000 đ", "note": "khoảng trắng không ngắt giữa số và đ"},
+    {"key": "push.confirmed", "type": "notification", "text": "Hộp {name} đã được xác nhận. Dự kiến giao ngày {date}.", "max": 110}
+  ]
+}

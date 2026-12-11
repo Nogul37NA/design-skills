@@ -1,0 +1,264 @@
+{
+ "title": "Người Việt uống trà thế nào?",
+ "theme": "ink",
+ "width": 1080,
+ "illustrative": true,
+ "blocks": [
+  {
+   "type": "header",
+   "kicker": "Khảo sát minh hoạ · 2026",
+   "title": "Trà vẫn là thức uống của buổi sáng",
+   "lede": "Vài thói quen nổi bật từ một khảo sát giả định với 1.200 người, dùng để minh hoạ cách dựng infographic."
+  },
+  {
+   "type": "stats",
+   "items": [
+    {
+     "value": "68%",
+     "label": "uống trà ít nhất một lần mỗi tuần"
+    },
+    {
+     "value": "3,4",
+     "label": "tách trà trung bình mỗi ngày"
+    },
+    {
+     "value": "1,2 tr",
+     "label": "đồng chi cho trà mỗi năm"
+    }
+   ]
+  },
+  {
+   "type": "chart",
+   "kind": "hbar",
+   "title": "Trà xanh dẫn đầu với 42% lượt chọn, gấp đôi trà đen",
+   "subtitle": "Loại trà uống nhiều nhất, % người trả lời",
+   "unit": "%",
+   "data": [
+    {
+     "label": "Trà xanh",
+     "value": 42
+    },
+    {
+     "label": "Trà đen",
+     "value": 21
+    },
+    {
+     "label": "Trà hoa nhài",
+     "value": 15
+    },
+    {
+     "label": "Trà ô long",
+     "value": 9
+    },
+    {
+     "label": "Trà thảo mộc và hoa quả",
+     "value": 8
+    },
+    {
+     "label": "Khác",
+     "value": 5
+    }
+   ],
+   "source": "Khảo sát giả định, n = 1.200"
+  },
+  {
+   "type": "chart",
+   "kind": "line",
+   "title": "Số người uống trà mỗi tuần tăng đều từ năm 2021",
+   "subtitle": "% người uống trà ít nhất một lần mỗi tuần",
+   "unit": "%",
+   "x": [
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+   ],
+   "series": [
+    {
+     "name": "Toàn quốc",
+     "values": [
+      55,
+      58,
+      60,
+      63,
+      66,
+      68
+     ]
+    },
+    {
+     "name": "Dưới 30 tuổi",
+     "values": [
+      41,
+      47,
+      52,
+      58,
+      63,
+      67
+     ]
+    },
+    {
+     "name": "Trên 50 tuổi",
+     "values": [
+      74,
+      74,
+      73,
+      74,
+      73,
+      74
+     ]
+    }
+   ],
+   "highlight": "Dưới 30 tuổi"
+  },
+  {
+   "type": "chart",
+   "kind": "donut",
+   "title": "Gần hai phần năm mua trà tại cửa hàng chuyên",
+   "subtitle": "Nơi mua trà thường xuyên nhất",
+   "unit": "%",
+   "highlight": "Cửa hàng chuyên trà",
+   "data": [
+    {
+     "label": "Cửa hàng chuyên trà",
+     "value": 38
+    },
+    {
+     "label": "Siêu thị",
+     "value": 27
+    },
+    {
+     "label": "Chợ/ tiệm tạp hoá",
+     "value": 20
+    },
+    {
+     "label": "Mua trực tuyến",
+     "value": 15
+    }
+   ],
+   "center": {
+    "value": "n = 1.200",
+    "label": "người trả lời"
+   }
+  },
+  {
+   "type": "chart",
+   "kind": "waffle",
+   "title": "Chỉ 34 trong 100 người mua trà theo thương hiệu",
+   "subtitle": "Mỗi ô là một người trong 100 người",
+   "value": 34,
+   "label": "mua trà theo thương hiệu, phần còn lại mua theo thói quen hoặc giá"
+  },
+  {
+   "type": "chart",
+   "kind": "stacked",
+   "title": "Người trẻ chuộng trà đóng chai, người lớn tuổi chuộng trà lá",
+   "subtitle": "Dạng trà dùng nhiều nhất theo nhóm tuổi",
+   "unit": "%",
+   "parts": [
+    "Trà lá",
+    "Túi lọc",
+    "Đóng chai"
+   ],
+   "rows": [
+    {
+     "label": "Dưới 30",
+     "parts": [
+      22,
+      31,
+      47
+     ]
+    },
+    {
+     "label": "30–50",
+     "parts": [
+      44,
+      32,
+      24
+     ]
+    },
+    {
+     "label": "Trên 50",
+     "parts": [
+      71,
+      18,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "type": "chart",
+   "kind": "dumbbell",
+   "title": "Chi tiêu cho trà tăng ở mọi vùng, nhiều nhất ở miền Nam",
+   "subtitle": "Chi tiêu trung bình mỗi năm, triệu đồng",
+   "unit": "tr",
+   "decimals": 1,
+   "a_name": "2021",
+   "b_name": "2026",
+   "data": [
+    {
+     "label": "Miền Bắc",
+     "a": 0.9,
+     "b": 1.3
+    },
+    {
+     "label": "Miền Trung",
+     "a": 0.7,
+     "b": 1.0
+    },
+    {
+     "label": "Miền Nam",
+     "a": 0.8,
+     "b": 1.5
+    }
+   ]
+  },
+  {
+   "type": "callout",
+   "text": "Trà không chỉ là thói quen: người trẻ đang đưa nó thành một lựa chọn có chủ đích."
+  },
+  {
+   "type": "timeline",
+   "heading": "Một buổi sáng với trà",
+   "items": [
+    {
+     "label": "6:30",
+     "text": "Đun nước, tráng ấm"
+    },
+    {
+     "label": "6:45",
+     "text": "Hãm trà xanh hai phút"
+    },
+    {
+     "label": "7:00",
+     "text": "Rót chén đầu, bắt đầu một ngày"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "heading": "Cách pha ngon trong ba bước",
+   "items": [
+    {
+     "title": "Tráng ấm",
+     "text": "Giữ nhiệt đều"
+    },
+    {
+     "title": "Hãm đúng nhiệt độ",
+     "text": "Trà xanh 75–80 độ C"
+    },
+    {
+     "title": "Rót hết nước",
+     "text": "Tránh trà bị đắng"
+    }
+   ]
+  },
+  {
+   "type": "footer",
+   "source": "Khảo sát giả định, dùng để minh hoạ cách dàn infographic",
+   "credit": "Thiết kế mẫu · data-infographic"
+  }
+ ]
+}

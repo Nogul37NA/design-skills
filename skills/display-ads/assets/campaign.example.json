@@ -1,0 +1,22 @@
+{
+  "_note": "Chiến dịch minh hoạ (thương hiệu giả định). click_url, ưu đãi là mẫu - thay bằng thật. Ảnh sản phẩm có nền trùng màu nền banner.",
+  "name": "loctra_tet2027",
+  "brand_name": "Lộc Trà Studio",
+  "lang": "vi",
+  "platform": "google-ads",
+  "click_url": "https://loctra.example.com/tet-2027?utm_source=display&utm_medium=banner&utm_campaign=tet-2027",
+  "brand": {"bg": "#F3EBDD", "text": "#2A2A26", "primary": "#2F4A3A", "on_primary": "#FFFFFF", "accent": "#A8322A", "font": "Be Vietnam Pro"},
+  "font_mode": "embed",
+  "logo": "logo.png",
+  "product": "product-hop-sen.jpg",
+  "frames": [
+    {"text": "Trà Tết đã về", "sub": "Hộp quà Sen Hồ Tây", "dur": 3},
+    {"text": "Trà sen ướp thủ công", "sub": "Đóng hộp giấy mỹ thuật", "dur": 3},
+    {"text": "Giảm 15% đến 15/01", "sub": "Nhập mã TET15", "dur": 4}
+  ],
+  "cta": "Đặt quà Tết",
+  "legal": "Giảm tối đa 200.000 ₫. Điều kiện tại trang ưu đãi.",
+  "loops": 2,
+  "html5_sizes": ["300x250", "336x280", "728x90", "970x250", "160x600", "300x600", "320x50", "320x100"],
+  "static_sizes": ["1080x1080", "1080x1920", "1200x628"]
+}

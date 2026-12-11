@@ -1,0 +1,15 @@
+{
+  "_note": "Sơ đồ isometric bố trí gian hàng 3 x 4 m (1 = 1 m). Người xem nhìn từ phía +X +Y: đặt tường ở x = 0 và y = 0 (phía sau). pos = góc gần gốc [x, y, z], size = [x, y, z].",
+  "title": "Gian hàng Lộc Trà · 3 × 4 m",
+  "unit": 60,
+  "background": "#FBF8F2",
+  "font_size": 15,
+  "boxes": [
+    {"pos": [0, 0, 0], "size": [3, 4, 0.08], "color": "#D9CFBF"},
+    {"pos": [0, 0, 0.08], "size": [0.15, 4, 2.4], "color": "#2F4A3A", "label": "Vách logo", "label_color": "#FFFFFF"},
+    {"pos": [0.15, 0, 0.08], "size": [2.85, 0.15, 2.4], "color": "#E9E1D3"},
+    {"pos": [0.5, 1.2, 0.08], "size": [0.6, 1.8, 1.0], "color": "#B8893B", "label": "Quầy pha"},
+    {"pos": [1.5, 0.3, 0.08], "size": [1.3, 0.45, 1.8], "color": "#8C9C88", "label": "Kệ"},
+    {"pos": [1.7, 2.4, 0.08], "size": [0.8, 0.8, 0.75], "color": "#C9B79C", "label": "Bàn thử"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "_ghi_chu": "Đường dẫn 'file' tính từ thư mục chứa tệp này. bus: dialogue | music | sfx | ambience. Thời gian tính bằng giây.",
+  "duration": 30,
+  "duck": {"amount_db": 12, "attack": 0.25, "release": 0.6, "buses": ["music"]},
+  "cues": [
+    {"bus": "dialogue", "file": "loi-dan.wav", "at": 0.3, "gain_db": 0, "name": "Lời dẫn"},
+    {"bus": "music", "file": "nhac-30s.wav", "at": 0, "gain_db": -6, "fade_in": 0.3, "fade_out": 2.0},
+    {"bus": "ambience", "file": "sfx/roomtone.wav", "at": 0, "gain_db": 0, "loop": true},
+    {"bus": "sfx", "file": "sfx/whoosh.wav", "at": 2.4, "gain_db": -8, "name": "Chữ tiêu đề trượt vào"},
+    {"bus": "sfx", "file": "sfx/pop.wav", "at": 6.0, "gain_db": -10, "name": "Biểu tượng 1"},
+    {"bus": "sfx", "file": "sfx/riser.wav", "at": 18.0, "gain_db": -10, "name": "Dẫn vào lộ sản phẩm"},
+    {"bus": "sfx", "file": "sfx/impact.wav", "at": 20.0, "gain_db": -5, "name": "Lộ sản phẩm"},
+    {"bus": "sfx", "file": "sfx/ding.wav", "at": 27.5, "gain_db": -9, "name": "Kêu gọi hành động"}
+  ]
+}

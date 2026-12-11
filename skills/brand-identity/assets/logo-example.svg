@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" width="240" height="80">
+  <!-- Logo MẪU (hình học đơn giản): vòng tròn + lá. Thay bằng logo thật. Chữ nên chuyển outline khi giao. -->
+  <g id="mark">
+    <circle cx="40" cy="40" r="30" fill="none" stroke="#2F3B2C" stroke-width="4"/>
+    <path d="M26 50 C26 30 44 22 56 24 C56 38 48 52 26 50 Z" fill="#9C4F1E"/>
+    <path d="M26 50 C34 42 42 36 50 30" fill="none" stroke="#FBF6EC" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <g id="wordmark" font-family="Georgia, 'Times New Roman', serif" fill="#2F3B2C">
+    <text x="86" y="46" font-size="24">Nhà Trà</text>
+    <text x="86" y="68" font-size="16" fill="#9C4F1E" letter-spacing="3">MẪU</text>
+  </g>
+</svg>

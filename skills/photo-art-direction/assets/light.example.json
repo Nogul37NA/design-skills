@@ -1,0 +1,16 @@
+{
+  "_note": "Sơ đồ đèn nhìn từ trên. angle: 0 = phía máy ảnh, âm = bên trái máy ảnh, dương = bên phải, 180 = sau chủ thể. dist: mét từ chủ thể. type: softbox|octa|stripbox|umbrella|beauty_dish|bare|grid|fresnel|window|sun|reflector|flag|scrim|led",
+  "title": "S08 · Chân dung nửa người dâng hộp trà",
+  "subtitle": "Rembrandt mềm, nền kem tách bằng đèn viền",
+  "scale": 110,
+  "subject": {"type": "person", "label": "Người mẫu"},
+  "backdrop": {"dist": 1.8, "width": 2.7, "color": "#E9E1D3", "label": "Phông giấy kem 2,7 m"},
+  "camera": {"angle": 0, "dist": 2.8, "lens": "85 mm", "settings": "f/4 · 1/160 s · ISO 100", "height": "ngang ngực"},
+  "lights": [
+    {"name": "Đèn chính", "role": "Key", "type": "octa", "angle": -45, "dist": 1.6, "height": "cao hơn đầu 40 cm, chúc 30°", "power": "1/8"},
+    {"name": "Tấm hắt", "role": "Fill", "type": "reflector", "angle": 50, "dist": 1.1, "power": "mặt bạc trắng"},
+    {"name": "Đèn viền", "role": "Rim", "type": "stripbox", "angle": 145, "dist": 1.4, "size": 0.9, "height": "ngang vai", "power": "1/16"},
+    {"name": "Đèn nền", "role": "Background", "type": "grid", "angle": 175, "dist": 1.0, "power": "1/32, rọi vệt sáng sau lưng"}
+  ],
+  "notes": "Giữ tỉ lệ sáng key : fill khoảng 3:1 (1,5 stop). Đo sáng ở mặt; nhãn hộp trà không loá - nghiêng hộp 5-10°."
+}

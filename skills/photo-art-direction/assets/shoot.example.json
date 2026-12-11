@@ -1,0 +1,47 @@
+{
+  "_note": "Buổi chụp mẫu (minh hoạ). Tên người, địa chỉ là giả định - thay bằng thông tin thật. Không đưa số điện thoại cá nhân nếu call sheet gửi rộng.",
+  "project": "Lộc Trà · Bộ ảnh Tết 2027",
+  "purpose": "Ảnh sản phẩm và ảnh không khí cho trang bán hàng, Shopee và chiến dịch mạng xã hội tháng Chạp",
+  "date": "Thứ Bảy, 12/12/2026",
+  "call_time": "7:30",
+  "wrap_time": "16:30",
+  "weather": "Trong nhà · mặt trời lặn 17:20",
+  "location": {"name": "Studio Ánh Sáng (giả định)", "address": "Số nhà, đường, quận - điền địa chỉ thật", "parking": "Gửi xe đầu ngõ", "power": "3 ổ 16 A, không dùng chung điều hoà", "permit": true},
+  "direction": "Ấm, tĩnh, thủ công: gỗ, gốm men, ánh nắng xiên buổi sáng; đỏ son chỉ là điểm nhấn nhỏ (lì xì, dây buộc), không phủ đỏ toàn khung. Sản phẩm luôn sắc nét, nhãn đọc được.",
+  "palette": ["#2F4A3A", "#E9E1D3", "#B8893B", "#A8322A", "#5E3D24"],
+  "refs": [],
+  "schedule": [
+    {"time": "7:30", "what": "Tập trung, dựng đèn, cân màu (thẻ xám)", "who": "Cả đoàn"},
+    {"time": "8:30", "what": "Packshot nền trơn (S01-S04)", "who": "Nhiếp ảnh, stylist", "shoot": true, "minutes": 120},
+    {"time": "10:30", "what": "Đổi set: bàn trà gỗ", "who": "Stylist"},
+    {"time": "11:00", "what": "Ảnh không khí (S05-S07)", "who": "Cả đoàn", "shoot": true, "minutes": 60},
+    {"time": "12:00", "what": "Nghỉ trưa", "who": ""},
+    {"time": "13:00", "what": "Ảnh có người (S08-S10), duyệt ảnh tại chỗ", "who": "Người mẫu, AD", "shoot": true, "minutes": 150},
+    {"time": "15:30", "what": "Ảnh dự phòng, chi tiết, sao lưu thẻ nhớ 2 bản", "who": "DIT", "shoot": true, "minutes": 45},
+    {"time": "16:30", "what": "Thu dọn, trả studio", "who": "Cả đoàn"}
+  ],
+  "team": [
+    {"role": "Chỉ đạo hình ảnh (AD)", "name": "Minh An", "call": "7:30"},
+    {"role": "Nhiếp ảnh", "name": "Quang Huy", "call": "7:30"},
+    {"role": "Trợ lý ánh sáng", "name": "Tuấn", "call": "7:30"},
+    {"role": "Stylist đạo cụ & thực phẩm", "name": "Lan Chi", "call": "7:30"},
+    {"role": "Người mẫu", "name": "Thu Hà", "call": "12:30"},
+    {"role": "Trang điểm", "name": "Mai", "call": "12:00"},
+    {"role": "Đại diện khách hàng", "name": "Chị Ngọc", "call": "9:00"}
+  ],
+  "gear": ["2 đèn flash 600 Ws", "softbox 90×120", "stripbox 30×120", "tấm hắt 5 trong 1", "cờ đen", "phông giấy kem 2,7 m", "bàn gỗ sồi", "tethering + màn hình đã cân màu", "thẻ xám/ bảng màu", "bao cát ×6"],
+  "delivery": "Chọn ảnh trong 2 ngày qua contact sheet; giao 25 ảnh đã hậu kỳ JPEG sRGB (cạnh dài 3.000 px) + bản 1:1 và 4:5, TIFF 16-bit cho 5 ảnh in; đặt tên LT-TET27-S01-001.jpg",
+  "releases": "Người mẫu ký giấy đồng ý sử dụng hình ảnh (phạm vi: web, TMĐT, mạng xã hội, 24 tháng) trước khi chụp",
+  "shots": [
+    {"id": "S01", "desc": "Hộp trà chính diện nền kem, nắp đóng", "ratio": "1:1", "lens": "100 mm macro", "angle": "ngang tầm, 5°", "light": "softbox trên trái + hắt phải", "use": "Shopee ảnh chính, web", "minutes": 30, "priority": "must"},
+    {"id": "S02", "desc": "Hộp trà 3/4, thấy mặt bên và nắp", "ratio": "1:1", "lens": "100 mm", "angle": "25° phương vị, 15° cao", "light": "như S01 + stripbox viền", "use": "Shopee, web", "minutes": 25, "priority": "must"},
+    {"id": "S03", "desc": "Trà khô trong nắp mở, cận chất liệu búp", "ratio": "4:5", "lens": "100 mm macro f/8", "angle": "45° từ trên", "light": "đèn xiên thấp bên trái làm rõ vân", "use": "web, Instagram", "minutes": 30, "priority": "must"},
+    {"id": "S04", "desc": "Bộ quà Tết: hộp + chén + lì xì, nền kem", "ratio": "4:5", "orientation": "chụp rộng để cắt 16:9", "lens": "70 mm", "angle": "35° từ trên", "light": "softbox lớn trên, hắt hai bên", "props": "lì xì đỏ son, dây đay", "use": "chiến dịch, banner web", "minutes": 35, "priority": "must"},
+    {"id": "S05", "desc": "Bàn trà gỗ buổi sáng, nắng xiên qua rèm, hơi nước bốc từ chén", "ratio": "4:5", "orientation": "dọc, chừa trên cho chữ", "lens": "50 mm f/2,8", "angle": "ngang bàn", "light": "đèn cứng giả nắng 10 giờ, khói/ hơi nước", "props": "ấm gốm, khăn lanh, cành đào nhỏ", "use": "Instagram, Facebook", "minutes": 30, "priority": "must"},
+    {"id": "S06", "desc": "Rót trà: dòng nước bắt sáng, chuyển động", "ratio": "9:16", "lens": "85 mm, 1/1000 s", "angle": "ngang", "light": "đèn viền sau để dòng nước sáng", "use": "Story/ Reels ảnh bìa", "minutes": 20, "priority": "nice"},
+    {"id": "S07", "desc": "Flat lay bộ quà mở nắp trên khăn đỏ", "ratio": "1:1", "lens": "50 mm", "angle": "90° từ trên", "light": "softbox trên, hắt bốn phía", "use": "Facebook, in tờ rơi", "minutes": 20, "priority": "nice"},
+    {"id": "S08", "desc": "Người mẫu hai tay dâng hộp trà, nửa người, áo dài lụa trơn", "ratio": "4:5", "lens": "85 mm f/2", "angle": "ngang ngực", "light": "octa trái 45° + hắt dưới", "props": "áo dài màu kem/ xanh rêu", "use": "chiến dịch", "minutes": 45, "priority": "must", "people": true},
+    {"id": "S09", "desc": "Cận tay rót trà vào chén, không thấy mặt", "ratio": "4:5", "lens": "100 mm", "angle": "trên vai", "light": "cửa sổ trái + cờ đen phải", "use": "web, Instagram", "minutes": 30, "priority": "must", "people": true},
+    {"id": "S10", "desc": "Người mẫu thưởng trà, cười tự nhiên, bối cảnh bàn trà", "ratio": "3:2", "orientation": "ngang, chừa phải cho chữ", "lens": "50 mm", "angle": "ngang mắt", "light": "nắng giả + fill mềm", "use": "banner web 16:9", "minutes": 45, "priority": "nice", "people": true}
+  ]
+}

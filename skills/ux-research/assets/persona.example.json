@@ -1,0 +1,31 @@
+{
+  "slug": "persona-chi-ha",
+  "name": "Chị Hà",
+  "role": "Phụ trách hành chính - công ty dịch vụ 120 người",
+  "quote": "Quà đẹp là một chuyện, không sai tên ai mới là chuyện của tôi.",
+  "context": [
+    ["Tần suất", "Đặt quà 2-3 lần mỗi năm"],
+    ["Thiết bị", "Máy tính ở văn phòng, Zalo trên điện thoại"],
+    ["Người duyệt", "Giám đốc và kế toán"]
+  ],
+  "goals": [
+    {"text": "Quà đúng ngân sách đầu người đã được duyệt", "source": "P2, P3, P5"},
+    {"text": "Đúng tên, đúng địa chỉ từng người nhận", "source": "P1, P2, P4, P5"},
+    {"text": "Có đủ báo giá và hoá đơn để trình duyệt", "source": "P1, P3, P4, P6"}
+  ],
+  "frustrations": [
+    {"text": "Gom và sửa danh sách người nhận mất tới hai ngày", "source": "P1, P2, P4"},
+    {"text": "Logo in ra khác bản đã duyệt", "source": "P1, P4, P5"},
+    {"text": "Hàng về sát Tết khi nhiều người đã nghỉ", "source": "P3, P6"}
+  ],
+  "behaviors": [
+    "Bắt đầu bằng ngân sách, lọc theo giá trước khi xem mẫu",
+    "Xin ba báo giá để so sánh",
+    "Hỏi đồng nghiệp trên nhóm chat trước khi chốt"
+  ],
+  "scales": [
+    {"left": "Chọn theo giá", "right": "Chọn theo hình thức", "value": 30},
+    {"left": "Tự làm trên web", "right": "Cần người tư vấn", "value": 65}
+  ],
+  "evidence": "6 phỏng vấn người phụ trách hành chính (P1-P6), tháng 11/2026 - dữ liệu minh hoạ."
+}

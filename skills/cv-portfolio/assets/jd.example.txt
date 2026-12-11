@@ -1,0 +1,14 @@
+Tuyển Senior Product Designer (minh hoạ)
+
+Mô tả công việc
+- Thiết kế trải nghiệm cho ứng dụng thanh toán trên iOS và Android.
+- Xây dựng và duy trì design system cùng nhóm kỹ sư.
+- Lên kế hoạch và thực hiện user research, usability testing.
+- Làm việc với Product Manager để xác định chỉ số và chạy A/B testing.
+
+Yêu cầu
+- Từ 5 năm kinh nghiệm thiết kế sản phẩm số.
+- Thành thạo Figma; biết Framer hoặc Principle là lợi thế.
+- Có kinh nghiệm với design system và thiết kế tiếp cận theo WCAG.
+- Hiểu dữ liệu sản phẩm: Mixpanel hoặc Amplitude.
+- Tiếng Anh giao tiếp tốt.

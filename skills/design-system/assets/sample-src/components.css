@@ -1,0 +1,28 @@
+/* Ví dụ minh hoạ: mã dùng token lẫn với giá trị viết cứng - để thử `dskit.py audit` */
+.btn {
+  min-height: 48px;
+  padding: var(--lt-space-3) var(--lt-space-6);
+  border-radius: var(--lt-radius-sm);
+  background: var(--lt-color-action-primary);
+  color: var(--lt-color-text-on-action);
+  font-size: var(--lt-font-size-md);
+  transition: background var(--lt-motion-duration-fast);
+}
+.btn:hover { background: var(--lt-color-action-primary-hover); }
+
+.card {
+  background: var(--lt-color-bg-surface);
+  border: 1px solid var(--lt-color-border-subtle);
+  border-radius: var(--lt-radius-md);
+  padding: 24px;                 /* có token: space.6 */
+  box-shadow: var(--lt-shadow-raised);
+}
+.card h2 { font-size: 20px; margin: 0 0 10px; color: #1F2A24; }   /* 10px ngoài thang; màu đã có token */
+.card .price { color: #B4532A; font-size: 22px; }                  /* màu và cỡ chữ không có trong token */
+
+.field input {
+  padding: 12px 16px;
+  border: 1px solid #8B8678;      /* gần color.sand.500 */
+  border-radius: 6px;
+  color: var(--lt-color-text-primery);   /* gõ sai tên token */
+}

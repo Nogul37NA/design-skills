@@ -1,0 +1,61 @@
+{
+  "lang": "vi",
+  "name": "Nguyễn Minh An (minh hoạ)",
+  "title": "Nhà thiết kế sản phẩm (UI/UX)",
+  "contact": {
+    "email": "minhan@example.com",
+    "phone": "0900 000 000",
+    "location": "TP. Hồ Chí Minh",
+    "links": [
+      {"label": "minhan.example.com", "url": "https://minhan.example.com"},
+      {"label": "linkedin.example.com/in/minhan", "url": "https://linkedin.example.com/in/minhan"}
+    ]
+  },
+  "summary": "Nhà thiết kế sản phẩm với 6 năm làm ứng dụng tài chính và thương mại điện tử cho thị trường Việt Nam. Mạnh về nghiên cứu người dùng và hệ thống thiết kế; quen làm việc sát với kỹ sư từ ý tưởng tới bản phát hành.",
+  "experience": [
+    {
+      "role": "Nhà thiết kế sản phẩm cấp cao", "company": "Công ty Ví Sen (minh hoạ)", "location": "TP. Hồ Chí Minh",
+      "start": "2022-04", "end": "present",
+      "bullets": [
+        "Thiết kế lại luồng đăng ký và xác minh tài khoản, rút từ 9 bước còn 5; tỉ lệ hoàn tất tăng từ 41% lên 58% sau 3 tháng",
+        "Xây hệ thống thiết kế 48 thành phần dùng chung cho iOS, Android và web; thời gian dựng một màn mới giảm khoảng 30% theo đo của nhóm kỹ sư",
+        "Tổ chức 24 buổi phỏng vấn người dùng ở 3 tỉnh, tìm ra 4 rào cản chính với người lần đầu dùng ví điện tử",
+        "Hướng dẫn 2 nhà thiết kế mới; lập quy trình soát thiết kế hằng tuần cho nhóm 6 người"
+      ]
+    },
+    {
+      "role": "Nhà thiết kế UI/UX", "company": "Chợ Gần (minh hoạ)", "location": "Hà Nội",
+      "start": "2019-07", "end": "2022-03",
+      "bullets": [
+        "Thiết kế ứng dụng đặt hàng cho tiểu thương; số đơn đặt qua ứng dụng tăng 2,3 lần trong năm đầu",
+        "Dựng nguyên mẫu và thử với 15 chủ sạp trước mỗi bản phát hành lớn, giảm số yêu cầu hỗ trợ về thanh toán 35%",
+        "Chuẩn hoá bộ biểu tượng 120 hình và bảng màu đạt tương phản 4,5:1 cho chữ"
+      ]
+    },
+    {
+      "role": "Nhà thiết kế đồ hoạ", "company": "Xưởng Mực (minh hoạ)", "location": "Hà Nội",
+      "start": "2018-06", "end": "2019-06",
+      "bullets": [
+        "Thiết kế nhận diện và trang giới thiệu cho 11 doanh nghiệp nhỏ",
+        "Chuyển 4 khách hàng từ ấn phẩm in sang trang web tự quản trị"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Sổ Chi Tiêu - ứng dụng ghi chép cá nhân", "role": "Thiết kế và nghiên cứu", "url": "https://minhan.example.com/so-chi-tieu",
+      "bullets": ["Dự án cá nhân; 1.200 lượt tải trong 6 tháng, điểm đánh giá 4,6/5 từ 85 lượt"]
+    }
+  ],
+  "skills": [
+    {"group": "Thiết kế", "items": ["Thiết kế tương tác", "Hệ thống thiết kế", "Nguyên mẫu", "Thiết kế tiếp cận (WCAG)"]},
+    {"group": "Nghiên cứu", "items": ["Phỏng vấn người dùng", "Thử nghiệm khả dụng", "Phân tích phễu"]},
+    {"group": "Công cụ", "items": ["Figma", "Framer", "HTML/CSS", "Mixpanel"]}
+  ],
+  "education": [
+    {"degree": "Cử nhân Thiết kế đồ hoạ", "school": "Trường Đại học Mỹ thuật (minh hoạ)", "start": "2014", "end": "2018"}
+  ],
+  "certs": [{"name": "Chứng chỉ Nghiên cứu trải nghiệm người dùng (minh hoạ)", "issuer": "Học viện Thiết kế", "year": "2021"}],
+  "languages": [{"name": "Tiếng Việt", "level": "bản ngữ"}, {"name": "Tiếng Anh", "level": "làm việc được (IELTS 7.0)"}],
+  "style": {"template": "classic", "accent": "#1F4E79", "font_size": 9.5}
+}

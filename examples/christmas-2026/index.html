@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Giáng sinh an lành — ABC — 1080x1920, 8s</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Be+Vietnam+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Token */
+  :root{
+    --night-0:#0A2A6B; --night-1:#1446A8; --night-2:#2F6FE0;
+    --gold-1:#FFF0B8; --gold-2:#FFCB45; --gold-3:#E89B1C;
+    --ivory:#FFFFFF; --muted:rgba(255,255,255,.85); --l1:var(--ivory);
+    --snow-rgb:255,255,255; --glow-rgb:255,203,69; --vig:rgba(4,20,60,.35);
+    --serif:'Playfair Display', Georgia, 'Times New Roman', serif;
+    --sans:'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  }
+  html,body{margin:0;background:#000;height:100%;overflow:hidden;}
+  /* Canvas cố định 1080x1920; khi xem trên màn nhỏ thì thu nhỏ bằng --fit */
+  .stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;overflow:hidden;
+    background:radial-gradient(120% 80% at 50% 38%, var(--night-2) 0%, var(--night-1) 45%, var(--night-0) 100%);
+    transform-origin:center center;transform:translate(-50%,-50%) scale(var(--fit,1));}
+  body.export .stage{left:0;top:0;transform:none;}
+  canvas{position:absolute;inset:0;}
+  .vignette{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(90% 70% at 50% 45%, transparent 60%, var(--vig) 100%);}
+  /* ---- Theme: ?theme=red | snow | pine (mặc định: xanh hoàng gia) ---- */
+  /* đỏ rượu vang + điểm nhấn xanh lá (tránh cặp đỏ–vàng rực dễ gợi Tết) */
+  body.t-red{--night-0:#3A0610;--night-1:#64101F;--night-2:#8E1A30;
+    --gold-1:#F7E7C1;--gold-2:#E2C27A;--gold-3:#B8914A;--glow-rgb:226,194,122;--vig:rgba(30,0,6,.4);}
+  body.t-red .sub{color:#A8E0B8;}
+  body.t-red .light{fill:#A8E0B8;}
+  body.t-pine{--night-0:#06301F;--night-1:#0C5A38;--night-2:#1C8A57;
+    --gold-1:#FFF3C4;--gold-2:#FFD25A;--gold-3:#E8A21C;--glow-rgb:255,210,90;--vig:rgba(0,30,15,.35);}
+  body.t-snow{--night-0:#DCEBF7;--night-1:#F2F8FD;--night-2:#FFFFFF;
+    --gold-1:#E8444E;--gold-2:#C8102E;--gold-3:#8E0B20;--l1:#14532D;--muted:rgba(20,83,45,.8);
+    --snow-rgb:255,255,255;--snow-edge:rgba(90,130,170,.55);--glow-rgb:235,200,120;--vig:rgba(120,160,200,.25);}
+  body.t-snow .sub{color:#14532D;}
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+  /* Khối chữ (nằm trong safe zone story: trên 250px, dưới 480px) */
+  .copy{position:absolute;left:0;right:0;top:470px;text-align:center;color:var(--ivory);will-change:transform,opacity;}
+  .rule{width:220px;height:2px;margin:0 auto 64px;transform-origin:center;
+    background:linear-gradient(90deg,transparent,var(--gold-2),transparent);}
+  .line{display:block;font-family:var(--serif);font-weight:500;line-height:1.15;letter-spacing:-0.01em;}
+  .l1{font-size:150px;color:var(--l1);}
+  .l2{font-size:168px;font-style:italic;color:var(--gold-2);}
+  /* gradient đặt trên từng từ (span có transform không nhận background-clip của cha) */
+  .l2 .w > span{
+    background:linear-gradient(100deg,var(--gold-3) 0%,var(--gold-1) 45%,var(--gold-2) 70%,var(--gold-3) 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  /* Mask từng từ; chừa padding để dấu tiếng Việt (Á, à) không bị cắt */
+  .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.22em .04em .12em;margin:-.22em -.04em -.12em;}
+  .w > span{display:inline-block;will-change:transform,opacity;}
+  .sub{margin-top:72px;font-family:var(--sans);font-weight:400;font-size:38px;text-transform:uppercase;color:var(--gold-1);white-space:nowrap;}
+
+  /* Logo */
+  .logo{position:absolute;left:50%;top:1030px;width:300px;height:300px;margin-left:-150px;}
+  .logo > svg{position:absolute;inset:0;overflow:visible;}
+  .ring{fill:none;stroke:url(#gold);stroke-width:2.5;}
+  .star{fill:url(#gold);transform-origin:150px 18px;}
+  .mark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;
+    font-family:var(--serif);font-weight:500;font-style:italic;font-size:88px;letter-spacing:.02em;line-height:1;gap:2px;}
+  .tree{overflow:visible;margin-top:18px;}
+  .tree .line{fill:none;stroke:url(#gold);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;}
+  .fadeout{position:absolute;inset:0;background:var(--night-0);opacity:0;pointer-events:none;}
+  .tree .tier{transform-box:fill-box;transform-origin:center bottom;}
+  .light{fill:var(--ivory);filter:drop-shadow(0 0 6px rgba(var(--snow-rgb),.9));}
+  body.t-snow .light{fill:#FFFFFF;filter:drop-shadow(0 0 5px rgba(200,16,46,.6));}
+  .mark span{display:inline-block;
+    background:linear-gradient(100deg,var(--gold-3) 0%,var(--gold-2) 35%,#FFF6DA 50%,var(--gold-2) 65%,var(--gold-3) 100%);
+    background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .tagline{position:absolute;left:0;right:0;top:1370px;text-align:center;font-family:var(--serif);font-style:italic;font-size:44px;
+    letter-spacing:.01em;color:var(--muted);}
+  .hint{position:fixed;left:12px;bottom:10px;font:12px system-ui;color:#888;}
+  body.export .hint{display:none;}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" role="img" aria-label="Giáng sinh an lành. Merry Christmas 2026. Chúc bạn một mùa Giáng sinh ấm áp.">
+  <canvas id="snow" width="1080" height="1920"></canvas>
+  <div class="vignette"></div>
+
+  <div class="copy" id="copy" aria-hidden="true">
+    <div class="rule" id="rule"></div>
+    <span class="line l1"><span class="w"><span>Giáng</span></span> <span class="w"><span>sinh</span></span></span>
+    <span class="line l2"><span class="w"><span>an</span></span> <span class="w"><span>lành</span></span></span>
+    <div class="sub" id="sub">Merry Christmas 2026</div>
+  </div>
+
+  <div class="logo" id="logo" aria-hidden="true">
+    <svg viewBox="0 0 300 300">
+      <defs>
+        <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style="stop-color:var(--gold-1)"/><stop offset=".5" style="stop-color:var(--gold-2)"/><stop offset="1" style="stop-color:var(--gold-3)"/>
+        </linearGradient>
+      </defs>
+      <circle class="ring" id="ring" cx="150" cy="150" r="132" transform="rotate(-90 150 150)"/>
+      <!-- sao đặt ở ngọn cây (một ngôi sao duy nhất) -->
+      <g transform="translate(0 44)"><path class="star" id="star" d="M150 0 L156 12 L168 18 L156 24 L150 36 L144 24 L132 18 L144 12 Z"/></g>
+    </svg>
+    <div class="mark" id="mark">
+      <svg class="tree" viewBox="0 0 160 190" width="190" height="225" aria-hidden="true">
+        <!-- thứ tự = thứ tự xuất hiện: gốc → tầng dưới → tầng trên → đèn -->
+        <path class="tier line" d="M80 164 V184 M68 184 H92" style="stroke:var(--gold-2)"/>
+        <path class="tier line" d="M80 86 L148 162 Q80 172 12 162 Z"/>
+        <path class="tier line" d="M80 46 L128 112 Q80 120 32 112 Z"/>
+        <path class="tier line" d="M80 22 L110 62 Q80 68 50 62 Z"/>
+        <circle class="tier light" cx="62" cy="140" r="5"/>
+        <circle class="tier light" cx="102" cy="146" r="5"/>
+        <circle class="tier light" cx="86" cy="98" r="4.5"/>
+        <circle class="tier light" cx="66" cy="92" r="4"/>
+        <circle class="tier light" cx="84" cy="50" r="4"/>
+      </svg>
+    </div>
+  </div>
+  <div class="tagline" id="tagline">Chúc bạn một mùa Giáng sinh ấm áp</div>
+
+  <div class="fadeout" id="fadeout"></div>
+  <div class="grain"></div>
+</div>
+<div class="hint">Phím Space: dừng/chạy · ?t=3.5 để xem 1 khung</div>
+
+<script>
+(() => {
+  const DURATION = 9, FPS = 30, W = 1080, H = 1920;
+  const params = new URLSearchParams(location.search);
+  if (params.get('theme')) document.body.classList.add('t-' + params.get('theme'));
+  const css = getComputedStyle(document.body);
+  const SNOW_EDGE = css.getPropertyValue('--snow-edge').trim();   // chỉ theme nền sáng: viền mờ cho bông tuyết trắng
+  const SNOW = css.getPropertyValue('--snow-rgb').trim(), GLOW = css.getPropertyValue('--glow-rgb').trim();
+
+  // ---- Easing ----
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const p = (t, start, dur) => clamp((t - start) / dur);            // tiến trình 0..1 của một đoạn
+  const outQuint = x => 1 - Math.pow(1 - x, 5);
+  const outExpo  = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+  const inCubic  = x => x * x * x;
+  const inOut    = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const outBack  = x => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  const lerp = (a, b, x) => a + (b - a) * x;
+
+  // ---- Tuyết: tất định theo t (random có seed) để xuất frame không lệch ----
+  let seed = 20261225;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const flakes = Array.from({ length: 170 }, () => {
+    const depth = rnd();                                   // 0 xa .. 1 gần
+    return { x: rnd() * W, y: rnd() * H, r: lerp(1.2, 4.2, depth * depth), v: lerp(40, 120, depth),
+             amp: lerp(6, 26, rnd()), w: lerp(.4, 1.1, rnd()), ph: rnd() * 6.28, a: lerp(.25, .85, depth) };
+  });
+  // bokeh chỉ ở 2 mép trái/phải, không đè lên chữ và cây ở giữa
+  const bokeh = Array.from({ length: 9 }, () => ({ x: rnd() < .5 ? lerp(-40, 170, rnd()) : lerp(910, 1120, rnd()), y: lerp(200, 1700, rnd()), r: lerp(40, 110, rnd()),
+             a: lerp(.05, .12, rnd()), v: lerp(4, 12, rnd()), ph: rnd() * 6.28 }));
+  const ctx = document.getElementById('snow').getContext('2d');
+
+  function drawSnow(t) {
+    ctx.clearRect(0, 0, W, H);
+    const fade = outQuint(p(t, 0, 1.2));
+    for (const b of bokeh) {                                 // đốm sáng vàng mờ phía sau
+      const y = b.y - b.v * t;
+      const g = ctx.createRadialGradient(b.x, y, 0, b.x, y, b.r);
+      g.addColorStop(0, `rgba(${GLOW},${2.2 * b.a * fade * (0.8 + 0.2 * Math.sin(t * 1.3 + b.ph))})`);
+      g.addColorStop(1, `rgba(${GLOW},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, y, b.r, 0, 6.283); ctx.fill();
+    }
+    ctx.shadowColor = SNOW_EDGE || 'transparent'; ctx.shadowBlur = SNOW_EDGE ? 4 : 0;
+    for (const f of flakes) {
+      const y = ((f.y + f.v * t) % (H + 20)) - 10;
+      const x = f.x + Math.sin(t * f.w + f.ph) * f.amp;
+      ctx.fillStyle = `rgba(${SNOW},${Math.min(1, f.a * 1.15) * fade})`;
+      ctx.beginPath(); ctx.arc(x, y, f.r, 0, 6.283); ctx.fill();
+    }
+  }
+
+  // ---- DOM ----
+  const $ = id => document.getElementById(id);
+  const words = [...document.querySelectorAll('.w > span')];
+  const copy = $('copy'), rule = $('rule'), sub = $('sub'), logo = $('logo'),
+        ring = $('ring'), star = $('star'), tagline = $('tagline'),
+        letters = [...document.querySelectorAll('.mark .tier')];
+  const RING_LEN = 2 * Math.PI * 132;
+  ring.style.strokeDasharray = RING_LEN;
+
+  // ---- Timeline (giây) ----
+  // 0.0–1.2  nền + tuyết hiện, vạch vàng mở ra
+  // 0.6–2.4  "Giáng sinh" / "an lành" kinetic theo từng từ
+  // 2.5–3.4  "Merry Christmas 2026" giãn chữ hiện
+  // 4.6–5.4  khối chữ dịch lên, thu nhỏ nhẹ (nhường chỗ logo)
+  // 5.0–6.6  logo reveal: vòng vẽ nét → sao → ABC nảy lên → ánh sáng quét
+  // 6.6–8.0  giữ hình
+  function render(t) {
+    drawSnow(t);
+
+    const r = outExpo(p(t, 0.3, 0.9));
+    rule.style.transform = `scaleX(${r})`; rule.style.opacity = r;
+
+    const starts = [0.6, 0.85, 1.35, 1.6];
+    words.forEach((w, i) => {
+      const k = outQuint(p(t, starts[i], 0.9));
+      w.style.transform = `translateY(${lerp(105, 0, k)}%)`;
+      w.style.opacity = k;
+    });
+
+    const s = outQuint(p(t, 2.5, 1.0));
+    sub.style.opacity = s;
+    sub.style.letterSpacing = `${lerp(0.7, 0.32, s)}em`;
+
+    const m = inOut(p(t, 3.9, 0.9));
+    copy.style.transform = `translateY(${lerp(0, -150, m)}px) scale(${lerp(1, 0.86, m)})`;
+
+    const ringK = inOut(p(t, 4.3, 1.0));
+    ring.style.strokeDashoffset = RING_LEN * (1 - ringK);
+    ring.style.opacity = ringK > 0 ? 1 : 0;
+
+    const st = outBack(p(t, 6.05, 0.5));                     // sao bật ở ngọn sau khi cây dựng xong
+    star.style.transform = `scale(${st}) rotate(${lerp(-90, 0, outQuint(p(t, 6.05, 0.6)))}deg)`;
+    $('fadeout').style.opacity = inCubic(p(t, DURATION - 0.6, 0.6));   // mờ dần về nền để story lặp mượt
+    star.style.opacity = clamp(st);
+
+    letters.forEach((l, i) => {
+      const k = i < 4 ? p(t, 4.75 + i * 0.12, 0.6)            // gốc + 3 tầng lá trồi lên
+                      : p(t, 5.55 + (i - 4) * 0.1, 0.35);        // đèn bật lần lượt
+      l.style.transform = `translateY(${lerp(40, 0, outBack(k))}px)`;
+      l.style.opacity = outQuint(k);
+      if (i >= 4) l.style.transform = `scale(${outBack(k)})`;           // đèn nảy nhẹ thay vì trồi
+    });
+
+    const tg = outQuint(p(t, 5.6, 0.9));
+    tagline.style.opacity = tg;
+    tagline.style.transform = `translateY(${lerp(16, 0, tg)}px)`;
+  }
+
+  // ---- API cho xuất video ----
+  window.duration = DURATION; window.fps = FPS;
+  window.seek = t => render(clamp(t, 0, DURATION));
+
+  if (params.has('export')) document.body.classList.add('export');
+  const fit = () => document.documentElement.style.setProperty('--fit', Math.min(innerWidth / W, innerHeight / H));
+  fit(); addEventListener('resize', fit);
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (params.has('t') || params.has('export') || reduce) { window.seek(params.has('t') ? +params.get('t') : DURATION); return; }
+
+  // Xem trước: chạy lặp, Space để dừng
+  let t0 = performance.now(), paused = false, tp = 0;
+  addEventListener('keydown', e => { if (e.code === 'Space') { paused = !paused; if (!paused) t0 = performance.now() - tp * 1000; } });
+  (function loop(now) {
+    if (!paused) { tp = ((now - t0) / 1000) % (DURATION + 0.8); window.seek(tp); }
+    requestAnimationFrame(loop);
+  })(performance.now());
+})();
+</script>
+</body>
+</html>

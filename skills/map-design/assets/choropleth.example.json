@@ -1,0 +1,20 @@
+{
+  "_note": "Bản đồ số liệu theo vùng với số liệu giả định. Thay bằng ranh giới và số liệu thật có nguồn, năm.",
+  "name": "nuoc-sach-theo-khu-pho",
+  "title": "Khu phố 6 chưa có số liệu nước sạch",
+  "subtitle": "Tỉ lệ hộ dùng nước sạch theo khu phố, thị trấn Sen (%)",
+  "source": "Số liệu giả định của skill map-design",
+  "note": "Minh hoạ, không phải số liệu thật · Phân lớp theo ngưỡng chọn tay",
+  "illustrative": true,
+  "crs": "local",
+  "size": [1200, 900],
+  "legend_position": "bottom-left",
+  "layers": [
+    {"type": "polygon", "name": "Khu phố", "data": "thi-tran-sen.geojson", "filter": {"layer": "khu-pho"},
+     "style": {"stroke": "#FFFFFF", "width": 2.5},
+     "choropleth": {"field": "nuoc_sach", "breaks": [60, 75, 85, 95], "palette": "xanh-lam", "unit": "%", "title": "Hộ dùng nước sạch", "normalized": true, "show_values": true},
+     "label": "name", "label_size": 14},
+    {"type": "polygon", "name": "Mặt nước", "data": "thi-tran-sen.geojson", "filter": {"layer": "nuoc"}, "style": {"fill": "#D9E4EC", "stroke": "#C2D3DF"}},
+    {"type": "line", "name": "Đường chính", "data": "thi-tran-sen.geojson", "filter": {"layer": "duong", "cls": "chinh"}, "style": {"stroke": "#FFFFFF", "width": 3, "casing": "#9AA4AD", "casing_w": 0.6}}
+  ]
+}

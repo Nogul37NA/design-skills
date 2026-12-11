@@ -1,0 +1,5 @@
+# Mỗi dòng một cụm không được ngắt dòng ở giữa (tên riêng, thương hiệu, thuật ngữ, số + đơn vị)
+Nguyễn Văn An
+Be Vietnam Pro
+mô hình ngôn ngữ lớn
+Thành phố Hồ Chí Minh

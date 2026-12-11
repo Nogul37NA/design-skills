@@ -1,0 +1,72 @@
+{
+  "name": "quan-sen",
+  "venue": {
+    "name": "Quán Sen",
+    "tagline": "Cà phê · Trà · Bếp nhỏ (thực đơn minh hoạ)",
+    "address": "12 Ngõ Sen, phường Minh Hoạ, Hà Nội",
+    "phone": "024 5550 0118",
+    "hours": "7:00 - 22:00",
+    "wifi": "quansen-khach"
+  },
+  "brand": {"bg": "#FBF7EF", "text": "#26221C", "muted": "#6B6257", "accent": "#8A3B1F", "line": "#D8CFC0"},
+  "lang": ["vi", "en"],
+  "format": "a4",
+  "columns": 2,
+  "pages": 1,
+  "price_style": "short",
+  "vat_included_pct": 8,
+  "updated": "07/12/2026",
+  "sections": [
+    {
+      "title": "Cà phê", "title_en": "Coffee", "sizes": ["Nóng", "Đá"],
+      "items": [
+        {"name": "Cà phê phin", "name_en": "Vietnamese drip coffee", "desc": "Robusta Đắk Lắk rang mộc, pha phin nhôm", "prices": [35000, 39000], "cost": 9000, "sold": 620},
+        {"name": "Nâu đá", "name_en": "Drip coffee with condensed milk", "prices": [39000, 42000], "allergens": ["sua"], "tags": ["ban-chay"], "cost": 11000, "sold": 940},
+        {"name": "Cà phê trứng", "name_en": "Egg coffee", "desc": "Kem trứng đánh tay, quế Trà My", "prices": [55000, 55000], "allergens": ["trung", "sua"], "featured": true, "tags": ["dac-biet"], "cost": 15000, "sold": 410},
+        {"name": "Cà phê cốt dừa", "name_en": "Coconut coffee", "prices": [59000, 59000], "allergens": ["sua"], "cost": 21000, "sold": 180},
+        {"name": "Cold brew cam sả", "name_en": "Orange lemongrass cold brew", "desc": "Ủ lạnh 18 giờ", "prices": ["-", 62000], "tags": ["moi"], "cost": 17000, "sold": 95}
+      ]
+    },
+    {
+      "title": "Trà", "title_en": "Tea",
+      "items": [
+        {"name": "Trà sen Tây Hồ", "name_en": "West Lake lotus tea", "desc": "Ấm 2 người, ướp sen tươi theo mùa", "price": 85000, "featured": true, "cost": 30000, "sold": 120},
+        {"name": "Trà nhài nóng", "name_en": "Jasmine tea", "price": 45000, "cost": 9000, "sold": 260},
+        {"name": "Trà đào cam sả", "name_en": "Peach, orange and lemongrass tea", "price": 55000, "tags": ["ban-chay"], "cost": 16000, "sold": 510},
+        {"name": "Trà chanh mật ong gừng", "name_en": "Honey ginger lemon tea", "price": 49000, "cost": 12000, "sold": 150}
+      ]
+    },
+    {
+      "title": "Ăn nhẹ", "title_en": "Light bites", "break_before": "column",
+      "items": [
+        {"name": "Bánh mì chảo", "name_en": "Sizzling pan with baguette", "desc": "Trứng ốp, pa-tê nhà làm, xúc xích, bánh mì nóng", "price": 75000, "allergens": ["gluten", "trung", "sua"], "tags": ["ban-chay"], "cost": 27000, "sold": 380},
+        {"name": "Gỏi cuốn tôm thịt", "name_en": "Fresh spring rolls with shrimp and pork", "desc": "3 cuốn, nước chấm đậu phộng", "price": 65000, "allergens": ["giap-xac", "dau-phong", "dau-nanh"], "cost": 22000, "sold": 210},
+        {"name": "Nem rán Hà Nội", "name_en": "Hanoi fried spring rolls", "desc": "5 chiếc, rau sống, nước mắm chua ngọt", "price": 69000, "allergens": ["gluten", "trung", "ca"], "cost": 24000, "sold": 240},
+        {"name": "Đậu phụ chiên sả ớt", "name_en": "Lemongrass chilli tofu", "price": 55000, "allergens": ["dau-nanh"], "tags": ["chay", "cay"], "cost": 13000, "sold": 90}
+      ]
+    },
+    {
+      "title": "Món chính", "title_en": "Mains",
+      "note": "Phục vụ từ 11:00 đến 21:00",
+      "items": [
+        {"name": "Bún chả Quán Sen", "name_en": "Grilled pork with rice vermicelli", "desc": "Chả viên và chả miếng nướng than hoa, nem rán, rau thơm", "price": 95000, "allergens": ["gluten", "ca", "trung"], "featured": true, "tags": ["dac-biet"], "cost": 33000, "sold": 450},
+        {"name": "Phở bò tái lăn", "name_en": "Stir-fried rare beef pho", "price": 89000, "allergens": ["ca"], "cost": 34000, "sold": 300},
+        {"name": "Cơm gà nướng mật ong", "name_en": "Honey grilled chicken rice", "desc": "Gà ta nướng, cơm gạo ST25, canh rau theo ngày", "price": 99000, "allergens": ["dau-nanh"], "cost": 41000, "sold": 330},
+        {"name": "Miến trộn nấm", "name_en": "Glass noodles with mushrooms", "desc": "Nấm đùi gà, nấm hương, rau theo mùa", "price": 79000, "allergens": ["dau-nanh", "me"], "tags": ["thuan-chay"], "cost": 21000, "sold": 85},
+        {"name": "Cá theo ngày", "name_en": "Catch of the day", "desc": "Hỏi nhân viên về loại cá và cách chế biến hôm nay", "price_text": "Theo thời giá", "allergens": ["ca"]}
+      ]
+    },
+    {
+      "title": "Tráng miệng", "title_en": "Desserts",
+      "items": [
+        {"name": "Chè sen long nhãn", "name_en": "Lotus seed and longan sweet soup", "price": 45000, "cost": 14000, "sold": 160},
+        {"name": "Bánh flan cà phê", "name_en": "Coffee caramel flan", "price": 39000, "allergens": ["trung", "sua"], "cost": 9000, "sold": 220},
+        {"name": "Kem dừa nướng", "name_en": "Toasted coconut ice cream", "price": 49000, "allergens": ["sua", "hat"], "cost": 17000, "sold": 70}
+      ]
+    }
+  ],
+  "notes": [
+    "Giá đã gồm thuế GTGT, không thu phí phục vụ.",
+    "Vui lòng báo nhân viên nếu bạn dị ứng thực phẩm. Bếp có dùng đậu phộng, hải sản và gluten nên không thể loại trừ hoàn toàn."
+  ]
+}

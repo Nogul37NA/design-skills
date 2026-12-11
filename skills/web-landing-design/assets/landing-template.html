@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tên sản phẩm - Lợi ích chính trong một câu</title>
+<meta name="description" content="Mô tả 140-160 ký tự: sản phẩm là gì, cho ai, kết quả gì, kèm lời kêu gọi hành động.">
+<meta property="og:title" content="Tên sản phẩm - Lợi ích chính">
+<meta property="og:description" content="Mô tả ngắn khi chia sẻ.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23C6F432'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Đổi cặp font theo hướng thẩm mỹ (xem references/aesthetic-directions.md). Cả ba có subset vietnamese. -->
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap&subset=vietnamese" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // Prototype only: production nên build Tailwind bằng CLI.
+  tailwind.config = {
+    theme: { extend: {
+      fontFamily: {
+        display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+        sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+      },
+      colors: {
+        bg: 'var(--bg)', surface: 'var(--surface)', ink: 'var(--ink)',
+        muted: 'var(--muted)', line: 'var(--line)', accent: 'var(--accent)', 'on-accent': 'var(--on-accent)',
+      },
+      borderRadius: { ui: 'var(--radius)' },
+    } }
+  }
+</script>
+
+<style>
+  /* ===== TOKENS: đổi ở đây để đổi hướng thẩm mỹ ===== */
+  :root {
+    --bg: #0A0A0B;
+    --surface: #131316;
+    --ink: #F5F5F4;
+    --muted: #A1A1AA;      /* tương phản ~7:1 trên --bg */
+    --line: rgba(255,255,255,.10);
+    --accent: #C6F432;
+    --on-accent: #0A0A0B;
+    --radius: 18px;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .display { font-family: 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.02em; line-height: 1.1; }
+  .h-hero { font-size: clamp(2.9rem, 10.5vw, 8.5rem); }
+  .h-sec  { font-size: clamp(2rem, 5.5vw, 4.25rem); }
+  .label  { font-family: 'JetBrains Mono', monospace; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  /* Grain: một lớp fixed, không animate */
+  .grain::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:60; opacity:.07; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  /* Glass: chỉ dùng cho nav/card nổi trên nền có hình/màu */
+  .glass { background: rgba(10,10,11,.6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; min-height:48px; padding:0 1.5rem; border-radius:999px; font-weight:600; transition: transform .2s, background .2s, border-color .2s; }
+  .btn-primary { background: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-ghost { border:1px solid var(--line); }
+  .btn-ghost:hover { border-color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .skip { position:absolute; left:-9999px; } .skip:focus { left:1rem; top:1rem; z-index:100; background:var(--accent); color:var(--on-accent); padding:.75rem 1rem; border-radius:8px; }
+  /* Reveal on scroll (chi tiết motion: skill motion-design) */
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { opacity:0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.in { opacity:1; transform:none; }
+  }
+  details > summary { cursor:pointer; list-style:none; } details > summary::-webkit-details-marker { display:none; }
+  details[open] .plus { transform: rotate(45deg); } .plus { transition: transform .2s; }
+</style>
+</head>
+
+<body class="grain font-sans text-base md:text-lg">
+<a href="#main" class="skip">Bỏ qua đến nội dung</a>
+
+<!-- NAV -->
+<header class="glass sticky top-0 z-50">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8 lg:px-12" aria-label="Chính">
+    <a href="#" class="display text-xl font-extrabold">Tên<span class="text-accent">.</span></a>
+    <ul class="hidden items-center gap-8 text-sm text-muted md:flex">
+      <li><a class="hover:text-ink" href="#features">Tính năng</a></li>
+      <li><a class="hover:text-ink" href="#how">Cách hoạt động</a></li>
+      <li><a class="hover:text-ink" href="#pricing">Bảng giá</a></li>
+      <li><a class="hover:text-ink" href="#faq">Hỏi đáp</a></li>
+    </ul>
+    <a href="#cta" data-cta="nav" class="btn btn-primary text-sm">Bắt đầu miễn phí</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="relative overflow-hidden">
+  <div class="mx-auto max-w-7xl px-5 pb-16 pt-14 sm:px-8 md:pt-24 lg:px-12 lg:pb-28">
+    <p class="label reveal">[ Nhãn nhỏ: loại sản phẩm / mốc thời gian ]</p>
+    <h1 class="display h-hero reveal mt-6 max-w-[16ch] font-extrabold">Kết quả khách muốn, <span class="text-accent">trong một câu.</span></h1>
+    <p class="reveal mt-8 max-w-xl text-muted">Một đến hai câu: sản phẩm là gì, dành cho ai, khác biệt ở đâu. Cụ thể, có số, nói bằng ngôn ngữ của khách.</p>
+    <div class="reveal mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <a href="#cta" data-cta="hero" class="btn btn-primary">Bắt đầu miễn phí</a>
+      <a href="#how" class="btn btn-ghost">Xem cách hoạt động</a>
+    </div>
+    <p class="reveal mt-4 text-sm text-muted">Không cần thẻ - Hủy bất kỳ lúc nào</p>
+  </div>
+  <!-- Decor: khối màu mờ, thay bằng ảnh/product shot thật -->
+  <div aria-hidden="true" class="pointer-events-none absolute -right-32 top-10 hidden h-[28rem] w-[28rem] rounded-full opacity-30 blur-3xl md:block" style="background:var(--accent)"></div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<section class="border-y border-line" aria-label="Bằng chứng xã hội">
+  <div class="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-5 py-10 sm:px-8 md:grid-cols-4 lg:px-12">
+    <!-- [CẦN THAY] chỉ dùng số liệu thật -->
+    <div><p class="display text-4xl font-bold md:text-5xl">12.400+</p><p class="label mt-2">đơn mỗi tháng</p></div>
+    <div><p class="display text-4xl font-bold md:text-5xl">4,9/5</p><p class="label mt-2">từ 830 đánh giá</p></div>
+    <div><p class="display text-4xl font-bold md:text-5xl">2 phút</p><p class="label mt-2">để thiết lập</p></div>
+    <div><p class="display text-4xl font-bold md:text-5xl">-42%</p><p class="label mt-2">thời gian xử lý</p></div>
+  </div>
+</section>
+
+<!-- FEATURES (bento) -->
+<section id="features" class="mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-32 lg:px-12" aria-labelledby="features-h">
+  <p class="label">01 / Tính năng</p>
+  <h2 id="features-h" class="display h-sec reveal mt-4 max-w-[18ch] font-bold">Benefit lớn nhất đặt ở đây.</h2>
+  <div class="mt-12 grid gap-4 md:grid-cols-4 md:grid-rows-2">
+    <article class="card reveal flex flex-col justify-between p-7 md:col-span-2 md:row-span-2 md:p-10" style="background:var(--accent);color:var(--on-accent);border:0">
+      <p class="label" style="color:inherit;opacity:.7">Điểm khác biệt</p>
+      <div><h3 class="display text-3xl font-bold md:text-5xl">Ô anh hùng: lợi thế cạnh tranh lớn nhất.</h3>
+      <p class="mt-4 max-w-md opacity-80">Một câu cơ chế + bằng chứng. Thay bằng demo/hình thật.</p></div>
+    </article>
+    <article class="card reveal p-7 md:col-span-2"><h3 class="display text-2xl font-bold">Benefit thứ hai</h3><p class="mt-2 text-muted">Một câu mô tả cơ chế, không liệt kê tính năng khô.</p></article>
+    <article class="card reveal p-7"><h3 class="display text-2xl font-bold">Benefit ba</h3><p class="mt-2 text-muted">Ngắn gọn, cụ thể.</p></article>
+    <article class="card reveal p-7"><h3 class="display text-2xl font-bold">Benefit bốn</h3><p class="mt-2 text-muted">Ngắn gọn, cụ thể.</p></article>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="border-t border-line" aria-labelledby="how-h">
+  <div class="mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-32 lg:px-12">
+    <p class="label">02 / Cách hoạt động</p>
+    <h2 id="how-h" class="display h-sec reveal mt-4 font-bold">Ba bước, xong.</h2>
+    <ol class="mt-12 grid gap-10 md:grid-cols-3">
+      <li class="reveal"><span class="display text-6xl font-extrabold text-accent">01</span><h3 class="display mt-3 text-2xl font-bold">Kết nối</h3><p class="mt-2 text-muted">Động từ + kết quả + thời gian.</p></li>
+      <li class="reveal"><span class="display text-6xl font-extrabold text-accent">02</span><h3 class="display mt-3 text-2xl font-bold">Chọn</h3><p class="mt-2 text-muted">Động từ + kết quả + thời gian.</p></li>
+      <li class="reveal"><span class="display text-6xl font-extrabold text-accent">03</span><h3 class="display mt-3 text-2xl font-bold">Nhận</h3><p class="mt-2 text-muted">Động từ + kết quả + thời gian.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="border-t border-line" aria-labelledby="pricing-h">
+  <div class="mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-32 lg:px-12">
+    <p class="label">03 / Bảng giá</p>
+    <h2 id="pricing-h" class="display h-sec reveal mt-4 font-bold">Giá rõ ràng, không phí ẩn.</h2>
+    <div class="mt-12 grid gap-4 lg:grid-cols-3">
+      <article class="card reveal p-8">
+        <h3 class="display text-2xl font-bold">Cá nhân</h3><p class="mt-1 text-sm text-muted">Dành cho người mới bắt đầu.</p>
+        <p class="display mt-6 text-5xl font-bold">0đ<span class="text-base font-normal text-muted"> /tháng</span></p>
+        <ul class="mt-6 space-y-2 text-muted"><li>Tính năng chính A</li><li>Tính năng chính B</li><li>Hỗ trợ qua email</li></ul>
+        <a href="#cta" data-cta="pricing-1" class="btn btn-ghost mt-8 w-full">Bắt đầu</a>
+      </article>
+      <article class="card reveal relative p-8" style="border-color:var(--accent)">
+        <span class="label absolute right-6 top-6 rounded-full px-3 py-1" style="background:var(--accent);color:var(--on-accent)">Phổ biến nhất</span>
+        <h3 class="display text-2xl font-bold">Nhóm</h3><p class="mt-1 text-sm text-muted">Dành cho đội 2-10 người.</p>
+        <p class="display mt-6 text-5xl font-bold">490.000đ<span class="text-base font-normal text-muted"> /tháng</span></p>
+        <ul class="mt-6 space-y-2 text-muted"><li>Mọi thứ trong Cá nhân</li><li>Tính năng nâng cao C</li><li>Hỗ trợ ưu tiên</li></ul>
+        <a href="#cta" data-cta="pricing-2" class="btn btn-primary mt-8 w-full">Chọn gói Nhóm</a>
+      </article>
+      <article class="card reveal p-8">
+        <h3 class="display text-2xl font-bold">Doanh nghiệp</h3><p class="mt-1 text-sm text-muted">Quy mô lớn, cần tích hợp riêng.</p>
+        <p class="display mt-6 text-5xl font-bold">Liên hệ</p>
+        <ul class="mt-6 space-y-2 text-muted"><li>Mọi thứ trong Nhóm</li><li>SLA &amp; bảo mật tùy chỉnh</li><li>Quản lý tài khoản riêng</li></ul>
+        <a href="#cta" data-cta="pricing-3" class="btn btn-ghost mt-8 w-full">Nói chuyện với chúng tôi</a>
+      </article>
+    </div>
+    <p class="mt-6 text-sm text-muted">Hoàn tiền trong 14 ngày. Giá đã/chưa gồm VAT [CẦN GHI RÕ].</p>
+  </div>
+</section>
+
+<!-- TESTIMONIAL -->
+<section class="border-t border-line" aria-labelledby="quote-h">
+  <figure class="mx-auto max-w-5xl px-5 py-20 sm:px-8 md:py-32">
+    <h2 id="quote-h" class="sr-only">Khách hàng nói gì</h2>
+    <blockquote class="display reveal text-3xl font-bold md:text-5xl">"Trước: vấn đề cụ thể. Sau: <span class="text-accent">kết quả có số</span>. Cảm xúc."</blockquote>
+    <figcaption class="mt-8 text-muted">[CẦN THAY] Họ và tên - Vai trò, Công ty</figcaption>
+  </figure>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="border-t border-line" aria-labelledby="faq-h">
+  <div class="mx-auto max-w-3xl px-5 py-20 sm:px-8 md:py-32">
+    <h2 id="faq-h" class="display h-sec font-bold">Hỏi đáp</h2>
+    <div class="mt-10 divide-y divide-[color:var(--line)] border-y border-line">
+      <details class="py-5"><summary class="flex items-center justify-between gap-4 font-semibold">Câu hỏi phản đối số 1 (giá, rủi ro)?<span class="plus text-2xl text-accent" aria-hidden="true">+</span></summary><p class="mt-3 text-muted">Câu đầu là đáp án thẳng, tối đa 3 câu.</p></details>
+      <details class="py-5"><summary class="flex items-center justify-between gap-4 font-semibold">Tôi mất bao lâu để bắt đầu?<span class="plus text-2xl text-accent" aria-hidden="true">+</span></summary><p class="mt-3 text-muted">Trả lời cụ thể bằng thời gian.</p></details>
+      <details class="py-5"><summary class="flex items-center justify-between gap-4 font-semibold">Dữ liệu của tôi có an toàn không?<span class="plus text-2xl text-accent" aria-hidden="true">+</span></summary><p class="mt-3 text-muted">Nêu biện pháp thật.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section id="cta" class="px-5 py-20 sm:px-8 md:py-32" style="background:var(--accent);color:var(--on-accent)" aria-labelledby="cta-h">
+  <div class="mx-auto max-w-4xl text-center">
+    <h2 id="cta-h" class="display h-sec font-extrabold">Lặp lại lời hứa của hero, bằng cách khác.</h2>
+    <form class="mx-auto mt-10 flex max-w-xl flex-col gap-3 sm:flex-row" action="#" method="post">
+      <!-- [CẦN THAY] action = endpoint thật (Formspree, Apps Script, API riêng) -->
+      <label for="email" class="sr-only">Email của bạn</label>
+      <input id="email" name="email" type="email" autocomplete="email" required placeholder="email@congty.com"
+        class="min-h-[48px] flex-1 rounded-full border-2 border-black/80 bg-white/90 px-5 text-black placeholder:text-black/60">
+      <button type="submit" data-cta="final" class="btn" style="background:var(--on-accent);color:var(--accent)">Bắt đầu miễn phí</button>
+    </form>
+    <p class="mt-4 text-sm opacity-80">Không cần thẻ - Hủy bất kỳ lúc nào</p>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="border-t border-line">
+  <div class="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-12 text-sm text-muted sm:px-8 md:flex-row md:justify-between lg:px-12">
+    <p>&copy; 2026 Tên công ty. [CẦN THAY: địa chỉ, MST, liên hệ]</p>
+    <ul class="flex flex-wrap gap-6"><li><a class="hover:text-ink" href="#">Chính sách bảo mật</a></li><li><a class="hover:text-ink" href="#">Điều khoản</a></li><li><a class="hover:text-ink" href="#">Liên hệ</a></li></ul>
+  </div>
+</footer>
+
+<script>
+  // Reveal on scroll; không chạy nếu người dùng chọn giảm chuyển động
+  (function () {
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      els.forEach(function (e) { e.classList.add('in'); }); return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: .15 });
+    els.forEach(function (e) { io.observe(e); });
+  })();
+</script>
+</body>
+</html>

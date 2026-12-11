@@ -1,0 +1,21 @@
+{
+  "name": "Rừng Đom Đóm - HUD màn chơi (minh hoạ)",
+  "platform": "mobile",
+  "screen": "hud",
+  "ref": [1920, 1080],
+  "scale_mode": "min",
+  "state_colors": {"Đồng minh": "#3B82F6", "Kẻ địch": "#F97316", "Trung lập": "#E5E7EB"},
+  "elements": [
+    {"name": "Máu", "kind": "bar", "anchor": "top-left", "x": 40, "y": 36, "w": 420, "h": 40, "text_px": 30, "fg": "#FFFFFF", "bg": "#8E1B24"},
+    {"name": "Năng lượng", "kind": "bar", "anchor": "top-left", "x": 40, "y": 88, "w": 320, "h": 22, "fg": "#5EC8F2", "bg": "#1B1F2A"},
+    {"name": "Thông báo", "kind": "text", "anchor": "top", "x": 0, "y": 36, "w": 620, "h": 64, "text_px": 32, "fg": "#FFFFFF", "bg": "#1B1F2A"},
+    {"name": "Đom đóm", "kind": "counter", "anchor": "top-right", "x": 190, "y": 36, "w": 200, "h": 64, "text_px": 36, "fg": "#F5D90A", "bg": "#1B1F2A"},
+    {"name": "Tạm dừng", "kind": "button", "role": "pause", "anchor": "top-right", "x": 40, "y": 36, "w": 120, "h": 120, "priority": 3},
+    {"name": "Bản đồ nhỏ", "kind": "minimap", "anchor": "top-right", "x": 40, "y": 180, "w": 220, "h": 220},
+    {"name": "Nhiệm vụ", "kind": "panel", "anchor": "left", "x": 40, "y": -150, "w": 380, "h": 110, "text_px": 30, "fg": "#FFFFFF", "bg": "#1B1F2A"},
+    {"name": "Cần điều khiển", "kind": "joystick", "anchor": "bottom-left", "x": 90, "y": 80, "w": 300, "h": 300, "priority": 1},
+    {"name": "Tấn công", "kind": "button", "anchor": "bottom-right", "x": 90, "y": 90, "w": 200, "h": 200, "priority": 1},
+    {"name": "Nhảy", "kind": "button", "anchor": "bottom-right", "x": 330, "y": 60, "w": 160, "h": 160, "priority": 1},
+    {"name": "Kỹ năng", "kind": "button", "anchor": "bottom-right", "x": 110, "y": 330, "w": 160, "h": 160, "priority": 1}
+  ]
+}

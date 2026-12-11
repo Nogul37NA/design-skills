@@ -1,0 +1,6 @@
+# Mỗi dòng: dạng đúng <= dạng sai 1 | dạng sai 2   (phân biệt hoa thường)
+trang web <= website | web site | Website
+thương mại điện tử <= TMĐT | thương mại điện-tử
+Việt Nam <= Việt nam | VN
+Thành phố Hồ Chí Minh <= TP HCM | Tp.HCM | TPHCM
+khách hàng <= khách-hàng

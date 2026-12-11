@@ -1,0 +1,93 @@
+{
+  "name": "Lộc Trà - ứng dụng đặt trà",
+  "brand": "#2F6B45",
+  "mode": "light",
+  "size": "mobile",
+  "radius": 12,
+  "screens": [
+    {
+      "id": "login",
+      "title": "Đăng nhập",
+      "components": [
+        {"type": "spacer", "size": 24},
+        {"type": "heading", "text": "Chào mừng bạn trở lại", "sub": "Đăng nhập bằng số điện thoại để xem đơn hàng và ưu đãi."},
+        {"type": "input", "label": "Số điện thoại", "placeholder": "0900 000 000", "kind": "tel", "hint": "Chúng tôi sẽ gửi mã xác nhận qua tin nhắn."},
+        {"type": "button", "label": "Nhận mã xác nhận", "kind": "primary", "goto": "home"},
+        {"type": "button", "label": "Tiếp tục không đăng nhập", "kind": "text", "goto": "home"}
+      ]
+    },
+    {
+      "id": "login-error",
+      "title": "Đăng nhập - lỗi",
+      "components": [
+        {"type": "spacer", "size": 24},
+        {"type": "heading", "text": "Chào mừng bạn trở lại", "sub": "Đăng nhập bằng số điện thoại để xem đơn hàng và ưu đãi."},
+        {"type": "input", "label": "Số điện thoại", "value": "090012", "kind": "tel", "error": "Số điện thoại cần đủ 10 chữ số. Bạn kiểm tra lại nhé."},
+        {"type": "button", "label": "Nhận mã xác nhận", "kind": "primary"}
+      ]
+    },
+    {
+      "id": "home",
+      "title": "Trang chủ",
+      "components": [
+        {"type": "appbar", "title": "Lộc Trà", "action": "bell", "action_label": "Thông báo"},
+        {"type": "heading", "text": "Hôm nay bạn muốn uống gì?"},
+        {"type": "chips", "items": ["Tất cả", "Trà xanh", "Ô long", "Hoa nhài", "Quà tặng"], "active": 0},
+        {"type": "card", "image": true, "title": "Trà sen Tây Hồ", "text": "Hộp 100 g, ướp tự nhiên", "price": "185.000đ", "goto": "cart"},
+        {"type": "card", "image": true, "title": "Ô long Cầu Đất", "text": "Hộp 100 g, lên men nhẹ", "price": "220.000đ", "goto": "cart"},
+        {"type": "tabbar", "items": [
+          {"label": "Trang chủ", "icon": "home", "active": true, "goto": "home"},
+          {"label": "Tìm kiếm", "icon": "search"},
+          {"label": "Giỏ hàng", "icon": "cart", "goto": "cart"},
+          {"label": "Tài khoản", "icon": "user", "goto": "settings"}
+        ]}
+      ]
+    },
+    {
+      "id": "cart",
+      "title": "Giỏ hàng",
+      "components": [
+        {"type": "appbar", "title": "Giỏ hàng", "back": "home"},
+        {"type": "banner", "kind": "success", "text": "Đơn từ 500.000đ được miễn phí giao hàng nội thành."},
+        {"type": "list", "items": [
+          {"icon": "list", "title": "Trà sen Tây Hồ × 2", "sub": "Hộp 100 g", "meta": "370.000đ"},
+          {"icon": "list", "title": "Ô long Cầu Đất × 1", "sub": "Hộp 100 g", "meta": "220.000đ"}
+        ]},
+        {"type": "stats", "items": [
+          {"value": "590.000đ", "label": "Tạm tính"},
+          {"value": "0đ", "label": "Phí giao hàng"}
+        ]},
+        {"type": "button", "label": "Đặt hàng · 590.000đ", "kind": "primary", "goto": "orders"}
+      ]
+    },
+    {
+      "id": "orders",
+      "title": "Đơn hàng (trống)",
+      "components": [
+        {"type": "appbar", "title": "Đơn hàng"},
+        {"type": "segmented", "items": ["Đang giao", "Đã giao", "Đã huỷ"], "active": 0},
+        {"type": "empty", "icon": "cart", "title": "Chưa có đơn đang giao", "text": "Khi bạn đặt hàng, đơn sẽ hiện ở đây để theo dõi.", "button": "Xem sản phẩm", "goto": "home"},
+        {"type": "tabbar", "items": [
+          {"label": "Trang chủ", "icon": "home", "goto": "home"},
+          {"label": "Đơn hàng", "icon": "list", "active": true},
+          {"label": "Giỏ hàng", "icon": "cart", "goto": "cart"},
+          {"label": "Tài khoản", "icon": "user", "goto": "settings"}
+        ]}
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Tài khoản",
+      "components": [
+        {"type": "appbar", "title": "Tài khoản", "back": "home"},
+        {"type": "list", "items": [
+          {"icon": "user", "title": "Thông tin cá nhân", "sub": "Tên, số điện thoại, địa chỉ", "goto": "settings"},
+          {"icon": "wallet", "title": "Phương thức thanh toán", "sub": "Ví điện tử, thẻ", "goto": "settings"}
+        ]},
+        {"type": "toggle", "label": "Nhận thông báo ưu đãi", "on": true},
+        {"type": "toggle", "label": "Nhắc đơn hàng qua tin nhắn", "on": false},
+        {"type": "button", "label": "Đăng xuất", "kind": "secondary", "goto": "login"}
+      ]
+    }
+  ]
+}

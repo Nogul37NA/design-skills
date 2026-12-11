@@ -1,0 +1,70 @@
+{
+  "_note": "Tech pack mẫu (minh hoạ). Thông số, nhà cung cấp, giá là giả định - thay bằng số liệu thật đã thử mẫu. Nội dung nhãn pháp lý do doanh nghiệp xác nhận.",
+  "brand": "Lộc Trà Studio",
+  "designer": "Nhóm thiết kế",
+  "style_no": "LT-AW27-T01",
+  "name": "Áo phông in họa tiết Sen Hồ Tây",
+  "season": "Thu Đông 2027",
+  "category": "Áo phông unisex, cổ tròn",
+  "version": "1.0",
+  "date": "07/12/2026",
+  "target": "Khách 22-40 tuổi, quà tặng kèm hộp trà",
+  "main_fabric": "Single jersey 100% bông chải kỹ 30/1, 180 g/m², khổ 180 cm (ống)",
+  "fit": "Suông thoải mái (relaxed), vai rơi nhẹ",
+  "target_cost": "Giá vốn mục tiêu: điền theo báo giá xưởng",
+  "order_qty": "Mẫu: 2 chiếc/ cỡ; sản xuất: theo đơn",
+  "sample_due": "20/12/2026",
+  "sizes": ["S", "M", "L", "XL", "2XL"],
+  "base_size": "M",
+  "flats": [{"src": "tee-front.svg", "label": "Mặt trước (A-E: điểm đo)"}, {"src": "tee-back.svg", "label": "Mặt sau"}],
+  "design_notes": [
+    "In toàn thân (all-over) họa tiết Sen Hồ Tây, phối Kem rêu; khớp họa tiết ở sườn không bắt buộc",
+    "Cổ bo rib 1x1 2,0 cm, cùng màu nền vải",
+    "Nhãn chính dệt ở cổ sau; nhãn thành phần - bảo quản ở sườn trái, cách gấu 8 cm",
+    "Không in logo lớn; logo thêu nhỏ 3 cm ở gấu trái mặt trước (tuỳ chọn)"
+  ],
+  "measurements": [
+    {"code": "A", "name": "1/2 vòng ngực", "how": "đo thẳng ngang dưới nách 2,5 cm", "base": 54, "grade": 3, "tol": 1},
+    {"code": "B", "name": "Dài áo (HPS)", "how": "từ điểm cao nhất vai sát cổ xuống gấu", "base": 72, "grade": [2, 2, 2, 1.5], "tol": 1},
+    {"code": "C", "name": "Dài tay", "how": "từ đầu vai đến cửa tay", "base": 22, "grade": 1, "tol": 0.5},
+    {"code": "D", "name": "Rộng cổ", "how": "từ đường may cổ trái sang phải", "base": 18.5, "grade": 0.5, "tol": 0.5},
+    {"code": "E", "name": "1/2 rộng gấu", "how": "đo thẳng ngang gấu", "base": 53, "grade": 3, "tol": 1},
+    {"code": "F", "name": "Rộng vai", "how": "từ đầu vai trái sang phải", "base": 50, "grade": 2, "tol": 1},
+    {"code": "G", "name": "1/2 cửa tay", "how": "đo thẳng ngang cửa tay", "base": 18, "grade": 0.75, "tol": 0.5}
+  ],
+  "bom": [
+    {"item": "Vải chính", "desc": "Single jersey bông chải kỹ 180 g/m², đã in họa tiết", "supplier": "Xưởng dệt nhuộm (điền)", "color": "Theo phối", "qty": "0,32", "unit": "kg/ sp", "placement": "Thân, tay"},
+    {"item": "Bo cổ", "desc": "Rib 1x1 bông 95% - spandex 5%", "supplier": "(điền)", "color": "Theo màu nền", "qty": "0,02", "unit": "kg/ sp", "placement": "Cổ"},
+    {"item": "Chỉ may", "desc": "Polyester 40/2", "supplier": "(điền)", "color": "Ăn màu nền", "qty": "120", "unit": "m/ sp", "placement": "Toàn bộ"},
+    {"item": "Nhãn chính", "desc": "Nhãn dệt 4 × 2 cm, gập đôi", "supplier": "(điền)", "color": "Nền kem chữ rêu", "qty": "1", "unit": "cái", "placement": "Cổ sau"},
+    {"item": "Nhãn thành phần", "desc": "Nhãn in satin 3 × 6 cm", "supplier": "(điền)", "color": "Trắng chữ đen", "qty": "1", "unit": "cái", "placement": "Sườn trái"},
+    {"item": "Thẻ bài", "desc": "Giấy mỹ thuật 300 g/m², dây đay", "supplier": "(điền)", "color": "Kem", "qty": "1", "unit": "bộ", "placement": "Treo nách trái"},
+    {"item": "Túi đóng gói", "desc": "Túi giấy kraft/ túi phân huỷ sinh học", "supplier": "(điền)", "color": "Tự nhiên", "qty": "1", "unit": "cái", "placement": "Đóng gói"}
+  ],
+  "colorway_parts": ["Nền vải", "Họa tiết 1", "Họa tiết 2", "Họa tiết 3", "Bo cổ"],
+  "colorways": [
+    {"name": "Kem rêu", "parts": [{"name": "Kem", "hex": "#F3EBDD", "ref": "lab dip KR-01"}, {"name": "Rêu", "hex": "#2F4A3A"}, {"name": "Vàng đồng", "hex": "#B8893B"}, {"name": "Đỏ son", "hex": "#A8322A"}, {"name": "Kem", "hex": "#F3EBDD"}]},
+    {"name": "Chàm đêm", "parts": [{"name": "Chàm", "hex": "#1E2A44", "ref": "lab dip CD-01"}, {"name": "Kem", "hex": "#E9E1D3"}, {"name": "Vàng", "hex": "#C9A45C"}, {"name": "Xanh sương", "hex": "#7FA3B8"}, {"name": "Chàm", "hex": "#1E2A44"}]}
+  ],
+  "composition": [
+    {"part": "Vải chính", "fibers": [{"fiber": "bông", "pct": 100}]},
+    {"part": "Bo cổ", "fibers": [{"fiber": "bông", "pct": 95}, {"fiber": "spandex", "pct": 5}]}
+  ],
+  "care": ["wash30", "nobleach", "notumble", "lineshade", "iron2", "nodryclean"],
+  "origin": "Việt Nam",
+  "label": {
+    "product_name": "Áo phông in họa tiết",
+    "instructions": "Giặt mặt trái, không ngâm lâu. Lộn trái khi là, không là lên hình in.",
+    "responsible": "Tổ chức chịu trách nhiệm: (tên, địa chỉ doanh nghiệp)"
+  },
+  "construction": [
+    {"area": "Vai", "detail": "Vắt sổ 4 chỉ, dằn băng vai chống giãn"},
+    {"area": "Cổ", "detail": "Tra bo rib, diễu 2 kim 0,6 cm; băng viền cổ sau"},
+    {"area": "Tay", "detail": "Tra tay vắt sổ 4 chỉ; cửa tay gập 2,0 cm, may trần đè 2 kim"},
+    {"area": "Sườn", "detail": "Vắt sổ 4 chỉ, kẹp nhãn thành phần sườn trái cách gấu 8 cm"},
+    {"area": "Gấu", "detail": "Gập 2,5 cm, may trần đè 2 kim"},
+    {"area": "Mật độ mũi", "detail": "12-14 mũi/ 3 cm"},
+    {"area": "In", "detail": "In chuyển nhiệt/ in kỹ thuật số trên vải trước khi cắt; kiểm độ bền màu giặt trước sản xuất"}
+  ],
+  "packing": "Gấp 25 × 30 cm, giấy lót chống ẩm, 1 sp/ túi; thùng 40 sp chia cỡ, ghi mã - cỡ - phối - số lượng ngoài thùng."
+}

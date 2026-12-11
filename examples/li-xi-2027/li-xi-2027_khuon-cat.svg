@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="dieline" viewBox="0 0 198 246" width="198mm" height="246mm" xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+    <g transform="translate(3,3)" fill="none">
+      <g id="CUT" inkscape:groupmode="layer" inkscape:label="CUT - duong cat"><path d="M0,40 L4,18 C4,6 30,0 45,0 C60,0 86,6 86,18 L90,40 L180,40 L192,44 L192,206 L180,210 L90,210
+  L86,236 Q85.5,240 81,240 L9,240 Q4.5,240 4,236 L0,210 Z" stroke="#E6007E" stroke-width=".35"></path></g>
+      <g id="FOLD" inkscape:groupmode="layer" inkscape:label="FOLD - duong gap"><line x1="0" y1="40" x2="90" y2="40" stroke="#00A0E3" stroke-width=".35" stroke-dasharray="2 1.2"></line><line x1="0" y1="210" x2="90" y2="210" stroke="#00A0E3" stroke-width=".35" stroke-dasharray="2 1.2"></line><line x1="90" y1="40" x2="90" y2="210" stroke="#00A0E3" stroke-width=".35" stroke-dasharray="2 1.2"></line><line x1="180" y1="40" x2="180" y2="210" stroke="#00A0E3" stroke-width=".35" stroke-dasharray="2 1.2"></line></g>
+    </g>
+    <g id="NOTE" inkscape:groupmode="layer" inkscape:label="NOTE - ghi chu (khong in)">
+      <text x="48" y="128" transform="rotate(0 48 128)" text-anchor="middle" font-family="Be Vietnam Pro" font-size="2.6" font-weight="500" fill="#00639B">MẶT TRƯỚC</text><text x="138" y="128" transform="rotate(0 138 128)" text-anchor="middle" font-family="Be Vietnam Pro" font-size="2.6" font-weight="500" fill="#00639B">MẶT SAU</text>
+      <text x="48" y="27" transform="rotate(0 48 27)" text-anchor="middle" font-family="Be Vietnam Pro" font-size="2.6" font-weight="500" fill="#00639B">NẮP TRÊN · gấp ra sau</text><text x="48" y="229" transform="rotate(0 48 229)" text-anchor="middle" font-family="Be Vietnam Pro" font-size="2.6" font-weight="500" fill="#00639B">NẮP ĐÁY · dán keo lên mặt sau</text>
+      <text x="189.5" y="128" transform="rotate(-90 189.5 128)" text-anchor="middle" font-family="Be Vietnam Pro" font-size="2.6" font-weight="500" fill="#00639B">TAI DÁN · dán vào trong mặt trước</text>
+      <text x="48" y="134" transform="rotate(0 48 134)" text-anchor="middle" font-family="Be Vietnam Pro" font-size="2.6" font-weight="500" fill="#00639B">thành phẩm 90 × 170 mm</text>
+      <g font-family="Be Vietnam Pro" font-size="2.6" fill="#333">
+        <line x1="103" y1="231" x2="113" y2="231" stroke="#E6007E" stroke-width=".35"></line>
+        <text x="115" y="232">đường cắt</text>
+        <line x1="143" y1="231" x2="153" y2="231" stroke="#00A0E3" stroke-width=".35" stroke-dasharray="2 1.2"></line>
+        <text x="155" y="232">đường gấp</text>
+        <text x="103" y="237">Tờ 198 × 246 mm (gồm tràn lề 3 mm)</text>
+      </g></g>
+  </svg>

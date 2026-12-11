@@ -1,0 +1,85 @@
+{
+  "$name": "Lộc Trà Design Tokens (minh hoạ)",
+  "$pairs": [
+    ["color.text.primary", "color.bg.page", 4.5],
+    ["color.text.secondary", "color.bg.page", 4.5],
+    ["color.text.primary", "color.bg.surface", 4.5],
+    ["color.text.on-action", "color.action.primary", 4.5],
+    ["color.text.danger", "color.bg.surface", 4.5],
+    ["color.border.strong", "color.bg.surface", 3]
+  ],
+  "color": {
+    "$type": "color",
+    "green": {
+      "50": {"$value": "#F0F8F2"}, "100": {"$value": "#DCEEE1"}, "300": {"$value": "#8CC6A0"},
+      "500": {"$value": "#2F8A5C"}, "700": {"$value": "#1F5E3F"}, "800": {"$value": "#174A31"}, "900": {"$value": "#0F3222"}
+    },
+    "sand": {
+      "50": {"$value": "#FAF7F0"}, "100": {"$value": "#F1ECDF"}, "300": {"$value": "#DAD5C8"},
+      "500": {"$value": "#8A8577"}, "700": {"$value": "#55635B"}, "900": {"$value": "#1F2A24"}, "950": {"$value": "#141B17"}
+    },
+    "red": {"300": {"$value": "#F2A49A"}, "600": {"$value": "#B4321E"}},
+    "white": {"$value": "#FFFFFF"},
+    "text": {
+      "primary": {"$value": "{color.sand.900}", "$dark": "{color.sand.50}", "$description": "Chữ chính: tiêu đề, thân bài"},
+      "secondary": {"$value": "{color.sand.700}", "$dark": "{color.sand.300}", "$description": "Chữ phụ: mô tả, gợi ý"},
+      "on-action": {"$value": "{color.white}", "$dark": "{color.sand.950}", "$description": "Chữ trên nền nút chính"},
+      "danger": {"$value": "{color.red.600}", "$dark": "{color.red.300}", "$description": "Thông báo lỗi"}
+    },
+    "bg": {
+      "page": {"$value": "{color.sand.50}", "$dark": "{color.sand.950}", "$description": "Nền trang"},
+      "surface": {"$value": "{color.white}", "$dark": "{color.sand.900}", "$description": "Nền thẻ, biểu mẫu, hộp thoại"}
+    },
+    "border": {
+      "subtle": {"$value": "{color.sand.300}", "$dark": "{color.sand.700}", "$description": "Viền ngăn cách, viền thẻ"},
+      "strong": {"$value": "{color.sand.500}", "$dark": "{color.sand.500}", "$description": "Viền ô nhập (cần tương phản 3:1)"}
+    },
+    "action": {
+      "primary": {"$value": "{color.green.700}", "$dark": "{color.green.300}", "$description": "Nền nút chính, liên kết"},
+      "primary-hover": {"$value": "{color.green.800}", "$dark": "{color.green.100}", "$description": "Nút chính khi rê chuột"}
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "1": {"$value": "4px"}, "2": {"$value": "8px"}, "3": {"$value": "12px"}, "4": {"$value": "16px"},
+    "6": {"$value": "24px"}, "8": {"$value": "32px"}, "12": {"$value": "48px"}, "16": {"$value": "64px"}
+  },
+  "radius": {
+    "$type": "dimension",
+    "sm": {"$value": "8px", "$description": "Nút, ô nhập"},
+    "md": {"$value": "16px", "$description": "Thẻ, hộp thoại"},
+    "full": {"$value": "999px", "$description": "Nhãn tròn, ảnh đại diện"}
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "body": {"$value": "\"Be Vietnam Pro\", \"Segoe UI\", Arial, sans-serif"}
+    },
+    "size": {
+      "$type": "dimension",
+      "sm": {"$value": "14px"}, "md": {"$value": "16px"}, "lg": {"$value": "20px"},
+      "xl": {"$value": "24px"}, "2xl": {"$value": "32px"}, "3xl": {"$value": "40px"}
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": {"$value": 400}, "semibold": {"$value": 600}, "bold": {"$value": 700}
+    },
+    "leading": {
+      "$type": "number",
+      "tight": {"$value": 1.2, "$description": "Tiêu đề lớn"},
+      "normal": {"$value": 1.5, "$description": "Thân bài"}
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "raised": {"$value": "0 1px 2px rgba(20, 27, 23, 0.08), 0 2px 8px rgba(20, 27, 23, 0.06)", "$description": "Thẻ nổi, menu thả"},
+    "overlay": {"$value": "0 8px 32px rgba(20, 27, 23, 0.18)", "$description": "Hộp thoại"}
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "fast": {"$value": "120ms", "$description": "Rê chuột, nhấn"},
+      "base": {"$value": "200ms", "$description": "Hiện/ ẩn, chuyển trạng thái"}
+    }
+  }
+}

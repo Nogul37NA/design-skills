@@ -1,0 +1,25 @@
+{
+  "name": "Áo đồng phục Lộc Trà (minh hoạ)",
+  "product": "tee",
+  "fabric": "cotton 100% 220 gsm",
+  "color": {"name": "Xanh rêu", "hex": "#2F4F3A"},
+  "ref_size": "L",
+  "size_chart": {
+    "S": {"chest": 48, "length": 66},
+    "M": {"chest": 50, "length": 68},
+    "L": {"chest": 52, "length": 70},
+    "XL": {"chest": 54, "length": 72},
+    "2XL": {"chest": 56, "length": 74}
+  },
+  "quantities": {"S": 12, "M": 36, "L": 36, "XL": 24, "2XL": 12},
+  "prints": [
+    {"name": "Logo ngực trái", "position": "left-chest", "w": 8, "h": 3.2, "from_collar": 7,
+     "method": "embroidery", "colors": ["#F4EFE2"], "min_text_mm": 6, "min_line_mm": 1.2},
+    {"name": "Hình minh hoạ lưng", "position": "upper-back", "w": 26, "h": 14, "from_collar": 8,
+     "method": "screen", "colors": ["#F4EFE2", "#D9A441"], "min_line_mm": 0.5},
+    {"name": "Chữ tay áo", "position": "sleeve-left", "w": 7, "h": 1.6,
+     "method": "screen", "colors": ["#F4EFE2"], "min_line_mm": 0.4}
+  ],
+  "care_label": "Nhãn dệt cổ: tên thương hiệu, size. Nhãn sườn: 100% cotton, giặt máy nước lạnh, lộn trái khi giặt, không tẩy, ủi mặt trái.",
+  "mockup_approved": false
+}

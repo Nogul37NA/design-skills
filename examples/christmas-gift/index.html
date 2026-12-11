@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Món quà Giáng sinh — 1080x1920, 10s</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Be+Vietnam+Pro:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8EE; --blush:#F6DCC8; --red:#C8102E; --red-d:#8E0B20; --green:#1F7A4D; --green-d:#13573A;
+    --gold:#E9B949; --gold-l:#FFE08A; --ink:#5A2A1E;
+    --serif:'Playfair Display', Georgia, serif; --sans:'Be Vietnam Pro','Segoe UI',system-ui,sans-serif;
+  }
+  html,body{margin:0;height:100%;overflow:hidden;background:#222;}
+  .stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;overflow:hidden;
+    background:radial-gradient(110% 75% at 50% 45%, var(--cream) 0%, #FBEBDD 55%, var(--blush) 100%);
+    transform:translate(-50%,-50%) scale(var(--fit,1));}
+  body.export .stage{left:0;top:0;transform:none;}
+  canvas,svg.scene{position:absolute;inset:0;}
+  /* Chữ — nằm trong safe zone story (trên 250, dưới 480) */
+  .copy{position:absolute;left:0;right:0;top:290px;text-align:center;}
+  .label{font-family:var(--sans);font-weight:500;font-size:34px;letter-spacing:.22em;text-transform:uppercase;color:var(--green);}
+  .title{margin-top:26px;font-family:var(--serif);line-height:1.12;}
+  .line{display:block;}
+  .l1{font-size:142px;font-weight:600;color:var(--red);}
+  .l2{font-size:150px;font-style:italic;font-weight:500;color:var(--green);}
+  .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.22em .05em .14em;margin:-.22em -.05em -.14em;}
+  .w>span{display:inline-block;}
+  .tagline{position:absolute;left:0;right:0;top:1372px;text-align:center;font-family:var(--serif);font-style:italic;font-size:44px;color:var(--ink);}
+  .fadeout{position:absolute;inset:0;background:var(--cream);opacity:0;}
+  .hint{position:fixed;left:10px;bottom:8px;font:12px system-ui;color:#aaa;}
+  body.export .hint{display:none;}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" role="img" aria-label="Hộp quà mở ra, hoa và kẹo Giáng sinh bung ra. Giáng sinh an lành. Chúc bạn một mùa Giáng sinh ngọt ngào.">
+  <div id="cam" style="position:absolute;inset:0;transform-origin:540px 1150px;">
+  <canvas id="fx" width="1080" height="1920"></canvas>
+
+  <svg class="scene" viewBox="0 0 1080 1920" aria-hidden="true">
+    <defs>
+      <linearGradient id="boxG" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#A50D27"/><stop offset=".5" stop-color="#D81F3C"/><stop offset="1" stop-color="#A50D27"/>
+      </linearGradient>
+      <linearGradient id="ribG" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#C9962E"/><stop offset=".5" stop-color="#FFE08A"/><stop offset="1" stop-color="#C9962E"/>
+      </linearGradient>
+      <radialGradient id="rayG" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#FFF3C4" stop-opacity=".95"/><stop offset="1" stop-color="#FFE08A" stop-opacity="0"/>
+      </radialGradient>
+
+      <!-- Món quà: tâm mỗi symbol ở (0,0) -->
+      <g id="flower">
+        <g fill="#2E8B57"><ellipse cx="-46" cy="22" rx="34" ry="13" transform="rotate(25 -46 22)"/><ellipse cx="46" cy="22" rx="34" ry="13" transform="rotate(-25 46 22)"/></g>
+        <g fill="#D0122F">
+          <path d="M0 0 L-12 -58 L0 -70 L12 -58 Z"/><path d="M0 0 L-12 -58 L0 -70 L12 -58 Z" transform="rotate(60)"/>
+          <path d="M0 0 L-12 -58 L0 -70 L12 -58 Z" transform="rotate(120)"/><path d="M0 0 L-12 -58 L0 -70 L12 -58 Z" transform="rotate(180)"/>
+          <path d="M0 0 L-12 -58 L0 -70 L12 -58 Z" transform="rotate(240)"/><path d="M0 0 L-12 -58 L0 -70 L12 -58 Z" transform="rotate(300)"/>
+        </g>
+        <g fill="#E8253F">
+          <path d="M0 0 L-9 -40 L0 -50 L9 -40 Z" transform="rotate(30)"/><path d="M0 0 L-9 -40 L0 -50 L9 -40 Z" transform="rotate(90)"/>
+          <path d="M0 0 L-9 -40 L0 -50 L9 -40 Z" transform="rotate(150)"/><path d="M0 0 L-9 -40 L0 -50 L9 -40 Z" transform="rotate(210)"/>
+          <path d="M0 0 L-9 -40 L0 -50 L9 -40 Z" transform="rotate(270)"/><path d="M0 0 L-9 -40 L0 -50 L9 -40 Z" transform="rotate(330)"/>
+        </g>
+        <g fill="#F4C430"><circle r="6"/><circle cx="9" cy="5" r="4.5"/><circle cx="-8" cy="6" r="4.5"/><circle cx="0" cy="-9" r="4.5"/></g>
+      </g>
+      <g id="cane">
+        <path d="M0 70 V-20 A26 26 0 0 1 52 -20 V-8" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round"/>
+        <path d="M0 70 V-20 A26 26 0 0 1 52 -20 V-8" fill="none" stroke="#D0122F" stroke-width="22" stroke-dasharray="12 14" stroke-linecap="butt"/>
+      </g>
+      <g id="candyR"><path d="M-38 0 L-62 -20 L-58 0 L-62 20 Z M38 0 L62 -20 L58 0 L62 20 Z" fill="#D0122F"/><ellipse rx="40" ry="28" fill="#E8253F"/><path d="M-20 -24 L-4 24 M6 -26 L22 22" stroke="#FFFFFF" stroke-width="8" opacity=".85"/></g>
+      <g id="candyG"><path d="M-38 0 L-62 -20 L-58 0 L-62 20 Z M38 0 L62 -20 L58 0 L62 20 Z" fill="#1F7A4D"/><ellipse rx="40" ry="28" fill="#2E9B62"/><path d="M-20 -24 L-4 24 M6 -26 L22 22" stroke="#FFFFFF" stroke-width="8" opacity=".85"/></g>
+      <g id="candyY"><path d="M-38 0 L-62 -20 L-58 0 L-62 20 Z M38 0 L62 -20 L58 0 L62 20 Z" fill="#D9A12A"/><ellipse rx="40" ry="28" fill="#F2C14E"/><path d="M-20 -24 L-4 24 M6 -26 L22 22" stroke="#FFFFFF" stroke-width="8" opacity=".85"/></g>
+      <g id="lolly">
+        <rect x="-5" y="20" width="10" height="90" rx="5" fill="#F3E6D3"/>
+        <circle r="46" fill="#FFFFFF"/>
+        <path d="M0 0 m0 -6 a6 6 0 1 1 -6 6 a14 14 0 1 1 14 14 a24 24 0 1 1 -24 -24 a34 34 0 1 1 34 34" fill="none" stroke="#D0122F" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <path id="star" d="M0 -40 L11 -13 L40 -12 L17 6 L25 35 L0 18 L-25 35 L-17 6 L-40 -12 L-11 -13 Z" fill="#F2C14E"/>
+    </defs>
+
+    <!-- tia sáng khi mở hộp -->
+    <g id="rays" transform="translate(540 1080)" opacity="0">
+      <circle r="330" fill="url(#rayG)"/>
+      <g id="rayspin" fill="#FFE9A8" opacity=".35">
+        <path d="M0 0 L-11 -480 L11 -480 Z"/><path d="M0 0 L-11 -480 L11 -480 Z" transform="rotate(30)"/><path d="M0 0 L-11 -480 L11 -480 Z" transform="rotate(60)"/>
+        <path d="M0 0 L-11 -480 L11 -480 Z" transform="rotate(-30)"/><path d="M0 0 L-11 -480 L11 -480 Z" transform="rotate(-60)"/><path d="M0 0 L-11 -480 L11 -480 Z" transform="rotate(90)"/>
+        <path d="M0 0 L-11 -480 L11 -480 Z" transform="rotate(-90)"/>
+      </g>
+    </g>
+
+    <g id="items" style="filter:drop-shadow(0 10px 10px rgba(90,42,30,.18))"></g>
+
+    <!-- bóng đổ + hộp quà (đáy hộp tại y=1360) -->
+    <ellipse id="shadow" cx="540" cy="1326" rx="250" ry="18" fill="#8E5A3C" opacity="0"/>
+    <g id="box">
+      <g id="body">
+        <!-- lòng hộp (hiện khi nắp bật): vành sau tối + ánh vàng hắt lên -->
+        <g id="mouth" opacity="0">
+          <path d="M335 1092 L360 1062 L720 1062 L745 1092 Z" fill="#4A0512"/>
+          <path d="M372 1088 L388 1070 L692 1070 L708 1088 Z" fill="#FFE08A" opacity=".35"/>
+        </g>
+        <rect x="335" y="1090" width="410" height="270" rx="10" fill="url(#boxG)"/>
+        <rect x="335" y="1090" width="410" height="34" fill="#7E0A1E" opacity=".35"/>
+        <rect x="510" y="1090" width="60" height="270" fill="url(#ribG)"/>
+      </g>
+      <g id="lid">
+        <rect x="312" y="1006" width="456" height="92" rx="12" fill="url(#boxG)"/>
+        <rect x="510" y="1006" width="60" height="92" fill="url(#ribG)"/>
+        <!-- nơ: 2 cánh tách riêng để rung lệch nhịp (follow-through) -->
+        <g id="bowL"><path d="M540 1004 C 470 930, 405 958, 432 1000 C 446 1020, 510 1012, 540 1004 Z" fill="#E9B949"/>
+          <path d="M540 1004 C 490 960, 452 972, 462 996" fill="none" stroke="#C9962E" stroke-width="5"/></g>
+        <g id="bowR"><path d="M540 1004 C 610 930, 675 958, 648 1000 C 634 1020, 570 1012, 540 1004 Z" fill="#E9B949"/>
+          <path d="M540 1004 C 590 960, 628 972, 618 996" fill="none" stroke="#C9962E" stroke-width="5"/></g>
+        <circle cx="540" cy="1004" r="20" fill="#FFE08A"/>
+      </g>
+    </g>
+  </svg>
+
+  <div class="copy" aria-hidden="true">
+    <div class="label" id="label">Một món quà nhỏ gửi bạn</div>
+    <div class="title">
+      <span class="line l1"><span class="w"><span>Giáng</span></span> <span class="w"><span>sinh</span></span></span>
+      <span class="line l2"><span class="w"><span>an</span></span> <span class="w"><span>lành</span></span></span>
+    </div>
+  </div>
+  </div><!-- /cam: tagline đứng ngoài camera để luôn nằm trong safe zone -->
+  <div class="tagline" id="tagline" aria-hidden="true">Chúc bạn một mùa Giáng sinh ngọt ngào</div>
+  <div class="fadeout" id="fadeout"></div>
+</div>
+<div class="hint">Space: dừng/chạy</div>
+
+<script>
+(() => {
+  const DURATION = 10, FPS = 30, W = 1080, H = 1920, NS = 'http://www.w3.org/2000/svg';
+  const params = new URLSearchParams(location.search);
+  if (params.has('export')) document.body.classList.add('export');
+
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const p = (t, s, d) => clamp((t - s) / d);
+  const lerp = (a, b, x) => a + (b - a) * x;
+  const outQuint = x => 1 - Math.pow(1 - x, 5);
+  const outCubic = x => 1 - Math.pow(1 - x, 3);
+  const inCubic = x => x * x * x;
+  const inOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const outBack = (x, c = 1.5) => 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2);
+  const outBounce = x => { const n = 7.5625, d = 2.75;
+    if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + .75;
+    if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + .9375; return n * (x -= 2.625 / d) * x + .984375; };
+
+  let seed = 1225;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+
+  // ---- Món quà bung ra: [loại, x, y, xoay, scale] (đích đến) ----
+  const LIFT = -40;                                          // nâng cả cụm hộp quà để lời chúc phía dưới không bị đè
+  const ORIGIN = { x: 540, y: 1060 + LIFT };
+  const SPEC = [
+    ['flower', 300, 830, -10, 1.15], ['flower', 790, 790, 15, 1.0], ['candyR', 430, 720, 18, .95],
+    ['candyG', 660, 712, -22, .95], ['cane', 170, 925, -22, 1.0], ['cane', 880, 940, 24, 1.0],
+    ['lolly', 120, 700, -12, .85], ['lolly', 960, 690, 14, .8], ['star', 250, 690, 0, .7],
+    ['star', 830, 650, 0, .6], ['candyY', 560, 900, 6, .85], ['flower', 690, 960, -6, .7],
+    ['candyR', 380, 985, -30, .75], ['star', 545, 790, 0, .5],
+  ];
+  const itemsG = document.getElementById('items');
+  const items = SPEC.map(([type, x, y, rot, s], i) => {
+    const u = document.createElementNS(NS, 'use');
+    u.setAttribute('href', '#' + type); itemsG.appendChild(u);
+    y = 745 + (y - 650) * 0.72;                              // dồn cụm quà xuống, chừa chỗ cho tiêu đề
+    const depth = s < .8 ? 0 : 1;                            // lớp sau (nhỏ): mờ nhẹ, trôi chậm; lớp trước: rõ, trôi nhiều
+    if (!depth) { u.style.filter = 'blur(1.4px)'; u.style.opacity = .9; }
+    return { el: u, x, y, rot, s, depth, flower: type === 'flower', delay: 2.5 + i * 0.045 + rnd() * 0.05, dur: lerp(.85, 1.1, rnd()),
+             arc: lerp(140, 300, rnd()), spin: lerp(-260, 260, rnd()), ph: rnd() * 6.28 };
+  });
+
+  // ---- Particle (canvas): giấy kim tuyến + lấp lánh ----
+  const ctx = document.getElementById('fx').getContext('2d');
+  const COLORS = ['#C8102E', '#1F7A4D', '#E9B949', '#FFE08A', '#E8253F', '#2E9B62'];
+  const confetti = Array.from({ length: 110 }, () => {
+    // tốc độ thấp + lực cản lớn: kim tuyến chỉ lên tới ~y 720, không đè tiêu đề
+    const a = (-90 + lerp(-75, 75, rnd())) * Math.PI / 180, sp = lerp(450, 950, rnd());
+    return { vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, w: lerp(10, 20, rnd()), h: lerp(6, 11, rnd()),
+             c: COLORS[Math.floor(rnd() * COLORS.length)], spin: lerp(4, 11, rnd()), rot: rnd() * 6.28, d: rnd() * .12 };
+  });
+  const sparkles = Array.from({ length: 46 }, () => ({ x: rnd() * W, y: lerp(160, 1500, rnd()), r: lerp(2, 5, rnd()), f: lerp(1.5, 3.5, rnd()), ph: rnd() * 6.28 }));
+
+  function drawFx(t) {
+    ctx.clearRect(0, 0, W, H);
+    const sa = outCubic(p(t, 0, 1.2));
+    for (const s of sparkles) {                              // lấp lánh nền
+      const a = sa * (.25 + .35 * (0.5 + 0.5 * Math.sin(t * s.f + s.ph)));
+      ctx.fillStyle = `rgba(233,185,73,${a})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    }
+    const T0 = 2.45, k = 2.4, g = 650;                       // bắn ra có lực cản tuyến tính (công thức đóng → tất định)
+    for (const c of confetti) {
+      const tt = t - T0 - c.d; if (tt <= 0) continue;
+      const e = 1 - Math.exp(-k * tt);
+      const x = ORIGIN.x + c.vx / k * e;
+      const y = ORIGIN.y + (c.vy - g / k) / k * e + g * tt / k;   // trục y hướng xuống: trọng lực kéo về +y
+      if (y > H + 40) continue;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(c.rot + tt * c.spin * .6);
+      ctx.scale(1, Math.cos(tt * c.spin + c.rot));
+      ctx.globalAlpha = clamp(1.4 - tt * 0.18); ctx.fillStyle = c.c;
+      ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); ctx.restore();
+    }
+  }
+
+  const $ = id => document.getElementById(id);
+  const box = $('box'), lid = $('lid'), body = $('body'), shadow = $('shadow'), rays = $('rays'), rayspin = $('rayspin');
+  const words = [...document.querySelectorAll('.w>span')];
+  const label = $('label'), tagline = $('tagline'), fadeout = $('fadeout');
+
+  // ---- Timeline ----
+  // 0.2–1.2 hộp rơi xuống (bounce) · 1.2–1.5 nén khi chạm đất · 1.6–2.35 rung (anticipation)
+  // 2.4–3.2 bật nắp + tia sáng · 2.5–3.7 quà bung theo cung · 3.3–4.6 chữ · 5.0 lời chúc · 9.4–10 mờ dần
+  function render(t) {
+    // camera đẩy vào rất chậm cả video (chiều sâu), khựng nhẹ lúc nắp bật
+    const camK = inOut(p(t, 0, DURATION));
+    const kick = Math.sin(Math.PI * p(t, 2.38, 0.35)) * 0.012;
+    $('cam').style.transform = `scale(${1 + 0.035 * camK + kick})`;
+    drawFx(t);
+
+    // hộp đã thấy ngay khung đầu (ảnh xem trước không trống), rồi rơi xuống
+    const drop = p(t, 0.15, 0.95);
+    const dy = lerp(-700, 0, outBounce(drop));
+    const sq = Math.sin(Math.PI * p(t, 1.16, 0.3)) * (drop >= 1 ? 1 : 0);
+    const shake = Math.sin(t * 38) * 4.5 * Math.sin(Math.PI * p(t, 1.6, 0.75));
+    box.setAttribute('transform',
+      `translate(0 ${dy + LIFT}) translate(540 1360) rotate(${shake}) scale(${1 + .06 * sq} ${1 - .08 * sq}) translate(-540 -1360)`);
+    shadow.setAttribute('opacity', .28 * outCubic(drop) * (dy > -300 ? 1 : .3));
+    shadow.setAttribute('rx', lerp(120, 250, outCubic(drop)));
+
+    // nắp bật lên, bay chéo, xoay rồi mờ
+    const lp = p(t, 2.38, 0.85);
+    // nắp nhấp nhổm 2 lần khi hộp rung (anticipation) trước khi bật hẳn
+    const peek = -Math.max(0, Math.sin(Math.PI * 2 * p(t, 1.75, 0.6))) * 14 * (lp > 0 ? 0 : 1);
+    const lidY = peek - lerp(0, 1000, outCubic(lp)) + 900 * lp * lp * 0.35;
+    // 2 cánh nơ rung lệch nhịp theo cú rơi và cú rung (follow-through)
+    const wob = (Math.sin(t * 22) * 10 * Math.exp(-6 * Math.max(0, t - 1.16)) * (t > 1.16 ? 1 : 0))
+              + Math.sin(t * 30 + 1) * 6 * Math.sin(Math.PI * p(t, 1.6, 0.8));
+    $('bowL').setAttribute('transform', `rotate(${-wob} 540 1004)`);
+    $('bowR').setAttribute('transform', `rotate(${wob * .8} 540 1004)`);
+    lid.setAttribute('transform', `translate(${lerp(0, 330, outCubic(lp))} ${lidY}) rotate(${lerp(0, 38, outCubic(lp))} 540 1050)`);
+    lid.setAttribute('opacity', 1 - p(t, 2.9, 0.35));
+    $('mouth').setAttribute('opacity', p(t, 2.4, 0.15));
+
+    // tia sáng
+    const r1 = outBack(p(t, 2.4, 0.6), 1.2), ro = clamp(p(t, 2.4, 0.3)) * (1 - inOut(p(t, 3.0, 1.3)));   // tắt hẳn sau ~4.3s
+    rays.setAttribute('opacity', ro);
+    rays.setAttribute('transform', `translate(540 ${1080 + LIFT}) scale(${Math.max(0, r1)})`);
+    rayspin.setAttribute('transform', `rotate(${t * 9})`);
+
+    // quà bung ra theo cung, rồi lơ lửng nhẹ
+    for (const it of items) {
+      const k = p(t, it.delay, it.dur), e = outQuint(k);
+      const x = lerp(ORIGIN.x, it.x, e);
+      const y = lerp(ORIGIN.y, it.y, e) - Math.sin(Math.PI * Math.min(1, k * 1.05)) * it.arc * (1 - e * .6);
+      const settle = p(t, it.delay + it.dur, .6);
+      const bob = Math.sin(t * (it.depth ? 1.6 : 1.1) + it.ph) * (it.depth ? 8 : 4) * settle;
+      const drift = (x - 540) * 0.025 * camK * (it.depth ? 1 : .4);   // parallax theo camera: lớp trước dạt ra nhiều hơn
+      let rot = it.rot + it.spin * (1 - e) + Math.sin(t * 1.2 + it.ph) * 3;
+      if (it.flower) rot += (t - it.delay - it.dur) * 6 * settle;      // hoa xoay chậm sau khi đáp
+      const s = it.s * clamp(outBack(p(t, it.delay, .45)), 0, 1.3);
+      it.el.setAttribute('transform', `translate(${x + drift} ${y + bob}) rotate(${rot}) scale(${s})`);
+      it.el.setAttribute('opacity', k > 0 ? 1 : 0);
+    }
+
+    // chữ
+    const la = outQuint(p(t, 3.6, 0.8));
+    label.style.opacity = la; label.style.letterSpacing = `${lerp(.45, .22, la)}em`;
+    [3.75, 3.95, 4.25, 4.45].forEach((s, i) => {
+      const k = outQuint(p(t, s, .9));
+      words[i].style.transform = `translateY(${lerp(105, 0, k)}%)`; words[i].style.opacity = k;
+    });
+    const tg = outQuint(p(t, 5.3, .9));
+    tagline.style.opacity = tg; tagline.style.transform = `translateY(${lerp(18, 0, tg)}px)`;
+
+    fadeout.style.opacity = inCubic(p(t, DURATION - .6, .6));
+  }
+
+  window.duration = DURATION; window.fps = FPS;
+  window.seek = t => render(clamp(t, 0, DURATION));
+  const fit = () => document.documentElement.style.setProperty('--fit', Math.min(innerWidth / W, innerHeight / H));
+  fit(); addEventListener('resize', fit);
+  if (params.has('export') || matchMedia('(prefers-reduced-motion: reduce)').matches) { window.seek(params.has('t') ? +params.get('t') : 8); return; }
+  let t0 = performance.now(), paused = false, tp = 0;
+  addEventListener('keydown', e => { if (e.code === 'Space') { paused = !paused; if (!paused) t0 = performance.now() - tp * 1000; } });
+  (function loop(now) { if (!paused) { tp = ((now - t0) / 1000) % (DURATION + .6); window.seek(tp); } requestAnimationFrame(loop); })(performance.now());
+})();
+</script>
+</body>
+</html>

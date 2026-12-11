@@ -1,0 +1,26 @@
+{
+  "name": "Quần jogger đội chạy Lộc Trà (minh hoạ)",
+  "product": "jogger",
+  "fabric": "nỉ da cá cotton 80% poly 20% 300 gsm",
+  "color": {"name": "Xám than", "hex": "#33363B"},
+  "ref_size": "L",
+  "size_chart": {
+    "S": {"waist": 33, "length": 96, "thigh": 29, "inseam": 70, "opening": 12},
+    "M": {"waist": 35, "length": 98, "thigh": 30, "inseam": 71, "opening": 12.5},
+    "L": {"waist": 37, "length": 100, "thigh": 31.5, "inseam": 72, "opening": 13},
+    "XL": {"waist": 39, "length": 102, "thigh": 33, "inseam": 73, "opening": 13.5}
+  },
+  "quantities": {"S": 10, "M": 25, "L": 25, "XL": 10},
+  "side_pockets": true,
+  "back_pocket": true,
+  "prints": [
+    {"name": "Logo đùi trái", "position": "thigh-left", "w": 9, "h": 4, "from_waist": 14,
+     "method": "dtf", "colors": ["#F4EFE2", "#D9A441"], "min_line_mm": 0.8},
+    {"name": "Chữ dọc ống phải", "position": "side-right", "w": 5, "h": 34, "from_waist": 24,
+     "method": "screen", "colors": ["#F4EFE2"], "min_line_mm": 0.6, "reads": "down"},
+    {"name": "Biểu tượng túi sau", "position": "back-pocket-right", "w": 5, "h": 5, "from_waist": 10,
+     "method": "embroidery", "colors": ["#D9A441"], "min_text_mm": 6, "min_line_mm": 1.2}
+  ],
+  "care_label": "Nhãn dệt cạp sau: thương hiệu, size. Nhãn sườn trong: thành phần, giặt máy nước lạnh, lộn trái, không sấy nóng.",
+  "mockup_approved": false
+}

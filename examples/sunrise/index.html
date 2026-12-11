@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bình minh lãng mạn — 1080x1920, 10s</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#111;}
+  .stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;overflow:hidden;
+    transform:translate(-50%,-50%) scale(var(--fit,1));}
+  body.export .stage{left:0;top:0;transform:none;}
+  canvas{position:absolute;inset:0;}
+</style>
+</head>
+<body>
+<div class="stage" role="img" aria-label="Bình minh trên biển, mặt trời mọc, đôi tình nhân nắm tay trên bờ.">
+  <canvas id="c" width="1080" height="1920"></canvas>
+</div>
+<script>
+(() => {
+  const DURATION = 10, FPS = 30, W = 1080, H = 1920, HZ = 1180;   // HZ: đường chân trời
+  const params = new URLSearchParams(location.search);
+  if (params.has('export')) document.body.classList.add('export');
+  const ctx = document.getElementById('c').getContext('2d');
+
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const p = (t, s, d) => clamp((t - s) / d);
+  const lerp = (a, b, x) => a + (b - a) * x;
+  const inOut = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, x) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], x))).join(',')})`; };
+  let seed = 214;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+
+  // Bảng màu trời: [đỉnh, giữa, sát chân trời] lúc đầu → lúc cuối
+  const SKY0 = ['#1C1F4A', '#3B2F6A', '#7A5490', '#E98C78'], SKY1 = ['#5E9BE0', '#B9B2E6', '#F8B6A6', '#FFE0A4'];   // đêm → xanh tươi, oải hương, hồng đào (không qua vùng xám)   // đêm → sáng hồng đào
+  const SEA0 = ['#7A5878', '#1F1C3E'], SEA1 = ['#E9A595', '#4F72B0'];
+
+  // Mây: mỗi đám gồm nhiều mảnh elip mỏng chồng lệch nhau → mép rách, có lớp sáng ở mặt dưới
+  const clouds = Array.from({ length: 7 }, () => {
+    const w = lerp(260, 560, rnd()), h = lerp(18, 40, rnd());
+    return { x: rnd() * W, y: lerp(400, 850, rnd()), w, h, v: lerp(6, 16, rnd()), a: lerp(.22, .42, rnd()),
+      parts: Array.from({ length: 7 }, () => ({ dx: lerp(-.45, .45, rnd()) * w, dy: lerp(-.6, .4, rnd()) * h,
+        rx: lerp(.15, .38, rnd()) * w, ry: lerp(.35, .8, rnd()) * h, a: lerp(.45, 1, rnd()) })) };
+  });
+  const stars = Array.from({ length: 70 }, () => ({ x: rnd() * W, y: rnd() * 700, r: lerp(.8, 2.2, rnd()), ph: rnd() * 6.28, d: rnd() }));
+  const birds = [ { x0: -80, y: 640, v: 70, s: 1.0, ph: 0 }, { x0: -170, y: 700, v: 64, s: .8, ph: 1.7 }, { x0: -240, y: 610, v: 74, s: .65, ph: 3.1 } ];
+  const glints = Array.from({ length: 90 }, () => ({ y: HZ + Math.pow(rnd(), 1.6) * 560, ph: rnd() * 6.28, f: lerp(1.5, 4, rnd()), w: rnd() }));
+
+  function render(t) {
+    const k = inOut(p(t, 0, DURATION));                    // tiến trình hoàng hôn
+    const cam = 1 + 0.03 * k;                               // camera đẩy vào rất chậm
+    ctx.setTransform(cam, 0, 0, cam, (1 - cam) * W / 2, (1 - cam) * HZ);
+
+    // Trời
+    const sky = ctx.createLinearGradient(0, 0, 0, HZ);
+    [0, .38, .72, 1].forEach((o, i) => sky.addColorStop(o, mix(SKY0[i], SKY1[i], k)));
+    ctx.fillStyle = sky; ctx.fillRect(-60, -60, W + 120, HZ + 60);
+
+    // Sao hiện dần khi trời tối
+    const sa = 1 - p(t, 0.4, 4.2);                          // sao tắt dần khi trời sáng
+    for (const s of stars) { const a = sa * (s.d < .7 ? .7 : 1) * (.55 + .45 * Math.sin(t * 2 + s.ph));
+      if (a <= 0) continue; ctx.fillStyle = `rgba(255,240,230,${a * (1 - s.y / 900)})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill(); }
+
+    // Mặt trời + quầng sáng
+    const su = p(t, .8, 9.6), sk = 1 - (1 - su) * (1 - su);  // mặt trời: nằm dưới biển, ló lên ~1.5s rồi chậm dần
+    const sy = lerp(1320, 1040, sk), SR = 118;
+    const burst = Math.exp(-((t - 2.1) ** 2) / .35);         // loé sáng lúc mặt trời vừa ló khỏi mặt nước
+    const glow = ctx.createRadialGradient(540, sy, SR * .6, 540, sy, SR * 5);
+    glow.addColorStop(0, `rgba(255,196,140,${lerp(.3, .6, k)})`); glow.addColorStop(1, 'rgba(255,150,120,0)');
+    ctx.fillStyle = glow; ctx.fillRect(-60, 0, W + 120, HZ);
+    const sun = ctx.createLinearGradient(0, sy - SR, 0, sy + SR);
+    sun.addColorStop(0, '#FFFBEC'); sun.addColorStop(1, mix('#FF7A5C', '#FFE6A8', k));
+    const core = ctx.createRadialGradient(540, sy, SR * .9, 540, sy, SR * 2.3);   // quầng sáng sát mặt trời cho rực hơn
+    core.addColorStop(0, `rgba(255,246,220,${lerp(.2, .55, k) + .3 * burst})`); core.addColorStop(1, 'rgba(255,230,190,0)');
+    ctx.fillStyle = core; ctx.fillRect(-60, 0, W + 120, HZ);
+    ctx.save(); ctx.beginPath(); ctx.rect(-60, 0, W + 120, HZ); ctx.clip();
+    // sát chân trời: mặt trời dẹt nhẹ (khúc xạ khí quyển) + vệt loé sáng nằm ngang trên mặt nước
+    const touch = clamp((sy + SR - HZ + 70) / 140);
+    ctx.fillStyle = sun; ctx.beginPath(); ctx.ellipse(540, sy, SR * (1 + .03 * touch), SR * (1 - .12 * touch), 0, 0, 6.283); ctx.fill(); ctx.restore();
+
+    // Mây mỏng trôi ngang, bắt sáng hồng
+    for (const c of clouds) {
+      const x = ((c.x + c.v * t) % (W + c.w * 2)) - c.w;
+      const rgb = `${Math.round(lerp(214, 255, k))},${Math.round(lerp(160, 226, k))},${Math.round(lerp(196, 214, k))}`;   // mây tím hồng → trắng đào khi trời sáng
+      for (const s of c.parts) {
+        ctx.fillStyle = `rgba(${rgb},${c.a * s.a})`;
+        ctx.beginPath(); ctx.ellipse(x + s.dx, c.y + s.dy, s.rx, s.ry, 0, 0, 6.283); ctx.fill();
+      }
+      // viền sáng mặt dưới (nắng hắt từ chân trời lên)
+      ctx.fillStyle = `rgba(255,${Math.round(lerp(225, 175, k))},150,${c.a * .55})`;
+      ctx.beginPath(); ctx.ellipse(x, c.y + c.h * .35, c.w * .36, c.h * .18, 0, 0, 6.283); ctx.fill();
+    }
+
+    // Chim bay (vỗ cánh)
+    ctx.strokeStyle = 'rgba(40,25,50,.75)'; ctx.lineCap = 'round';
+    for (const b of birds) {
+      const x = b.x0 + b.v * t * 1.6, y = b.y + Math.sin(t * 1.3 + b.ph) * 10, f = Math.sin(t * 7 + b.ph) * 9 * b.s, s = 22 * b.s;
+      ctx.lineWidth = 3.2 * b.s; ctx.beginPath(); ctx.moveTo(x - s, y - f); ctx.quadraticCurveTo(x - s * .4, y - s * .45 - f * .4, x, y);
+      ctx.quadraticCurveTo(x + s * .4, y - s * .45 - f * .4, x + s, y - f); ctx.stroke();
+    }
+
+    // Biển
+    const sea = ctx.createLinearGradient(0, HZ, 0, H);
+    sea.addColorStop(0, mix(SEA0[0], SEA1[0], k)); sea.addColorStop(1, mix(SEA0[1], SEA1[1], k));
+    ctx.fillStyle = sea; ctx.fillRect(-60, HZ, W + 120, H - HZ + 60);
+    // vệt nắng lấp lánh trên mặt nước (cột phản chiếu dưới mặt trời)
+    const ga = lerp(.45, 1, k);
+    for (const g of glints) {
+      const depth = (g.y - HZ) / 560, half = lerp(40, 190, depth) * (.35 + .65 * g.w) * (.6 + .4 * Math.sin(t * g.f + g.ph));
+      const a = ga * (.25 + .5 * (.5 + .5 * Math.sin(t * g.f * 1.3 + g.ph))) * (1 - depth * .5);
+      ctx.fillStyle = `rgba(255,214,150,${a})`; ctx.fillRect(540 - half + Math.sin(t + g.ph) * 12, g.y, half * 2, lerp(2, 5, depth));
+    }
+    // vệt loé sáng nằm ngang ở chân trời khi mặt trời chạm nước (vẽ sau biển để không bị che)
+    if (touch > 0) {
+      ctx.save(); ctx.translate(540, HZ); ctx.scale(lerp(260, 460, touch) * (1 + .5 * burst), 22 + 10 * burst);
+      const fl = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      fl.addColorStop(0, `rgba(255,240,200,${Math.min(1, .7 * touch + .35 * burst)})`); fl.addColorStop(1, 'rgba(255,200,150,0)');
+      ctx.fillStyle = fl; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 6.283); ctx.fill(); ctx.restore();
+    }
+    // sương sớm: dải mờ trắng hồng trôi ngang trên mặt nước, tan dần khi nắng lên
+    for (let i = 0; i < 3; i++) {
+      const my = HZ - 30 + i * 55, mx = ((t * (10 + i * 6) + i * 300) % 1600) - 260, ma = (.22 - i * .05) * (1 - .9 * k);
+      const mg = ctx.createRadialGradient(mx, my, 0, mx, my, 1); mg.addColorStop(0, `rgba(255,236,232,${ma})`); mg.addColorStop(1, 'rgba(255,236,232,0)');
+      ctx.save(); ctx.translate(mx, my); ctx.scale(700, 60); ctx.translate(-mx, -my); ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, 1, 0, 6.283); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.translate(mx + 800, my); ctx.scale(700, 60); ctx.translate(-mx, -my); ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, 1, 0, 6.283); ctx.fill(); ctx.restore();
+    }
+    // sóng xa: các vệt sáng ngang trôi chậm
+    ctx.strokeStyle = 'rgba(255,230,210,.12)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 14; i++) { const y = HZ + 20 + i * i * 2.6, off = (t * (8 + i * 2) + i * 97) % 260;
+      ctx.beginPath(); for (let x = -60 - off; x < W + 60; x += 260) { ctx.moveTo(x, y); ctx.lineTo(x + 110, y); } ctx.stroke(); }
+
+    // lớp sóng giữa biển: dải lượn dài, tối/sáng xen kẽ cho mặt nước có chiều sâu
+    for (let i = 0; i < 9; i++) {
+      const y0 = HZ + 70 + i * i * 4.2 + i * 14, amp = 3 + i * .9, len = 180 + i * 22, sh = t * (14 + i * 3) + i * 53;
+      ctx.strokeStyle = i % 2 ? `rgba(255,226,214,${.03 + .04 * k})` : `rgba(60,70,130,${.04 + .03 * k})`;
+      ctx.lineWidth = 2 + i * .5; ctx.beginPath(); let on = false;
+      for (let x = -60; x <= W + 60; x += 10) {
+        const y = y0 + Math.sin((x + sh) / len * 6.283) * amp * (.5 + .5 * Math.sin(x * .004 + i));
+        const vis = Math.sin((x - sh * .6) * .006 + i * 2.4) > .1;          // đứt đoạn → mặt nước gợn tự nhiên
+        if (vis && on) ctx.lineTo(x, y); else if (vis) { ctx.moveTo(x, y); on = true; } else on = false;
+      }
+      ctx.stroke();
+    }
+    // Bờ cát: sóng trắng vỗ vào rồi rút ra dọc mép bờ
+    const shoreY = x => { const u = (x + 60) / 1200, v = 1 - u;                 // xấp xỉ đường bezier mép bờ theo x
+      return v * v * v * 1560 + 3 * v * v * u * 1500 + 3 * v * u * u * 1530 + u * u * u * 1470; };
+    const surge = (Math.sin(t * 1.1) * .5 + .5);                                 // 0 = rút, 1 = vỗ lên
+    ctx.fillStyle = `rgba(255,225,215,${lerp(.28, .5, surge) * lerp(.55, 1, k)})`;
+    ctx.beginPath(); ctx.moveTo(-60, shoreY(-60));
+    for (let x = -60; x <= 1140; x += 20) ctx.lineTo(x, shoreY(x) - lerp(4, 16, surge) - Math.sin(x * .03 + t * 2) * 3);
+    for (let x = 1140; x >= -60; x -= 20) ctx.lineTo(x, shoreY(x) + 2);
+    ctx.closePath(); ctx.fill();
+
+    const sand = mix('#1A1328', '#5C3F55', k), figure = mix('#1A1328', '#33233F', k);   // cát ấm dần theo nắng; người giữ bóng tối ngược sáng
+    ctx.fillStyle = sand;
+    ctx.beginPath(); ctx.moveTo(-60, 1560); ctx.bezierCurveTo(260, 1500, 640, 1530, 1140, 1470); ctx.lineTo(1140, H + 60); ctx.lineTo(-60, H + 60); ctx.closePath(); ctx.fill();
+    // ánh sáng trời phản chiếu nhẹ trên cát ướt sát mép nước
+    const wet = ctx.createLinearGradient(0, 1480, 0, 1640);
+    wet.addColorStop(0, `rgba(255,190,165,${lerp(.05, .18, k)})`); wet.addColorStop(1, 'rgba(255,170,150,0)');
+    ctx.fillStyle = wet; ctx.fillRect(-60, 1470, W + 120, 180);
+
+    // nắng sớm hắt lên mặt cát trước mặt, sáng dần theo k
+    ctx.save(); ctx.translate(600, 1600); ctx.scale(820, 260);
+    const sl = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    sl.addColorStop(0, `rgba(255,186,150,${.2 * k})`); sl.addColorStop(.6, `rgba(255,170,140,${.08 * k})`); sl.addColorStop(1, 'rgba(255,170,140,0)');
+    ctx.fillStyle = sl; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 6.283); ctx.fill(); ctx.restore();
+    // dấu chân của hai người dẫn từ góc dưới lên chỗ họ đứng (mờ dần ở xa, bước lệch tự nhiên)
+    ctx.fillStyle = mix('#0F0A1A', '#3A2636', k);   // dấu chân lõm, tối hơn nền cát
+    for (let i = 0; i < 14; i++) {
+      const u = i / 13, fxp = lerp(250, 590, u), fyp = lerp(1880, 1545, Math.pow(u, .8)), sc = lerp(1.6, .55, u);
+      for (const side of [-1, 1]) {
+        const ox = side * 13 * sc + (i % 2 ? 4 : -4) * sc;
+        const jx = Math.sin(i * 12.9 + side * 3.1) * 5 * sc, jy = Math.sin(i * 7.7 + side) * 4 * sc, rot = -.5 + Math.sin(i * 5.3 + side * 2) * .22;
+        ctx.globalAlpha = lerp(.85, .3, u) * (side > 0 ? 1 : .85);
+        ctx.beginPath(); ctx.ellipse(fxp + ox + side * 22 * sc + jx, fyp + (side > 0 ? 9 : 0) * sc + jy, 4.6 * sc, 8.4 * sc, rot, 0, 6.283); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+    // cỏ ven biển đung đưa ở 2 góc tiền cảnh
+    ctx.strokeStyle = mix('#110B1E', '#2A1C36', k); ctx.lineCap = 'round';
+    const tuft = (bx, by, n, hgt, lean) => { for (let i = 0; i < n; i++) {
+      const a = (i / (n - 1) - .5) * 1.1 + lean, h = hgt * (.65 + .35 * Math.sin(i * 2.3) ** 2), sway = Math.sin(t * 1.6 + i) * 8;
+      ctx.lineWidth = lerp(5, 3, i / n); ctx.beginPath(); ctx.moveTo(bx + i * 6, by);
+      ctx.quadraticCurveTo(bx + i * 6 + Math.sin(a) * h * .5, by - h * .55, bx + i * 6 + Math.sin(a) * h + sway, by - h * Math.cos(a)); ctx.stroke(); } };
+    tuft(-10, 1930, 11, 230, .15); tuft(930, 1925, 10, 200, -.2); tuft(1010, 1935, 7, 150, -.35);
+
+    drawCouple(t, 610, 1514, figure, k);
+
+    // vignette + mờ dần cuối (lặp mượt)
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const v = ctx.createRadialGradient(540, 1000, 500, 540, 1000, 1250);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(20,8,30,.35)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+    const fo = p(t, DURATION - .7, .7); if (fo > 0) { ctx.fillStyle = `rgba(20,12,35,${fo * fo})`; ctx.fillRect(0, 0, W, H); }
+    const fi = 1 - p(t, 0, .5); if (fi > 0) { ctx.fillStyle = `rgba(20,12,35,${fi * fi})`; ctx.fillRect(0, 0, W, H); }
+  }
+
+  // Hai dáng người đứng nắm tay, nghiêng đầu vào nhau; tóc/váy khẽ bay theo gió
+  // Viền nắng (rim light): vẽ bóng người màu cam lệch lên trái/phải 2px, rồi vẽ bóng tối đè lên → còn lại viền sáng mảnh
+  function drawCouple(t, x, ground, col, k) {
+    const rim = `rgba(255,${Math.round(lerp(140, 190, k))},120,${lerp(.45, .8, k)})`;
+    for (const [dx, dy] of [[-1.8, -2.2], [1.8, -2.2]]) { ctx.save(); ctx.translate(dx, dy); coupleShape(t, x, ground, rim); ctx.restore(); }
+    coupleShape(t, x, ground, col);
+  }
+  function coupleShape(t, x, ground, col) {
+    ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const wind = Math.sin(t * 1.4) * 3;
+    // Nam (bên trái)
+    const mx = x - 34;
+    ctx.beginPath(); ctx.arc(mx + 11, ground - 156, 15, 0, 6.283); ctx.fill();                      // đầu nghiêng về phía cô gái
+    ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(mx + 3, ground - 140); ctx.lineTo(mx + 9, ground - 150); ctx.stroke(); // cổ
+    ctx.beginPath(); ctx.moveTo(mx - 16, ground - 134); ctx.quadraticCurveTo(mx + 4, ground - 148, mx + 21, ground - 133); // vai xuôi
+    ctx.lineTo(mx + 16, ground - 72); ctx.lineTo(mx - 12, ground - 72); ctx.closePath(); ctx.fill(); // thân
+    ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(mx - 5, ground - 76); ctx.lineTo(mx - 9, ground - 2);
+    ctx.moveTo(mx + 9, ground - 76); ctx.lineTo(mx + 11, ground - 2); ctx.stroke();                // chân
+    ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(mx - 13, ground - 132);
+    ctx.quadraticCurveTo(mx - 24, ground - 108, mx - 17, ground - 82); ctx.stroke();               // tay ngoài, khuỷu hơi cong
+    ctx.beginPath(); ctx.moveTo(mx - 12, ground - 74); ctx.lineTo(mx - 22 + wind * 1.6, ground - 80 + wind * .4);
+    ctx.lineTo(mx - 13, ground - 90); ctx.closePath(); ctx.fill();                                  // vạt áo bay theo gió
+    // Nữ (bên phải)
+    const fx = x + 30;
+    ctx.beginPath(); ctx.arc(fx - 11, ground - 144, 13.5, 0, 6.283); ctx.fill();                    // đầu tựa vào vai
+    ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(fx - 2, ground - 128); ctx.lineTo(fx - 8, ground - 136); ctx.stroke(); // cổ
+    // tóc dài xõa qua vai xuống giữa lưng, ngọn tóc bay theo gió (dao động mạnh dần về phía ngọn)
+    const w1 = wind, w2 = Math.sin(t * 1.4 - .6) * 5, w3 = Math.sin(t * 1.4 - 1.2) * 7;
+    ctx.beginPath(); ctx.moveTo(fx - 24, ground - 147);
+    ctx.quadraticCurveTo(fx - 22, ground - 162, fx - 9, ground - 160);                              // đỉnh đầu
+    ctx.quadraticCurveTo(fx + 6, ground - 158, fx + 7 + w1 * .5, ground - 138);                      // sau gáy
+    ctx.quadraticCurveTo(fx + 18 + w1, ground - 118, fx + 26 + w2, ground - 100);                     // mép ngoài lưng (xòe ra khỏi thân váy)
+    ctx.quadraticCurveTo(fx + 32 + w3, ground - 88, fx + 37 + w3 * 1.3, ground - 82);                 // ngọn tóc
+    ctx.quadraticCurveTo(fx + 10 + w2, ground - 90, fx + 4 + w2 * .6, ground - 104);                  // mép trong
+    ctx.quadraticCurveTo(fx - 1, ground - 120, fx - 6, ground - 132);
+    ctx.quadraticCurveTo(fx - 18, ground - 136, fx - 24, ground - 147); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(fx - 12, ground - 128); ctx.lineTo(fx + 10, ground - 128);
+    ctx.quadraticCurveTo(fx + 30 + wind * 2, ground - 40, fx + 34 + wind * 2.4, ground - 30);
+    ctx.lineTo(fx - 24, ground - 30); ctx.quadraticCurveTo(fx - 18, ground - 80, fx - 12, ground - 128); ctx.fill(); // váy
+    ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(fx - 7, ground - 32); ctx.lineTo(fx - 8, ground - 2);
+    ctx.moveTo(fx + 7, ground - 32); ctx.lineTo(fx + 8, ground - 2); ctx.stroke();                 // chân
+    ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(fx + 8, ground - 122);
+    ctx.quadraticCurveTo(fx + 19, ground - 100, fx + 13, ground - 80); ctx.stroke();               // tay ngoài, khuỷu hơi cong
+    // hai tay nắm nhau ở giữa
+    ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(mx + 16, ground - 130); ctx.quadraticCurveTo(x + 2, ground - 92, x - 2, ground - 86);
+    ctx.moveTo(fx - 10, ground - 122); ctx.quadraticCurveTo(x + 4, ground - 96, x - 2, ground - 86); ctx.stroke();
+  }
+
+  window.duration = DURATION; window.fps = FPS;
+  window.seek = t => render(clamp(t, 0, DURATION));
+  const fit = () => document.documentElement.style.setProperty('--fit', Math.min(innerWidth / W, innerHeight / H));
+  fit(); addEventListener('resize', fit);
+  if (params.has('export') || matchMedia('(prefers-reduced-motion: reduce)').matches) { window.seek(params.has('t') ? +params.get('t') : 6); return; }
+  let t0 = performance.now(), paused = false, tp = 0;
+  addEventListener('keydown', e => { if (e.code === 'Space') { paused = !paused; if (!paused) t0 = performance.now() - tp * 1000; } });
+  (function loop(now) { if (!paused) { tp = ((now - t0) / 1000) % DURATION; window.seek(tp); } requestAnimationFrame(loop); })(performance.now());
+})();
+</script>
+</body>
+</html>

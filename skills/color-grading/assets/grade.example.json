@@ -1,0 +1,17 @@
+{
+  "title": "thuong-hieu-am",
+  "look": "warm-film",
+  "intensity": 0.7,
+  "exposure": 0.1,
+  "temperature": 10,
+  "tint": 0,
+  "lift": [0, 0, 0],
+  "gamma": [1, 1, 1],
+  "gain": [1, 1, 1],
+  "contrast": 1.06,
+  "pivot": 0.435,
+  "curve": 0.3,
+  "saturation": 0.96,
+  "fade": 0.02,
+  "split": {"shadows": "#10202a", "highlights": "#ffd9a8", "amount": 0.1}
+}

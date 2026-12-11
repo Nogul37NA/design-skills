@@ -1,0 +1,77 @@
+{
+  "name": "Lộc Trà Icons (minh hoạ)",
+  "prefix": "lt",
+  "grid": 24,
+  "stroke": 2,
+  "style": "stroke",
+  "linecap": "round",
+  "linejoin": "round",
+  "padding": 2,
+  "tags": {
+    "home": [
+      "trang chủ",
+      "nhà"
+    ],
+    "search": [
+      "tìm kiếm",
+      "kính lúp"
+    ],
+    "user": [
+      "tài khoản",
+      "người dùng"
+    ],
+    "heart": [
+      "yêu thích",
+      "tim"
+    ],
+    "bell": [
+      "thông báo",
+      "chuông"
+    ],
+    "cart": [
+      "giỏ hàng",
+      "mua"
+    ],
+    "gift": [
+      "quà",
+      "hộp quà"
+    ],
+    "calendar": [
+      "lịch",
+      "ngày giao"
+    ],
+    "check": [
+      "xong",
+      "đúng"
+    ],
+    "close": [
+      "đóng",
+      "huỷ"
+    ],
+    "arrow-right": [
+      "tiếp",
+      "mũi tên"
+    ],
+    "arrow-left": [
+      "quay lại",
+      "mũi tên"
+    ],
+    "menu": [
+      "danh mục"
+    ],
+    "plus": [
+      "thêm"
+    ],
+    "minus": [
+      "bớt"
+    ],
+    "map-pin": [
+      "địa chỉ",
+      "vị trí"
+    ],
+    "tea-cup": [
+      "trà",
+      "tách"
+    ]
+  }
+}

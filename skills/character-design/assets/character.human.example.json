@@ -1,0 +1,87 @@
+{
+  "name": "Nhân vật mẫu",
+  "role": "nhân vật người mẫu: kính, áo polo, tóc undercut",
+  "traits": [
+    "điềm tĩnh",
+    "tự tin",
+    "gọn gàng"
+  ],
+  "signature": "tóc undercut vuốt bồng, mày thẳng đậm, mắt dài, kính nửa gọng, áo polo xanh dương",
+  "heads_tall": 4.6,
+  "build": {
+    "head_w": 0.86,
+    "body_w": 0.82,
+    "limb": 0.2,
+    "shoulder": 1.22,
+    "belly": false
+  },
+  "ears": "human",
+  "tail": "none",
+  "hat": "none",
+  "eyes": "oval",
+  "glasses": "halfrim",
+  "hair": "undercut",
+  "outfit": {
+    "top": "polo",
+    "bottom": "pants",
+    "shoes": true
+  },
+  "colors": {
+    "body": "#F0C8A4",
+    "line": "#2A2220",
+    "eye": "#1E1A18",
+    "cheek": "#F0A08C",
+    "hair": "#1E1B1A",
+    "top": "#1F4FC4",
+    "bottom": "#2B2F3A",
+    "shoes": "#F4F4F2",
+    "glasses": "#5E626B",
+    "emblem": "#DCE6FF"
+  },
+  "palette_names": {
+    "body": "Da",
+    "hair": "Đen tóc",
+    "top": "Xanh dương polo",
+    "bottom": "Xám than",
+    "shoes": "Trắng giày",
+    "glasses": "Xám gọng kính",
+    "line": "Nâu đen",
+    "eye": "Đen mắt"
+  },
+  "min_size_px": 64,
+  "expressions": [
+    "calm",
+    "neutral",
+    "happy",
+    "laugh",
+    "surprised",
+    "sad",
+    "angry",
+    "wink",
+    "sleepy",
+    "thinking"
+  ],
+  "poses": [
+    "idle",
+    "wave",
+    "cheer",
+    "point",
+    "run",
+    "sit"
+  ],
+  "expression_3d": "calm",
+  "material_3d": "clay",
+  "height_m": 1.7,
+  "print_height_mm": 120,
+  "background_3d": "#EEF1F6",
+  "face": {
+    "shape": "oval",
+    "jaw": 0.28,
+    "brows": "straight",
+    "nose": true,
+    "eye_shape": "narrow",
+    "eye_scale": 0.95,
+    "blush": 0.25
+  },
+  "default_expression": "calm"
+}

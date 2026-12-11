@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storyboard</title>
+<style>
+  :root { --ink:#1b1b1f; --muted:#6b6b76; --line:#d9d9e0; --bg:#f6f6f8; --accent:#3b5bdb; --frame:#ececf1; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:20px 24px 8px; }
+  h1 { margin:0 0 4px; font-size:22px; }
+  .meta { display:flex; flex-wrap:wrap; gap:6px 18px; color:var(--muted); font-size:13px; }
+  .meta b { color:var(--ink); font-weight:600; }
+  .toolbar { padding:8px 24px 0; font-size:13px; color:var(--muted); }
+  .toolbar button { font:inherit; padding:5px 12px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; margin-right:6px; }
+  .grid { display:grid; gap:16px; padding:16px 24px 32px; grid-template-columns: repeat(var(--cols, 3), 1fr); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px; break-inside:avoid; page-break-inside:avoid; display:flex; flex-direction:column; gap:8px; }
+  .top { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
+  .num { background:var(--accent); color:#fff; font-weight:700; padding:1px 8px; border-radius:10px; }
+  .frame { position:relative; width:100%; background:var(--frame); border:1px dashed #b9b9c4; border-radius:4px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .frame img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .frame .desc { padding:10px; font-size:12px; color:#555; text-align:center; line-height:1.35; }
+  .frame .size { position:absolute; left:6px; bottom:4px; font-size:10px; color:var(--muted); background:rgba(255,255,255,.8); padding:0 4px; border-radius:3px; }
+  .frame .safe { position:absolute; inset:5%; border:1px dotted rgba(59,91,219,.35); pointer-events:none; }
+  body.nosafe .safe { display:none; }
+  .field { font-size:12px; line-height:1.4; }
+  .field .k { display:inline-block; min-width:44px; color:var(--muted); font-weight:600; text-transform:uppercase; font-size:10px; letter-spacing:.04em; }
+  .field.vo { font-style:italic; }
+  .field.text { font-weight:600; }
+  .empty { color:#bbb; }
+  @media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    body { background:#fff; }
+    .toolbar { display:none; }
+    header { padding:0 0 6px; }
+    .grid { padding:6px 0; gap:10px; }
+    .card { border-color:#999; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Storyboard</h1>
+  <div class="meta" id="meta"></div>
+</header>
+<div class="toolbar">
+  <button onclick="window.print()">In / Lưu PDF (A4 ngang)</button>
+  <button onclick="document.body.classList.toggle('nosafe')">Bật/tắt safe zone</button>
+</div>
+<main class="grid" id="grid"></main>
+
+<script>
+// ===== CHỈNH Ở ĐÂY =====
+const PROJECT = {
+  title: "Tên video - Storyboard v1",
+  client: "Khách hàng / brand",
+  platform: "TikTok / Reels",
+  ratio: "9:16",        // "16:9" | "9:16" | "1:1" | "4:5"
+  duration: "15s",
+  cols: 4,              // số cột trên 1 hàng (9:16 nên 4-5, 16:9 nên 2-3)
+  date: "",
+  version: "v1"
+};
+
+// img: đường dẫn ảnh keyframe (để "" nếu chưa có). time: thời lượng shot.
+const SHOTS = [
+  { desc: "Cận cảnh bàn làm việc ngổn ngang, tay luống cuống gõ phím. Camera push-in chậm.",
+    size: "CU", angle: "Eye level", move: "Push-in", time: "0-3s", vo: "Vẫn gõ tay từng đơn?", text: "Còn gõ tay từng đơn?", sfx: "Tiếng gõ phím dồn dập", img: "" },
+  { desc: "Đồng hồ quay nhanh, chồng giấy cao dần.",
+    size: "MS", angle: "High", move: "Static", time: "3-7s", vo: "Mỗi ngày mất hai tiếng.", text: "-2 giờ / ngày", sfx: "Tick-tock, whoosh", img: "" },
+  { desc: "Màn hình app tự đồng bộ đơn, tick xanh hiện lần lượt.",
+    size: "ECU", angle: "Top-down", move: "Dolly in", time: "7-12s", vo: "Tự động trong một chạm.", text: "Tự động trong 1 chạm", sfx: "Click, chime", img: "" },
+  { desc: "Logo + CTA trên nền sạch, chữ nằm trong safe zone.",
+    size: "-", angle: "-", move: "Static", time: "12-15s", vo: "Dùng thử miễn phí.", text: "Dùng thử miễn phí - ten.vn", sfx: "Nhạc kết hit", img: "" }
+];
+// ===== HẾT PHẦN CHỈNH =====
+
+const RATIOS = { "16:9": 16/9, "9:16": 9/16, "1:1": 1, "4:5": 4/5 };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const r = RATIOS[PROJECT.ratio] || 16/9;
+
+document.title = PROJECT.title;
+document.getElementById("title").textContent = PROJECT.title;
+document.getElementById("meta").innerHTML = [
+  ["Brand", PROJECT.client], ["Nền tảng", PROJECT.platform], ["Tỉ lệ", PROJECT.ratio],
+  ["Thời lượng", PROJECT.duration], ["Số shot", SHOTS.length], ["Phiên bản", PROJECT.version], ["Ngày", PROJECT.date]
+].filter(x => x[1] !== "" && x[1] != null).map(([k, v]) => `<span>${k}: <b>${esc(v)}</b></span>`).join("");
+
+const grid = document.getElementById("grid");
+grid.style.setProperty("--cols", PROJECT.cols);
+
+grid.innerHTML = SHOTS.map((s, i) => {
+  const tech = [s.size, s.angle, s.move].filter(x => x && x !== "-").join(" / ");
+  const field = (cls, k, v) => `<div class="field ${cls}"><span class="k">${k}</span> ${v ? esc(v) : '<span class="empty">-</span>'}</div>`;
+  return `
+  <section class="card">
+    <div class="top"><span class="num">${String(i + 1).padStart(2, "0")}</span><span>${esc(s.time)}</span></div>
+    <div class="frame" style="aspect-ratio:${r}">
+      ${s.img ? `<img src="${esc(s.img)}" alt="Shot ${i + 1}">` : `<div class="desc">${esc(s.desc)}</div>`}
+      <div class="safe"></div>
+      ${tech ? `<span class="size">${esc(tech)}</span>` : ""}
+    </div>
+    ${s.img ? field("", "Cảnh", s.desc) : ""}
+    ${field("vo", "VO", s.vo)}
+    ${field("text", "Text", s.text)}
+    ${field("", "SFX", s.sfx)}
+    ${s.note ? field("", "Ghi chú", s.note) : ""}
+  </section>`;
+}).join("");
+</script>
+</body>
+</html>

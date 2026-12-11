@@ -1,0 +1,211 @@
+{
+ "_ghi_chu": "Bảng cue bản demo 21 s. Mốc khớp mảng T trong index.html: 2.5, 5.0, 7.5, 9.5, 11.5, 17.0.",
+ "duration": 21,
+ "duck": false,
+ "cues": [
+  {
+   "bus": "music",
+   "file": "nhac.wav",
+   "at": 0,
+   "gain_db": -7,
+   "fade_in": 0.02,
+   "fade_out": 0.3
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/pop.wav",
+   "at": 0.1,
+   "gain_db": -12,
+   "name": "Chữ hook"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/beep.wav",
+   "at": 1.25,
+   "gain_db": -20,
+   "name": "Data về 0 MB"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/whoosh.wav",
+   "at": 2.4,
+   "gain_db": -10,
+   "name": "Sang cảnh 2"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/pop.wav",
+   "at": 2.8,
+   "gain_db": -12,
+   "name": "Video hiện"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/click.wav",
+   "at": 3.65,
+   "gain_db": -8,
+   "name": "Video giật 1"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/click.wav",
+   "at": 3.85,
+   "gain_db": -8,
+   "name": "Video giật 2"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/click.wav",
+   "at": 4.05,
+   "gain_db": -8,
+   "name": "Video giật 3"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/click.wav",
+   "at": 4.25,
+   "gain_db": -8,
+   "name": "Video giật 4"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/beep.wav",
+   "at": 4.45,
+   "gain_db": -18,
+   "name": "Video đứng hình"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/whoosh.wav",
+   "at": 4.9,
+   "gain_db": -10,
+   "name": "Sang cảnh 3"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/pop.wav",
+   "at": 5.5,
+   "gain_db": -11,
+   "name": "Bản đồ"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/whoosh.wav",
+   "at": 7.4,
+   "gain_db": -10,
+   "name": "Sang cảnh 4"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/pop.wav",
+   "at": 7.9,
+   "gain_db": -11,
+   "name": "LIVE"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/riser.wav",
+   "at": 7.95,
+   "gain_db": -14,
+   "name": "Dâng vào giải pháp"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/pop.wav",
+   "at": 8.25,
+   "gain_db": -14,
+   "name": "Bình luận 1"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/pop.wav",
+   "at": 8.65,
+   "gain_db": -14,
+   "name": "Bình luận 2"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/impact.wav",
+   "at": 9.5,
+   "gain_db": -6,
+   "name": "SIM xuất hiện"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/ding.wav",
+   "at": 10.0,
+   "gain_db": -14,
+   "name": "Chữ SIM"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/whoosh.wav",
+   "at": 11.4,
+   "gain_db": -12,
+   "name": "Sang cảnh lợi ích"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/pop.wav",
+   "at": 11.9,
+   "gain_db": -9,
+   "name": "Thẻ data"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/pop.wav",
+   "at": 12.5,
+   "gain_db": -9,
+   "name": "Thẻ 0đ"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/impact.wav",
+   "at": 13.5,
+   "gain_db": -9,
+   "name": "Giá"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/ding.wav",
+   "at": 13.8,
+   "gain_db": -12,
+   "name": "Giá sáng"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/pop.wav",
+   "at": 14.45,
+   "gain_db": -13,
+   "name": "Nhân vật 1"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/pop.wav",
+   "at": 14.67,
+   "gain_db": -13,
+   "name": "Nhân vật 2"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/pop.wav",
+   "at": 14.89,
+   "gain_db": -13,
+   "name": "Nhân vật 3"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/whoosh.wav",
+   "at": 16.9,
+   "gain_db": -12,
+   "name": "Sang cảnh cuối"
+  },
+  {
+   "bus": "sfx",
+   "file": "sfx/ding.wav",
+   "at": 18.0,
+   "gain_db": -11,
+   "name": "Nút đăng ký"
+  }
+ ]
+}

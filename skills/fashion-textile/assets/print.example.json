@@ -1,0 +1,20 @@
+{
+  "_note": "Họa tiết lặp mẫu. tile = ô gốc [rộng, cao] mm; type: straight|half-drop|brick|mirror. Mỗi motif: src (SVG dùng màu trong palette), x, y (tâm, mm trong ô gốc), w (mm), rot (độ), flip. palette[0] là màu nền. Phối màu thay màu theo đúng thứ tự palette.",
+  "name": "Sen Hồ Tây · họa tiết in toàn thân",
+  "tile": [120, 140],
+  "type": "half-drop",
+  "fabric_width": 144,
+  "palette_name": "Kem rêu (gốc)",
+  "palette": ["#F3EBDD", "#2F4A3A", "#B8893B", "#A8322A"],
+  "motifs": [
+    {"src": "motif-sen.svg", "x": 40, "y": 46, "w": 54, "rot": -8},
+    {"src": "motif-la.svg", "x": 98, "y": 104, "w": 22, "rot": 32},
+    {"src": "motif-la.svg", "x": 12, "y": 118, "w": 16, "rot": -40, "flip": true}
+  ],
+  "colorways": [
+    {"name": "Chàm đêm", "colors": ["#1E2A44", "#E9E1D3", "#C9A45C", "#7FA3B8"]},
+    {"name": "Đỏ son Tết", "colors": ["#A8322A", "#F3EBDD", "#E3B04B", "#2F4A3A"]},
+    {"name": "Hai màu (in lưới rẻ)", "colors": ["#F3EBDD", "#2F4A3A", "#2F4A3A", "#2F4A3A"]}
+  ],
+  "preview": [4, 3]
+}

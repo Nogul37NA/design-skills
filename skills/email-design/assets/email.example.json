@@ -1,0 +1,41 @@
+{
+  "_note": "Newsletter minh hoạ (thương hiệu giả định). Địa chỉ, link, mã giảm giá là mẫu - thay bằng thật. asset_base = nơi host ảnh khi gửi; build tự dùng ảnh trong thư mục này cho bản xem thử.",
+  "subject": "Trà Tết 2027 đã về - hộp quà Sen Hồ Tây",
+  "preheader": "Ưu đãi 15% cho khách quen đến hết 15/01, giao nội thành Hà Nội trong 24 giờ.",
+  "lang": "vi",
+  "from_name": "Lộc Trà Studio",
+  "asset_base": "https://cdn.example.com/email/2026-12/",
+  "utm": {"utm_source": "newsletter", "utm_medium": "email", "utm_campaign": "tet-2027"},
+  "sample": {"first_name": "Lan"},
+  "brand": {
+    "bg": "#F3EBDD", "surface": "#FFFFFF", "text": "#2A2A26", "muted": "#5E5E58",
+    "primary": "#2F4A3A", "on_primary": "#FFFFFF", "accent": "#A8322A", "border": "#E6DDCC",
+    "font": "'Be Vietnam Pro', Arial, Helvetica, sans-serif",
+    "heading_font": "'Playfair Display', Georgia, 'Times New Roman', serif",
+    "webfont_url": "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Playfair+Display:wght@500&display=swap",
+    "dark": {"bg": "#141A16", "surface": "#1D2520", "text": "#EDE6DA", "muted": "#B9B2A6", "primary": "#9CC3A8", "on_primary": "#13201A", "accent": "#E58C80", "border": "#34403A"}
+  },
+  "blocks": [
+    {"type": "header", "logo": "logo.png", "logo_w": 140, "logo_h": 36, "alt": "Lộc Trà Studio", "link": "https://loctra.example.com", "bg": "#F3EBDD"},
+    {"type": "hero", "image": "hero.jpg", "image_h": 320, "alt": "Ấm trà vàng đồng và họa tiết hoa sen trên nền xanh rêu",
+     "eyebrow": "Bộ sưu tập Tết 2027",
+     "title": "Chào {{first_name}}, trà Tết đã về",
+     "text": "Hộp quà **Sen Hồ Tây** gồm trà sen ướp thủ công và hai loại trà xanh Thái Nguyên, đóng hộp họa tiết in trên giấy mỹ thuật.",
+     "button": {"label": "Xem bộ quà Tết", "url": "https://loctra.example.com/tet-2027"}},
+    {"type": "columns", "title": "Quà biếu được chọn nhiều",
+     "items": [
+       {"image": "product-hop-sen.jpg", "alt": "Hộp quà xanh rêu, nắp in hoa sen, dây vàng đồng", "title": "Hộp Sen Hồ Tây", "price": "690.000 ₫", "text": "Trà sen ướp 100 g, trà xanh 2 × 50 g.", "link": {"label": "Đặt hộp Sen Hồ Tây", "url": "https://loctra.example.com/hop-sen"}},
+       {"image": "product-lon-do.jpg", "alt": "Lon trà đỏ son, nhãn kem in lá chè", "title": "Lon Đỏ Son", "price": "320.000 ₫", "text": "Trà Shan tuyết cổ thụ 100 g, lon thiếc giữ hương.", "link": {"label": "Đặt lon Đỏ Son", "url": "https://loctra.example.com/lon-do"}}
+     ]},
+    {"type": "text", "title": "Ưu đãi cho khách quen",
+     "text": ["Nhập mã **TET15** khi thanh toán để giảm 15% (tối đa 200.000 ₫) cho đơn đặt trước ngày 15/01/2027."],
+     "list": ["Giao nội thành Hà Nội trong 24 giờ, miễn phí cho đơn từ 500.000 ₫", "Viết thiệp tay theo lời nhắn của bạn", "Đổi hộp trong 7 ngày nếu móp méo khi giao - xem [chính sách đổi trả](https://loctra.example.com/doi-tra)"]},
+    {"type": "button", "label": "Đặt quà Tết ngay", "url": "https://loctra.example.com/tet-2027", "align": "center"},
+    {"type": "quote", "text": "Hộp đẹp, trà thơm, biếu sếp ai cũng hỏi mua ở đâu.", "by": "Chị Hà, khách hàng Tết 2026 (minh hoạ)"},
+    {"type": "footer", "company": "Lộc Trà Studio (doanh nghiệp giả định)", "address": "Số 1 phố Mẫu, Hà Nội",
+     "contact": "Hotline 0900 000 000 · hello@loctra.example.com",
+     "reason": "Bạn nhận email này vì đã đăng ký nhận tin tại loctra.example.com.",
+     "social": [{"label": "Facebook", "url": "https://facebook.com/loctra.example"}, {"label": "Zalo OA", "url": "https://zalo.me/loctra.example"}],
+     "unsubscribe": "{{unsubscribe_url}}", "preferences": "{{preferences_url}}"}
+  ]
+}

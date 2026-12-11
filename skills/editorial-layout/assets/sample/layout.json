@@ -1,0 +1,15 @@
+{
+  "title": "Sổ tay về trà",
+  "subtitle": "Ghi chép một mùa trà",
+  "author": "Nguyễn Văn A",
+  "year": "2026",
+  "source": "book.md",
+  "style": "book",
+  "page": "148x210",
+  "margins": [20, 22, 24, 18],
+  "accent": "#2F6B45",
+  "chapter_label": "Chương",
+  "toc": true,
+  "chapter_start": "recto",
+  "colophon": ["Sổ tay về trà", "© 2026 Nguyễn Văn A", "Bản mẫu dàn trang, nội dung minh hoạ.", "Chữ: Lora, Playfair Display."]
+}

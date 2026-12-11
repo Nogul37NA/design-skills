@@ -1,0 +1,26 @@
+{
+  "type": "letter",
+  "layout": "admin",
+  "name": "CV-45-2026",
+  "org": {"name": "Công ty TNHH Lộc Trà (minh hoạ)"},
+  "doc": {
+    "number": "45/2026/CV-LT",
+    "date": "2026-12-07",
+    "place": "Hà Nội",
+    "subject": "thông báo lịch nghỉ Tết Nguyên đán 2027 và thời hạn nhận đơn hàng"
+  },
+  "to": {"name": "Quý khách hàng và đối tác"},
+  "blocks": [
+    {"type": "text", "text": "Công ty TNHH Lộc Trà trân trọng cảm ơn Quý khách hàng và đối tác đã đồng hành trong năm 2026.\n\nĐể Quý vị chủ động kế hoạch đặt hàng, chúng tôi xin thông báo lịch làm việc dịp Tết Nguyên đán Đinh Mùi 2027 như sau (lịch minh hoạ):"},
+    {"type": "table", "columns": [{"label": "Nội dung", "width": "46%"}, {"label": "Thời gian", "width": "54%"}], "rows": [
+      ["Hạn nhận đơn có in logo", "Hết ngày 15/01/2027"],
+      ["Hạn nhận đơn hàng có sẵn", "Hết ngày 29/01/2027"],
+      ["Nghỉ Tết", "Từ 03/02/2027 đến hết 10/02/2027"],
+      ["Làm việc trở lại", "Ngày 11/02/2027"]
+    ]},
+    {"type": "text", "text": "Trong thời gian nghỉ, mọi yêu cầu gửi qua thư điện tử sẽ được phản hồi từ ngày làm việc trở lại.\n\nKính chúc Quý khách hàng và đối tác một năm mới an khang, thịnh vượng.\n\nTrân trọng."},
+    {"type": "signatures", "recipients": ["Như trên", "Lưu: VT, KD"], "parties": [
+      {"role": "Giám đốc", "hint": "(Ký tên, đóng dấu)", "name": "Lê Thị Sen"}
+    ]}
+  ]
+}

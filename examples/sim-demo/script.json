@@ -1,0 +1,65 @@
+{
+  "title": "SIM Mây - hết cảnh nghẽn mạng (demo, thương hiệu giả định)",
+  "platform": "chung",
+  "goal": "bấm đăng ký",
+  "duration": 21,
+  "beats": [
+    {
+      "role": "hook",
+      "dur": 2.5,
+      "vo": "",
+      "text": "Cuối tháng lại HẾT DATA?",
+      "visual": "Điện thoại: data tốc độ cao tụt từ 480 MB về 0 MB",
+      "cuts": 1
+    },
+    {
+      "role": "vấn đề 1",
+      "dur": 2.5,
+      "vo": "",
+      "text": "Học online: bài giảng đứng hình",
+      "visual": "Cô sinh viên chống cằm, màn hình kẹt ở 12%, dòng 'Hết data tốc độ cao'",
+      "cuts": 2
+    },
+    {
+      "role": "vấn đề 2",
+      "dur": 2.5,
+      "vo": "",
+      "text": "Giao hàng: bản đồ quay mãi",
+      "visual": "Cận cảnh anh tài xế bực, bản đồ xám dần từng ô",
+      "cuts": 2
+    },
+    {
+      "role": "vấn đề 3",
+      "dur": 2.0,
+      "vo": "",
+      "text": "Livestream: khách thoát vì lag",
+      "visual": "Chị bán hàng giữa vòng đèn, người xem tụt 128 xuống 3, bình luận 'Lag quá shop ơi!'",
+      "cuts": 2
+    },
+    {
+      "role": "giải pháp",
+      "dur": 2.0,
+      "vo": "",
+      "text": "Đổi sang SIM MÂY",
+      "visual": "Thẻ SIM bay vào giữa tia sáng vàng",
+      "cuts": 1
+    },
+    {
+      "role": "lợi ích",
+      "dur": 5.5,
+      "vo": "",
+      "text": "4GB tốc độ cao mỗi ngày. Gọi nội mạng 0đ. Chỉ 90K mỗi tháng",
+      "visual": "Hai thẻ nhỏ, rồi giá 90K bật to nhất, ba nhân vật vui trồi lên vẫy",
+      "cuts": 3
+    },
+    {
+      "role": "cta",
+      "dur": 4.0,
+      "vo": "",
+      "text": "Soạn MAY90 gửi 9xxx",
+      "visual": "Logo, dòng tóm tắt ưu đãi, nút cú pháp nhấp nháy, địa chỉ web",
+      "cuts": 1
+    }
+  ],
+  "caption": "Cuối tháng hết data tốc độ cao? Đổi sang SIM Mây: 4GB mỗi ngày, chỉ 90K. Soạn MAY90 gửi 9xxx. (Video demo - thương hiệu, giá và cú pháp là giả định) #sim4g #datakhung #goicuoc"
+}

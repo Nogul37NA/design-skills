@@ -1,0 +1,13 @@
+{
+  "_note": "Bảng màu minh hoạ (thương hiệu giả định). Có cặp đỏ - xanh lá trạng thái để thấy cảnh báo mù màu.",
+  "name": "Lộc Trà Studio",
+  "colors": [
+    {"name": "Kem", "hex": "#F3EBDD", "role": "nền"},
+    {"name": "Trắng", "hex": "#FFFFFF", "role": "nền"},
+    {"name": "Rêu", "hex": "#2F4A3A", "role": "chữ, chính"},
+    {"name": "Vàng đồng", "hex": "#B8893B", "role": "nhấn"},
+    {"name": "Đỏ son", "hex": "#A8322A", "role": "lỗi"},
+    {"name": "Lá non", "hex": "#5E8C3A", "role": "thành công"},
+    {"name": "Xám chữ phụ", "hex": "#8A8A85", "role": "chữ phụ"}
+  ]
+}

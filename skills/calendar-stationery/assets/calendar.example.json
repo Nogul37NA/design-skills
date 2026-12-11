@@ -1,0 +1,20 @@
+{
+  "_note": "Ví dụ minh hoạ: thương hiệu và sự kiện không có thật.",
+  "year": 2027,
+  "type": "wall",
+  "size": [297, 420],
+  "title": "Lộc Trà",
+  "tagline": "Mười hai tháng, mười hai mùa trà",
+  "week_start": "mon",
+  "lunar": "all",
+  "cover": true,
+  "binding": "wire-top",
+  "bleed": 3,
+  "colors": {"bg": "#FBF8F1", "ink": "#1E2A26", "accent": "#B4321E", "muted": "#6B716A", "panel": "#1F5E3F"},
+  "fonts": {"title": "Playfair Display", "body": "Be Vietnam Pro"},
+  "events": [
+    {"date": "2027-02-17", "label": "Khai xuân"},
+    {"date": "2027-03-20", "label": "Vụ trà xuân"},
+    {"date": "2027-09-15", "label": "Vụ trà thu"}
+  ]
+}

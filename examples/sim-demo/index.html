@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>SIM Mây - demo quảng cáo 21s (thương hiệu giả định)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* Hướng thẩm mỹ: nhân vật phẳng viền trắng kiểu "sticker" trên phông màu khối, chữ đậm, chuyển cảnh quét chéo.
+     Mạch: hết data tốc độ cao -> ba người cùng bị bóp tốc độ -> SIM có data mỗi ngày -> giá là số to nhất -> cú pháp đăng ký.
+     Màu: xanh đêm (thương hiệu) + vàng nắng (nhấn). San hô CHỈ dùng cho tín hiệu xấu (0 MB, LIVE tụt). */
+  :root{ --navy:#14213D; --sun:#FFC83D; --coral:#E23B2E; --ink:#14213D; --font:'Be Vietnam Pro', Arial, sans-serif; }
+  .stage{background:var(--navy);font-family:var(--font);color:var(--ink);}
+  .sc{position:absolute;inset:0;overflow:hidden;}
+  .blob{position:absolute;border-radius:50%;}
+  .rr{position:absolute;border-radius:28px;}
+
+  /* ---- chữ: thang 30 / 44 / 56 / 112+ ---- */
+  .hl{position:absolute;left:90px;right:140px;top:400px;font-weight:900;font-size:112px;line-height:1.08;letter-spacing:-1px;}
+  .hl .w{display:inline-block;white-space:pre;}
+  .hl em{font-style:normal;background:var(--sun);color:var(--navy);padding:0 18px;border-radius:18px;}
+  .tag{position:absolute;left:90px;top:300px;font-weight:700;font-size:44px;background:var(--navy);color:#fff;padding:14px 30px;border-radius:999px;}
+  .light{color:#fff;}
+  .demo{position:absolute;font-weight:500;font-size:30px;color:#fff;opacity:.75;}
+
+  /* ---- nhân vật, thẻ nổi ---- */
+  .ch{position:absolute;transform-origin:50% 100%;}
+  .ch svg{display:block;width:100%;height:auto;overflow:visible;}
+  .pane{position:absolute;background:#fff;border-radius:40px;box-shadow:0 16px 0 rgba(20,33,61,.16);font-weight:700;font-size:44px;transform-origin:30% 100%;}
+
+  /* ---- lớp làm dày hình: bối cảnh SVG, chấm halftone, hạt chuyển động ---- */
+  .bgw{position:absolute;left:50%;bottom:0;width:1920px;height:1920px;margin-left:-960px;transform-origin:50% 100%;}
+  .bgw svg{display:block;width:100%;height:100%;}
+  .tex{position:absolute;inset:0;background:radial-gradient(rgba(20,33,61,.12) 1.6px,transparent 2.3px) 0 0/16px 16px;
+       -webkit-mask-image:linear-gradient(20deg,#000 0%,transparent 42%);mask-image:linear-gradient(20deg,#000 0%,transparent 42%);}
+  .tex.w{background-image:radial-gradient(rgba(255,255,255,.14) 1.6px,transparent 2.3px);}
+  .hl em{box-shadow:0 8px 0 rgba(20,33,61,.18);}
+  .ctr{position:absolute;width:0;height:0;}
+  #ctr1{left:540px;top:1110px;} body[data-format="ngang"] #ctr1{left:1475px;top:540px;}
+  .pu{position:absolute;width:600px;height:600px;margin:-300px;border-radius:50%;border:6px solid rgba(255,255,255,.16);}
+  .chip{position:absolute;width:120px;height:120px;margin:-60px;border-radius:40px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 0 rgba(0,0,0,.25);}
+  .chip svg{width:64px;height:64px;}
+  #ring:after{content:"";position:absolute;left:50%;top:100%;width:22px;height:1000px;margin-left:-11px;background:#fff;}
+  #hearts{left:830px;top:1180px;} body[data-format="ngang"] #hearts{left:1790px;top:500px;}
+  .heart{position:absolute;width:64px;margin:-32px;}
+  #burst{left:540px;top:610px;} body[data-format="ngang"] #burst{left:480px;top:530px;}
+  .sp{position:absolute;width:44px;height:44px;margin:-22px;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);}
+  #conf,#sky7{position:absolute;inset:0;}
+  #conf i{position:absolute;width:22px;height:34px;border-radius:5px;}
+  #sky7 i{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff;}
+  #sky7 b{position:absolute;width:420px;opacity:.07;}
+  .btn{overflow:hidden;}
+  .shine{position:absolute;top:0;bottom:0;width:18%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);}
+
+  /* 1. HOOK */
+  #s1{background:var(--navy);}
+  .phone{position:absolute;width:430px;height:780px;left:325px;top:720px;border-radius:64px;background:#0B1326;border:14px solid #2B3A63;box-shadow:0 30px 0 rgba(0,0,0,.25);}
+  .phone .scr{position:absolute;inset:20px;border-radius:44px;background:#1B2A4F;text-align:center;color:#fff;}
+  .spin{position:absolute;left:50%;top:27%;width:150px;height:150px;margin:-75px;border-radius:50%;border:20px solid rgba(255,255,255,.16);border-top-color:var(--sun);}
+  .left{position:absolute;left:0;right:0;top:47%;font-weight:700;font-size:44px;opacity:.85;}
+  .mb{position:absolute;left:0;right:0;top:55%;font-weight:900;font-size:112px;line-height:1;}
+  #s1 .demo{left:90px;top:660px;}
+
+  /* 2-4. VẤN ĐỀ: mỗi cảnh một bố cục */
+  #s2{background:#CFC4FF;} #s3{background:#B9F0D8;} #s4{background:#FFD3BF;}
+  /* 2: màn hình lớp học đứng hình + nhân vật trung cảnh bên phải */
+  #vid{left:90px;top:690px;width:860px;height:480px;background:#1B2A4F;color:#fff;overflow:visible;}
+  #vclip{position:absolute;inset:0;border-radius:40px;overflow:hidden;}
+  #vsvg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
+  .gl{position:absolute;left:0;right:0;mix-blend-mode:screen;}
+  .px{position:absolute;width:86px;height:60px;}
+  #vov{position:absolute;inset:0;background:rgba(11,19,38,.84);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;}
+  #vov .mini{width:110px;height:110px;border-radius:50%;border:16px solid rgba(255,255,255,.22);border-top-color:var(--sun);}
+  #vov .s{color:#FFB4AC;}
+  #vbar{position:absolute;left:36px;right:36px;bottom:26px;height:14px;border-radius:999px;background:rgba(255,255,255,.25);}
+  #vbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:rgba(255,255,255,.45);}
+  #vbar b{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--coral);}
+  #vlive{position:absolute;left:30px;top:26px;font-size:30px;font-weight:700;background:rgba(11,19,38,.6);padding:4px 16px;border-radius:999px;}
+  #ch2{width:520px;left:470px;top:1160px;}
+  /* 3: cận cảnh nhân vật to bên trái + bản đồ xám dần */
+  #map{left:500px;top:690px;width:450px;height:460px;}
+  #map .grid{position:absolute;left:24px;top:24px;right:24px;height:300px;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;background:#fff;}
+  #map .grid i{background:#9EDDBE;}
+  #map .grid i:nth-child(2n){background:#C7EBA6;}
+  #map .pin{position:absolute;left:50%;top:120px;width:70px;margin-left:-35px;}
+  #map .t{position:absolute;left:0;right:0;top:356px;text-align:center;}
+  #ch3{width:900px;left:-130px;top:930px;}
+  /* 4: nhân vật nhỏ giữa vòng đèn + số người xem tụt + bình luận */
+  #ring{position:absolute;width:600px;height:600px;left:240px;top:930px;border-radius:50%;border:44px solid #fff;box-sizing:border-box;}
+  #ch4{width:560px;left:260px;top:1000px;}
+  #live{left:90px;top:690px;padding:26px 36px;font-size:56px;}
+  #live .b{display:inline-block;background:var(--coral);color:#fff;border-radius:18px;padding:0 20px;margin-right:18px;}
+  .cm{padding:18px 30px;border-radius:40px;}
+  #cm1{left:470px;top:850px;} #cm2{left:90px;top:960px;}
+
+  /* 5. GIẢI PHÁP */
+  #s5{background:var(--sun);}
+  .rays{position:absolute;left:50%;top:50%;width:2600px;height:2600px;margin:-1300px;border-radius:50%;
+        background:repeating-conic-gradient(from 0deg, rgba(255,255,255,.55) 0 9deg, transparent 9deg 18deg);}
+  .sim{position:absolute;width:330px;left:375px;top:400px;}
+  #s5 .hl{top:900px;left:90px;right:90px;text-align:center;font-size:120px;}
+  #s5 .hl .n{color:#fff;background:var(--navy);padding:0 24px;border-radius:18px;text-transform:uppercase;}
+
+  /* 6. LỢI ÍCH: giá là số to nhất */
+  #s6{background:#BFE3FF;}
+  #conf b{position:absolute;width:520px;opacity:.8;}
+  .warn{position:absolute;right:-30px;top:-34px;width:96px;height:96px;border-radius:50%;background:var(--coral);color:#fff;font-weight:900;font-size:64px;text-align:center;line-height:96px;box-shadow:0 8px 0 rgba(20,33,61,.2);}
+  .note{position:absolute;left:90px;right:130px;top:722px;font-weight:700;font-size:44px;}
+  .card{position:absolute;width:420px;height:240px;border-radius:40px;background:#fff;box-shadow:0 14px 0 rgba(20,33,61,.14);text-align:center;}
+  .card .big{font-weight:900;font-size:112px;line-height:1;margin-top:28px;}
+  .card .sub{font-weight:700;font-size:44px;margin-top:14px;}
+  #c1{left:90px;top:400px;} #c2{left:530px;top:400px;}
+  #price{position:absolute;left:90px;top:690px;width:860px;height:340px;border-radius:40px;background:var(--navy);color:#fff;box-shadow:0 16px 0 rgba(20,33,61,.25);
+         display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  #price .pre,#price .post{font-weight:700;font-size:44px;}
+  #price .num{font-weight:900;font-size:220px;line-height:.95;color:var(--sun);letter-spacing:-8px;}
+  .fan{position:absolute;width:230px;top:1050px;}
+  #f1{left:120px;} #f2{left:415px;top:1024px;} #f3{left:710px;}
+
+  /* 7. CTA */
+  #s7{background:var(--navy);color:#fff;text-align:center;}
+  .logo{position:absolute;left:0;right:0;top:400px;display:flex;justify-content:center;align-items:center;gap:26px;font-weight:900;font-size:150px;letter-spacing:-3px;}
+  .logo svg{width:210px;height:auto;}
+  .logo b{color:var(--sun);font-weight:900;}
+  .line{position:absolute;left:90px;right:130px;top:640px;font-weight:700;font-size:56px;line-height:1.25;}
+  .btn{position:absolute;left:90px;right:130px;top:832px;background:var(--sun);color:var(--navy);font-weight:900;font-size:72px;padding:40px 0;border-radius:999px;box-shadow:0 14px 0 #C9941A;}
+  .url{position:absolute;left:90px;right:130px;top:1062px;font-weight:700;font-size:44px;}
+  #s7 .demo{left:90px;right:130px;top:1166px;}
+
+  .brand{position:absolute;right:150px;top:300px;z-index:50;display:flex;align-items:center;gap:12px;font-weight:900;font-size:44px;color:var(--navy);background:#fff;padding:10px 26px 10px 16px;border-radius:999px;}
+  .brand svg{width:60px;height:auto;}
+
+  /* ================= BẢN NGANG 1920x1080 ================= */
+  body[data-format="ngang"] .hl{left:120px;right:auto;width:960px;top:250px;font-size:104px;}
+  body[data-format="ngang"] .tag{left:120px;top:150px;}
+  body[data-format="ngang"] .brand{right:70px;top:60px;}
+  body[data-format="ngang"] .phone{left:1260px;top:130px;height:820px;}
+  body[data-format="ngang"] #s1 .demo{left:120px;top:540px;}
+  body[data-format="ngang"] .demo,body[data-format="ngang"] #vlive{font-size:44px;}
+  body[data-format="ngang"] #vid{left:120px;top:520px;width:800px;height:450px;}
+  body[data-format="ngang"] #ch2{width:600px;left:1180px;top:230px;}
+  body[data-format="ngang"] #map{left:640px;top:540px;}
+  body[data-format="ngang"] #ch3{width:860px;left:1130px;top:110px;}
+  body[data-format="ngang"] #ring{left:1180px;top:250px;}
+  body[data-format="ngang"] #ch4{left:1200px;top:320px;}
+  body[data-format="ngang"] #live{left:120px;top:560px;}
+  body[data-format="ngang"] #cm1{left:120px;top:740px;} body[data-format="ngang"] #cm2{left:400px;top:860px;}
+  body[data-format="ngang"] .sim{left:260px;top:250px;width:440px;}
+  body[data-format="ngang"] #s5 .hl{top:380px;left:800px;width:1000px;text-align:left;font-size:132px;}
+  body[data-format="ngang"] #c1{left:120px;top:270px;} body[data-format="ngang"] #c2{left:120px;top:600px;}
+  body[data-format="ngang"] #price{left:580px;top:270px;width:560px;height:620px;}
+  body[data-format="ngang"] #price .num{font-size:260px;} body[data-format="ngang"] #price .pre,body[data-format="ngang"] #price .post{font-size:56px;}
+  body[data-format="ngang"] .card{height:290px;} body[data-format="ngang"] .card .big{margin-top:50px;} body[data-format="ngang"] .card .sub{margin-top:22px;}
+  body[data-format="ngang"] .fan{width:230px;top:500px;}
+  body[data-format="ngang"] #f1{left:1170px;} body[data-format="ngang"] #f2{left:1405px;top:440px;} body[data-format="ngang"] #f3{left:1640px;}
+  body[data-format="ngang"] .logo{top:130px;}
+  body[data-format="ngang"] .line{left:120px;right:120px;top:360px;}
+  body[data-format="ngang"] .btn{left:500px;right:500px;top:540px;}
+  body[data-format="ngang"] .note{left:120px;right:120px;top:442px;}
+  body[data-format="ngang"] .url{left:120px;right:120px;top:780px;}
+  body[data-format="ngang"] #s7 .demo{left:120px;right:120px;top:900px;}
+</style>
+</head>
+<body>
+<div class="stage">
+  <!-- 1. HOOK -->
+  <div class="sc" id="s1">
+    <div class="blob" style="width:900px;height:900px;left:-300px;top:1200px;background:#1E3160"></div>
+    <div class="ctr" id="ctr1"></div>
+    <div class="phone"><div class="scr"><div class="spin" id="spin1"></div><div class="left">Data tốc độ cao</div><div class="mb" id="mb">0 MB</div></div></div>
+    <div class="hl light" id="h1"><span class="w">Cuối </span><span class="w">tháng </span><span class="w">lại </span><br><span class="w"><em>HẾT DATA?</em></span></div>
+    <div class="demo">Video demo · thương hiệu và giá là giả định</div>
+  </div>
+  <!-- 2. SINH VIÊN -->
+  <div class="sc" id="s2">
+    <div class="bgw" id="bg2"></div>
+    <div class="tag">Học online</div>
+    <div class="hl" id="h2"><span class="w">Bài </span><span class="w">giảng </span><br><span class="w"><em>đứng hình</em></span></div>
+    <div class="ch" id="ch2"></div>
+    <div class="pane" id="vid"><div id="vclip"><div id="vsvg"></div><div id="vgl"></div>
+      <div id="vlive">● Lớp học trực tuyến</div>
+      <div id="vbar"><i id="vbuf"></i><b id="vplay"></b></div>
+      <div id="vov"><div class="mini" id="mini2"></div><div>Đang tải… <span id="pct">12</span>%</div><div class="s">Hết data tốc độ cao</div></div></div>
+      <div class="warn" id="warn2">!</div></div>
+  </div>
+  <!-- 3. TÀI XẾ -->
+  <div class="sc" id="s3">
+    <div class="bgw" id="bg3"></div>
+    <div class="tag">Giao hàng</div>
+    <div class="hl" id="h3"><span class="w">Bản </span><span class="w">đồ </span><br><span class="w"><em>quay mãi</em></span></div>
+    <div class="ch" id="ch3"></div>
+    <div class="pane" id="map"><div class="grid" id="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pin" id="pin"></div><div class="t">Đang tìm đường…</div></div>
+  </div>
+  <!-- 4. BÁN HÀNG LIVESTREAM -->
+  <div class="sc" id="s4">
+    <div class="bgw" id="bg4"></div>
+    <div id="ring"></div>
+    <div class="ctr" id="hearts"></div>
+    <div class="tag">Livestream</div>
+    <div class="hl" id="h4"><span class="w">Khách </span><span class="w">thoát </span><br><span class="w"><em>vì lag</em></span></div>
+    <div class="ch" id="ch4"></div>
+    <div class="pane" id="live"><span class="b">LIVE</span><span id="view">128</span> người xem</div>
+    <div class="pane cm" id="cm1">Lag quá shop ơi!</div>
+    <div class="pane cm" id="cm2">Thôi, thoát đây</div>
+  </div>
+  <!-- 5. GIẢI PHÁP -->
+  <div class="sc" id="s5">
+    <div class="rays" id="rays"></div>
+    <div class="ctr" id="burst"></div>
+    <div class="sim" id="sim"></div>
+    <div class="hl" id="h5"><span class="w">Đổi </span><span class="w">sang </span><br><span class="w n">SIM <span data-p="brand"></span></span></div>
+  </div>
+  <!-- 6. LỢI ÍCH -->
+  <div class="sc" id="s6">
+    <div id="conf"></div>
+    <div class="tag">Có SIM <span data-p="brand"></span> rồi</div>
+    <div class="card" id="c1"><div class="big" data-p="data"></div><div class="sub">tốc độ cao / ngày</div></div>
+    <div class="card" id="c2"><div class="big">0đ</div><div class="sub">gọi nội mạng</div></div>
+    <div id="price"><div class="pre">Chỉ</div><div class="num" data-p="price"></div><div class="post">mỗi tháng</div></div>
+    <div class="ch fan" id="f1"></div><div class="ch fan" id="f2"></div><div class="ch fan" id="f3"></div>
+  </div>
+  <!-- 7. CTA -->
+  <div class="sc" id="s7">
+    <div class="blob" style="width:1500px;height:1500px;left:-10%;top:68%;background:#1E3160"></div>
+    <div id="sky7"></div>
+    <div class="logo" id="logo"><span id="cloud"></span><span><span data-p="brand"></span><b>.</b></span></div>
+    <div class="line" id="line"><span data-p="data"></span> mỗi ngày · chỉ <span data-p="price"></span>/tháng</div>
+    <div class="note" id="note" data-p="note"></div>
+    <div class="btn" id="btn"><span data-p="cta"></span><i class="shine" id="shine"></i></div>
+    <div class="url" id="url">hoặc đăng ký tại <span data-p="url"></span></div>
+    <div class="demo">Video demo · thương hiệu, giá và cú pháp là giả định</div>
+  </div>
+  <div class="brand" id="brand"><span id="cloud2"></span><span data-p="brand"></span></div>
+</div>
+
+<script src="../../tools/scene-runtime.js"></script>
+<script>
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const out3=x=>1-Math.pow(1-x,3);
+const back=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+const io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const $=id=>document.getElementById(id);
+
+/* Tham số thay nội dung không cần sửa code: ?brand=…&data=…&price=…&cta=…&url=…  (design.py export --set brand=…) */
+const Q=new URLSearchParams(location.search);
+const P={brand:'Mây',data:'4GB',price:'90K',cta:'Soạn MAY90 gửi 9xxx',url:'simmay.example',note:'Hết 4GB vẫn truy cập ở tốc độ thường'};
+Object.keys(P).forEach(k=>{ if(Q.get(k)) P[k]=Q.get(k); });
+
+const CLOUD='<svg viewBox="0 0 120 80"><path d="M32 70a24 24 0 0 1-2-48 32 32 0 0 1 61-6 27 27 0 0 1 3 54z" fill="#FFC83D"/><path d="M42 50a20 20 0 0 1 36 0" fill="none" stroke="#14213D" stroke-width="8" stroke-linecap="round"/><circle cx="60" cy="56" r="6" fill="#14213D"/></svg>';
+const PIN='<svg viewBox="0 0 70 96"><path d="M35 0a35 35 0 0 1 35 35c0 26-35 61-35 61S0 61 0 35A35 35 0 0 1 35 0z" fill="#E23B2E"/><circle cx="35" cy="35" r="13" fill="#fff"/></svg>';
+const INK='#14213D';
+
+/* Nhân vật phẳng viền trắng.
+   kind: headphone | helmet | bun    mood: bored | angry | worried | happy    arm: cheek | phone | up | happy    build: bề ngang thân */
+function character(id,o){
+  const hair={
+    headphone:`<path d="M112 150c-6-74 40-112 90-112s96 38 88 112c-14-40-40-62-88-64-48 2-76 24-90 64z" fill="${o.hair}"/><path d="M108 168c0-70 40-118 92-118s92 48 92 118" fill="none" stroke="${INK}" stroke-width="14"/><rect x="88" y="150" width="34" height="64" rx="16" fill="#FF7A6E"/><rect x="278" y="150" width="34" height="64" rx="16" fill="#FF7A6E"/>`,
+    helmet:`<path d="M104 112c0-56 42-92 96-92s96 36 96 92z" fill="${o.acc}"/><rect x="92" y="98" width="216" height="24" rx="12" fill="${INK}"/><path d="M172 28h56v34h-56z" fill="#fff" opacity=".55"/>`,
+    bun:`<circle cx="200" cy="44" r="40" fill="${o.hair}"/><path d="M110 170c-10-80 36-122 90-122s100 42 90 122c-10-46-36-70-90-72-54 2-80 26-90 72z" fill="${o.hair}"/><circle cx="110" cy="206" r="10" fill="#FFC83D"/><circle cx="290" cy="206" r="10" fill="#FFC83D"/>`
+  }[o.kind];
+  const back2 = o.kind==='headphone' ? `<path d="M112 150q-30 130 6 200h164q36-70 6-200z" fill="${o.hair}"/>` : '';
+  const eyes=`<g class="eyes"><ellipse cx="170" cy="152" rx="9" ry="11" fill="${INK}"/><ellipse cx="230" cy="152" rx="9" ry="11" fill="${INK}"/></g>`;
+  const face={
+    happy:`<path d="M158 146q12-12 24 0M218 146q12-12 24 0" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M166 186q34 34 68 0z" fill="${INK}"/><circle cx="146" cy="178" r="14" fill="#FF8E7A" opacity=".6"/><circle cx="254" cy="178" r="14" fill="#FF8E7A" opacity=".6"/>`,
+    bored:`<path d="M158 152h26M216 152h26" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M158 136h26M216 136h26" stroke="${INK}" stroke-width="5" stroke-linecap="round" opacity=".5"/><path d="M178 204h40" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`,
+    angry:`${eyes}<path d="M148 120l34 11M252 120l-34 11" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><rect x="174" y="192" width="52" height="22" rx="8" fill="#fff" stroke="${INK}" stroke-width="6"/><path d="M174 203h52" stroke="${INK}" stroke-width="4"/>`,
+    worried:`${eyes}<path d="M150 130l32-12M250 130l-32-12" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><ellipse cx="200" cy="204" rx="13" ry="16" fill="${INK}"/><path d="M286 96q16 26 0 36-16-10 0-36z" fill="#7CC4FF"/>`
+  }[o.mood];
+  const arm={
+    happy:`<g class="arm"><path d="M296 300q70-60 60-150" fill="none" stroke="${o.shirt}" stroke-width="56" stroke-linecap="round"/><circle cx="356" cy="140" r="34" fill="${o.skin}"/></g>`,
+    phone:`<g class="arm"><path d="M300 320q46 40 4 96" fill="none" stroke="${o.shirt}" stroke-width="56" stroke-linecap="round"/><g transform="rotate(-12 262 390)"><rect x="222" y="330" width="86" height="150" rx="16" fill="${INK}"/><rect x="232" y="344" width="66" height="112" rx="6" fill="#8FB4FF"/></g><circle cx="300" cy="420" r="30" fill="${o.skin}"/></g>`,
+    cheek:`<g class="arm"><path d="M302 350q64-20 -18 -112" fill="none" stroke="${o.shirt}" stroke-width="54" stroke-linecap="round"/><circle cx="276" cy="226" r="30" fill="${o.skin}"/></g>`,
+    up:`<g class="arm"><path d="M300 330q80-10 76-110" fill="none" stroke="${o.shirt}" stroke-width="54" stroke-linecap="round"/><circle cx="376" cy="210" r="32" fill="${o.skin}"/></g>`
+  }[o.arm];
+  const bw=o.build||1;
+  $(id).innerHTML=`<svg viewBox="-20 -20 440 660"><defs><filter id="o_${id}" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="11" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g filter="url(#o_${id})">
+    ${back2}
+    <g transform="translate(200 0) scale(${bw} 1) translate(-200 0)">
+      ${o.kind==='helmet'?'<rect x="44" y="300" width="312" height="230" rx="26" fill="#FF8A1F"/><rect x="44" y="300" width="312" height="40" rx="20" fill="#E0700A"/>':''}
+      <path d="M70 640q-6-210 60-292 70-40 140 0 66 82 60 292z" fill="${o.shirt}"/>
+      <path d="M210 330q40 4 60 18 66 82 60 292h-100z" fill="#000" opacity=".1"/>
+      ${o.kind==='headphone'?'<path d="M150 344q50 40 100 0" stroke="#000" opacity=".18" stroke-width="10" fill="none"/><path d="M184 372v64M216 372v64" stroke="#fff" stroke-width="6" stroke-linecap="round"/>':''}
+      ${o.kind==='helmet'?'<path d="M200 352v288" stroke="#000" opacity=".2" stroke-width="6"/>':''}
+      <path d="M100 330q-52 60-30 170" fill="none" stroke="${o.shirt}" stroke-width="56" stroke-linecap="round"/>
+      ${o.vest?`<path d="M128 356l40 284h-52l-18-220zM272 356l-40 284h52l18-220z" fill="${o.vest}"/>`:''}
+      ${o.apron?`<path d="M140 420h120l14 220H126z" fill="${o.apron}"/><path d="M150 420l20-70M250 420l-20-70" stroke="${o.apron}" stroke-width="12"/>`:''}
+    </g>
+    <rect x="172" y="228" width="56" height="70" rx="22" fill="${o.skin}"/><rect x="172" y="250" width="56" height="22" fill="#000" opacity=".13"/>
+    ${o.kind==='bun'?'<path d="M170 300q30 32 60 0" stroke="#FFC83D" stroke-width="6" fill="none"/>':''}
+    <g class="head"><circle cx="112" cy="168" r="17" fill="${o.skin}"/><circle cx="288" cy="168" r="17" fill="${o.skin}"/><ellipse cx="200" cy="158" rx="90" ry="98" fill="${o.skin}"/>
+      <path d="M200 60a90 98 0 0 1 0 196q64-98 0-196z" fill="#000" opacity=".07"/>${hair}
+      ${o.kind==='helmet'?'':'<path d="M150 92q40-30 92-18" stroke="#fff" opacity=".28" stroke-width="8" fill="none" stroke-linecap="round"/>'}
+      ${o.kind==='headphone'?`<path d="M106 204q0 42 48 44" stroke="${INK}" stroke-width="6" fill="none"/><circle cx="158" cy="248" r="9" fill="${INK}"/>`:''}
+      <path d="M200 166q9 12-4 17" stroke="#000" opacity=".22" stroke-width="5" fill="none" stroke-linecap="round"/>${face}</g>
+    ${arm}
+  </g></svg>`;
+}
+function simSvg(){ return `<svg viewBox="0 0 300 380"><path d="M30 0h170l100 100v250a30 30 0 0 1-30 30H30a30 30 0 0 1-30-30V30A30 30 0 0 1 30 0z" fill="#14213D"/><rect x="60" y="150" width="180" height="150" rx="26" fill="#FFC83D"/><path d="M60 200h180M60 250h180M120 150v150M180 150v150" stroke="#14213D" stroke-width="8"/><text x="60" y="110" font-family="Be Vietnam Pro,Arial" font-weight="900" font-size="64" fill="#fff">${P.brand}</text></svg>`; }
+
+const T=[0,2.5,5.0,7.5,9.5,11.5,17.0,21];       // mốc cảnh, nằm trên phách nhạc 120 BPM
+const IDS=['s1','s2','s3','s4','s5','s6','s7'];
+const WIPE=.34;
+const STU={kind:'headphone',skin:'#F6C9A8',hair:'#2B1D3A',shirt:'#6C4CF1',build:.9};
+const DRV={kind:'helmet',skin:'#E0A77C',acc:'#FF8A1F',shirt:'#1F9D6B',vest:'#FFC83D',build:1.14};
+const SEL={kind:'bun',skin:'#F6C9A8',hair:'#3A2218',shirt:'#F2705E',apron:'#FFF3D6',build:1.02};
+
+function words(el,lt,start=0.1,gap=.08){
+  el.querySelectorAll('.w').forEach((w,i)=>{
+    const p=back(seg(lt,start+i*gap,start+i*gap+.3));
+    w.style.transform=`translateY(${(1-p)*70}px) scale(${.7+.3*p})`;
+    w.style.opacity=seg(lt,start+i*gap,start+i*gap+.12);
+  });
+}
+function pop(el,lt,a,extra=''){ const p=back(seg(lt,a,a+.34)); el.style.transform=`scale(${p}) ${extra}`; el.style.opacity=seg(lt,a,a+.1); }
+function tagIn(sc,lt){ const tg=sc.querySelector('.tag'); const tp=out3(seg(lt,.04,.36)); tg.style.transform=`translateX(${(1-tp)*-500}px)`; }
+function head(id,rot){ const h=$(id).querySelector('.head'); if(h) h.setAttribute('transform',`rotate(${rot} 200 250)`); }
+function blink(id,lt){ const e=$(id).querySelector('.eyes'); if(e){ const bl=(lt%1.3)>1.2; e.setAttribute('transform',bl?'translate(0 152) scale(1 .1) translate(0 -152)':''); } }
+
+
+/* ===== Lớp làm dày hình ===== */
+const R=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+const CHIPS=[[-330,-190,'#6C4CF1','<path d="M22 14l30 18-30 18z" fill="#fff"/>'],
+             [330,-120,'#1F9D6B','<path d="M32 8a18 18 0 0 1 18 18c0 14-18 30-18 30S14 40 14 26A18 18 0 0 1 32 8z" fill="#fff"/>'],
+             [-320,190,'#F2705E','<rect x="10" y="18" width="30" height="28" rx="6" fill="#fff"/><path d="M42 28l14-8v24l-14-8z" fill="#fff"/>'],
+             [330,230,'#FFC83D','<path d="M10 14h44v28H28l-12 10V42h-6z" fill="#14213D"/>']];
+const HEART='<svg viewBox="0 0 64 60"><path d="M32 58S2 38 2 18A16 16 0 0 1 32 12 16 16 0 0 1 62 18c0 20-30 40-30 40z" fill="#E23B2E"/></svg>';
+function bgSvg(inner){ return '<svg viewBox="0 0 1920 1920">'+inner+'</svg>'; }
+function buildExtras(){
+  // chấm halftone cho mọi cảnh
+  IDS.forEach((id,i)=>{ const d=document.createElement('div'); d.className='tex'+((i===0||i===6)?' w':''); const sc=$(id); sc.insertBefore(d, sc.children[1]||null); });
+  // 1. vòng sóng + bốn ứng dụng quanh điện thoại
+  let h=''; for(let i=0;i<3;i++) h+=`<div class="pu" id="pu${i}"></div>`;
+  CHIPS.forEach((c,i)=>{ h+=`<div class="chip" id="chip${i}" style="background:${c[2]}"><svg viewBox="0 0 64 64">${c[3]}</svg></div>`; });
+  $('ctr1').innerHTML=h;
+  // 2. phòng học: cửa sổ có mây, rèm, kệ sách, tranh, chậu cây, sàn
+  let books=''; const bc=['#6C4CF1','#FFC83D','#fff','#FF7A6E','#8E7BE8','#fff','#6C4CF1','#FFC83D'];
+  bc.forEach((c,i)=>{ const hh=90+R(i)*60; books+=`<rect x="${1596+i*32}" y="${1090-hh}" width="26" height="${hh}" rx="5" fill="${c}"/>`; });
+  bc.slice(0,6).forEach((c,i)=>{ const hh=70+R(i+9)*60; books+=`<rect x="${1640+i*34}" y="${1290-hh}" width="28" height="${hh}" rx="5" fill="${bc[(i+3)%8]}"/>`; });
+  $('bg2').innerHTML=bgSvg(`<defs><clipPath id="win2"><rect x="1160" y="900" width="320" height="420" rx="12"/></clipPath></defs>
+    <rect x="0" y="1560" width="1920" height="360" fill="#A896F5"/><rect x="0" y="1546" width="1920" height="16" fill="#9785EA"/>
+    <ellipse cx="960" cy="1700" rx="620" ry="90" fill="#B9AAFA"/>
+    <rect x="1140" y="880" width="360" height="460" rx="24" fill="#fff"/><rect x="1160" y="900" width="320" height="420" rx="12" fill="#BFE3FF"/>
+    <g clip-path="url(#win2)"><circle cx="1420" cy="980" r="46" fill="#FFE9A8"/><g id="bg2c"><ellipse cx="1180" cy="1040" rx="70" ry="28" fill="#fff"/><ellipse cx="1230" cy="1016" rx="54" ry="32" fill="#fff"/><ellipse cx="1040" cy="1180" rx="64" ry="24" fill="#fff"/><ellipse cx="900" cy="1090" rx="60" ry="26" fill="#fff"/></g></g>
+    <path d="M1320 900v420M1160 1110h320" stroke="#fff" stroke-width="14"/>
+    <path d="M1096 860h84q-22 250 0 500h-84z" fill="#E7E0FF"/><path d="M1460 860h84v500h-84q22-250 0-500z" fill="#E7E0FF"/><rect x="1080" y="846" width="480" height="20" rx="10" fill="#8E7BE8"/>
+    <rect x="1580" y="1090" width="300" height="18" rx="9" fill="#fff"/><rect x="1580" y="1290" width="300" height="18" rx="9" fill="#fff"/>${books}
+    <rect x="560" y="1130" width="150" height="190" rx="14" fill="#E3DCFF"/><path d="M580 1290l40-60 30 34 24-22 20 48z" fill="#B7A8FF"/><circle cx="676" cy="1176" r="16" fill="#FFE9A8"/>
+    <rect x="770" y="1190" width="110" height="130" rx="14" fill="#E3DCFF"/><circle cx="825" cy="1255" r="30" fill="#CFC4FF"/>
+    <path d="M470 1470h110l-14 90h-82z" fill="#fff"/><circle cx="500" cy="1420" r="46" fill="#3DBE8B"/><circle cx="556" cy="1400" r="52" fill="#2FA877"/><circle cx="530" cy="1350" r="40" fill="#3DBE8B"/>`);
+  // 3. đường phố: mặt trời, mây, hai lớp nhà có cửa sổ, cây, đèn đỏ, mặt đường
+  let city='', wins='';
+  [[0,200,1300],[220,200,1380],[440,200,1330],[660,200,1400],[880,190,1350],[1080,170,1050],[1260,140,1150],[1420,200,980],[1640,160,1120],[1810,110,1040]].forEach((b,i)=>{
+    city+=`<rect x="${b[0]}" y="${b[2]}" width="${b[1]}" height="${1560-b[2]}" rx="10" fill="${i%2?'#A3E6C9':'#96DEBF'}"/>`;
+    for(let y=b[2]+34;y<1500;y+=62) for(let x=b[0]+26;x<b[0]+b[1]-40;x+=54) if(R(x+y)>.25) wins+=`<rect x="${x}" y="${y}" width="28" height="34" rx="5" fill="#D6F7E8"/>`;
+  });
+  let dash=''; for(let x=-40;x<1920;x+=220) dash+=`<rect x="${x}" y="1730" width="120" height="16" rx="8" fill="#fff" opacity=".65"/>`;
+  $('bg3').innerHTML=bgSvg(`<circle cx="1380" cy="930" r="90" fill="#FFF3B0"/>
+    <g id="bg3c" fill="#fff" opacity=".85"><ellipse cx="640" cy="960" rx="90" ry="34"/><ellipse cx="700" cy="934" rx="64" ry="38"/><ellipse cx="1560" cy="1010" rx="80" ry="30"/><ellipse cx="1110" cy="900" rx="60" ry="24"/><ellipse cx="250" cy="1080" rx="80" ry="30"/></g>
+    ${city}${wins}
+    <rect x="536" y="1440" width="18" height="120" fill="#2B6B55"/><circle cx="545" cy="1410" r="62" fill="#4FC08D"/><circle cx="500" cy="1440" r="44" fill="#3DAE7C"/>
+    <rect x="1716" y="1420" width="18" height="140" fill="#2B6B55"/><circle cx="1725" cy="1390" r="66" fill="#4FC08D"/>
+    <rect x="1432" y="1230" width="16" height="330" fill="#2B6B55"/><rect x="1410" y="1110" width="60" height="150" rx="16" fill="#14213D"/><circle cx="1440" cy="1140" r="15" fill="#E23B2E"/><circle cx="1440" cy="1185" r="15" fill="#3A4A70"/><circle cx="1440" cy="1230" r="15" fill="#3A4A70"/>
+    <rect x="0" y="1540" width="1920" height="34" fill="#E9FFF5"/><rect x="0" y="1572" width="1920" height="348" fill="#3E8F72"/>${dash}`);
+  // 4. cửa hàng: kệ hàng, sào quần áo, quầy
+  let goods=''; const gc=['#F7A58F','#fff','#FFC83D','#F2705E','#FFE8DC','#fff','#F7A58F','#FFC83D','#fff'];
+  [1080,1300].forEach((sy,r)=>{ gc.forEach((c,i)=>{ const w=50+R(i+r*20)*30, hh=70+R(i+r*20+5)*80, x=1140+i*80;
+    goods+= (i+r)%3===1 ? `<rect x="${x+10}" y="${sy-hh-18}" width="20" height="22" rx="4" fill="${c}"/><rect x="${x}" y="${sy-hh}" width="40" height="${hh}" rx="14" fill="${c}"/>` : `<rect x="${x}" y="${sy-hh}" width="${w}" height="${hh}" rx="10" fill="${c}"/>`; }); });
+  let rack=''; ['#FFE8DC','#F9B9A5','#fff','#FFC83D'].forEach((c,i)=>{ const x=470+i*92; rack+=`<path d="M${x+40} 1090v24" stroke="#C98267" stroke-width="5"/><path d="M${x} 1130l40-18 40 18v150H${x}z" fill="${c}"/>`; });
+  $('bg4').innerHTML=bgSvg(`<rect x="1110" y="1080" width="780" height="18" rx="9" fill="#fff"/><rect x="1110" y="1300" width="780" height="18" rx="9" fill="#fff"/>${goods}
+    <rect x="440" y="1080" width="420" height="12" rx="6" fill="#C98267"/>${rack}
+    <rect x="0" y="1580" width="1920" height="340" fill="#F4B299"/><rect x="0" y="1566" width="1920" height="16" fill="#E99C80"/>
+    <rect x="120" y="1450" width="150" height="130" rx="14" fill="#fff"/><rect x="150" y="1380" width="110" height="80" rx="12" fill="#FFC83D"/><rect x="300" y="1490" width="120" height="90" rx="12" fill="#F7A58F"/>`);
+  h=''; for(let i=0;i<6;i++) h+=`<div class="heart" id="ht${i}">${HEART}</div>`; $('hearts').innerHTML=h;
+  // 5. tia lấp lánh bắn ra từ thẻ SIM
+  h=''; for(let i=0;i<16;i++) h+=`<div class="sp" id="sp${i}" style="background:${i%2?'#fff':'#14213D'}"></div>`; $('burst').innerHTML=h;
+  // 6. pháo giấy
+  h=''; const cc=['#14213D','#FFC83D','#6C4CF1','#1F9D6B','#fff']; for(let i=0;i<40;i++) h+=`<i id="cf${i}" style="left:${R(i)*100}%;background:${cc[i%5]}"></i>`; for(let i=0;i<3;i++) h=`<b id="ck${i}" style="top:${[6,40,72][i]}%"><svg viewBox="0 0 120 80"><path d="M32 70a24 24 0 0 1-2-48 32 32 0 0 1 61-6 27 27 0 0 1 3 54z" fill="#fff"/></svg></b>`+h;
+  $('conf').innerHTML=h;
+  // 7. sao và mây
+  h=''; for(let i=0;i<26;i++) h+=`<i id="st${i}" style="left:${R(i+70)*100}%;top:${R(i+90)*62}%"></i>`;
+  for(let i=0;i<3;i++) h+=`<b id="cl${i}" style="top:${[14,34,52][i]}%"><svg viewBox="0 0 120 80"><path d="M32 70a24 24 0 0 1-2-48 32 32 0 0 1 61-6 27 27 0 0 1 3 54z" fill="#fff"/></svg></b>`;
+  $('sky7').innerHTML=h;
+}
+function extras(t,wide){
+  let lt=t-T[0];
+  for(let i=0;i<3;i++){ const p=((lt*.55+i/3)%1), e=$('pu'+i); e.style.transform=`scale(${.7+p*1.6})`; e.style.opacity=(1-p)*.9; }
+  const dead=seg(lt,1.2,1.5);
+  CHIPS.forEach((c,i)=>{ const el=$('chip'+i), a=.25+i*.1, p=back(seg(lt,a,a+.35));
+    el.style.transform=`translate(${c[0]}px,${c[1]+Math.sin(lt*3+i*1.7)*12}px) scale(${p}) rotate(${Math.sin(lt*2+i)*6}deg)`;
+    el.style.filter=`grayscale(${dead})`; el.style.opacity=seg(lt,a,a+.1)*(1-.5*dead); });
+  [2,3,4].forEach(n=>{ const l=t-T[n-1]; $('bg'+n).style.transform=`translateX(${(1-out3(seg(l,0,.9)))*44-l*4}px) scale(1.06)`; });
+  $('bg2c').setAttribute('transform',`translate(${(t-T[1])*40} 0)`);
+  $('bg3c').setAttribute('transform',`translate(${(t-T[2])*26} 0)`);
+  lt=t-T[3]; const alive=1-seg(lt,.9,1.7);
+  for(let i=0;i<6;i++){ const p=((lt*.7+i/6)%1), e=$('ht'+i); e.style.transform=`translate(${Math.sin(p*6+i)*34+(i%3)*26-30}px,${-p*300}px) scale(${.5+R(i)*.7})`; e.style.opacity=(1-p)*alive; }
+  lt=t-T[4];
+  for(let i=0;i<16;i++){ const a=i/16*6.283+R(i), d=out3(seg(lt,.12,.9))*(230+R(i+9)*300)+lt*14, e=$('sp'+i);
+    e.style.transform=`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(${lt*120+i*40}deg) scale(${back(seg(lt,.12,.5))*(.6+R(i+3)*.9)})`; e.style.opacity=seg(lt,.12,.2); }
+  lt=t-T[5];
+  for(let i=0;i<40;i++){ const e=$('cf'+i), y=((R(i+50)+(lt-2.0)*(.16+R(i+20)*.22))%1.15)-.08;
+    e.style.top=(y*100)+'%'; e.style.transform=`translateX(${Math.sin(lt*3+i)*30}px) rotate(${lt*(160+R(i)*300)+i*50}deg)`; e.style.opacity=seg(lt,2.0,2.25)*.9; }
+  for(let i=0;i<3;i++) $('ck'+i).style.left=(((i*50+5+lt*(4+i*2))%140)-30)+'%';
+  lt=t-T[6];
+  for(let i=0;i<26;i++) $('st'+i).style.opacity=.15+.55*Math.abs(Math.sin(t*1.7+i*1.3));
+  for(let i=0;i<3;i++) $('cl'+i).style.left=(((i*45+10+lt*(3+i*1.5))%130)-20)+'%';
+  const sh=$('shine'); const p=((Math.max(0,lt-1.6))%1.7)/.7; sh.style.left=(-30+160*clamp(p))+'%'; sh.style.opacity=lt>1.6?1:0;
+}
+
+Scene({
+  name:'sim-demo', duration:21, fps:30, poster:16.2,
+  formats:{ reel:[1080,1920], ngang:[1920,1080] },
+  safe:{ reel:{top:290,bottom:670,left:65,right:130}, ngang:50 },
+  params:{ brand:'tên thương hiệu', data:'dung lượng mỗi ngày', price:'giá mỗi tháng', cta:'cách đăng ký (cú pháp, ứng dụng…)', url:'địa chỉ web', note:'dòng điều kiện gói' },
+  setup(){
+    document.querySelectorAll('[data-p]').forEach(e=>{ e.textContent=P[e.dataset.p]; });
+    character('ch2',{...STU,mood:'bored',arm:'cheek'});
+    character('ch3',{...DRV,mood:'angry',arm:'phone'});
+    character('ch4',{...SEL,mood:'worried',arm:'up'});
+    character('f1',{...STU,mood:'happy',arm:'happy'});
+    character('f2',{...DRV,mood:'happy',arm:'happy'});
+    character('f3',{...SEL,mood:'happy',arm:'happy'});
+    $('sim').innerHTML=simSvg(); $('cloud').innerHTML=CLOUD; $('cloud2').innerHTML=CLOUD; $('pin').innerHTML=PIN;
+    buildExtras();
+    $('vsvg').innerHTML=`<svg viewBox="0 0 860 480" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+      <rect width="860" height="480" fill="#22386B"/>
+      <rect x="250" y="60" width="560" height="300" rx="18" fill="#F6F8FF"/><rect x="250" y="60" width="560" height="54" rx="18" fill="#6C4CF1"/><rect x="278" y="78" width="220" height="18" rx="9" fill="#fff"/>
+      <g id="vbars"></g><path id="vline" d="" fill="none" stroke="#E23B2E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="vteach"><path d="M40 480q0-150 100-170 100 20 100 170z" fill="#FFC83D"/><rect x="118" y="250" width="44" height="60" rx="18" fill="#E9B48C"/>
+        <g id="vhead"><circle cx="140" cy="200" r="74" fill="#E9B48C"/><path d="M68 190c0-60 36-84 72-84s72 24 72 84c-20-34-44-46-72-46s-52 12-72 46z" fill="#3A2218"/>
+          <circle cx="116" cy="206" r="8" fill="#14213D"/><circle cx="164" cy="206" r="8" fill="#14213D"/><circle cx="116" cy="206" r="22" fill="none" stroke="#14213D" stroke-width="5"/><circle cx="164" cy="206" r="22" fill="none" stroke="#14213D" stroke-width="5"/>
+          <ellipse id="vmouth" cx="140" cy="244" rx="14" ry="6" fill="#14213D"/></g>
+        <g id="varm"><path d="M214 340L330 250" stroke="#FFC83D" stroke-width="44" stroke-linecap="round"/><path d="M330 250L420 196" stroke="#14213D" stroke-width="8" stroke-linecap="round"/><circle cx="330" cy="250" r="24" fill="#E9B48C"/></g></g></svg>`;
+    { let b=''; for(let i=0;i<5;i++) b+=`<rect id="vb${i}" x="${470+i*64}" width="40" rx="8" fill="${i%2?'#6C4CF1':'#9B86FF'}"/>`; $('vbars').innerHTML=b;
+      let g=''; for(let i=0;i<4;i++) g+=`<div class="gl" id="gl${i}"></div>`; for(let i=0;i<7;i++) g+=`<div class="px" id="px${i}"></div>`; $('vgl').innerHTML=g; }
+  },
+  render(t,info){
+    const wide=info.format==='ngang';
+    IDS.forEach((id,i)=>{
+      const el=$(id), a=T[i], b=T[i+1];
+      const on=t>=a && t<b+WIPE;
+      el.style.display=on?'block':'none'; el.style.zIndex=10+i;
+      if(!on) return;
+      const p=i===0?1:io(seg(t,a,a+WIPE));
+      el.style.clipPath=p>=1?'none':`polygon(${100-p*130}% 0, 100% 0, 100% 100%, ${130-p*130}% 100%)`;
+    });
+    let lt;
+    // 1. hook: số MB tụt về 0 rồi rung
+    lt=t-T[0];
+    words($('h1'),lt,.05,.08);
+    $('spin1').style.transform=`rotate(${lt*420}deg)`;
+    const mbv=Math.round(480*(1-out3(seg(lt,.15,1.25))));
+    $('mb').textContent=mbv+' MB'; $('mb').style.color=mbv===0?'#FF8A80':'#fff';
+    $('mb').style.transform=`scale(${1+.18*Math.max(0,Math.sin((lt-1.25)*14))*seg(lt,1.25,1.3)*(1-seg(lt,1.7,2.0))})`;
+    const ph=$('s1').querySelector('.phone'); const pp=out3(seg(lt,0,.45));
+    ph.style.transform=`translateY(${(1-pp)*300}px) rotate(${-6+Math.sin(lt*30)*seg(lt,1.25,1.3)*(1-seg(lt,1.6,1.9))*2.2}deg)`;
+    // 2. sinh viên: video bài giảng chạy mượt -> giật từng nấc -> nhiễu -> đứng hình
+    lt=t-T[1]; tagIn($('s2'),lt); words($('h2'),lt,.2);
+    { const p=out3(seg(lt,.12,.55)); $('ch2').style.transform=`translateY(${(1-p)*600+Math.sin(lt*2.6)*8}px)`;
+      head('ch2',-7+Math.sin(lt*1.8)*2.5-9*out3(seg(lt,1.95,2.25)));
+      $('ch2').querySelector('.arm').setAttribute('transform',`rotate(${Math.sin(lt*14)*5*seg(lt,2.1,2.2)} 302 350)`);
+      const ST=1.15, STEP=.2, FR=1.95;                      // bắt đầu giật, độ dài một nấc, lúc đứng hẳn
+      const k=Math.floor((Math.min(lt,FR)-ST)/STEP);         // nấc hiện tại
+      const vt = lt<ST ? lt : ST+Math.max(0,k)*.055;         // thời gian trong video: sau ST chỉ nhích từng nấc
+      const hit = lt>=ST && lt<FR ? 1-seg((lt-ST)%STEP,0,.09) : (lt>2.18&&lt<2.26?1:0);   // chớp nhiễu ở đầu mỗi nấc
+      pop($('vid'),lt,.3); $('vid').style.transform+=` translate(${hit*(R(k+3)*26-13)}px,${hit*(R(k+8)*10-5)}px)`;
+      $('vsvg').style.transform=`translateX(${hit*(R(k+1)*60-30)}px) scale(${1+hit*.03})`;
+      $('vsvg').style.filter=lt>=FR?'saturate(.55) blur(1.5px)':(hit?'saturate(1.6) contrast(1.2)':'none');
+      $('varm').setAttribute('transform',`rotate(${Math.sin(vt*7)*16-6} 214 340)`);
+      $('vhead').setAttribute('transform',`rotate(${Math.sin(vt*5)*5} 140 270)`);
+      $('vmouth').setAttribute('ry',4+10*Math.abs(Math.sin(vt*16)));
+      $('vteach').setAttribute('transform',`translate(${Math.sin(vt*3)*8} 0)`);
+      let d=''; for(let i=0;i<5;i++){ const hgt=(40+i*34+R(i+40)*30)*out3(seg(vt,.35+i*.14,.75+i*.14)); const b=$('vb'+i); b.setAttribute('y',330-hgt); b.setAttribute('height',Math.max(0,hgt));
+        if(hgt>4) d+=(d?'L':'M')+(490+i*64)+' '+(310-hgt); } $('vline').setAttribute('d',d);
+      for(let i=0;i<4;i++){ const e=$('gl'+i); e.style.top=(R(k*7+i)*88)+'%'; e.style.height=(8+R(k*5+i)*38)+'px'; e.style.background=['#00E5FF','#FF2BD6','#fff','#00E5FF'][i]; e.style.opacity=hit*(.35+R(k+i)*.4); e.style.transform=`translateX(${(R(k*3+i)-.5)*120}px)`; }
+      for(let i=0;i<7;i++){ const e=$('px'+i), on=(lt>=ST+STEP && R(k*11+i)>.45) || lt>=FR; e.style.left=(Math.floor(R(k*13+i)*10)*10)+'%'; e.style.top=(Math.floor(R(k*17+i)*8)*12.5)+'%'; e.style.background=['#22386B','#6C4CF1','#F6F8FF','#FFC83D','#22386B','#E9B48C','#3A2218'][i]; e.style.opacity=on?.85:0; }
+      $('vplay').style.width=(18+vt*14)+'%'; $('vbuf').style.width=Math.min(46,22+lt*22)+'%';
+      const ov=seg(lt,FR,FR+.18); $('vov').style.opacity=ov; $('mini2').style.transform=`rotate(${lt*380}deg)`; $('pct').textContent=12+(lt>2.3?1:0);
+      pop($('warn2'),lt,FR+.1,`rotate(${Math.sin(lt*12)*8}deg)`); }
+    // 3. tài xế: trượt vào từ bên, bản đồ xám dần từng ô, ghim nảy
+    lt=t-T[2]; tagIn($('s3'),lt); words($('h3'),lt,.2);
+    { const p=out3(seg(lt,.1,.5)); $('ch3').style.transform=`translateX(${(1-p)*(wide?900:-900)}px) rotate(${Math.sin(lt*2.4)*1.2}deg)`; head('ch3',Math.sin(lt*7)*2.5*seg(lt,1.1,1.4)); blink('ch3',lt);
+      pop($('map'),lt,.5,`rotate(${wide?-3:3}deg)`);
+      $('grid').querySelectorAll('i').forEach((c,i)=>{ const k=[4,0,7,2,5,8,1,6,3][i]; const g=seg(lt,.8+k*.13,.95+k*.13); c.style.filter=`grayscale(${g})`; c.style.opacity=1-.55*g; });
+      $('pin').style.transform=`translateY(${-Math.abs(Math.sin(lt*5.5))*34}px)`; }
+    // 4. bán hàng: bật ra giữa vòng đèn, số người xem tụt, bình luận nổi lên
+    lt=t-T[3]; tagIn($('s4'),lt); words($('h4'),lt,.2);
+    { const p=back(seg(lt,.1,.5)); $('ch4').style.transform=`scale(${p})`; head('ch4',Math.sin(lt*3.4)*4); blink('ch4',lt);
+      const arm=$('ch4').querySelector('.arm'); arm.setAttribute('transform',`rotate(${Math.sin(lt*10)*7} 300 330)`);
+      $('ring').style.transform=`scale(${out3(seg(lt,0,.4))*(1+Math.sin(lt*5)*.012)})`; $('ring').style.opacity=.55+.4*(Math.sin(lt*23)>.2?1:.6);
+      pop($('live'),lt,.4); $('view').textContent=Math.round(128-125*io(seg(lt,.6,1.6)));
+      pop($('cm1'),lt,.75,'rotate(3deg)'); pop($('cm2'),lt,1.15,'rotate(-3deg)'); }
+    // 5. giải pháp
+    lt=t-T[4];
+    $('rays').style.transform=`rotate(${lt*40}deg) scale(${.6+.4*out3(seg(lt,0,.5))})`;
+    const sp=back(seg(lt,.1,.55)); $('sim').style.transform=`scale(${sp}) rotate(${(1-out3(seg(lt,.1,.75)))*-200-8}deg)`; $('sim').style.opacity=seg(lt,.08,.18);
+    words($('h5'),lt,.5,.1);
+    // 6. lợi ích: hai thẻ nhỏ, rồi giá bật to, rồi ba nhân vật trồi lên vẫy
+    lt=t-T[5]; tagIn($('s6'),lt);
+    ['c1','c2'].forEach((id,i)=>{ const a=.4+i*.6; pop($(id),lt,a,`rotate(${(i?2:-2)+Math.sin(lt*26+i)*2.6*seg(lt,1.4,1.5)*(1-seg(lt,1.95,2.05))}deg) translateY(${-14*Math.abs(Math.sin(lt*13+i))*seg(lt,1.4,1.5)*(1-seg(lt,1.95,2.05))}px)`); });
+    { const a=2.0, p=back(seg(lt,a,a+.45)); $('price').style.transform=`scale(${p})`; $('price').style.opacity=seg(lt,a,a+.1);
+      const n=$('price').querySelector('.num'); const np=back(seg(lt,a+.28,a+.7)); n.style.transform=`scale(${np*(1+.03*Math.sin((lt-a)*6)*seg(lt,a+.8,a+1))})`; }
+    ['f1','f2','f3'].forEach((id,i)=>{ const a=2.9+i*.22, p=back(seg(lt,a,a+.45)), el=$(id);
+      el.style.transform=`translateY(${(1-p)*700+Math.sin((lt-a)*6+i)*10}px)`; el.style.opacity=lt>a?1:0;
+      el.querySelector('.arm').setAttribute('transform',`rotate(${Math.sin((lt-a)*9+i)*9} 296 300)`); head(id,Math.sin((lt-a)*4.5+i)*4); });
+    // 7. CTA
+    lt=t-T[6];
+    pop($('logo'),lt,.25);
+    const lp=out3(seg(lt,.6,1.0)); $('line').style.opacity=lp; $('line').style.transform=`translateY(${(1-lp)*40}px)`; $('note').style.opacity=seg(lt,.8,1.2)*.85;
+    const bp=back(seg(lt,1.0,1.4)); const pulse=1+Math.max(0,Math.sin((lt-1.5)*6.28))*.04*seg(lt,1.5,1.6);
+    $('btn').style.transform=`scale(${bp*pulse})`; $('btn').style.opacity=seg(lt,1.0,1.1);
+    $('url').style.opacity=seg(lt,1.5,1.9)*.9;
+    extras(t,wide);
+    $('brand').style.opacity=seg(t,T[1]+.3,T[1]+.6)*(1-seg(t,T[6],T[6]+.3));
+  }
+});
+</script>
+</body>
+</html>

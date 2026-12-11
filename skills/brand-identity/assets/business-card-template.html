@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Danh thiếp - mẫu</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>
+/* =====================================================================
+   NỘI DUNG: CHỈ SỬA Ở ĐÂY. Dữ liệu dưới đây là MẪU (không phải người thật).
+   Màu/font lấy từ brand.json qua tokens.css nếu có (<link> bên dưới); không có thì dùng giá trị dự phòng.
+   Xem:   danh-thiep.html?view=front | back | print   (&debug thấy mép cắt/an toàn)
+   Xuất:  py ../print-production/scripts/render_print.py danh-thiep.html --trim 90x54 --safe 4 --views front,back --name danh-thiep
+   ===================================================================== */
+const CARD = {
+  brand:  "Nhà Trà Mẫu",
+  tag:    "Chậm lại một chút",
+  name:   "Nguyễn Minh An",
+  title:  "Chủ cửa hàng",
+  lines:  ["090 000 0000", "an@example.com", "nhatramau.example"],   // 1-3 dòng liên hệ
+  addr:   "123 Đường Hoa, Quận 1, TP. Hồ Chí Minh",                  // "" để bỏ
+  qr:     "",                                                        // đường dẫn ảnh QR (>= 15 mm); "" = bỏ
+};
+</script>
+<link rel="stylesheet" href="tokens.css">
+<style>
+:root{
+  --trim-w:90mm; --trim-h:54mm; --bleed:3mm; --safe:5mm;
+  --w:calc(var(--trim-w) + 2*var(--bleed)); --h:calc(var(--trim-h) + 2*var(--bleed));
+  --c-bg:var(--color-paper,#FBF6EC); --c-ink:var(--color-primary,#2F3B2C); --c-acc:var(--color-accent,#9C4F1E);
+  --f-d:var(--font-display,"Playfair Display",Georgia,serif); --f-b:var(--font-body,"Be Vietnam Pro","Segoe UI",sans-serif);
+}
+@page{ size:var(--w) var(--h); margin:0 }
+*{ box-sizing:border-box; margin:0; padding:0 }
+html,body{ background:#fff }
+body{ font-family:var(--f-b); color:var(--c-ink); -webkit-font-smoothing:antialiased }
+.sheet{ position:relative; width:var(--w); height:var(--h); overflow:hidden; break-after:page }
+.sheet[hidden]{ display:none }
+.safe{ position:absolute; inset:calc(var(--bleed) + var(--safe)) }
+.front{ background:var(--c-bg) }
+.back{ background:var(--c-ink); color:var(--c-bg) }
+
+.front .name{ font-family:var(--f-d); font-weight:500; font-size:13pt; line-height:1.2; padding-top:.5mm }
+.front .title{ margin-top:1mm; font-size:7.5pt; letter-spacing:.14em; text-transform:uppercase; font-weight:500; color:var(--c-acc) }
+.front .contact{ position:absolute; left:0; bottom:0; font-size:7.5pt; line-height:1.55 }
+.front .addr{ margin-top:1.4mm; font-size:7pt; opacity:.9 }
+.front .qr{ position:absolute; right:0; bottom:0; width:16mm; height:16mm }
+.front .rule{ position:absolute; left:0; top:15mm; width:10mm; height:.35mm; background:var(--c-acc) }
+
+.back .safe{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center }
+.back .brand{ font-family:var(--f-d); font-weight:500; font-size:17pt; line-height:1.2; padding-top:.5mm }
+.back .tag{ margin-top:2mm; font-size:7.5pt; letter-spacing:.2em; text-transform:uppercase; font-weight:500; opacity:.9 }
+
+.debug .sheet::after{ content:""; position:absolute; inset:var(--bleed); outline:.2mm solid #e6007e; pointer-events:none }
+.debug .safe{ outline:.2mm dashed #00a0e3 }
+</style>
+</head>
+<body>
+<section class="sheet front" data-side="front"><div class="safe" id="front"></div></section>
+<section class="sheet back" data-side="back"><div class="safe" id="back"></div></section>
+<script>
+const q = new URLSearchParams(location.search);
+if (q.has('debug')) document.documentElement.classList.add('debug');
+const view = q.get('view') || 'print';
+const esc = s => String(s).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const C = CARD;
+document.getElementById('front').innerHTML = `
+  <div class="name">${esc(C.name)}</div>
+  <div class="title">${esc(C.title)}</div>
+  <div class="rule"></div>
+  <div class="contact">${C.lines.map(esc).join('<br>')}${C.addr ? `<div class="addr">${esc(C.addr)}</div>` : ''}</div>
+  ${C.qr ? `<img class="qr" src="${esc(C.qr)}" alt="QR">` : ''}`;
+document.getElementById('back').innerHTML = `
+  <div class="brand">${esc(C.brand)}</div>
+  <div class="tag">${esc(C.tag)}</div>`;
+document.querySelectorAll('.sheet').forEach(s => { s.hidden = !(view === 'print' || s.dataset.side === view); });
+</script>
+</body>
+</html>

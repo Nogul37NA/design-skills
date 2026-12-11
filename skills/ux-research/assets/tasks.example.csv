@@ -1,0 +1,19 @@
+participant,task,success,time_s,errors
+P1,Tìm hộp quà dưới 600 nghìn,1,48,0
+P2,Tìm hộp quà dưới 600 nghìn,1,35,0
+P3,Tìm hộp quà dưới 600 nghìn,1,72,1
+P4,Tìm hộp quà dưới 600 nghìn,1,41,0
+P5,Tìm hộp quà dưới 600 nghìn,1,95,1
+P6,Tìm hộp quà dưới 600 nghìn,1,39,0
+P1,Tải danh sách 120 người nhận,1,210,1
+P2,Tải danh sách 120 người nhận,0.5,,2
+P3,Tải danh sách 120 người nhận,0,,3
+P4,Tải danh sách 120 người nhận,1,185,0
+P5,Tải danh sách 120 người nhận,0,,4
+P6,Tải danh sách 120 người nhận,0.5,,2
+P1,Yêu cầu in logo lên bao lồng,1,88,0
+P2,Yêu cầu in logo lên bao lồng,1,64,0
+P3,Yêu cầu in logo lên bao lồng,0,,2
+P4,Yêu cầu in logo lên bao lồng,1,120,1
+P5,Yêu cầu in logo lên bao lồng,1,150,1
+P6,Yêu cầu in logo lên bao lồng,1,71,0

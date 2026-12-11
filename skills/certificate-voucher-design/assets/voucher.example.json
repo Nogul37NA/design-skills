@@ -1,0 +1,20 @@
+{
+  "type": "voucher",
+  "size": "DL",
+  "style": "modern",
+  "bleed": 3,
+  "colors": {"paper": "#FFFFFF", "ink": "#22302A", "accent": "#1F6B4F"},
+  "org": "Tiệm trà Lá Non (minh hoạ)",
+  "headline": "Phiếu quà tặng",
+  "value": "200.000 đ",
+  "name": "{name}",
+  "terms": [
+    "Dùng cho đồ uống và bánh tại cửa hàng, một lần cho một hoá đơn.",
+    "Không quy đổi thành tiền mặt, không hoàn tiền thừa.",
+    "Xuất trình phiếu khi thanh toán; phiếu mất hoặc rách mã không được cấp lại."
+  ],
+  "valid_from": "15/12/2026",
+  "valid_to": "31/03/2027",
+  "code": "{code}",
+  "contact": "12 Phố Minh Hoạ, Hà Nội · example.com · 024 0000 0000"
+}

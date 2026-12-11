@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thiệp mời cưới — Minh Khôi & Thảo Vy</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>
+/* =====================================================================
+   THÔNG TIN THIỆP — CHỈ CẦN SỬA Ở ĐÂY
+   - Ngày giờ: sửa `date` (YYYY-MM-DD) và `time`; thứ trong tuần + lịch tự tính.
+   - `lunar` (ngày âm lịch) phải tự tra và gõ tay khi đổi ngày.
+   - Xuất lại ảnh/PDF: python render.py
+   ===================================================================== */
+const WEDDING = {
+  groom:   { short: "Minh Khôi", full: "Nguyễn Minh Khôi" },
+  bride:   { short: "Thảo Vy",   full: "Trần Thảo Vy" },
+  monogram: "K · V",
+  date:    "2026-12-20",            // năm-tháng-ngày
+  time:    "11:00",
+  timeWord:"trưa",                  // sáng / trưa / tối
+  welcome: "10:30",                 // giờ đón khách
+  lunar:   "Nhằm ngày 12 tháng 11 năm Bính Ngọ",
+  venue:   "Trung tâm Tiệc cưới Mây Hồng",
+  hall:    "Sảnh Hoa Hồng, tầng 2",
+  address: "128 Đường Hoa Sứ, Phường Phú Nhuận, TP. Hồ Chí Minh",
+  city:    "TP. Hồ Chí Minh",
+  groomFamily: { father: "Ông Nguyễn Văn Hùng", mother: "Bà Lê Thị Thu Hà",   place: "Phường Bình Thạnh, TP. Hồ Chí Minh" },
+  brideFamily: { father: "Ông Trần Quốc Bảo",   mother: "Bà Phạm Thị Ngọc Lan", place: "Phường Thủ Đức, TP. Hồ Chí Minh" },
+  rsvp:    "Hồi âm trước 10.12.2026 · 0901 234 567",
+  quote:   "Từ hôm nay, mọi con đường đều có hai người cùng đi."
+};
+</script>
+<style>
+:root{
+  /* màu */
+  --paper:#F8F3EC;      /* nền giấy kem */
+  --paper-hi:#FDFAF6;   /* trong vòm */
+  --ink:#38412F;        /* chữ chính: xanh rêu sẫm */
+  --ink-soft:#5E6A55;   /* chữ phụ */
+  --sage:#8E9E80;       /* lá */
+  --sage-lt:#C9D3BE;    /* lá nhạt */
+  --blush:#EBCBC1;      /* hồng phấn */
+  --blush-dk:#C4877C;   /* nét hoa hồng */
+  --gold:#B08D4F;       /* vàng kim (nét) */
+  --gold-text:#82622C;  /* vàng kim cho chữ nhỏ, đủ tương phản */
+  /* font */
+  --f-script:"Great Vibes", cursive;
+  --f-serif:"Playfair Display", Georgia, serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--paper)}
+body{color:var(--ink);font-family:var(--f-serif);-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums}
+.view{display:none}
+body[data-view="print"] .print, body[data-view="front"] #front, body[data-view="back"] #back, body[data-view="mobile"] #mobile{display:block}
+body[data-view="preview"]{background:#e8e4de;padding:24px;display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+body[data-view="preview"] .view{display:block;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+body[data-view="preview"] #mobile{transform:scale(.36);transform-origin:0 0;margin-right:-691px;margin-bottom:-1229px}
+
+/* ---------- BẢN IN 5x7 inch + tràn lề 3mm: 133 x 184 mm ---------- */
+@page{size:133mm 184mm;margin:0}
+.card{position:relative;width:133mm;height:184mm;overflow:hidden;background:var(--paper);break-after:page;page-break-after:always}
+.card:last-of-type{break-after:auto}
+.card > svg.art{position:absolute;inset:0;width:100%;height:100%}
+.abs{position:absolute}
+.center{text-align:center}
+.label{font-size:7.5pt;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-text);line-height:1.4}
+.script{font-family:var(--f-script);font-weight:400;color:var(--ink);line-height:1.15}
+
+/* mặt trước */
+#front .arch-text{left:24.5mm;top:30mm;width:84mm;height:128mm;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:24mm}
+#front .names{font-size:40pt;line-height:1.12;margin-top:5mm}
+#front .amp{display:block;font-family:var(--f-serif);font-style:italic;font-size:17pt;color:var(--gold);line-height:1;margin:.5mm 0 1.5mm}
+#front .divider{width:30mm;height:3mm;margin:6mm 0 4.5mm}
+.date-row{display:flex;align-items:center;justify-content:center;gap:3.5mm}
+.date-row .side{font-size:7pt;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);width:19mm;line-height:1.35}
+.date-row .side.l{text-align:right}.date-row .side.r{text-align:left}
+.date-row .main{font-size:15.5pt;font-weight:500;letter-spacing:.04em;color:var(--ink);padding:0 3.5mm;border-left:.2mm solid var(--gold);border-right:.2mm solid var(--gold);line-height:1.15}
+#front .lunar{font-style:italic;font-size:8.5pt;color:var(--ink-soft);margin-top:4mm}
+#front .venue-s{position:absolute;left:0;right:0;bottom:9mm;font-size:8pt;line-height:1.5;color:var(--ink-soft)}
+#front .venue-s b{display:block;font-weight:500;color:var(--ink);font-size:8.5pt;letter-spacing:.02em}
+#front .top-label{left:0;right:0;top:19.5mm}
+
+/* mặt sau */
+#back .families{left:13mm;right:13mm;top:17mm;display:grid;grid-template-columns:1fr 1fr;text-align:center}
+#back .fam{padding:0 3mm}
+#back .fam + .fam{border-left:.2mm solid var(--gold)}
+#back .fam .label{margin-bottom:2mm}
+#back .fam p{font-size:9pt;line-height:1.5;color:var(--ink)}
+#back .fam .place{font-style:italic;font-size:8pt;color:var(--ink-soft);margin-top:1mm;line-height:1.4}
+#back .announce{left:13mm;right:13mm;top:47mm;text-align:center}
+#back .announce .lead{font-style:italic;font-size:9.5pt;color:var(--ink-soft)}
+#back .announce .script{font-size:30pt;margin-top:1mm}
+#back .announce .full{font-size:8pt;letter-spacing:.06em;color:var(--ink-soft);margin-top:.5mm}
+#back .invite{left:17mm;right:17mm;top:80mm;text-align:center;font-size:9.5pt;line-height:1.6}
+#back .invite .line{display:block;height:7mm;border-bottom:.25mm dotted var(--gold);margin:0 0 2mm}
+#back .when{left:17mm;top:110mm;width:44mm}
+#back .when .t{font-size:30pt;font-weight:500;line-height:1.05;letter-spacing:.01em;margin-top:1.5mm}
+#back .when .t small{font-size:10pt;font-style:italic;font-weight:400;color:var(--ink-soft);margin-left:1mm}
+#back .when .d{font-size:9pt;margin-top:1.5mm;line-height:1.45}
+#back .when .w{font-size:8pt;font-style:italic;color:var(--ink-soft);margin-top:1mm}
+#back .cal{left:70mm;top:108mm;width:46mm}
+#back .cal .head{font-size:8pt;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-text);text-align:center;margin-bottom:1.5mm}
+#back .cal table{width:100%;border-collapse:collapse;table-layout:fixed}
+#back .cal th{font-size:7pt;font-weight:500;color:var(--ink-soft);height:4.6mm;letter-spacing:.04em}
+#back .cal td{font-size:7.5pt;text-align:center;height:5mm;color:var(--ink);position:relative}
+#back .cal td.on{color:#fff;font-weight:600}
+#back .cal td.on svg{position:absolute;left:50%;top:50%;width:7.6mm;height:7.6mm;transform:translate(-50%,-52%);z-index:-1}
+#back .cal tbody{position:relative;z-index:0}
+#back .place-blk{left:13mm;right:13mm;top:146mm;text-align:center}
+#back .place-blk .v{font-size:10pt;font-weight:500;margin-top:1.5mm}
+#back .place-blk .h{font-size:8.5pt;font-style:italic;color:var(--ink-soft);margin-top:.5mm}
+#back .place-blk .a{font-size:8.5pt;margin-top:.5mm;color:var(--ink)}
+#back .rsvp{left:13mm;right:13mm;top:166mm;text-align:center;font-size:7.5pt;letter-spacing:.08em;color:var(--ink-soft)}
+
+/* debug vùng an toàn: thêm ?debug */
+body.debug .card::after{content:"";position:absolute;inset:3mm;outline:.2mm solid red;pointer-events:none}
+body.debug .card::before{content:"";position:absolute;inset:13mm;outline:.2mm dashed blue;pointer-events:none;z-index:9}
+
+/* ---------- BẢN ĐIỆN THOẠI 1080 x 1920 px ---------- */
+#mobile{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
+#mobile > svg.art{position:absolute;inset:0;width:100%;height:100%}
+#mobile .label{font-size:28px;letter-spacing:.3em}
+#mobile .top-label{position:absolute;left:0;right:0;top:150px;text-align:center}
+#mobile .arch-text{position:absolute;left:170px;top:300px;width:740px;height:1010px;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:178px}
+#mobile .names{font-size:138px;line-height:1.12;margin-top:44px}
+#mobile .amp{display:block;font-family:var(--f-serif);font-style:italic;font-size:60px;color:var(--gold);line-height:1;margin:4px 0 14px}
+#mobile .divider{width:240px;height:24px;margin:44px 0 36px}
+#mobile .date-row{gap:28px}
+#mobile .date-row .side{font-size:26px;width:190px;letter-spacing:.14em}
+#mobile .date-row .main{font-size:58px;padding:0 28px;border-width:2px}
+#mobile .lunar{font-style:italic;font-size:32px;color:var(--ink-soft);margin-top:32px}
+#mobile .info{position:absolute;left:96px;right:96px;top:1380px;text-align:center}
+#mobile .info .v{font-size:44px;font-weight:500;margin-top:18px;line-height:1.3}
+#mobile .info .h{font-size:32px;font-style:italic;color:var(--ink-soft);margin-top:6px}
+#mobile .info .a{font-size:32px;margin-top:6px;line-height:1.45}
+#mobile .info .w{font-size:32px;margin-top:22px;color:var(--ink)}
+#mobile .quote{position:absolute;left:120px;right:120px;top:1700px;text-align:center;font-style:italic;font-size:34px;line-height:1.5;color:var(--ink-soft);text-wrap:balance}
+#mobile .rsvp{position:absolute;left:0;right:0;top:1806px;text-align:center;font-size:26px;letter-spacing:.08em;color:var(--ink-soft)}
+</style>
+</head>
+<body data-view="preview">
+
+<!-- ================= MẶT TRƯỚC ================= -->
+<section class="view print card" id="front">
+  <svg class="art" viewBox="0 0 133 184" preserveAspectRatio="none" data-art="front"></svg>
+  <div class="abs center label top-label">Trân trọng báo tin</div>
+  <div class="abs arch-text">
+    <div class="label">Lễ Thành Hôn</div>
+    <h1 class="script names"><span data-k="groom.short"></span><span class="amp">&amp;</span><span data-k="bride.short"></span></h1>
+    <svg class="divider" viewBox="0 0 100 10"><line x1="0" y1="5" x2="42" y2="5" stroke="#B08D4F" stroke-width=".6"/><path d="M50 1.5 L53.5 5 L50 8.5 L46.5 5Z" fill="none" stroke="#B08D4F" stroke-width=".6"/><line x1="58" y1="5" x2="100" y2="5" stroke="#B08D4F" stroke-width=".6"/></svg>
+    <div class="date-row">
+      <div class="side l" data-k="weekday"></div>
+      <div class="main" data-k="dateDots"></div>
+      <div class="side r"><span data-k="time"></span><br><span data-k="timeWord"></span></div>
+    </div>
+    <p class="lunar" data-k="lunar"></p>
+    <p class="venue-s"><b data-k="venue"></b><span data-k="city"></span></p>
+  </div>
+</section>
+
+<!-- ================= MẶT SAU ================= -->
+<section class="view print card" id="back">
+  <svg class="art" viewBox="0 0 133 184" preserveAspectRatio="none" data-art="back"></svg>
+  <div class="abs families">
+    <div class="fam"><div class="label">Nhà trai</div><p data-k="groomFamily.father"></p><p data-k="groomFamily.mother"></p><p class="place" data-k="groomFamily.place"></p></div>
+    <div class="fam"><div class="label">Nhà gái</div><p data-k="brideFamily.father"></p><p data-k="brideFamily.mother"></p><p class="place" data-k="brideFamily.place"></p></div>
+  </div>
+  <div class="abs announce">
+    <p class="lead">Trân trọng báo tin lễ thành hôn của con chúng tôi</p>
+    <h2 class="script"><span data-k="groom.short"></span> <span style="font-family:var(--f-serif);font-style:italic;font-size:.5em;color:var(--gold)">&amp;</span> <span data-k="bride.short"></span></h2>
+    <p class="full"><span data-k="groom.full"></span> &nbsp;—&nbsp; <span data-k="bride.full"></span></p>
+  </div>
+  <div class="abs invite">Trân trọng kính mời<span class="line"></span>đến dự bữa tiệc chung vui cùng gia đình chúng tôi</div>
+  <div class="abs when">
+    <div class="label">Tiệc cưới</div>
+    <div class="t"><span data-k="time"></span><small data-k="timeWord"></small></div>
+    <div class="d"><span data-k="weekday"></span>, <span data-k="dateDots"></span></div>
+    <div class="w">Đón khách từ <span data-k="welcome"></span></div>
+  </div>
+  <div class="abs cal"><div class="head" data-k="calHead"></div><table data-cal></table></div>
+  <div class="abs place-blk">
+    <div class="label">Địa điểm</div>
+    <div class="v" data-k="venue"></div>
+    <div class="h" data-k="hall"></div>
+    <div class="a" data-k="address"></div>
+  </div>
+  <div class="abs rsvp" data-k="rsvp"></div>
+</section>
+
+<!-- ================= BẢN ĐIỆN THOẠI ================= -->
+<section class="view" id="mobile">
+  <svg class="art" viewBox="0 0 1080 1920" data-art="mobile"></svg>
+  <div class="label top-label">Trân trọng báo tin</div>
+  <div class="arch-text">
+    <div class="label">Lễ Thành Hôn</div>
+    <h1 class="script names"><span data-k="groom.short"></span><span class="amp">&amp;</span><span data-k="bride.short"></span></h1>
+    <svg class="divider" viewBox="0 0 100 10"><line x1="0" y1="5" x2="42" y2="5" stroke="#B08D4F" stroke-width=".8"/><path d="M50 1.5 L53.5 5 L50 8.5 L46.5 5Z" fill="none" stroke="#B08D4F" stroke-width=".8"/><line x1="58" y1="5" x2="100" y2="5" stroke="#B08D4F" stroke-width=".8"/></svg>
+    <div class="date-row">
+      <div class="side l" data-k="weekday"></div>
+      <div class="main" data-k="dateDots"></div>
+      <div class="side r"><span data-k="time"></span><br><span data-k="timeWord"></span></div>
+    </div>
+    <p class="lunar" data-k="lunar"></p>
+  </div>
+  <div class="info">
+    <div class="label">Trân trọng kính mời đến dự tiệc tại</div>
+    <div class="v" data-k="venue"></div>
+    <div class="h" data-k="hall"></div>
+    <div class="a" data-k="address"></div>
+  </div>
+  <p class="quote">“<span data-k="quote"></span>”</p>
+  <div class="rsvp" data-k="rsvp"></div>
+</section>
+
+<script>
+/* ---------- đổ dữ liệu ---------- */
+(function(){
+  const W = WEDDING, d = new Date(W.date + "T00:00:00");
+  const days = ["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"];
+  const p2 = n => String(n).padStart(2,"0");
+  const derived = {
+    weekday: days[d.getDay()],
+    dateDots: `${p2(d.getDate())}.${p2(d.getMonth()+1)}.${d.getFullYear()}`,
+    calHead: `Tháng ${d.getMonth()+1} · ${d.getFullYear()}`
+  };
+  const get = k => k.split(".").reduce((o,x)=>o&&o[x], {...W, ...derived});
+  document.querySelectorAll("[data-k]").forEach(el => el.textContent = get(el.dataset.k) ?? "");
+  document.title = `Thiệp mời cưới — ${W.groom.short} & ${W.bride.short}`;
+
+  /* lịch tháng, bắt đầu từ thứ hai, ngày cưới có trái tim */
+  const t = document.querySelector("[data-cal]");
+  const y = d.getFullYear(), m = d.getMonth(), first = (new Date(y,m,1).getDay()+6)%7, n = new Date(y,m+1,0).getDate();
+  const heart = '<svg viewBox="0 0 20 20"><path d="M10 17.2C4.2 13.1 2 10.3 2 7.4 2 5 3.8 3.2 6 3.2c1.6 0 3 .9 4 2.3 1-1.4 2.4-2.3 4-2.3 2.2 0 4 1.8 4 4.2 0 2.9-2.2 5.7-8 9.8Z" fill="#A45C52"/></svg>';
+  let h = "<thead><tr>" + ["T2","T3","T4","T5","T6","T7","CN"].map(x=>`<th>${x}</th>`).join("") + "</tr></thead><tbody><tr>";
+  for (let i=0;i<first;i++) h += "<td></td>";
+  for (let day=1; day<=n; day++){
+    const on = day===d.getDate();
+    h += `<td${on?' class="on"':''}>${on?heart:''}${day}</td>`;
+    if ((first+day)%7===0 && day<n) h += "</tr><tr>";
+  }
+  t.innerHTML = h + "</tr></tbody>";
+})();
+
+/* ---------- hoa lá nét mảnh (SVG sinh bằng code) ---------- */
+const C = {sage:"#8E9E80", sageLt:"#C9D3BE", sageDk:"#6F7F63", blush:"#EBCBC1", blushDk:"#C4877C", gold:"#B08D4F"};
+function el(tag, attrs, parent){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e;}
+function rng(seed){return ()=>((seed=(seed*16807)%2147483647)-1)/2147483646;}
+const rad = a => a*Math.PI/180;
+
+// thân cong + lá thuôn hai bên
+function sprig(g, o){
+  const {x,y,len,ang,bend=0,n=7,leaf=1,sw=.22,kind="willow",col=C.sage,fill=C.sageLt,seed=3}=o, R=rng(seed);
+  const a=rad(ang), ex=x+Math.cos(a)*len, ey=y+Math.sin(a)*len;
+  const cx=(x+ex)/2+Math.cos(a+Math.PI/2)*bend*len, cy=(y+ey)/2+Math.sin(a+Math.PI/2)*bend*len;
+  el("path",{d:`M${x} ${y}Q${cx} ${cy} ${ex} ${ey}`,fill:"none",stroke:col,"stroke-width":sw,"stroke-linecap":"round"},g);
+  const P=t=>[(1-t)*(1-t)*x+2*(1-t)*t*cx+t*t*ex,(1-t)*(1-t)*y+2*(1-t)*t*cy+t*t*ey];
+  const T=t=>Math.atan2(2*(1-t)*(cy-y)+2*t*(ey-cy),2*(1-t)*(cx-x)+2*t*(ex-cx));
+  for(let i=0;i<n;i++){
+    const t=.16+i*(.8/n), [px,py]=P(t), ta=T(t), sz=leaf*(1-.45*t)*(.9+R()*.2);
+    const sides = kind==="euca" ? [1,-1] : [i%2?1:-1];
+    for(const s of sides){
+      const la = ta + s*rad(kind==="euca"?70:38+R()*10);
+      if(kind==="euca"){
+        const r=sz*1.6, ccx=px+Math.cos(la)*(r+sz*.3), ccy=py+Math.sin(la)*(r+sz*.3);
+        el("line",{x1:px,y1:py,x2:px+Math.cos(la)*sz*.3,y2:py+Math.sin(la)*sz*.3,stroke:col,"stroke-width":sw},g);
+        el("ellipse",{cx:ccx,cy:ccy,rx:r,ry:r*.86,transform:`rotate(${la*180/Math.PI} ${ccx} ${ccy})`,fill,"fill-opacity":.55,stroke:col,"stroke-width":sw*.9},g);
+      } else leafShape(g,px,py,la,sz*5.2,sz*1.5,col,fill,sw);
+    }
+  }
+  leafShape(g,ex,ey,T(1),leaf*.55*5.2,leaf*.55*1.5,col,fill,sw);
+}
+function leafShape(g,x,y,a,L,Wd,col,fill,sw){
+  const c=Math.cos(a), s=Math.sin(a), pt=(u,v)=>`${x+u*c-v*s} ${y+u*s+v*c}`;
+  el("path",{d:`M${pt(0,0)}C${pt(L*.3,-Wd)} ${pt(L*.75,-Wd*.9)} ${pt(L,0)}C${pt(L*.75,Wd*.9)} ${pt(L*.3,Wd)} ${pt(0,0)}Z`,fill,"fill-opacity":.6,stroke:col,"stroke-width":sw,"stroke-linejoin":"round"},g);
+  el("path",{d:`M${pt(L*.08,0)}Q${pt(L*.5,Wd*.12)} ${pt(L*.88,0)}`,fill:"none",stroke:col,"stroke-width":sw*.6,"stroke-opacity":.8},g);
+}
+// hoa hồng nét: cánh ngoài + xoắn trong
+function rose(g,cx,cy,r,rot=0,sw=.22,seed=5){
+  const R=rng(seed);
+  el("circle",{cx,cy,r:r*.92,fill:"#F5E2DA"},g); el("circle",{cx,cy,r:r*.6,fill:C.blush,"fill-opacity":.7},g);
+  const P=(rr,a)=>[cx+Math.cos(rad(a))*rr, cy+Math.sin(rad(a))*rr];
+  for(let k=0;k<5;k++){
+    const a=rot+k*72+R()*10, [x1,y1]=P(r*.62,a-44), [x2,y2]=P(r*.62,a+44), [c1x,c1y]=P(r*1.22,a-30), [c2x,c2y]=P(r*1.22,a+30);
+    el("path",{d:`M${x1} ${y1}C${c1x} ${c1y} ${c2x} ${c2y} ${x2} ${y2}`,fill:"none",stroke:C.blushDk,"stroke-width":sw,"stroke-linecap":"round"},g);
+  }
+  for(let k=0;k<3;k++){
+    const a=rot+20+k*120, [x1,y1]=P(r*.35,a-55), [x2,y2]=P(r*.35,a+55), [c1x,c1y]=P(r*.8,a-35), [c2x,c2y]=P(r*.8,a+35);
+    el("path",{d:`M${x1} ${y1}C${c1x} ${c1y} ${c2x} ${c2y} ${x2} ${y2}`,fill:"none",stroke:C.blushDk,"stroke-width":sw*.9,"stroke-linecap":"round"},g);
+  }
+  let d=""; for(let i=0;i<=60;i++){const th=i/60*Math.PI*3.4, rr=r*(.05+.28*i/60); const [x,y]=P(rr,rot+th*180/Math.PI); d+=(i?"L":"M")+x.toFixed(3)+" "+y.toFixed(3);}
+  el("path",{d,fill:"none",stroke:C.blushDk,"stroke-width":sw*.85,"stroke-linecap":"round"},g);
+}
+function bud(g,x,y,ang,s,sw=.22){
+  const c=Math.cos(rad(ang)), si=Math.sin(rad(ang)), pt=(u,v)=>`${x+u*c-v*si} ${y+u*si+v*c}`;
+  el("path",{d:`M${pt(0,0)}L${pt(s*1.2,0)}`,stroke:C.sageDk,"stroke-width":sw,fill:"none"},g);
+  el("path",{d:`M${pt(s*1.2,0)}C${pt(s*1.6,-s*.7)} ${pt(s*2.4,-s*.4)} ${pt(s*2.6,0)}C${pt(s*2.4,s*.4)} ${pt(s*1.6,s*.7)} ${pt(s*1.2,0)}Z`,fill:C.blush,stroke:C.blushDk,"stroke-width":sw},g);
+  el("path",{d:`M${pt(s*1.2,0)}Q${pt(s*1.5,-s*.55)} ${pt(s*1.95,-s*.5)}M${pt(s*1.2,0)}Q${pt(s*1.5,s*.55)} ${pt(s*1.95,s*.5)}`,stroke:C.sageDk,"stroke-width":sw*.9,fill:"none"},g);
+}
+// cành hạt vàng kim
+function goldSpray(g,x,y,ang,len,sw=.18,seed=9){
+  const R=rng(seed);
+  for(let k=-1;k<=1;k++){
+    const a=rad(ang+k*22), l=len*(k?0.8:1), ex=x+Math.cos(a)*l, ey=y+Math.sin(a)*l;
+    el("path",{d:`M${x} ${y}Q${(x+ex)/2+R()*l*.1} ${(y+ey)/2} ${ex} ${ey}`,stroke:C.gold,"stroke-width":sw,fill:"none"},g);
+    el("circle",{cx:ex,cy:ey,r:sw*3.2,fill:C.gold},g);
+    for(let j=1;j<3;j++){const t=j/3, px=x+(ex-x)*t, py=y+(ey-y)*t, b=a+(j%2?.6:-.6); el("circle",{cx:px+Math.cos(b)*l*.12,cy:py+Math.sin(b)*l*.12,r:sw*2.2,fill:"none",stroke:C.gold,"stroke-width":sw*.8},g);}
+  }
+}
+function wash(svg,id,cx,cy,r,col,op){
+  const defs=svg.querySelector("defs")||el("defs",{},svg);
+  const gr=el("radialGradient",{id},defs); el("stop",{offset:"0","stop-color":col,"stop-opacity":op},gr); el("stop",{offset:"1","stop-color":col,"stop-opacity":0},gr);
+  el("circle",{cx,cy,r,fill:`url(#${id})`},svg);
+}
+function paperGrain(svg,id,w,h,freq){
+  const defs=svg.querySelector("defs")||el("defs",{},svg);
+  const f=el("filter",{id,x:0,y:0,width:"100%",height:"100%"},defs);
+  el("feTurbulence",{type:"fractalNoise",baseFrequency:freq,numOctaves:2,seed:4},f);
+  el("feColorMatrix",{values:"0 0 0 0 .45  0 0 0 0 .40  0 0 0 0 .32  0 0 0 .06 0"},f);
+  el("rect",{x:0,y:0,width:w,height:h,filter:`url(#${id})`},svg);
+}
+function arch(svg,x,y,w,h,gap,sw){
+  const r=w/2, path=(x,y,w,h)=>`M${x} ${y+h}L${x} ${y+w/2}A${w/2} ${w/2} 0 0 1 ${x+w} ${y+w/2}L${x+w} ${y+h}Z`;
+  el("path",{d:path(x,y,w,h),fill:"#FDFAF6"},svg);
+  el("path",{d:path(x,y,w,h),fill:"none",stroke:C.gold,"stroke-width":sw},svg);
+  el("path",{d:path(x+gap,y+gap,w-2*gap,h-2*gap),fill:"none",stroke:C.gold,"stroke-width":sw*.45,"stroke-opacity":.8},svg);
+}
+// cụm hoa: s = tỉ lệ (1 = đơn vị mm)
+function cluster(svg,x,y,s,dir,seed){
+  const g=el("g",{transform:`translate(${x} ${y}) scale(${s})`},svg), sw=.22;
+  const D=a=>a+dir; // xoay theo hướng
+  sprig(g,{x:0,y:0,len:30,ang:D(-150),bend:.12,n:7,leaf:1.15,seed:seed+1});
+  sprig(g,{x:0,y:0,len:24,ang:D(-105),bend:-.15,n:5,kind:"euca",leaf:.95,col:C.sageDk,fill:C.sageLt,seed:seed+2});
+  sprig(g,{x:0,y:0,len:26,ang:D(-60),bend:.18,n:6,leaf:1,seed:seed+3});
+  sprig(g,{x:0,y:0,len:22,ang:D(160),bend:-.1,n:5,kind:"euca",leaf:.85,col:C.sageDk,seed:seed+4});
+  sprig(g,{x:0,y:0,len:14,ang:D(25),bend:.12,n:4,leaf:.8,seed:seed+5});
+  sprig(g,{x:0,y:0,len:12,ang:D(-15),bend:-.2,n:5,leaf:.8,seed:seed+12});
+  sprig(g,{x:0,y:0,len:16,ang:D(-178),bend:.2,n:4,kind:"euca",leaf:.7,col:C.sageDk,seed:seed+13});
+  goldSpray(g,0,0,D(-128),22,.18,seed+6);
+  goldSpray(g,0,0,D(-20),15,.16,seed+7);
+  bud(g,0,0,D(-80),2.6,sw);
+  rose(g,1.5,1,7.2,15,sw,seed+8);
+  rose(g,-8.5,-6.5,4.6,70,sw,seed+9);
+  rose(g,7.5,-7.5,3.6,120,sw,seed+10);
+  return g;
+}
+function smallSprig(svg,x,y,s,ang,seed){
+  const g=el("g",{transform:`translate(${x} ${y}) scale(${s})`},svg);
+  sprig(g,{x:0,y:0,len:28,ang,bend:.14,n:7,leaf:1,seed});
+  sprig(g,{x:0,y:0,len:18,ang:ang+35,bend:-.12,n:4,kind:"euca",leaf:.8,col:C.sageDk,seed:seed+1});
+  goldSpray(g,0,0,ang-30,14,.16,seed+2);
+  bud(g,0,0,ang+70,2.2);
+  return g;
+}
+
+/* mặt trước: vòm vàng + cụm hoa ở vai trái, nhánh nhỏ dưới phải */
+(function(){
+  const s=document.querySelector('[data-art="front"]');
+  wash(s,"fw1",30,58,46,"#EBCBC1",.45); wash(s,"fw2",112,158,36,"#C9D3BE",.45);
+  paperGrain(s,"fg",133,184,1.6);
+  arch(s,24.5,30,84,128,1.6,.32);
+  cluster(s,36,45,1,0,11);
+  smallSprig(s,106,152,1,-20,31);
+  const g=el("g",{transform:"translate(106 152) scale(1)"},s); rose(g,0,0,4.4,40,.22,41);
+})();
+/* mặt sau: nhánh góc trên phải + dưới trái, chừa vùng chữ */
+(function(){
+  const s=document.querySelector('[data-art="back"]');
+  wash(s,"bw1",126,6,34,"#EBCBC1",.45); wash(s,"bw2",4,180,34,"#C9D3BE",.5);
+  paperGrain(s,"bg",133,184,1.6);
+  const g=el("g",{transform:"translate(121 13) scale(.78)"},s);
+  sprig(g,{x:0,y:0,len:26,ang:175,bend:.12,n:7,leaf:1.1,seed:51});
+  sprig(g,{x:0,y:0,len:20,ang:130,bend:-.12,n:4,kind:"euca",leaf:.9,col:C.sageDk,seed:52});
+  goldSpray(g,0,0,155,16,.18,53); rose(g,0,0,5.5,10,.22,54);
+  const g2=el("g",{transform:"translate(12 172) scale(.78)"},s);
+  sprig(g2,{x:0,y:0,len:26,ang:-5,bend:.12,n:7,leaf:1.1,seed:61});
+  sprig(g2,{x:0,y:0,len:20,ang:-50,bend:-.12,n:4,kind:"euca",leaf:.9,col:C.sageDk,seed:62});
+  goldSpray(g2,0,0,-25,16,.18,63); rose(g2,0,0,5.5,190,.22,64);
+})();
+/* bản điện thoại (đơn vị px, 1 mm ≈ 8.1 px) */
+(function(){
+  const s=document.querySelector('[data-art="mobile"]'), k=8.12;
+  wash(s,"mw1",190,470,420,"#EBCBC1",.45); wash(s,"mw2",920,1280,300,"#C9D3BE",.45);
+  paperGrain(s,"mg",1080,1920,.2);
+  arch(s,150,280,780,1050,13,2.6);
+  cluster(s,262,408,k*.85,0,11);
+  smallSprig(s,905,1250,k*.95,-20,31);
+  const g=el("g",{transform:`translate(905 1250) scale(${k*.95})`},s); rose(g,0,0,4.4,40,.22,41);
+})();
+
+/* chọn view: ?view=front|back|mobile|print ; thêm &debug để thấy vùng an toàn */
+const q=new URLSearchParams(location.search);
+if(q.get("view")) document.body.dataset.view=q.get("view");
+if(q.has("debug")) document.body.classList.add("debug");
+</script>
+</body>
+</html>

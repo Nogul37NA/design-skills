@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540">
+  <title>Lưới lettering tiếng Việt (mẫu): đường chuẩn + vùng dấu</title>
+  <desc>Đường đỉnh, đỉnh chữ hoa, x-height, baseline, đường đáy. Vùng dấu trên (giữa đỉnh chữ hoa và x-height) và vùng dấu nặng dưới baseline. Ví dụ chữ Lộc nét đơn.</desc>
+  <rect width="1000" height="540" fill="#fbf6ec"/>
+  <!-- Vùng dấu -->
+  <rect x="0" y="110" width="1000" height="110" fill="#e9dfc8" opacity=".55"/>
+  <rect x="0" y="360" width="1000" height="60" fill="#e9dfc8" opacity=".55"/>
+  <g stroke="#9c4f1e" stroke-width="1.5" font-family="Arial, sans-serif" font-size="14" fill="#9c4f1e">
+    <line x1="0" y1="80"  x2="1000" y2="80"  stroke-dasharray="8 6"/><text x="12" y="74">ascender (chữ l, d, b, h)</text>
+    <line x1="0" y1="110" x2="1000" y2="110"/><text x="12" y="104">cap height (chữ hoa)</text>
+    <line x1="0" y1="220" x2="1000" y2="220"/><text x="12" y="214">x-height (chữ thường)</text>
+    <line x1="0" y1="360" x2="1000" y2="360" stroke-width="2.5"/><text x="12" y="354">baseline</text>
+    <line x1="0" y1="470" x2="1000" y2="470" stroke-dasharray="8 6"/><text x="12" y="464">descender (chữ g, p, y)</text>
+    <text x="600" y="132" fill="#555">vùng dấu trên (sắc, huyền, hỏi, ngã, mũ, móc)</text>
+    <text x="600" y="395" fill="#555">vùng dấu nặng (dưới baseline)</text>
+  </g>
+  <!-- Ví dụ chữ Lộc bằng nét đơn: nét 22, đầu tròn -->
+  <g fill="none" stroke="#2f3b2c" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M180 110 V360 H320"/>
+    <ellipse cx="500" cy="290" rx="70" ry="70"/>
+    <path d="M450 190 L500 150 L550 190"/>
+    <path d="M700 240 A70 70 0 1 0 700 340"/>
+  </g>
+  <circle cx="500" cy="400" r="13" fill="#2f3b2c"/>
+  <text x="180" y="515" font-family="Arial, sans-serif" font-size="14" fill="#555">Ví dụ: dấu mũ nằm trong vùng dấu trên, dấu nặng ngay dưới baseline; chừa khoảng thở giữa dấu và thân chữ.</text>
+</svg>

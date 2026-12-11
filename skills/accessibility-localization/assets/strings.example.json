@@ -1,0 +1,109 @@
+{
+  "_note": "Chuỗi giao diện minh hoạ cho một trang bán trà (vi nguồn, en đích). max_px = bề rộng khung thật trên thiết kế; lines = số dòng cho phép. sample = giá trị mẫu để đo (biến, _n cho plural).",
+  "source": "vi",
+  "locales": [
+    "vi",
+    "en"
+  ],
+  "font": {
+    "family": "Be Vietnam Pro",
+    "size": 16,
+    "weight": 500,
+    "line_height": 1.4
+  },
+  "allow_same": [
+    "Email",
+    "OK"
+  ],
+  "glossary": {
+    "giỏ hàng": {
+      "en": "cart"
+    },
+    "đơn hàng": {
+      "en": "order"
+    }
+  },
+  "strings": {
+    "nav.cart": {
+      "vi": "Giỏ hàng",
+      "en": "Cart",
+      "max_px": 96,
+      "note": "tab dưới, mobile"
+    },
+    "cta.buy": {
+      "vi": "Mua ngay",
+      "en": "Buy now",
+      "max_px": 120,
+      "note": "nút chính"
+    },
+    "cta.add": {
+      "vi": "Thêm vào giỏ hàng",
+      "en": "Add to cart",
+      "max_px": 160
+    },
+    "cart.count": {
+      "vi": "{count, plural, other {# sản phẩm}}",
+      "en": "{count, plural, one {# item} other {# items}}",
+      "max_px": 120,
+      "sample": {
+        "_n": 12
+      }
+    },
+    "cart.total": {
+      "vi": "Tổng cộng: {total}",
+      "en": "Total: {total}",
+      "max_px": 200,
+      "note": "total đã định dạng theo locale: 1.250.000 ₫ / VND 1,250,000",
+      "sample": {
+        "total": {
+          "vi": "1.250.000 ₫",
+          "en": "VND 1,250,000"
+        }
+      }
+    },
+    "ship.free": {
+      "vi": "Miễn phí giao hàng cho đơn từ {min}",
+      "en": "Free shipping on orders over {min}",
+      "max_px": 240,
+      "lines": 2,
+      "sample": {
+        "min": {
+          "vi": "500.000 ₫",
+          "en": "VND 500,000"
+        }
+      }
+    },
+    "form.phone": {
+      "vi": "Số điện thoại",
+      "en": "Phone number",
+      "max_px": 140,
+      "note": "nhãn ô nhập"
+    },
+    "form.phone.err": {
+      "vi": "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.",
+      "en": "Enter a 10-digit phone number starting with 0.",
+      "max_px": 280,
+      "lines": 2
+    },
+    "form.email": {
+      "vi": "Email",
+      "en": "Email",
+      "max_px": 140
+    },
+    "order.placed": {
+      "vi": "Đặt hàng thành công! Mã đơn hàng: <b>{id}</b>",
+      "en": "Order placed! Order number: <b>{id}</b>",
+      "max_px": 300,
+      "lines": 2,
+      "sample": {
+        "id": "LT-260712-0042"
+      }
+    },
+    "policy.link": {
+      "vi": "Chính sách đổi trả",
+      "en": "Return policy",
+      "max_px": 180,
+      "link": true
+    }
+  }
+}

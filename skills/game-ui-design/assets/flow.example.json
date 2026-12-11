@@ -1,0 +1,18 @@
+{
+  "name": "Rừng Đom Đóm - luồng màn hình (minh hoạ)",
+  "start": "title",
+  "screens": [
+    {"id": "title", "name": "Màn tiêu đề", "type": "title", "to": [{"id": "menu", "label": "Chạm để bắt đầu"}]},
+    {"id": "menu", "name": "Menu chính", "type": "menu", "exit": true, "to": [
+      {"id": "loading", "label": "Chơi tiếp"}, {"id": "levels", "label": "Chọn màn"}, {"id": "settings", "label": "Cài đặt"}, {"id": "shop", "label": "Cửa hàng"}]},
+    {"id": "levels", "name": "Chọn màn", "type": "menu", "back": true, "to": [{"id": "loading", "label": "Chọn"}]},
+    {"id": "loading", "name": "Đang tải", "type": "loading", "to": ["play"]},
+    {"id": "play", "name": "Màn chơi", "type": "gameplay", "to": [{"id": "pause", "label": "Tạm dừng"}, {"id": "result", "label": "Kết thúc màn"}]},
+    {"id": "pause", "name": "Tạm dừng", "type": "pause", "back": true, "to": [
+      {"id": "settings", "label": "Cài đặt"}, {"id": "quit", "label": "Thoát màn"}, {"id": "loading", "label": "Chơi lại"}]},
+    {"id": "quit", "name": "Xác nhận thoát", "type": "modal", "back": true, "to": [{"id": "menu", "label": "Thoát"}]},
+    {"id": "result", "name": "Kết quả", "type": "result", "to": [{"id": "loading", "label": "Màn tiếp"}, {"id": "menu", "label": "Về menu"}]},
+    {"id": "settings", "name": "Cài đặt", "type": "settings", "back": true, "to": []},
+    {"id": "shop", "name": "Cửa hàng", "type": "shop", "back": true, "confirm": true, "to": []}
+  ]
+}

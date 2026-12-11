@@ -1,0 +1,224 @@
+{
+  "_ghi_chu": "Bộ câu thử việc Claude có gọi đúng skill hay không (chỉ đo bước chọn skill, không đo chất lượng). expect = tên skill đúng; accept = skill khác cũng chấp nhận được; expect null = câu không nên gọi skill nào của bộ này. Chạy: python3 evals/trigger/run.py",
+  "cases": [
+    {"expect": "3d-design", "q": "Dựng mockup 3D hộp trà 9x13 cm có nhãn của tôi, xuất ảnh nền trong suốt"},
+    {"expect": "3d-design", "q": "render ảnh packshot chai serum thủy tinh bằng blender giúp mình"},
+    {"expect": "3d-design", "q": "Làm GIF xoay 360 độ cái cốc gốm có logo quán"},
+
+    {"expect": "accessibility-localization", "q": "Kiểm tra giúp tôi bảng màu website này có đạt WCAG AA không, người mù màu có đọc được không"},
+    {"expect": "accessibility-localization", "q": "App mình sắp dịch sang tiếng Anh và tiếng Thái, cần lưu ý gì để chữ không bị tràn, định dạng tiền tệ thế nào"},
+    {"expect": "accessibility-localization", "q": "viết alt text cho ảnh và kiểm tra form đăng ký có dùng được bằng bàn phím không"},
+
+    {"expect": "apparel-merch", "q": "Thiết kế áo đồng phục lớp 12A1, in mặt trước logo, mặt sau tên cả lớp"},
+    {"expect": "apparel-merch", "q": "Làm hình in áo thun local brand phong cách streetwear, in lụa 3 màu"},
+    {"expect": "apparel-merch", "q": "cần file in áo team building công ty 200 cái, in chuyển nhiệt hay in lụa thì hợp"},
+
+    {"expect": "art-direction-fine-art", "q": "Lên concept và mood board cho loạt 5 bức tranh chủ đề mùa nước nổi để triển lãm"},
+    {"expect": "art-direction-fine-art", "q": "Viết artist statement cho series tranh sơn mài của tôi"},
+    {"expect": "art-direction-fine-art", "q": "làm generative art bằng code, phong cách tranh Đông Hồ"},
+
+    {"expect": "audio-podcast-editing", "q": "Bản thu podcast của tôi có tiếng ồn và ừm à nhiều, làm sao lọc cho sạch"},
+    {"expect": "audio-podcast-editing", "q": "Xuất tập podcast chuẩn -16 LUFS để đăng Spotify và YouTube"},
+    {"expect": "audio-podcast-editing", "q": "thu voice-over cho video bằng micro rẻ tiền ở nhà, chỉnh EQ và nén thế nào cho giọng rõ"},
+
+    {"expect": "book-cover-design", "q": "Thiết kế bìa cho cuốn tiểu thuyết trinh thám 320 trang, khổ 14,5x20,5"},
+    {"expect": "book-cover-design", "q": "Tính độ dày gáy sách giấy 70gsm 280 trang và làm file bìa có tai gửi nhà in"},
+    {"expect": "book-cover-design", "q": "làm bìa ebook cho sách self-help bán trên Amazon Kindle"},
+
+    {"expect": "brand-identity", "q": "Xây bộ nhận diện thương hiệu cho quán cà phê mới mở: logo, màu, font, danh thiếp"},
+    {"expect": "brand-identity", "q": "Làm brand guideline cho công ty mình, có quy định dùng logo và bảng màu"},
+    {"expect": "brand-identity", "q": "đặt tên và slogan cho thương hiệu mỹ phẩm thuần chay"},
+
+    {"expect": "business-documents", "q": "Làm mẫu báo giá A4 cho công ty in ấn, có bảng giá và điều khoản thanh toán"},
+    {"expect": "business-documents", "q": "Soạn và dàn trang biên bản nghiệm thu bàn giao dự án"},
+    {"expect": "business-documents", "q": "thiết kế giấy tiêu đề công ty và mẫu công văn"},
+
+    {"expect": "calendar-stationery", "q": "Thiết kế lịch để bàn 2027 làm quà Tết cho khách hàng, có ngày âm lịch"},
+    {"expect": "calendar-stationery", "q": "Làm lịch treo tường 13 tờ chủ đề phong cảnh Việt Nam"},
+    {"expect": "calendar-stationery", "q": "thiết kế bìa sổ tay và bộ văn phòng phẩm làm quà tặng hội nghị"},
+
+    {"expect": "certificate-voucher-design", "q": "Thiết kế giấy chứng nhận hoàn thành khoá học và in hàng loạt 150 tên từ file Excel"},
+    {"expect": "certificate-voucher-design", "q": "Làm phiếu quà tặng 500k cho spa, có mã số và chống làm giả"},
+    {"expect": "certificate-voucher-design", "q": "vé sự kiện có QR code và số thứ tự cho 300 khách"},
+
+    {"expect": "character-design", "q": "Thiết kế mascot cho thương hiệu trà sữa, có tính cách vui vẻ, làm bảng nhân vật 4 góc"},
+    {"expect": "character-design", "q": "Vẽ nhân vật hoạt hình dựa theo ảnh chân dung của tôi, có nhiều biểu cảm"},
+    {"expect": "character-design", "q": "dựng nhân vật 3D có khung xương để in figure"},
+
+    {"expect": "color-grading", "q": "Chỉnh màu video cưới cho tông ấm, da người tự nhiên"},
+    {"expect": "color-grading", "q": "Footage quay bằng S-Log3, áp LUT và cân màu thế nào trong DaVinci"},
+    {"expect": "color-grading", "q": "hai máy quay lệch màu nhau, làm sao khớp màu các cảnh"},
+
+    {"expect": "copy-editing-vi", "q": "Biên tập giúp tôi bản thảo chương 3 này, sửa câu lủng củng và lỗi chính tả"},
+    {"expect": "copy-editing-vi", "q": "Thống nhất cách viết hoa, dấu câu, viết số trong báo cáo 40 trang"},
+    {"expect": "copy-editing-vi", "q": "rà lại bản dịch tiếng Việt này cho tự nhiên, đỡ văn dịch"},
+
+    {"expect": "cv-portfolio", "q": "Viết CV xin việc vị trí marketing cho sinh viên mới ra trường"},
+    {"expect": "cv-portfolio", "q": "Làm portfolio cho designer UI/UX, chọn dự án và trình bày case study"},
+    {"expect": "cv-portfolio", "q": "viết thư xin việc gửi kèm CV ứng tuyển kế toán"},
+
+    {"expect": "data-infographic", "q": "Làm infographic từ số liệu khảo sát này để đăng Facebook"},
+    {"expect": "data-infographic", "q": "Vẽ biểu đồ so sánh doanh thu 4 quý cho báo cáo, nên dùng loại biểu đồ nào"},
+    {"expect": "data-infographic", "q": "trình bày số liệu dân số theo tỉnh thành một trang poster dễ hiểu"},
+
+    {"expect": "design-handoff", "q": "Chuẩn bị file Figma bàn giao cho dev, cần spec khoảng cách và màu"},
+    {"expect": "design-handoff", "q": "Soát bản web dev đã dựng so với thiết kế xem lệch chỗ nào"},
+    {"expect": "design-handoff", "q": "xuất asset icon và ảnh đúng định dạng để giao cho lập trình viên"},
+
+    {"expect": "design-system", "q": "Xây design system cho app ngân hàng: token màu, chữ, khoảng cách, component"},
+    {"expect": "design-system", "q": "Giao diện sản phẩm của bọn mình mỗi màn một kiểu nút, làm sao chuẩn hoá thành hệ thống"},
+    {"expect": "design-system", "q": "đặt tên design token theo 3 tầng và đồng bộ sang code"},
+
+    {"expect": "display-ads", "q": "Làm bộ banner quảng cáo Google Display đủ cỡ 300x250, 728x90, 160x600"},
+    {"expect": "display-ads", "q": "Dựng banner HTML5 động dưới 150KB cho chiến dịch khuyến mãi"},
+    {"expect": "display-ads", "q": "thiết kế ảnh quảng cáo Facebook Ads cho khóa học online"},
+
+    {"expect": "editorial-layout", "q": "Dàn trang cuốn sổ tay 120 trang khổ A5 từ file markdown, có mục lục"},
+    {"expect": "editorial-layout", "q": "Thiết kế báo cáo thường niên 40 trang cho công ty"},
+    {"expect": "editorial-layout", "q": "làm catalogue sản phẩm nội thất 24 trang để in"},
+
+    {"expect": "email-design", "q": "Làm email newsletter tháng này cho khách hàng, chạy được trên Outlook và Gmail"},
+    {"expect": "email-design", "q": "Thiết kế email chào mừng khi khách đăng ký tài khoản"},
+    {"expect": "email-design", "q": "email nhắc giỏ hàng bỏ quên cho shop online"},
+
+    {"expect": "event-invitation-design", "q": "Thiết kế thiệp cưới 2 mặt kèm bản gửi qua điện thoại"},
+    {"expect": "event-invitation-design", "q": "Làm bao lì xì Tết 2027 có tên công ty"},
+    {"expect": "event-invitation-design", "q": "thiệp mời tiệc tất niên công ty và backdrop sân khấu"},
+
+    {"expect": "exhibition-booth", "q": "Thiết kế gian hàng 3x3 ở hội chợ thực phẩm, có quầy sampling"},
+    {"expect": "exhibition-booth", "q": "Lên phương án booth triển lãm 6x6 bốn mặt mở cho hãng xe điện"},
+    {"expect": "exhibition-booth", "q": "kiosk pop-up ở trung tâm thương mại cho thương hiệu nước hoa"},
+
+    {"expect": "fashion-textile", "q": "Thiết kế họa tiết hoa sen lặp liền mạch để in vải áo dài"},
+    {"expect": "fashion-textile", "q": "Làm tech pack cho xưởng may: thông số size, BOM, quy cách may"},
+    {"expect": "fashion-textile", "q": "lên concept bộ sưu tập thời trang thu đông, câu chuyện màu và phom dáng"},
+
+    {"expect": "fnb-menu-design", "q": "Thiết kế menu cho quán cà phê, có bản in A4 và bản điện thoại quét QR"},
+    {"expect": "fnb-menu-design", "q": "Làm thực đơn nhà hàng lẩu nướng, sắp xếp món để khách gọi món lãi cao"},
+    {"expect": "fnb-menu-design", "q": "menu trà sữa treo tường, nhìn từ xa vẫn đọc được"},
+
+    {"expect": "game-ui-design", "q": "Thiết kế HUD cho game bắn súng trên điện thoại: thanh máu, minimap, nút bắn"},
+    {"expect": "game-ui-design", "q": "Làm giao diện màn hình cửa hàng và túi đồ cho game nhập vai"},
+    {"expect": "game-ui-design", "q": "menu chính và màn cài đặt cho game PC chơi bằng tay cầm"},
+
+    {"expect": "icon-system", "q": "Thiết kế bộ 40 icon nét cho app giao đồ ăn, đồng bộ độ dày nét"},
+    {"expect": "icon-system", "q": "Bộ icon của mình mỗi cái một kiểu, làm sao chuẩn hoá lưới và góc bo"},
+    {"expect": "icon-system", "q": "xuất bộ icon SVG thành icon font và sprite"},
+
+    {"expect": "illustration-design", "q": "Vẽ minh hoạ vector cảnh bình minh trên cánh đồng cho bao bì trà"},
+    {"expect": "illustration-design", "q": "Làm họa tiết lá lặp liền mạch bằng SVG"},
+    {"expect": "illustration-design", "q": "minh hoạ phẳng cho trang chủ website về người làm việc từ xa"},
+
+    {"expect": "map-design", "q": "Vẽ bản đồ chỉ đường tới đám cưới để in vào thiệp"},
+    {"expect": "map-design", "q": "Làm bản đồ du lịch minh hoạ Hội An cho khách sạn"},
+    {"expect": "map-design", "q": "sơ đồ mặt bằng khu hội chợ có vị trí các gian hàng"},
+
+    {"expect": "motion-design", "q": "Làm logo reveal 3 giây cho logo này, xuất MP4"},
+    {"expect": "motion-design", "q": "Thêm hiệu ứng chuyển động cho nút và menu trên web, easing thế nào cho mượt"},
+    {"expect": "motion-design", "q": "kinetic typography cho câu slogan, xuất GIF"},
+
+    {"expect": "packaging-design", "q": "Thiết kế hộp giấy đựng bánh trung thu, kèm khuôn bế"},
+    {"expect": "packaging-design", "q": "Làm nhãn chai nước mắm có đủ thông tin bắt buộc theo quy định Việt Nam"},
+    {"expect": "packaging-design", "q": "túi zip đứng đựng hạt điều 500g, 3 vị"},
+
+    {"expect": "photo-art-direction", "q": "Lên shot list và call sheet cho buổi chụp lookbook thời trang"},
+    {"expect": "photo-art-direction", "q": "Brief cho nhiếp ảnh gia chụp ảnh sản phẩm mỹ phẩm, sơ đồ đặt đèn"},
+    {"expect": "photo-art-direction", "q": "concept và moodboard cho bộ ảnh Tết của thương hiệu"},
+
+    {"expect": "photo-culling-workflow", "q": "Chụp đám cưới 3000 tấm, quy trình chọn ảnh và đặt tên thế nào cho nhanh"},
+    {"expect": "photo-culling-workflow", "q": "Sao lưu thẻ nhớ và giao ảnh cho khách qua Google Drive cho chuyên nghiệp"},
+    {"expect": "photo-culling-workflow", "q": "lọc ảnh mờ, nhắm mắt hàng loạt sau buổi chụp sự kiện"},
+
+    {"expect": "photo-retouching", "q": "Retouch ảnh chân dung: làm mịn da nhưng vẫn giữ lỗ chân lông"},
+    {"expect": "photo-retouching", "q": "Tách nền trắng ảnh sản phẩm để đăng Shopee"},
+    {"expect": "photo-retouching", "q": "chỉnh ảnh nội thất bị méo và tối, cho thẳng tường và sáng hơn"},
+
+    {"expect": "pixel-art-design", "q": "Vẽ nhân vật pixel 16x16 có 4 frame đi bộ, xuất sprite sheet"},
+    {"expect": "pixel-art-design", "q": "Làm tileset pixel art cho game nông trại"},
+    {"expect": "pixel-art-design", "q": "chữ pixel tiếng Việt có dấu cho game retro"},
+
+    {"expect": "presentation-deck-design", "q": "Làm pitch deck 12 slide gọi vốn cho startup"},
+    {"expect": "presentation-deck-design", "q": "Slide báo cáo kết quả quý cho ban giám đốc, trình bày 15 phút"},
+    {"expect": "presentation-deck-design", "q": "thiết kế bài giảng slide cho lớp đào tạo nội bộ"},
+
+    {"expect": "print-production", "q": "Chuẩn bị file in tờ rơi A5, tràn lề bao nhiêu, CMYK hay RGB"},
+    {"expect": "print-production", "q": "File in danh thiếp có ép kim vàng và cán mờ thì làm lớp riêng thế nào"},
+    {"expect": "print-production", "q": "kiểm tra file PDF trước khi gửi nhà in"},
+
+    {"expect": "proofreading-pre-press", "q": "Soát bông bản PDF sách trước khi in, đánh dấu lỗi cho người dàn trang"},
+    {"expect": "proofreading-pre-press", "q": "Đối chiếu bản dàn trang với bản thảo xem có rơi chữ, sai số trang không"},
+    {"expect": "proofreading-pre-press", "q": "đọc bông kỷ yếu 80 trang lần cuối trước khi duyệt in"},
+
+    {"expect": "service-design", "q": "Vẽ hành trình khách hàng và service blueprint cho phòng khám nha khoa"},
+    {"expect": "service-design", "q": "Khách chờ lâu ở quầy, thiết kế lại trải nghiệm dịch vụ của quán ăn"},
+    {"expect": "service-design", "q": "cải thiện quy trình mở tài khoản ngân hàng qua mọi kênh"},
+
+    {"expect": "short-form-video", "q": "Làm kịch bản TikTok 30 giây bán nước hoa"},
+    {"expect": "short-form-video", "q": "Video Reels của mình ít view, người xem lướt qua sau 2 giây, sửa hook thế nào"},
+    {"expect": "short-form-video", "q": "chuyển video ngang sang dọc 9:16 để đăng Shorts"},
+
+    {"expect": "signage-environmental", "q": "Thiết kế hệ thống biển chỉ dẫn cho bệnh viện, song ngữ Việt Anh"},
+    {"expect": "signage-environmental", "q": "Biển hiệu mặt tiền cửa hàng cỡ chữ bao nhiêu để nhìn từ 20 mét"},
+    {"expect": "signage-environmental", "q": "biển phòng ban và sơ đồ tầng cho văn phòng mới"},
+
+    {"expect": "social-visual-design", "q": "Làm bộ 3 post Instagram 4:5 cho đợt sale 12.12"},
+    {"expect": "social-visual-design", "q": "Thiết kế ảnh bìa fanpage Facebook và thumbnail YouTube"},
+    {"expect": "social-visual-design", "q": "poster sự kiện ra mắt sản phẩm đăng mạng xã hội"},
+
+    {"expect": "sound-design", "q": "Thêm hiệu ứng âm thanh whoosh, pop cho video quảng cáo"},
+    {"expect": "sound-design", "q": "Cắt nhạc nền cho vừa video 45 giây mà không bị hụt nhịp"},
+    {"expect": "sound-design", "q": "nhạc không bản quyền cho video doanh nghiệp lấy ở đâu, trộn với giọng đọc thế nào"},
+
+    {"expect": "sticker-emoji-pack", "q": "Thiết kế bộ sticker Telegram 24 cái từ mascot con mèo"},
+    {"expect": "sticker-emoji-pack", "q": "Làm emoji cho server Discord của cộng đồng mình"},
+    {"expect": "sticker-emoji-pack", "q": "tờ sticker in die-cut để tặng kèm đơn hàng"},
+
+    {"expect": "subtitle-captioning", "q": "Làm phụ đề tiếng Việt file SRT cho video phỏng vấn, ngắt dòng cho dễ đọc"},
+    {"expect": "subtitle-captioning", "q": "Phụ đề chữ nổi từng từ kiểu Reels đốt thẳng vào video"},
+    {"expect": "subtitle-captioning", "q": "chuyển phụ đề sang ASS có viền chữ và căn thời gian lại"},
+
+    {"expect": "typography-lettering", "q": "Font này có hiển thị đủ dấu tiếng Việt không, kiểm giúp tôi"},
+    {"expect": "typography-lettering", "q": "Chọn cặp font tiêu đề và nội dung cho thương hiệu trà cao cấp"},
+    {"expect": "typography-lettering", "q": "vẽ lettering chữ 'Lộc Trà' làm logotype"},
+
+    {"expect": "ui-app-design", "q": "Thiết kế app đặt lịch spa: đăng nhập OTP, chọn dịch vụ, thanh toán"},
+    {"expect": "ui-app-design", "q": "Làm dashboard quản lý đơn hàng cho admin, có trạng thái trống và lỗi"},
+    {"expect": "ui-app-design", "q": "wireframe và luồng màn hình cho ứng dụng học tiếng Anh"},
+
+    {"expect": "ux-research", "q": "Lên kế hoạch phỏng vấn người dùng cho app mới, nên hỏi gì, tuyển bao nhiêu người"},
+    {"expect": "ux-research", "q": "Tổ chức kiểm thử khả dụng cho trang thanh toán"},
+    {"expect": "ux-research", "q": "tổng hợp kết quả khảo sát và phỏng vấn thành insight và persona"},
+
+    {"expect": "ux-writing", "q": "Viết thông báo lỗi khi thanh toán thất bại cho app, giọng thân thiện"},
+    {"expect": "ux-writing", "q": "Đặt nhãn nút và chữ trạng thái rỗng cho màn giỏ hàng"},
+    {"expect": "ux-writing", "q": "microcopy cho luồng đăng ký tài khoản"},
+
+    {"expect": "video-editing", "q": "Dựng video nói trước máy 10 phút, cắt khoảng lặng và chèn B-roll"},
+    {"expect": "video-editing", "q": "Xuất video trong Premiere cho YouTube thông số nào là đẹp"},
+    {"expect": "video-editing", "q": "cắt ghép vlog du lịch trên CapCut cho có nhịp"},
+
+    {"expect": "video-storyboard", "q": "Lên storyboard TikTok 30 giây quảng cáo nước hoa, kèm prompt Kling"},
+    {"expect": "video-storyboard", "q": "Viết shot list và kịch bản cho video giới thiệu công ty 2 phút"},
+    {"expect": "video-storyboard", "q": "prompt Veo và Midjourney cho từng cảnh video quảng cáo"},
+
+    {"expect": "web-landing-design", "q": "Làm landing page cho khóa học UI/UX, phong cách editorial"},
+    {"expect": "web-landing-design", "q": "Thiết kế và code website giới thiệu nhà hàng, responsive"},
+    {"expect": "web-landing-design", "q": "trang bán hàng một sản phẩm, tối ưu chuyển đổi"},
+
+    {"expect": "design-foundations", "q": "Thiết kế này trông nghiệp dư quá, góp ý về bố cục, màu và chữ giúp tôi"},
+    {"expect": "design-foundations", "q": "Nguyên tắc chọn bảng màu và thang cỡ chữ cho một thiết kế chuyên nghiệp"},
+
+    {"expect": null, "q": "Viết hàm Python sắp xếp danh sách theo độ dài chuỗi"},
+    {"expect": null, "q": "Thủ đô của Úc là gì?"},
+    {"expect": null, "q": "Giải thích sự khác nhau giữa TCP và UDP"},
+    {"expect": null, "q": "Dịch câu này sang tiếng Anh: Hôm nay trời đẹp quá"},
+    {"expect": null, "q": "Sửa lỗi SQL: SELECT * FORM users WHERE id = 1"},
+    {"expect": null, "q": "Tôi nên đầu tư vàng hay gửi tiết kiệm năm nay?"},
+    {"expect": null, "q": "Công thức nấu phở bò tại nhà"},
+    {"expect": null, "q": "Tóm tắt giúp tôi nội dung chính của cuốn Đắc Nhân Tâm"},
+    {"expect": null, "q": "Viết email xin nghỉ phép 2 ngày gửi quản lý"},
+    {"expect": null, "q": "Cài Docker trên Ubuntu 24.04 thế nào"},
+    {"expect": null, "q": "Tính lãi kép 100 triệu lãi 6% một năm trong 5 năm"},
+    {"expect": null, "q": "Giải thích git rebase khác git merge"}
+  ]
+}

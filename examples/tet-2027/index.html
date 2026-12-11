@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Xuân Đinh Mùi 2027 — thiệp chúc Tết</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:ital,wght@0,500;1,500&family=Be+Vietnam+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Hướng thẩm mỹ: "ấm · thanh lịch · hiện đại" — sơn mài + giấy dó, bố cục editorial căn trái một trục.
+     Ý tưởng riêng của năm: ấn triện Đinh Mùi với đầu dê cách điệu khắc âm bản — "con dấu" của năm con Dê.
+     Màu nhấn duy nhất cho chữ: vàng mai (nền sơn mài) / đỏ son (nền giấy). */
+  :root{
+    --bg:#8A1C14; --bg-edge:#560D09; --ink:#F8EAD0; --ink-2:#EBD3B0; --accent:#E8B54C; --accent-head:#E8B54C;
+    --seal-bg:#E8B54C; --seal-ink:var(--bg); --shine:#FFF4D6;
+    --branch:#2B0E09; --branch-hi:#B0703F; --fleck:#F0C766;
+    --display:'Noto Serif Display', serif; --body:'Be Vietnam Pro', sans-serif;
+    --pad:96px;
+  }
+  body.t-kem{
+    --bg:#F5EBD9; --bg-edge:#E6D3B2; --ink:#3A100C; --ink-2:#5E2E22; --accent:#C8901F; --accent-head:#A3281D;
+    --seal-bg:#A3281D; --seal-ink:var(--bg); --shine:#F49A82;
+    --branch:#3A2219; --branch-hi:#9A7050; --fleck:#B98A2C;
+  }
+  .stage{background:var(--bg);}
+  canvas{position:absolute;inset:0;}
+  /* Nhịp chữ: text-box cắt khoảng trống trên chữ hoa và dưới baseline, nên margin = khoảng cách nhìn thấy thật.
+     Nhóm 1 (dòng mở + tiêu đề + ấn) sát nhau; vạch vàng tách nhóm 2 (lời chúc + người gửi) với khoảng lớn hơn hẳn. */
+  .copy{position:absolute;left:var(--pad);right:var(--pad);bottom:360px;color:var(--ink);
+    --gap-in:44px; --gap-head:72px; --gap-rule:44px; --gap-from:32px;}
+  .eyebrow,h1,.msg,.from{text-box:trim-both cap alphabetic;}
+  .eyebrow{margin:0 0 var(--gap-in);font:500 30px/1 var(--body);letter-spacing:.22em;
+    text-transform:uppercase;color:var(--ink-2);}
+  /* 1.14: tiếng Việt có dấu chồng — đuôi "g" dòng trên không được chạm dấu/nét cao dòng dưới */
+  h1{margin:0;font:500 148px/1.14 var(--display);letter-spacing:-.01em;}
+  /* Căn quang học: chữ "t" nghiêng có khoảng trống trái ~.066em → kéo cả dòng sang trái cho thẳng mép với "A" */
+  h1 .l2{display:block;font-style:italic;color:var(--accent-head);margin-left:-.066em;}
+  h1 .w{display:inline-block;will-change:transform,opacity;}
+  .rule{width:120px;height:3px;background:var(--accent);margin:var(--gap-head) 0 var(--gap-rule);transform-origin:0 50%;}
+  .msg{margin:0;max-width:740px;text-wrap:pretty;font:400 38px/1.5 var(--body);color:var(--ink-2);}
+  .from{margin:var(--gap-from) 0 0 -.13em;font:500 32px/1 var(--body);color:var(--ink);}   /* -.13em: bù khoảng trống trái của dấu "—" */
+  .from:empty{display:none;}
+  /* Ấn triện: khối son/vàng đặc, đầu dê + chữ khắc âm bản, viền trong mảnh như dấu khắc gỗ.
+     Kích thước & vị trí tính ở setup: đỉnh = đỉnh chữ hoa dòng mở, đáy = baseline "An khang", mép phải = lề phải. */
+  .seal{position:absolute;right:0;top:0;width:170px;height:170px;box-sizing:border-box;
+    background:var(--seal-bg);color:var(--seal-ink);border-radius:5px;display:flex;flex-direction:column;
+    align-items:center;justify-content:space-between;text-align:center;}
+  .seal::after{content:'';position:absolute;inset:7px;border:2px solid var(--seal-ink);border-radius:3px;opacity:.85;}
+  .seal svg{display:block;flex:none;}
+  .seal span{font:500 26px/1 var(--display);letter-spacing:.02em;white-space:nowrap;}
+  .fade{position:absolute;inset:0;background:var(--bg-edge);pointer-events:none;opacity:0;}
+
+  /* 4:5 cho bài đăng feed */
+  body[data-format=post]{--pad:88px;}
+  body[data-format=post] .eyebrow{font-size:28px;}
+  body[data-format=post] .copy{bottom:104px;--gap-in:36px;--gap-head:60px;--gap-rule:36px;--gap-from:26px;}
+  body[data-format=post] h1{font-size:124px;}
+  body[data-format=post] .msg{font-size:34px;max-width:720px;}
+  body[data-format=post] .from{font-size:28px;}
+  body[data-format=post] .seal span{font-size:24px;}
+</style>
+</head>
+<body>
+<div class="stage" role="img" aria-label="Thiệp chúc Tết Đinh Mùi 2027: cành mai vàng nở trên nền sơn mài, ấn triện đầu dê, lời chúc An khang thịnh vượng.">
+  <canvas id="c"></canvas>
+  <div class="copy">
+    <p class="eyebrow">Chúc mừng năm mới · 2027</p>
+    <h1><span class="l1"><span class="w">An</span> <span class="w">khang</span></span>
+        <span class="l2"><span class="w">thịnh</span> <span class="w">vượng</span></span></h1>
+    <div class="seal" aria-label="Ấn Đinh Mùi">
+      <!-- Đầu dê nhìn thẳng: sừng cuộn ra sau, tai ngang, mặt thuôn, râu cằm; mắt khoét bằng màu nền ấn -->
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round">
+          <path d="M44 33 C40 19 29 12 19 16 C10 20 11 33 21 34 C27 35 29 29 25 26"/>
+          <path d="M56 33 C60 19 71 12 81 16 C90 20 89 33 79 34 C73 35 71 29 75 26"/>
+        </g>
+        <g fill="currentColor">
+          <path d="M50 30 C61 30 65 40 63 54 C61 67 56 77 50 83 C44 77 39 67 37 54 C35 40 39 30 50 30 Z"/>
+          <path d="M38 42 C30 41 22 44 16 49 C24 51 32 50 39 47 Z"/>
+          <path d="M62 42 C70 41 78 44 84 49 C76 51 68 50 61 47 Z"/>
+          <path d="M45 80 L50 96 L55 80 Z"/>
+        </g>
+        <g style="fill:var(--seal-bg)">
+          <ellipse cx="44" cy="50" rx="3.2" ry="2.2" transform="rotate(18 44 50)"/>
+          <ellipse cx="56" cy="50" rx="3.2" ry="2.2" transform="rotate(-18 56 50)"/>
+          <path d="M46 72 Q50 75 54 72" style="stroke:var(--seal-bg);fill:none" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <span>Đinh Mùi</span>
+    </div>
+    <div class="rule"></div>
+    <p class="msg">Chúc bạn và gia đình một năm&nbsp;mới bình&nbsp;an, sum&nbsp;vầy và thật nhiều niềm&nbsp;vui.</p>
+    <p class="from"></p>
+  </div>
+  <div class="fade"></div>
+</div>
+<script src="../../tools/scene-runtime.js"></script>
+<script>
+(() => {
+  // Cá nhân hoá: ?from=Gia đình Minh Anh → dòng ký tên. Đặt trước Scene() để runtime nạp sẵn font cho tên.
+  const from = new URLSearchParams(location.search).get('from');
+  if (from) document.querySelector('.from').textContent = '— ' + from.trim();
+
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const p = (t, s, d) => clamp((t - s) / d);
+  const lerp = (a, b, x) => a + (b - a) * x;
+  const outExpo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+  const outBack = x => { const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const outCubic = x => 1 - (1 - x) ** 3;
+  const inOut = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+  let seed;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+
+  let ctx, W, H, bgCache, branches, flowers, petals, col, els, root, shineW, textTop;
+
+  // Một cành: đường gấp khúc lượn tự nhiên, nhánh con mọc từ thân, mọc dần theo thời gian
+  function grow(x, y, ang, len, width, depth, t0, list, kidsTop) {
+    const pts = [[x, y]], step = 12, n = Math.round(len / step);
+    let bend = (rnd() - .5) * .02;
+    for (let i = 0; i < n; i++) {
+      ang += bend + (rnd() - .5) * .22;
+      if (i % 6 === 0) bend = (rnd() - .5) * .05;                 // đổi hướng cong theo từng đốt
+      x += Math.cos(ang) * step; y += Math.sin(ang) * step;
+      pts.push([x, y]);
+    }
+    const speed = 820 - depth * 140, b = { pts, width, depth, t0, dur: len / speed };
+    list.push(b);
+    if (depth < 3) {
+      const kids = depth === 0 ? kidsTop : 3;
+      for (let k = 0; k < kids; k++) {
+        const f = lerp(.18, .82, (k + rnd() * .6) / kids), i = Math.floor(f * n);
+        const [px, py] = pts[i], side = k % 2 ? 1 : -1;
+        const a = Math.atan2(pts[i + 1][1] - py, pts[i + 1][0] - px) + side * lerp(.45, .95, rnd());
+        grow(px, py, a, len * lerp(.32, .55, rnd()), width * lerp(.42, .55, 1 - f), depth + 1, t0 + f * b.dur, list, kidsTop);
+      }
+    }
+    return b;
+  }
+
+  function setup({ w, h, format, stage }) {
+    W = w; H = h; seed = 2027;
+    const c = document.getElementById('c'); c.width = w; c.height = h; ctx = c.getContext('2d');
+    const cs = getComputedStyle(document.body);
+    col = Object.fromEntries(['bg', 'bg-edge', 'branch', 'branch-hi', 'fleck', 'accent'].map(k => [k, cs.getPropertyValue('--' + k).trim()]));
+
+    // Nền tĩnh: sơn mài sáng ấm ở vùng hoa, tối nhẹ ra mép (không để đáy thành nâu đục) + hạt + vụn vàng lá
+    bgCache = document.createElement('canvas'); bgCache.width = w; bgCache.height = h;
+    const g = bgCache.getContext('2d');
+    const rg = g.createRadialGradient(w * .62, h * .3, 0, w * .5, h * .45, Math.hypot(w, h) * .72);
+    rg.addColorStop(0, col.bg); rg.addColorStop(.62, col.bg); rg.addColorStop(1, col['bg-edge']);
+    g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    const img = g.getImageData(0, 0, w, h), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const n = (rnd() - .5) * 12; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    g.putImageData(img, 0, 0);
+    g.fillStyle = col.fleck;
+    for (let i = 0; i < 160; i++) {
+      g.globalAlpha = lerp(.1, .45, rnd());
+      g.beginPath(); g.ellipse(rnd() * w, rnd() * h, lerp(.6, 2.8, rnd()), lerp(.4, 1.5, rnd()), rnd() * 3, 0, 6.283); g.fill();
+    }
+    g.globalAlpha = 1;
+
+    // Cành mai: thân chính đâm từ mép phải xuống chéo trái; mọc ngay từ giây đầu
+    branches = [];
+    const story = format === 'story';
+    root = [w + 30, story ? 230 : 70];
+    grow(root[0], root[1], Math.PI - (story ? .62 : .42), story ? 900 : 760, story ? 32 : 26, 0, 0, branches, story ? 4 : 5);
+
+    // Hoa thưa và đa dạng như mai thật: bông to/nhỏ, nở hé/nở bung, nhiều nụ, đoạn cành trơ
+    flowers = [];
+    textTop = story ? 880 : 640;                                 // không đặt hoa đè lên vùng chữ
+    for (const b of branches) {
+      if (b.depth === 0) continue;
+      for (let i = 4; i < b.pts.length; i += (story ? 7 : 6) + Math.floor(rnd() * 3)) {
+        const [x, y] = b.pts[i];
+        if (y > textTop || x < 40 || y < 30) continue;
+        const bud = rnd() < .3 || i >= b.pts.length - 2;
+        const big = rnd();
+        flowers.push({ x: x + (rnd() - .5) * 16, y: y + (rnd() - .5) * 16,
+          r: bud ? lerp(6, 10, rnd()) : lerp(17, 33, Math.sqrt(big)),
+          open: bud ? 1 : lerp(.55, 1, rnd()),                      // một số bông mới hé
+          rot: rnd() * 6.28, bud, t: b.t0 + (i / b.pts.length) * b.dur + lerp(.1, .6, rnd()),
+          tilt: lerp(.45, 1, rnd()), ph: rnd() * 6.28 });
+      }
+      const [tx, ty] = b.pts[b.pts.length - 1];
+      if (ty < textTop) flowers.push({ x: tx, y: ty, r: 6, open: 1, rot: 0, bud: true, t: b.t0 + b.dur, tilt: 1, ph: 0 });
+    }
+
+    // Cánh mai rơi rải suốt video: giữ chuyển động ở đoạn giữ cuối
+    const nPetals = story ? 15 : 10;
+    petals = Array.from({ length: nPetals }, (_, i) => ({
+      x: lerp(w * .3, w * 1.02, rnd()), y: lerp(0, story ? 700 : 420, rnd()), t: lerp(1.2, 7.2, (i + rnd()) / nPetals),
+      v: lerp(70, 130, rnd()), sway: lerp(20, 50, rnd()), f: lerp(.8, 1.6, rnd()), r: lerp(10, 16, rnd()), spin: lerp(-2, 2, rnd()) }));
+
+    els = { eyebrow: stage.querySelector('.eyebrow'), h1: stage.querySelector('h1'), words: [...stage.querySelectorAll('h1 .w')],
+      l2words: [...stage.querySelectorAll('h1 .l2 .w')], rule: stage.querySelector('.rule'), msg: stage.querySelector('.msg'),
+      from: stage.querySelector('.from'), seal: stage.querySelector('.seal'), fade: stage.querySelector('.fade') };
+
+    // Ấn: đỉnh = đỉnh chữ hoa dòng mở, đáy = baseline "An khang" (đo chữ hoa thật của font tiêu đề)
+    const m = document.createElement('canvas').getContext('2d'), hs = getComputedStyle(els.h1);
+    m.font = `${hs.fontStyle} ${hs.fontWeight} ${hs.fontSize} ${hs.fontFamily}`;
+    const cap = m.measureText('H').actualBoundingBoxAscent;
+    const side = Math.round(els.h1.offsetTop + cap - els.eyebrow.offsetTop);
+    // padding tính theo cạnh ấn (padding % trong CSS lại tính theo bề rộng khối cha)
+    Object.assign(els.seal.style, { top: els.eyebrow.offsetTop + 'px', width: side + 'px', height: side + 'px',
+      padding: `${Math.round(side * .12)}px ${Math.round(side * .08)}px ${Math.round(side * .11)}px` });
+    // Đầu dê là hình chính của ấn (~54% cạnh), chữ khắc bên dưới (~16% cạnh, không nhỏ hơn 24px)
+    const goat = els.seal.querySelector('svg'), sz = Math.round(side * .54);
+    goat.setAttribute('width', sz); goat.setAttribute('height', sz);
+    els.seal.querySelector('span').style.fontSize = Math.max(24, Math.round(side * .16)) + 'px';
+
+    // Vệt sáng lướt qua dòng nghiêng: mỗi chữ dùng chung một dải gradient theo bề rộng cả dòng
+    shineW = els.l2words.reduce((a, w) => Math.max(a, w.offsetLeft + w.offsetWidth), 0);
+  }
+
+  function drawBranch(b, t) {
+    const g = clamp((t - b.t0) / b.dur);
+    if (g <= 0) return;
+    const n = b.pts.length - 1, upto = g * n;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    // thân tối + viền sáng ấm phía trên (nắng hắt) để cành tách khỏi nền
+    for (const [stroke, wk, dy, a] of [[col.branch, 1, 0, 1], [col['branch-hi'], .22, -.34, .85]]) {
+      ctx.strokeStyle = stroke; ctx.globalAlpha = a;
+      for (let i = 0; i < Math.ceil(upto); i++) {
+        const f = Math.min(1, upto - i), [x0, y0] = b.pts[i], [x1, y1] = b.pts[i + 1];
+        const full = b.width * lerp(1, .28, i / n);
+        ctx.lineWidth = full * wk; ctx.beginPath();
+        ctx.moveTo(x0, y0 + dy * full); ctx.lineTo(lerp(x0, x1, f), lerp(y0, y1, f) + dy * full);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawFlower(fl, t) {
+    const k = p(t, fl.t, fl.bud ? .4 : .7);
+    if (k <= 0) return;
+    const s = outBack(k), sway = Math.sin(t * 1.3 + fl.ph) * .05;
+    ctx.save(); ctx.translate(fl.x, fl.y); ctx.rotate(fl.rot + sway); ctx.scale(s, s * fl.tilt);
+    if (fl.bud) {
+      ctx.fillStyle = '#9C7424'; ctx.beginPath(); ctx.ellipse(0, 0, fl.r * .75, fl.r, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#F0C443'; ctx.beginPath(); ctx.ellipse(-fl.r * .12, -fl.r * .1, fl.r * .55, fl.r * .8, 0, 0, 6.283); ctx.fill();
+    } else {
+      const open = lerp(.5, fl.open, outCubic(k)), r = fl.r;
+      for (let i = 0; i < 5; i++) {                                  // 5 cánh mai, mép cánh đậm hơn tâm
+        ctx.save(); ctx.rotate(i * 1.2566); ctx.translate(0, -r * .55 * open);
+        const pg = ctx.createRadialGradient(0, r * .3, 0, 0, 0, r * .62);
+        pg.addColorStop(0, '#FFE58A'); pg.addColorStop(1, '#EDB424');
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(0, 0, r * .44, r * .58 * open, 0, 0, 6.283); ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#C9651F'; ctx.beginPath(); ctx.arc(0, 0, r * .2, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = '#8E3B14'; ctx.lineWidth = 1.4;              // nhị hoa
+      for (let i = 0; i < 9; i++) { const a = i * .698, L = r * lerp(.32, .46, (i * 37 % 10) / 10) * open;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * L, Math.sin(a) * L); ctx.stroke();
+        ctx.fillStyle = '#7A2E10'; ctx.beginPath(); ctx.arc(Math.cos(a) * L, Math.sin(a) * L, 1.8, 0, 6.283); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+
+  function drawPetal(pt, t) {
+    const age = t - pt.t;
+    if (age <= 0) return;
+    const x = pt.x - age * pt.v * .55 + Math.sin(age * pt.f * 2) * pt.sway, y = pt.y + age * pt.v;
+    if (y > H + 30) return;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(age * pt.spin); ctx.scale(1, .55 + .45 * Math.abs(Math.sin(age * pt.f * 2.4)));
+    ctx.globalAlpha = Math.min(1, age * 3) * .9 * (1 - p(y, textTop - 160, 140));   // tan trước khi rơi vào vùng chữ
+    ctx.fillStyle = '#F2BE34'; ctx.beginPath(); ctx.ellipse(0, 0, pt.r * .7, pt.r, 0, 0, 6.283); ctx.fill();
+    ctx.restore();
+  }
+
+  function render(t, { duration }) {
+    ctx.drawImage(bgCache, 0, 0);
+    // Gió: cả cành đung đưa rất nhẹ quanh gốc, tăng dần sau khi mọc xong
+    ctx.save();
+    const wind = Math.sin(t * 1.05) * .007 * p(t, 1.5, 1.5) + Math.sin(t * 2.3 + 1) * .0025;
+    ctx.translate(root[0], root[1]); ctx.rotate(wind); ctx.translate(-root[0], -root[1]);
+    for (const b of branches) drawBranch(b, t);
+    for (const fl of flowers) drawFlower(fl, t);
+    ctx.restore();
+    for (const pt of petals) drawPetal(pt, t);
+
+    // Chữ: tiêu đề đọc được trước ~1s (hook cho feed lướt nhanh); từng chữ trồi lên, chậm dần
+    const e = p(t, .1, .6);
+    els.eyebrow.style.opacity = e; els.eyebrow.style.letterSpacing = `${lerp(.4, .22, outExpo(e))}em`;
+    els.words.forEach((w, i) => { const k = outExpo(p(t, .25 + i * .11, .9));
+      w.style.opacity = k; w.style.transform = `translateY(${(1 - k) * 56}px)`; });
+    els.rule.style.transform = `scaleX(${outExpo(p(t, .95, .8))})`;
+    const m = outCubic(p(t, 1.15, .8));
+    els.msg.style.opacity = m; els.msg.style.transform = `translateY(${(1 - m) * 24}px)`;
+    const f = outCubic(p(t, 1.45, .7));
+    els.from.style.opacity = f; els.from.style.transform = `translateY(${(1 - f) * 16}px)`;
+    const s = p(t, 1.75, .45);                                        // ấn "đóng" xuống: to → vừa, xoay về thẳng
+    els.seal.style.opacity = s; els.seal.style.transform = `scale(${lerp(1.4, 1, outBack(s))}) rotate(${lerp(-10, 0, outCubic(s))}deg)`;
+
+    // Vệt sáng lướt qua "thịnh vượng" hai lần ở đoạn giữ (ngoài khoảng này chữ là màu phẳng)
+    const sw = Math.max(p(t, 3.0, 1.3), 0) * (t < 4.3 ? 1 : 0) || p(t, 5.4, 1.3) * (t < 6.7 ? 1 : 0);
+    els.l2words.forEach(w => {
+      if (sw > 0 && sw < 1) {
+        const x = lerp(-.3, 1.3, inOut(sw)) * shineW - w.offsetLeft;
+        Object.assign(w.style, { backgroundImage: `linear-gradient(100deg, var(--accent-head) ${x - 90}px, var(--shine) ${x}px, var(--accent-head) ${x + 90}px)`,
+          backgroundClip: 'text', webkitBackgroundClip: 'text', color: 'transparent' });
+      } else Object.assign(w.style, { backgroundImage: '', color: '' });
+    });
+
+    // Vào/ra mềm để video lặp liền mạch
+    els.fade.style.opacity = Math.max((1 - p(t, 0, .25)) ** 2, p(t, duration - .6, .6) ** 2);
+  }
+
+  Scene({
+    duration: 8, fps: 30, poster: 7, loopGap: .4,
+    formats: { story: [1080, 1920], post: [1080, 1350] },
+    themes: ['', 'kem'],
+    safe: { story: { top: 250, bottom: 340, left: 64, right: 64 }, post: 64 },
+    params: { from: 'Tên người gửi, ví dụ: Gia đình Minh Anh' },
+    setup, render,
+  });
+})();
+</script>
+</body>
+</html>

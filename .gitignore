@@ -1,0 +1,16 @@
+# Thư mục làm việc riêng (không đưa lên repo)
+output/
+
+# Tệp xuất nặng: tạo lại được bằng tools/design.py
+examples/**/*.mp4
+examples/**/*.webm
+examples/**/*.gif
+examples/**/*.jpg
+examples/**/*.png
+examples/**/export/
+examples/**/_check/
+dist/
+__pycache__/
+*.tmp.mp4
+examples/**/audio/*.wav
+examples/**/audio/sfx/

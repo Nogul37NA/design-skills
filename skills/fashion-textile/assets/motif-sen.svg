@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<title>Họa tiết hoa sen (mẫu)</title>
+<path d="M50 14C40 30 40 48 50 62C60 48 60 30 50 14Z" fill="#B8893B"/>
+<path d="M50 62C36 56 26 42 24 26C38 30 48 44 50 62Z" fill="#2F4A3A"/>
+<path d="M50 62C64 56 74 42 76 26C62 30 52 44 50 62Z" fill="#2F4A3A"/>
+<path d="M50 64C34 66 18 58 8 46C24 42 40 50 50 64Z" fill="#A8322A"/>
+<path d="M50 64C66 66 82 58 92 46C76 42 60 50 50 64Z" fill="#A8322A"/>
+<path d="M30 74Q50 66 70 74Q50 82 30 74Z" fill="#2F4A3A"/>
+<path d="M50 78V96" stroke="#2F4A3A" stroke-width="3" stroke-linecap="round"/>
+</svg>

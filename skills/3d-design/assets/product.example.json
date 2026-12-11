@@ -1,0 +1,26 @@
+{
+  "_note": "Hộp trà thiếc + chén gốm trên phông cong. Đơn vị mét, Z lên, location = tâm đáy. Nhãn tạo bằng: py scripts/d3.py texture assets/label-tin.html --wrap 0.045 0.13 --out assets/label-tin.png",
+  "resolution": [1600, 1600],
+  "engine": "cycles",
+  "samples": 128,
+  "lighting": "studio",
+  "exposure": 0,
+  "backdrop": {"color": "#E9E1D3", "roughness": 0.9},
+  "camera": {"lens": 85, "azimuth": 18, "elevation": 10, "fill": 0.82},
+  "objects": [
+    {"name": "Hop", "type": "lathe", "segments": 128,
+     "profile": [[0, 0], [0.0435, 0], [0.045, 0.0015], [0.045, 0.1285], [0.0435, 0.13], [0, 0.13]],
+     "location": [0, 0, 0],
+     "material": {"preset": "plastic_gloss", "color": "#2F4A3A", "roughness": 0.3, "image": "label-tin.png"}},
+    {"name": "Nap", "type": "cylinder", "radius": 0.0465, "depth": 0.026, "bevel": 0.0025,
+     "location": [0, 0, 0.118],
+     "material": {"preset": "gold", "roughness": 0.28}},
+    {"name": "Chen", "type": "lathe", "segments": 96,
+     "profile": [[0, 0.004], [0.018, 0.004], [0.02, 0], [0.024, 0], [0.025, 0.006], [0.036, 0.03], [0.04, 0.046], [0.0375, 0.0465], [0.0335, 0.031], [0.022, 0.009], [0, 0.009]],
+     "location": [0.1, -0.03, 0.008],
+     "material": {"preset": "ceramic", "color": "#EDE8DC"}},
+    {"name": "De", "type": "cylinder", "radius": 0.048, "depth": 0.008, "bevel": 0.002, "segments": 96,
+     "location": [0.1, -0.03, 0],
+     "material": {"preset": "wood", "color": "#5E3D24", "roughness": 0.55}}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "ticket",
+  "size": "TICKET",
+  "style": "classic",
+  "bleed": 2,
+  "stub": 38,
+  "colors": {"paper": "#FFFDF7", "ink": "#22242B", "accent": "#A33B2B"},
+  "org": "Nhóm nhạc Ngõ Nhỏ (minh hoạ)",
+  "event": "Đêm nhạc Mùa Gió",
+  "datetime": "19:30 · Thứ Bảy 16/01/2027",
+  "venue": "Phòng hoà nhạc Minh Hoạ, Hà Nội",
+  "seat": "{seat}",
+  "price": "250.000 đ",
+  "note": "Vé không đổi, không hoàn. Mở cửa 18:45.",
+  "serial": "{serial}"
+}

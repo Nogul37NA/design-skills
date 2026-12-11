@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tem nhãn sản phẩm - mẫu</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>
+/* =====================================================================
+   NỘI DUNG: CHỈ SỬA Ở ĐÂY. Dữ liệu dưới đây là MẪU, không phải thông tin thật.
+   Trường để "" sẽ hiện nhãn "cần bổ sung" (màu cam) để không in nhầm. Xoá nhãn đó trước khi in.
+   Phần pháp lý (ingredients, maker, origin, exp...) phải do người dùng xác nhận (xem references/labeling-vn.md).
+   Xem:   nhan.html?view=front | back | print   (thêm &debug thấy mép cắt/an toàn)
+   Xuất:  py ../print-production/scripts/render_print.py nhan.html --trim 100x60 --views front,back --name nhan
+   ===================================================================== */
+const PRODUCT = {
+  brand:   "THƯƠNG HIỆU MẪU",
+  name:    "Trà hoa cúc mật ong",
+  variant: "Vị dịu nhẹ",
+  claim:   "Không đường tinh luyện",
+  net:     "Khối lượng tịnh: 50 g",
+  ingredients: "Hoa cúc sấy (80%), mật ong cô đặc (20%).",     // theo thứ tự giảm dần
+  usage:   "Pha 2 g với 200 ml nước 90°C, hãm 3 phút.",
+  storage: "Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng.",
+  warning: "",
+  origin:  "Sản xuất tại Việt Nam",
+  maker:   { name: "", address: "", phone: "" },               // tên + địa chỉ chịu trách nhiệm
+  lot:     "",
+  mfg:     "",
+  exp:     "",
+  barcode: "",                                                 // số do GS1 cấp; trống = khung chờ
+  c: { paper:"#FBF6EC", ink:"#2F3B2C", accent:"#9C4F1E", soft:"#E9DFC8" },
+};
+</script>
+<style>
+:root{
+  --trim-w:100mm; --trim-h:60mm; --bleed:3mm; --safe:4mm;
+  --w:calc(var(--trim-w) + 2*var(--bleed)); --h:calc(var(--trim-h) + 2*var(--bleed));
+  --f-serif:"Playfair Display", Georgia, serif;
+  --f-sans:"Be Vietnam Pro", "Segoe UI", sans-serif;
+  --paper:#fff; --ink:#222; --accent:#b4642d; --soft:#eee;
+}
+@page{ size:var(--w) var(--h); margin:0 }
+*{ box-sizing:border-box; margin:0; padding:0 }
+html,body{ background:#fff; -webkit-font-smoothing:antialiased }
+body{ font-family:var(--f-sans); color:var(--ink) }
+.sheet{ position:relative; width:var(--w); height:var(--h); overflow:hidden; background:var(--paper); break-after:page }
+.sheet[hidden]{ display:none }
+.safe{ position:absolute; inset:calc(var(--bleed) + var(--safe)) }
+.bg-band{ position:absolute; left:0; right:0; bottom:0; height:calc(var(--bleed) + 12mm); background:var(--soft) }  /* nền tràn bleed */
+
+/* mặt trước */
+.brand{ font-weight:500; font-size:7pt; letter-spacing:.24em; color:var(--accent) }
+.name{ margin-top:5mm; font-family:var(--f-serif); font-weight:500; font-size:22pt; line-height:1.15; padding-top:.6mm }
+.variant{ margin-top:2mm; font-size:9pt; letter-spacing:.04em }
+.claim{ position:absolute; left:0; bottom:0; font-size:8pt; font-weight:500; color:var(--ink) }
+.net{ position:absolute; right:0; bottom:0; font-size:8pt; font-weight:500 }
+
+/* mặt sau: chữ pháp lý >= 7pt (cao chữ >= 1.2mm) */
+.info{ position:absolute; inset:0; display:grid; grid-template-columns:1fr 34mm; gap:5mm; font-size:7pt; line-height:1.4 }
+.info h4{ font-weight:500; font-size:7pt; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0 0 .6mm }
+.info .blk{ margin-bottom:2mm }
+.right{ display:flex; flex-direction:column; justify-content:flex-end; gap:2.5mm }
+.bar{ width:37.29mm; height:25.93mm; margin-left:-3mm; background:#fff; border:.2mm solid var(--ink); display:flex; align-items:center; justify-content:center; font-size:6.5pt; text-align:center; padding:1mm; line-height:1.3 }
+.bar.has{ border:none; align-items:flex-end; font-size:9pt; letter-spacing:.2em; font-family:monospace }
+.date{ font-size:7pt; border:.2mm dashed var(--ink); padding:1mm 1.5mm; line-height:1.5 }
+.todo{ color:#c2410c; font-weight:500 }
+
+.debug .sheet::after{ content:""; position:absolute; inset:var(--bleed); outline:.2mm solid #e6007e; pointer-events:none }
+.debug .safe{ outline:.2mm dashed #00a0e3 }
+</style>
+</head>
+<body>
+<section class="sheet" data-side="front"><div class="bg-band"></div><div class="safe" id="front"></div></section>
+<section class="sheet" data-side="back"><div class="safe" id="back"></div></section>
+<script>
+const q = new URLSearchParams(location.search);
+if (q.has('debug')) document.documentElement.classList.add('debug');
+const view = q.get('view') || 'print';
+const P = PRODUCT, c = P.c;
+for (const [k, v] of Object.entries(c)) document.documentElement.style.setProperty('--' + k, v);
+const esc = s => String(s).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const need = (v, label) => v ? esc(v) : `<span class="todo" data-print-ignore>[cần bổ sung: ${label}]</span>`;
+
+document.getElementById('front').innerHTML = `
+  <div class="brand">${esc(P.brand)}</div>
+  <div class="name">${esc(P.name)}</div>
+  <div class="variant">${esc(P.variant)}</div>
+  <div class="claim">${esc(P.claim)}</div>
+  <div class="net">${esc(P.net)}</div>`;
+
+document.getElementById('back').innerHTML = `<div class="info">
+  <div>
+    <div class="blk"><h4>Thành phần</h4>${need(P.ingredients, 'thành phần')}</div>
+    <div class="blk"><h4>Hướng dẫn sử dụng</h4>${need(P.usage, 'hướng dẫn')}</div>
+    <div class="blk"><h4>Bảo quản</h4>${need(P.storage, 'bảo quản')}</div>
+    ${P.warning ? `<div class="blk"><h4>Cảnh báo</h4>${esc(P.warning)}</div>` : ''}
+    <div class="blk"><h4>Nhà sản xuất</h4>${need(P.maker.name, 'tên')} · ${need(P.maker.address, 'địa chỉ')}${P.maker.phone ? ' · ' + esc(P.maker.phone) : ''}<br>${esc(P.origin)}</div>
+  </div>
+  <div class="right">
+    <div class="date">NSX: ${need(P.mfg, 'ngày')}<br>HSD: ${need(P.exp, 'hạn')}<br>Lô: ${need(P.lot, 'số lô')}</div>
+    <div class="bar ${P.barcode ? 'has' : ''}">${P.barcode ? esc(P.barcode) : 'Khung mã vạch EAN-13<br>37,29 x 25,93 mm (100%)'}</div>
+  </div></div>`;
+
+document.querySelectorAll('.sheet').forEach(s => { s.hidden = !(view === 'print' || s.dataset.side === view); });
+</script>
+</body>
+</html>

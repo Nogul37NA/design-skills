@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>motion-design demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  html, body { margin: 0; height: 100%; background: #0b0b10; color: #fff; font-family: system-ui, sans-serif; }
+  .stage { height: 100%; display: grid; place-items: center; text-align: center; }
+  h1 { font-size: clamp(32px, 7vw, 88px); margin: 0 0 24px; line-height: 1.1; }
+  .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+  .wi { display: inline-block; }
+  .btn { padding: 12px 28px; border: 0; border-radius: 999px; background: #ff4d2e; color: #fff; font-size: 18px; cursor: pointer;
+         transition: transform 120ms var(--ease-out); }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: scale(0.97); }
+  .hint { opacity: .6; margin-top: 16px; font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div>
+    <h1 id="title" aria-label="Motion that means something">Motion that means something</h1>
+    <button class="btn" id="replay">Replay</button>
+    <div class="hint">Kinetic type (stagger 70ms, expo.out) + micro-interaction. Bấm Replay.</div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script>
+  const title = document.getElementById("title");
+  const text = title.textContent.trim();
+  title.innerHTML = text.split(/\s+/).map(w => `<span class="w" aria-hidden="true"><span class="wi">${w}</span></span>`).join(" ");
+  const words = title.querySelectorAll(".wi");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Timeline seek được: window.seek(t) / window.duration dùng cho export (xem references/export-video.md)
+  const tl = gsap.timeline({ paused: true });
+  if (!reduce) {
+    tl.from(words, { yPercent: 110, rotate: 4, duration: 0.8, ease: "expo.out", stagger: 0.07 })
+      .to(words[2], { color: "#ff4d2e", scale: 1.06, duration: 0.3, ease: "back.out(2)" }, "-=0.2");
+  }
+  window.tl = tl; window.seek = t => tl.time(t); window.duration = Math.max(tl.duration(), 0.01);
+
+  const play = () => tl.restart();
+  document.getElementById("replay").addEventListener("click", play);
+  play();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "Bé Sen",
+  "role": "mascot quán trà (minh hoạ)",
+  "traits": ["hiếu khách", "tò mò", "hơi vụng"],
+  "signature": "lá sen trên đỉnh đầu, má hồng",
+  "heads_tall": 2.4,
+  "build": {"head_w": 1.12, "body_w": 0.86, "limb": 0.21, "belly": true},
+  "ears": "leaf",
+  "tail": "none",
+  "hat": "none",
+  "eyes": "oval",
+  "colors": {"body": "#F6D7B8", "belly": "#FFF6EA", "line": "#4A3426", "eye": "#2B1E18", "cheek": "#F28C8C", "accent": "#5C8F4E"},
+  "palette_names": {"body": "Kem sữa", "belly": "Trắng ngà", "accent": "Xanh lá sen", "line": "Nâu trà", "eye": "Nâu đen", "cheek": "Hồng má"},
+  "min_size_px": 48,
+  "expressions": ["neutral", "happy", "laugh", "surprised", "sad", "angry", "wink", "sleepy", "love", "shy", "thinking"],
+  "poses": ["idle", "wave", "cheer", "point", "run", "sit"],
+  "expression_3d": "happy",
+  "material_3d": "clay",
+  "height_m": 1.0,
+  "print_height_mm": 100
+}

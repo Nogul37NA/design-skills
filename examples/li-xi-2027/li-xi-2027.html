@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bao lì xì Tết Đinh Mùi 2027</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>
+/* =====================================================================
+   NỘI DUNG + MÀU — CHỈ CẦN SỬA Ở ĐÂY
+   - Mỗi mẫu: tên, câu chúc (2 dòng), câu phụ (2 dòng), loại hoa, bảng màu.
+   - Xuất lại: python render.py   (thêm --debug để xem vùng an toàn)
+   - Xem nhanh: mở file này trong trình duyệt (?view=preview).
+   ===================================================================== */
+const LIXI = {
+  label:   "Xuân Đinh Mùi",        // nhãn trên cùng mặt trước (tự in hoa)
+  year:    "2027",
+  canChi:  "Đinh Mùi",              // in trên nắp đáy
+  seal:    "Lộc",                  // chữ trong con dấu tròn
+  backTo:  "Thân gửi",
+  backFrom:"Từ",
+  social: {
+    title: "Lì xì Đinh Mùi 2027",
+    sub:   "Bộ ba bao lì xì · 9 × 17 cm",
+  },
+  themes: [
+    { id: "1-son-kim", name: "Son kim", flower: "mai", pose: "sprig",   // dê ngậm cành mai
+      wish: ["Một năm", "đủ đầy"],
+      sub:  ["Tài lộc vào nhà,", "bình an ở lại."],
+      c: { bg:"#A61E1A", disc:"#BE3226", text:"#FFF4E0", accent:"#F0C878",
+           sealText:"#8E1814", pattern:"#F0C878",
+           line:"#4A0D0A", wool:"#FFF6E8", horn:"#E9B95E", blush:"#F28B7A", inner:"#F6B3A6",
+           petal:"#F7CC4A", petal2:"#E9A92A", center:"#C2410C", branch:"#5A1410" } },
+    { id: "2-hong-dao", name: "Hồng đào", flower: "dao", pose: "scarf",  // dê quàng khăn
+      wish: ["Vui như", "xuân mới"],
+      sub:  ["Chúc nụ cười nở", "sớm hơn hoa đào."],
+      c: { bg:"#F6C9C0", disc:"#FCE5DE", text:"#6E1F33", accent:"#9A2C47",
+           sealText:"#FFF4EF", pattern:"#C0485F",
+           line:"#6E1F33", wool:"#FFFDF8", horn:"#DDA15C", blush:"#F28FA0", inner:"#F7B9C3", scarf:"#C0485F",
+           petal:"#F08FA3", petal2:"#D9607A", center:"#9A2C47", branch:"#6B3A2E" } },
+    { id: "3-ngoc-luc", name: "Ngọc lục", flower: "mai", pose: "peak",   // dê đứng trên mỏm núi
+      wish: ["Vững chân,", "lên cao"],
+      sub:  ["Bước nào cũng chắc,", "đỉnh nào cũng tới."],
+      c: { bg:"#13564F", disc:"#1D6A61", text:"#F7EBD3", accent:"#E9C27A",
+           sealText:"#13564F", pattern:"#E9C27A",
+           line:"#0B2F2B", wool:"#FFF6E8", horn:"#E9C27A", blush:"#F2A08A", inner:"#F5BFA8", rock:"#E6D5AE", ridge:"#B08E52",
+           petal:"#F5CF4E", petal2:"#E2A72B", center:"#B4500F", branch:"#2A1A10", branchEdge:"#E9C27A" } },
+  ],
+};
+</script>
+<style>
+:root{
+  --f-serif:"Playfair Display", Georgia, serif;
+  --f-sans:"Be Vietnam Pro", "Segoe UI", sans-serif;
+  /* khuôn (mm) */
+  --bleed:3mm;
+}
+@page{size:198mm 246mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:var(--f-sans);-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums}
+body.transparent,body.transparent html{background:transparent}
+
+/* ---------- tờ in trải phẳng: 198 x 246 mm (192 x 240 + tràn lề 3 mm) ---------- */
+.sheet{position:relative;width:198mm;height:246mm;overflow:hidden;background:var(--bg);break-after:page}
+.sheet:last-child{break-after:auto}
+.sheet .pattern{position:absolute;inset:0}
+.abs{position:absolute}
+.dieline{position:absolute;inset:0;width:198mm;height:246mm}
+
+/* ---------- mặt trước 90 x 170 mm ---------- */
+.front{position:relative;width:90mm;height:170mm;background:var(--bg);color:var(--text);overflow:hidden}
+.sheet .front{overflow:visible}
+.front svg{position:absolute;overflow:visible}
+.front .lbl{position:absolute;font:600 3.2mm/1.2 var(--f-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.front .wish{position:absolute;left:11mm;top:111mm;font:600 9.6mm/1.16 var(--f-serif);letter-spacing:-.005em;color:var(--text)}
+.front .wish span{display:block}
+.front .wish span + span{font-style:italic;font-weight:500}
+.front .sub{position:absolute;left:11mm;top:137.5mm;font:400 3.05mm/1.55 var(--f-sans);color:var(--text)}
+.front .rule{position:absolute;left:11mm;right:28mm;top:153.35mm;border-top:.3mm solid var(--accent)}
+.front .seal{position:absolute;right:10mm;bottom:9mm;width:15mm;height:15mm;border-radius:50%;background:var(--accent);
+  color:var(--sealText);display:flex;align-items:center;justify-content:center;font:600 italic 5.6mm/1 var(--f-serif);padding-bottom:.4mm}
+
+/* ---------- mặt sau + nắp ---------- */
+.backtxt{position:absolute;font:500 2.9mm/1.2 var(--f-sans);color:var(--text)}
+.writeline{position:absolute;height:0;border-bottom:.3mm dotted var(--accent);opacity:.9}
+.flapbox{position:absolute;transform:rotate(180deg)}
+.flaptxt{position:absolute;left:0;right:0;text-align:center;font:600 2.4mm/1.2 var(--f-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+
+/* ---------- xem trước trong trình duyệt ---------- */
+body[data-view="preview"]{background:#ECE7E0;padding:24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+body[data-view="preview"] .sheet{box-shadow:0 2px 14px rgba(0,0,0,.14)}
+
+/* ---------- ảnh mạng xã hội 1080 ---------- */
+.social{position:relative;width:1080px;height:1080px;overflow:hidden;background:#F4EEE6;color:#3A1A14}
+.social h1{position:absolute;left:96px;top:84px;font:600 76px/1.12 var(--f-serif);letter-spacing:-.01em}
+.social h1 em{font-weight:500}
+.social p{position:absolute;left:96px;top:186px;font:400 32px/1.4 var(--f-sans);color:#6A4A40}
+.social .env{position:absolute;top:310px;transform-origin:50% 0;filter:drop-shadow(0 18px 28px rgba(60,25,15,.22)) drop-shadow(0 2px 4px rgba(60,25,15,.12))}
+.social .names{position:absolute;left:0;right:0;top:916px;font:500 26px/1.2 var(--f-sans);letter-spacing:.14em;text-transform:uppercase;color:#7A5A50}
+.social .names span{position:absolute;transform:translateX(-50%)}
+
+/* ---------- kiểm tra vùng an toàn ---------- */
+.safe{position:absolute;border:.25mm dashed #00A86B;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const P = new URLSearchParams(location.search);
+const VIEW = P.get("view") || "preview";
+const T = +(P.get("t") || 0);
+const DEBUG = P.has("debug");
+document.body.dataset.view = VIEW;
+
+/* ---------- khuôn (mm, toạ độ mép cắt; tờ in = +3 mm tràn lề) ---------- */
+const B = 3;                    // tràn lề
+const W = 90, H = 170;          // bao thành phẩm
+const TOP = 40, BOT = 30, GLUE = 12;
+const FX = 0, BX = 90, GX = 180, PY = TOP;   // vị trí mặt trước / mặt sau / tai dán / đỉnh thân
+const CUT = `M0,40 L4,18 C4,6 30,0 45,0 C60,0 86,6 86,18 L90,40 L180,40 L192,44 L192,206 L180,210 L90,210
+  L86,236 Q85.5,240 81,240 L9,240 Q4.5,240 4,236 L0,210 Z`;
+const FOLDS = [[0,40,90,40],[0,210,90,210],[90,40,90,210],[180,40,180,210]];
+
+const vars = c => Object.entries(c).map(([k,v]) => `--${k}:${v}`).join(";");
+
+/* ---------- hoạ tiết xoắn: một nét xoắn dùng cho sừng, lông và mây ---------- */
+const CURL = "M0,9 C0,3.5 4.5,0 9.5,0 C15,0 19,4 19,9 C19,12.6 16.4,15 13.4,15 C10.6,15 8.8,13 8.8,10.8 C8.8,9 10.2,7.8 11.8,8.3";
+function patternDefs(id, color){
+  return `<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse">
+    <g fill="none" stroke="${color}" stroke-width=".42" stroke-linecap="round" opacity=".32">
+      <path transform="translate(1.6,2.2) scale(.3)" d="${CURL}"/>
+      <path transform="translate(9.6,10.2) scale(.3)" d="${CURL}"/>
+      <path transform="translate(7.6,3.1) scale(.14)" d="${CURL}"/>
+      <path transform="translate(1.2,11.6) scale(.14)" d="${CURL}"/>
+    </g></pattern>`;
+}
+
+/* ---------- hoa: mai (5 cánh tròn) / đào (5 cánh có khía) ---------- */
+function blossom(x, y, r, type, c, rot = 0){
+  let petals = "";
+  for (let i = 0; i < 5; i++){
+    const a = rot + i * 72;
+    const shape = type === "dao"
+      ? `<path d="M0,0 C${-r*.62},${-r*.28} ${-r*.58},${-r*1.04} ${-r*.16},${-r*1.02} L0,${-r*.84} L${r*.16},${-r*1.02} C${r*.58},${-r*1.04} ${r*.62},${-r*.28} 0,0Z"/>`
+      : `<ellipse cx="0" cy="${-r*.52}" rx="${r*.44}" ry="${r*.54}"/>`;
+    petals += `<g transform="rotate(${a})">${shape}</g>`;
+  }
+  let st = "";
+  for (let i = 0; i < 7; i++){
+    const a = (rot + 20 + i * 51.4) * Math.PI / 180, l = r * .5;
+    st += `<line x1="0" y1="0" x2="${(Math.cos(a)*l).toFixed(2)}" y2="${(Math.sin(a)*l).toFixed(2)}"/>
+           <circle cx="${(Math.cos(a)*l).toFixed(2)}" cy="${(Math.sin(a)*l).toFixed(2)}" r="${(r*.07).toFixed(2)}"/>`;
+  }
+  return `<g transform="translate(${x},${y})">
+    <g fill="${c.petal}" stroke="${c.petal2}" stroke-width="${(r*.05).toFixed(2)}">${petals}</g>
+    <g stroke="${c.center}" fill="${c.center}" stroke-width="${(r*.04).toFixed(2)}">${st}</g>
+    <circle r="${r*.17}" fill="${c.center}"/></g>`;
+}
+const bud = (x, y, r, c, rot = 0) =>
+  `<g transform="translate(${x},${y}) rotate(${rot})"><ellipse rx="${r*.7}" ry="${r}" fill="${c.petal}" stroke="${c.petal2}" stroke-width="${r*.08}"/>
+   <path d="M${-r*.6},${r*.5} Q0,${r*1.4} ${r*.6},${r*.5}" fill="${c.branch}"/></g>`;
+
+/* cành: 3 nét; extra = độ dày thêm (dùng cho viền sáng) */
+const stems = (col, extra, op) => `<g fill="none" stroke="${col}" stroke-linecap="round" opacity="${op}">
+      <path d="M-4,54 C8,49 16,36 30,31.5 C40,28.5 48,31 60,26" stroke-width="${1.15+extra}"/>
+      <path d="M21,38 C19,33 19,28 22,23" stroke-width="${.7+extra}"/>
+      <path d="M44,29.6 C47,26 51,24.5 55,24.8" stroke-width="${.55+extra}"/></g>`;
+
+/* vân sừng: vạch cong vuông góc với thân sừng, thưa dần về đầu xoắn */
+function ribs(d){
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
+  path.setAttribute("d", d); svg.appendChild(path); document.body.appendChild(svg);
+  const L = path.getTotalLength(); let out = "";
+  for (let s = 7; s < L * .72; s += 6.5){
+    const p = path.getPointAtLength(s), q = path.getPointAtLength(s + .5);
+    let tx = q.x - p.x, ty = q.y - p.y; const n = Math.hypot(tx, ty); tx /= n; ty /= n;
+    const nx = -ty, ny = tx, h = 3.3, bend = 1.4;
+    out += `<path fill="none" d="M${(p.x+nx*h).toFixed(2)},${(p.y+ny*h).toFixed(2)} Q${(p.x+tx*bend).toFixed(2)},${(p.y+ty*bend).toFixed(2)} ${(p.x-nx*h).toFixed(2)},${(p.y-ny*h).toFixed(2)}"/>`;
+  }
+  svg.remove(); return out;
+}
+
+/* ---------- con dê (viewBox 240 x 260) ---------- */
+function goat(c, type, pose){
+  const ol = c.line, sw = 3.2;
+  const blob = (list, fill) =>
+    `<g fill="${ol}">${list.map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r+sw}"/>`).join("")}</g>
+     <g fill="${fill}">${list.map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>`;
+  const body = [[62,172,26],[82,148,28],[120,140,32],[158,148,28],[178,172,26],[160,196,26],[120,202,28],[80,196,26],[120,172,40]];
+  const tuft = [[105,60,10],[120,53,11.5],[135,60,10]];
+  const legs = [86,106,134,154].map((x,i) => `
+     <rect x="${x-8}" y="${i%3===0?204:208}" width="16" height="${i%3===0?36:38}" rx="7" fill="${c.wool}" stroke="${ol}" stroke-width="${sw}"/>
+     <rect x="${x-8}" y="${i%3===0?232:238}" width="16" height="9" rx="4" fill="${ol}"/>`).join("");
+  const curls = [[64,176,1],[94,196,1],[142,198,1],[172,178,1],[84,152,.8],[156,152,.8],[118,222,.9]]
+    .map(([x,y,s]) => `<path transform="translate(${x-6*s},${y-5*s}) scale(${.62*s})" d="${CURL}"/>`).join("");
+  const hornL = "M106,64 C100,36 70,27 57,43 C47,57 60,74 75,68 C86,63 82,49 71,52";
+  const hornR = "M134,64 C140,36 170,27 183,43 C193,57 180,74 165,68 C154,63 158,49 169,52";
+  const ear = d => `<path d="${d}" fill="${c.wool}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  return `<svg viewBox="0 0 240 260" xmlns="http://www.w3.org/2000/svg">
+    ${pose === "peak"
+      ? `<path d="M30,266 L52,252 L64,254 L84,243 L156,243 L174,252 L186,250 L210,266 Z" fill="${c.rock}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>
+         <g fill="none" stroke="${c.ridge}" stroke-width="2.2" stroke-linecap="round" opacity=".8">
+           <path d="M84,243 L96,259"/><path d="M156,243 L146,258"/><path d="M52,252 L62,262"/><path d="M186,250 L178,262"/><path d="M112,247 L118,256"/><path d="M132,248 L128,255"/></g>`
+      : `<ellipse cx="120" cy="246" rx="74" ry="7" fill="${ol}" opacity=".22"/>`}
+    ${legs}
+    ${blob(body, c.wool)}
+    <g fill="none" stroke="${ol}" stroke-width="2.2" stroke-linecap="round" opacity=".5">${curls}</g>
+    ${ear("M88,86 C72,78 50,82 42,94 C50,104 72,104 90,100 Z")}
+    ${ear("M152,86 C168,78 190,82 198,94 C190,104 168,104 150,100 Z")}
+    <path d="M84,91 C72,87 59,89 53,95 C60,99 72,99 86,97 Z" fill="${c.inner}"/>
+    <path d="M156,91 C168,87 181,89 187,95 C180,99 168,99 154,97 Z" fill="${c.inner}"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="${hornL}" stroke="${ol}" stroke-width="14"/><path d="${hornR}" stroke="${ol}" stroke-width="14"/>
+      <path d="${hornL}" stroke="${c.horn}" stroke-width="8"/><path d="${hornR}" stroke="${c.horn}" stroke-width="8"/>
+      <g stroke="${ol}" stroke-width="1.5" opacity=".42">${ribs(hornL)}${ribs(hornR)}</g>
+    </g>
+    <path d="M111,128 C110,148 116,158 121,162 C123,154 129,147 129,128 Z" fill="${c.wool}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>
+    <path d="M120,52 C148,52 160,74 158,98 C156,124 140,140 120,140 C100,140 84,124 82,98 C80,74 92,52 120,52 Z"
+      fill="${c.wool}" stroke="${ol}" stroke-width="${sw}"/>
+    ${blob(tuft, c.wool)}
+    <ellipse cx="104" cy="96" rx="4.4" ry="5.6" fill="${ol}"/><ellipse cx="136" cy="96" rx="4.4" ry="5.6" fill="${ol}"/>
+    <circle cx="105.6" cy="93.8" r="1.6" fill="#fff"/><circle cx="137.6" cy="93.8" r="1.6" fill="#fff"/>
+    <ellipse cx="95" cy="110" rx="7.5" ry="4.2" fill="${c.blush}" opacity=".7"/>
+    <ellipse cx="145" cy="110" rx="7.5" ry="4.2" fill="${c.blush}" opacity=".7"/>
+    <ellipse cx="115.5" cy="116" rx="1.7" ry="1.3" fill="${ol}"/><ellipse cx="124.5" cy="116" rx="1.7" ry="1.3" fill="${ol}"/>
+    <path d="M113.5,123 Q120,129 126.5,123" fill="none" stroke="${ol}" stroke-width="2.4" stroke-linecap="round"/>
+    ${pose === "scarf" ? `
+      <path d="M121,146 C120,152 120,157 121,162 C124,156 127,151 128,146 Z" fill="${c.wool}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>
+      <path d="M140,144 L160,184 L150,190 L130,150 Z" fill="${c.scarf}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>
+      <path d="M152,190 l-2,6 M157,187 l1,6 M147,191 l-4,5" stroke="${ol}" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M88,128 C102,142 138,142 152,128 L155,142 C140,158 100,158 85,142 Z" fill="${c.scarf}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>
+      <g fill="${c.wool}" opacity=".75">${[[98,143],[110,149],[122,150],[134,148],[146,142],[146,170],[153,183]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join("")}</g>
+      <circle cx="140" cy="146" r="6.5" fill="${c.scarf}" stroke="${ol}" stroke-width="${sw}"/>` : ""}
+    ${pose === "sprig" ? `
+      <path d="M125,124.5 C142,127 160,126 196,114" fill="none" stroke="${ol}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M125,124.5 C142,127 160,126 196,114" fill="none" stroke="${c.branch}" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M164,124 C170,132 178,137 188,138" fill="none" stroke="${c.branch}" stroke-width="2.6" stroke-linecap="round"/>
+      ${blossom(182, 112, 13, type, c, 15)}${blossom(190, 138, 10, type, c, -8)}${bud(206, 108, 3.8, c, 70)}${bud(152, 121, 3, c, -40)}`
+    : `${blossom(176, 44, 11, type, c, 12)}${bud(192, 60, 3.6, c, 40)}`}
+  </svg>`;
+}
+
+/* ---------- mặt trước (90 x 170 mm) ---------- */
+function front(th){
+  const c = th.c;
+  const branch = `<svg viewBox="0 0 90 170" style="left:0;top:0;width:90mm;height:170mm">
+    <circle cx="45" cy="64" r="31" fill="${c.disc}"/>
+    <circle cx="45" cy="64" r="34.2" fill="none" stroke="${c.accent}" stroke-width=".45" stroke-dasharray="0 1.9" stroke-linecap="round"/>
+    ${c.branchEdge ? stems(c.branchEdge, .7, .75) : ""}
+    ${stems(c.branch, 0, 1)}
+    ${blossom(10, 47.5, 4.4, th.flower, c, 8)}
+    ${blossom(30, 31.5, 5.2, th.flower, c, 30)}
+    ${blossom(22, 23, 3.4, th.flower, c, -10)}
+    ${blossom(47, 29, 3.2, th.flower, c, 20)}
+    ${bud(60.5, 25.6, 1.5, c, 70)}${bud(55.8, 24.6, 1.2, c, 30)}${bud(17, 41, 1.3, c, -40)}
+  </svg>`;
+  return `<div class="front" style="${vars(c)}">
+    ${branch}
+    <svg style="left:15mm;top:37.5mm;width:60mm;height:65mm" viewBox="0 0 240 260">${goat(c, th.flower, th.pose).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg>
+    <div class="lbl txt" style="left:11mm;top:10mm">${LIXI.label}</div>
+    <div class="lbl txt" style="right:11mm;top:10mm">${LIXI.year}</div>
+    <div class="wish txt">${th.wish.map(s => `<span>${s}</span>`).join("")}</div>
+    <div class="sub txt">${th.sub.join("<br>")}</div>
+    <div class="rule"></div>
+    <div class="seal txt">${LIXI.seal}</div>
+  </div>`;
+}
+
+/* ---------- khuôn: đường cắt + đường gấp ---------- */
+function dieline(labels){
+  const L = (x,y,t,rot=0,anchor="middle") => `<text x="${x+B}" y="${y+B}" transform="rotate(${rot} ${x+B} ${y+B})" text-anchor="${anchor}"
+     font-family="Be Vietnam Pro" font-size="2.6" font-weight="500" fill="#00639B">${t}</text>`;
+  return `<svg class="dieline" viewBox="0 0 198 246" width="198mm" height="246mm" xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+    <g transform="translate(${B},${B})" fill="none">
+      <g id="CUT" inkscape:groupmode="layer" inkscape:label="CUT - duong cat"><path d="${CUT}" stroke="#E6007E" stroke-width=".35"/></g>
+      <g id="FOLD" inkscape:groupmode="layer" inkscape:label="FOLD - duong gap">${FOLDS.map(([a,b,c,d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#00A0E3" stroke-width=".35" stroke-dasharray="2 1.2"/>`).join("")}</g>
+    </g>
+    ${labels ? `<g id="NOTE" inkscape:groupmode="layer" inkscape:label="NOTE - ghi chu (khong in)">
+      ${L(45,125,"MẶT TRƯỚC")}${L(135,125,"MẶT SAU")}
+      ${L(45,24,"NẮP TRÊN · gấp ra sau")}${L(45,226,"NẮP ĐÁY · dán keo lên mặt sau")}
+      ${L(186.5,125,"TAI DÁN · dán vào trong mặt trước",-90)}
+      ${L(45,131,"thành phẩm 90 × 170 mm")}
+      <g font-family="Be Vietnam Pro" font-size="2.6" fill="#333">
+        <line x1="${B+100}" y1="${B+228}" x2="${B+110}" y2="${B+228}" stroke="#E6007E" stroke-width=".35"/>
+        <text x="${B+112}" y="${B+229}">đường cắt</text>
+        <line x1="${B+140}" y1="${B+228}" x2="${B+150}" y2="${B+228}" stroke="#00A0E3" stroke-width=".35" stroke-dasharray="2 1.2"/>
+        <text x="${B+152}" y="${B+229}">đường gấp</text>
+        <text x="${B+100}" y="${B+234}">Tờ 198 × 246 mm (gồm tràn lề 3 mm)</text>
+      </g></g>` : ""}
+  </svg>`;
+}
+
+/* ---------- tờ in trải phẳng ---------- */
+function sheet(th, opts = {}){
+  const c = th.c;
+  const mm = (x) => (x + B) + "mm";
+  const flap = (x, y, w, h, inner) => `<div class="flapbox" style="left:${mm(x)};top:${mm(y)};width:${w}mm;height:${h}mm">${inner}</div>`;
+  const emblem = `<svg viewBox="0 0 20 20" style="position:absolute;left:50%;top:21mm;width:11mm;height:11mm;margin-left:-5.5mm">
+      <circle cx="10" cy="10" r="9.4" fill="none" stroke="${c.accent}" stroke-width=".5"/>
+      <path transform="translate(4.6,5.6) scale(.57)" d="${CURL}" fill="none" stroke="${c.accent}" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+  return `<div class="sheet" style="${vars(c)}">
+    <svg class="pattern" viewBox="0 0 198 246"><defs>${patternDefs("pt"+th.id, c.pattern)}</defs>
+      <rect width="198" height="246" fill="url(#pt${th.id})"/>
+      <!-- tràn lề của mặt trước bên trái -->
+      <rect x="0" y="${TOP+B}" width="${B}" height="${H}" fill="${c.bg}"/>
+    </svg>
+    <div class="abs" style="left:${mm(FX)};top:${mm(PY)}">${front(th)}</div>
+    <!-- mặt sau: phần lộ ra giữa hai nắp (khoảng 40–140 mm) -->
+    <div class="backtxt txt" style="left:${mm(BX+12)};top:${mm(PY+70)}">${LIXI.backTo}</div>
+    <div class="writeline" style="left:${mm(BX+12)};top:${mm(PY+80)};width:66mm"></div>
+    <div class="backtxt txt" style="left:${mm(BX+12)};top:${mm(PY+90)}">${LIXI.backFrom}</div>
+    <div class="writeline" style="left:${mm(BX+12)};top:${mm(PY+100)};width:66mm"></div>
+    <!-- nắp: xoay 180° để khi gấp ra sau đọc xuôi -->
+    ${flap(FX, 0, W, TOP, emblem)}
+    ${flap(FX, PY+H, W, BOT, `<div class="flaptxt" style="top:10mm"><span class="txt">${LIXI.canChi} · ${LIXI.year}</span></div>`)}
+    ${opts.die ? dieline(false) : ""}
+    ${opts.safe ? safeBoxes() : ""}
+  </div>`;
+}
+
+/* vùng an toàn: cách mép cắt và đường gấp ≥ 5 mm */
+const SAFE_ZONES = [
+  {name:"mặt trước", x:FX+5, y:PY+5, w:W-10, h:H-10},
+  {name:"mặt sau (phần lộ)", x:BX+5, y:PY+40, w:W-10, h:H-75},
+  {name:"nắp trên", x:FX+9, y:12, w:W-18, h:TOP-17},
+  {name:"nắp đáy", x:FX+9, y:PY+H+5, w:W-18, h:BOT-10},
+];
+const safeBoxes = () => SAFE_ZONES.map(z =>
+  `<div class="safe" style="left:${z.x+B}mm;top:${z.y+B}mm;width:${z.w}mm;height:${z.h}mm"></div>`).join("");
+
+/* ---------- ảnh 1080 ghép cả bộ ---------- */
+function social(){
+  const k = .88, w = 90 * 3.7795 * k;
+  const xs = [70, 540 - w/2, 1010 - w];
+  const rot = [-4, 0, 4], dy = [26, 0, 26];
+  return `<div class="social">
+    <h1>${LIXI.social.title.replace(LIXI.canChi, `<em>${LIXI.canChi}</em>`)}</h1>
+    <p>${LIXI.social.sub}</p>
+    ${LIXI.themes.map((th,i) => `<div class="env" style="left:${xs[i]}px;top:${282+dy[i]}px;transform:rotate(${rot[i]}deg) scale(${k});transform-origin:0 0">${front(th)}</div>`).join("")}
+    <div class="names">${LIXI.themes.map((th,i) => `<span style="left:${xs[i]+w/2}px">${th.name}</span>`).join("")}</div>
+  </div>`;
+}
+
+/* ---------- dựng theo view ---------- */
+const root = document.getElementById("root");
+const th = LIXI.themes[T];
+if (VIEW === "sheet")   root.innerHTML = sheet(th, {safe: DEBUG});
+if (VIEW === "check")   root.innerHTML = sheet(th, {die: true, safe: true});
+if (VIEW === "dieline"){ root.innerHTML = `<div class="sheet" style="background:transparent">${dieline(true)}</div>`; document.documentElement.style.background = document.body.style.background = "transparent"; }
+if (VIEW === "print")   root.innerHTML = sheet(th) + `<div class="sheet" style="background:#fff">${dieline(true)}</div>`;
+if (VIEW === "front")   root.innerHTML = front(th);
+if (VIEW === "social")  root.innerHTML = social();
+if (VIEW === "preview") root.innerHTML = LIXI.themes.map(t => sheet(t, {die: true})).join("") + social();
+
+/* đo khoảng cách chữ tới mép vùng an toàn (dùng cho render.py) */
+window.measureSafe = () => {
+  const s = document.querySelector(".sheet").getBoundingClientRect();
+  const px = 96 / 25.4, out = [];
+  document.querySelectorAll(".sheet .txt").forEach(el => {
+    const r = el.getBoundingClientRect();
+    const box = {x:(r.left-s.left)/px - B, y:(r.top-s.top)/px - B, r:(r.right-s.left)/px - B, b:(r.bottom-s.top)/px - B};
+    const z = SAFE_ZONES.find(z => box.x >= z.x - 6 && box.r <= z.x + z.w + 6 && box.y >= z.y - 6 && box.b <= z.y + z.h + 6);
+    const panel = z && {x:z.x-(z.name.startsWith("nắp")?9:5)};
+    const inside = z && box.x >= z.x && box.r <= z.x + z.w && box.y >= z.y && box.b <= z.y + z.h;
+    out.push({text: el.textContent.trim().slice(0, 24), zone: z ? z.name : "?", inside: !!inside,
+      margin: z ? +Math.min(box.x - z.x, z.x + z.w - box.r, box.y - z.y, z.y + z.h - box.b).toFixed(2) : null});
+  });
+  return out;
+};
+</script>
+</body>
+</html>

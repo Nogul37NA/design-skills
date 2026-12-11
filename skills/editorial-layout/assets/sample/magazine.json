@@ -1,0 +1,16 @@
+{
+  "title": "Trà & Người",
+  "subtitle": "Số 01 · Mùa thu",
+  "author": "Nhóm biên tập",
+  "year": "2026",
+  "source": "book.md",
+  "style": "magazine",
+  "page": "210x280",
+  "margins": [18, 16, 20, 16],
+  "accent": "#B3361B",
+  "chapter_label": "Chuyên mục",
+  "running_head": false,
+  "folio": "outer",
+  "chapter_start": "any",
+  "colophon": ["Trà & Người · Số 01", "Bản mẫu dàn trang tạp chí, nội dung minh hoạ."]
+}

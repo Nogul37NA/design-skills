@@ -1,0 +1,16 @@
+{
+  "type": "certificate",
+  "size": "A4L",
+  "style": "classic",
+  "bleed": 3,
+  "colors": {"paper": "#FBF8F1", "ink": "#1F2430", "accent": "#8A6A2F"},
+  "org": "Trung tâm Kỹ năng Sen Việt (minh hoạ)",
+  "title": "GIẤY CHỨNG NHẬN",
+  "preline": "Chứng nhận anh/ chị",
+  "name": "{name}",
+  "body": "đã hoàn thành khoá học {course} ({hours} giờ), từ ngày 05/10/2026 đến ngày 27/11/2026.",
+  "date_place": "Hà Nội, ngày 12 tháng 12 năm 2026",
+  "signers": [{"role": "Giám đốc trung tâm", "name": "Trần Thị Minh Hạnh"}],
+  "serial": "{serial}",
+  "verify": "example.com/xac-nhan/{serial}"
+}

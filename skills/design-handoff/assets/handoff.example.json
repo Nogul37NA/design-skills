@@ -1,0 +1,81 @@
+{
+  "project": "Lộc Trà (minh hoạ) - Trang đặt hộp quà",
+  "version": "1.0",
+  "date": "2026-12-08",
+  "owner": "Nhóm thiết kế (minh hoạ)",
+  "summary": "Trang cho khách chọn một trong ba cỡ hộp quà và để lại số điện thoại để được gọi xác nhận. Đợt này chỉ làm luồng để lại thông tin, chưa có thanh toán trực tuyến.",
+  "links": {
+    "design": "https://example.com/design/loc-tra-hop-qua",
+    "prototype": "https://example.com/proto/loc-tra-hop-qua"
+  },
+  "scope_in": ["Trang danh sách hộp quà", "Biểu mẫu để lại thông tin", "Màn hình gửi thành công"],
+  "scope_out": ["Thanh toán trực tuyến", "Tài khoản khách hàng", "Trang chi tiết từng hộp"],
+  "tokens": "tokens.json phiên bản 1.0 (màu, chữ, khoảng cách thang 4 px, bo 8/16). Không dùng giá trị ngoài token; nếu thiếu thì hỏi lại.",
+  "breakpoints": [
+    {"name": "Điện thoại", "min": 0, "notes": "Một cột; lề 16; thẻ hộp xếp dọc; nút rộng hết thẻ"},
+    {"name": "Máy tính bảng", "min": 760, "notes": "Lưới 3 cột, lề 32; biểu mẫu rộng tối đa 560"},
+    {"name": "Máy tính", "min": 1120, "notes": "Nội dung rộng tối đa 1120, canh giữa"}
+  ],
+  "screens": [
+    {
+      "name": "Danh sách hộp quà",
+      "purpose": "Khách so sánh ba cỡ hộp và chọn một.",
+      "states": ["default", "loading", "error"],
+      "states_na": ["empty"],
+      "interactions": [
+        {"trigger": "Bấm 'Chọn hộp …'", "result": "Cuộn tới biểu mẫu, hộp đã chọn hiện ở đầu biểu mẫu, tiêu điểm vào ô Họ và tên", "motion": "Cuộn 300 ms ease-out; bỏ khi prefers-reduced-motion"},
+        {"trigger": "Tải giá thất bại", "result": "Hiện thông báo lỗi kèm nút Thử lại thay cho lưới thẻ", "motion": ""}
+      ],
+      "copy": [
+        {"key": "list.title", "text": "Hộp quà trà cho mùa Tết"},
+        {"key": "list.error", "text": "Chưa tải được danh sách hộp quà. Bạn thử lại nhé."},
+        {"key": "list.retry", "text": "Thử lại"}
+      ],
+      "notes": ["Đang tải: 3 thẻ khung xương cùng kích thước thẻ thật để trang không nhảy", "Giá hiển thị dạng 450.000 đ, không xuống dòng giữa số và đ"],
+      "a11y": ["Một h1; tên hộp là h2", "Thứ tự tiêu điểm: điều hướng, ba nút chọn hộp theo thứ tự đọc, biểu mẫu", "Tên nút gồm tên hộp ('Chọn hộp An') để trình đọc màn hình phân biệt"]
+    },
+    {
+      "name": "Biểu mẫu để lại thông tin",
+      "purpose": "Khách nhập tên và số điện thoại để được gọi xác nhận.",
+      "states": ["default", "loading", "error"],
+      "states_na": ["empty"],
+      "interactions": [
+        {"trigger": "Bấm 'Gửi yêu cầu' khi còn ô sai", "result": "Không gửi; hiện lỗi dưới từng ô sai, tiêu điểm vào ô sai đầu tiên", "motion": ""},
+        {"trigger": "Gửi thành công", "result": "Thay biểu mẫu bằng lời xác nhận có tên hộp đã chọn", "motion": "Mờ dần 200 ms"},
+        {"trigger": "Máy chủ lỗi", "result": "Giữ nguyên dữ liệu đã nhập, hiện thông báo phía trên nút", "motion": ""}
+      ],
+      "copy": [
+        {"key": "form.name.label", "text": "Họ và tên"},
+        {"key": "form.phone.label", "text": "Số điện thoại"},
+        {"key": "form.phone.hint", "text": "Chúng tôi gọi xác nhận trong giờ hành chính."},
+        {"key": "form.phone.error", "text": "Số điện thoại cần đủ 10 chữ số, ví dụ 0901 234 567."},
+        {"key": "form.submit", "text": "Gửi yêu cầu"},
+        {"key": "form.success", "text": "Đã nhận yêu cầu. Chúng tôi sẽ gọi lại cho bạn để xác nhận."}
+      ],
+      "notes": ["Đang gửi: nút đổi chữ 'Đang gửi…', khoá nút, không khoá ô nhập", "Số điện thoại chấp nhận khoảng trắng và dấu chấm, chuẩn hoá khi gửi"],
+      "a11y": ["Nhãn luôn hiện phía trên ô, không dùng chữ gợi ý thay nhãn", "Lỗi gắn với ô bằng aria-describedby và được đọc lên (aria-live)", "Ô số điện thoại: type=tel, autocomplete=tel"]
+    }
+  ],
+  "components": [
+    {"name": "Nút chính", "status": "existing", "states": ["default", "hover", "focus", "disabled", "loading"], "notes": ""},
+    {"name": "Thẻ hộp quà", "status": "new", "interactive": false, "states": ["default", "skeleton"], "notes": "Đệm 24, bo 16, viền 1 px; khoảng cách trong thẻ 12"},
+    {"name": "Ô nhập", "status": "changed", "states": ["default", "hover", "focus", "disabled", "error"], "notes": "Cao tối thiểu tăng từ 40 lên 48; thêm dòng gợi ý giữa nhãn và ô"}
+  ],
+  "assets": [
+    {"name": "hop-an.jpg", "format": "JPG chất lượng 80", "sizes": "640x480 và @2x 1280x960"},
+    {"name": "icon-check.svg", "format": "SVG currentColor", "sizes": "viewBox 24"}
+  ],
+  "acceptance": [
+    "Khoảng cách, cỡ chữ, màu khớp token; không có giá trị viết cứng ngoài token",
+    "Ở 390 px không cuộn ngang; ở 1280 px nội dung không rộng quá 1120",
+    "Đi hết luồng chỉ bằng bàn phím, tiêu điểm luôn nhìn thấy",
+    "Đủ trạng thái đang tải, lỗi, thành công như mô tả",
+    "Chữ trên giao diện khớp bảng nội dung (đủ dấu tiếng Việt)"
+  ],
+  "open_questions": [
+    {"q": "Giờ hành chính ghi cụ thể mấy giờ đến mấy giờ?", "owner": "Phụ trách kinh doanh", "due": "2026-12-12"}
+  ],
+  "changelog": [
+    {"date": "2026-12-08", "change": "Bản bàn giao đầu tiên"}
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "name": "Bé Cam",
+  "role": "mascot quán trà sữa (bản thử)",
+  "traits": [
+    "lanh lợi",
+    "háu ăn",
+    "thân thiện"
+  ],
+  "signature": "mèo cam vằn, tất kem, tạp dề xanh ngọc in ly trà sữa, nơ cùng màu",
+  "heads_tall": 2.6,
+  "build": {
+    "head_w": 1.16,
+    "body_w": 0.84,
+    "limb": 0.2,
+    "belly": true
+  },
+  "ears": "cat",
+  "tail": "long",
+  "hat": "bow",
+  "eyes": "round",
+  "colors": {
+    "body": "#F39A3D",
+    "belly": "#FFF1DC",
+    "line": "#4A2A18",
+    "eye": "#2B1A12",
+    "cheek": "#F47C7C",
+    "accent": "#2F8F83",
+    "marking": "#C96A1E",
+    "top": "#2F8F83",
+    "emblem": "#FFF1DC"
+  },
+  "palette_names": {
+    "body": "Cam mật",
+    "belly": "Kem sữa",
+    "accent": "Xanh ngọc",
+    "line": "Nâu trà",
+    "eye": "Nâu đen",
+    "cheek": "Hồng đào",
+    "marking": "Cam vằn",
+    "top": "Xanh ngọc (tạp dề)"
+  },
+  "min_size_px": 48,
+  "expressions": [
+    "neutral",
+    "happy",
+    "laugh",
+    "surprised",
+    "sad",
+    "angry",
+    "wink",
+    "sleepy",
+    "love",
+    "shy",
+    "thinking"
+  ],
+  "poses": [
+    "idle",
+    "wave",
+    "cheer",
+    "point",
+    "run",
+    "sit"
+  ],
+  "expression_3d": "neutral",
+  "material_3d": "clay",
+  "height_m": 1.0,
+  "print_height_mm": 100,
+  "background_3d": "#FFF4E6",
+  "markings": [
+    "stripes",
+    "socks",
+    "tail_tip"
+  ],
+  "outfit": {
+    "top": "apron",
+    "emblem": "cup"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "type": "proposal",
+  "name": "DX-2026-031",
+  "org": {
+    "name": "Xưởng thiết kế Sen Việt (minh hoạ)",
+    "address": "8 Phố Mẫu, phường Minh Hoạ, TP. Hồ Chí Minh",
+    "phone": "028 5550 0142",
+    "email": "xinchao@senviet.example.com",
+    "website": "senviet.example.com"
+  },
+  "brand": {"primary": "#8A3B1F", "tint": "#F7F1EC"},
+  "doc": {
+    "title": "ĐỀ XUẤT",
+    "subtitle": "Làm mới nhận diện thương hiệu và bao bì quà Tết",
+    "number": "DX-2026-031",
+    "date": "2026-12-07",
+    "valid_until": "2027-01-07",
+    "meta": [["Phiên bản", "1.0"]]
+  },
+  "to": {"name": "Công ty Cổ phần Bình An (minh hoạ)", "contact": "Anh Phạm Quốc Bảo - Giám đốc Marketing"},
+  "blocks": [
+    {"type": "heading", "text": "Tóm tắt"},
+    {"type": "text", "lead": true, "text": "Chúng tôi đề xuất làm mới nhận diện Bình An trong 8 tuần, bắt đầu từ logo và hệ màu, kết thúc bằng bộ bao bì quà Tết sẵn sàng in - với ngân sách 186.840.000 đồng đã gồm thuế GTGT."},
+    {"type": "meta", "cols": 3, "rows": [["Thời gian", "8 tuần"], ["Bắt đầu dự kiến", "11/01/2027"], ["Người phụ trách", "Trần Gia Hân"]]},
+    {"type": "heading", "text": "Bối cảnh và mục tiêu"},
+    {"type": "list", "items": [
+      "Nhận diện hiện tại dùng từ 2015, không nhất quán giữa cửa hàng, bao bì và kênh số.",
+      "Mục tiêu: một hệ nhận diện dùng được trên mọi điểm chạm, có hướng dẫn sử dụng rõ ràng.",
+      "Thước đo do hai bên thống nhất ở tuần 1 (ví dụ: tỉ lệ nhận ra thương hiệu trong khảo sát khách hàng)."
+    ]},
+    {"type": "heading", "text": "Phạm vi và tiến độ"},
+    {"type": "table", "columns": [{"label": "Giai đoạn", "width": "24%"}, {"label": "Tuần", "width": "12%", "align": "center"}, "Kết quả bàn giao"], "rows": [
+      ["Khám phá", "1-2", "Phỏng vấn 6 người, rà soát đối thủ, bản định vị một trang"],
+      ["Ý tưởng", "3-4", "2 hướng nhận diện: logo, màu, chữ, 3 ứng dụng mẫu mỗi hướng"],
+      ["Hoàn thiện", "5-6", "Bộ logo, hệ màu và chữ, họa tiết, hướng dẫn sử dụng 24 trang"],
+      ["Bao bì", "7-8", "3 mẫu hộp quà Tết, file in kèm khuôn bế, 1 vòng in thử"]
+    ]},
+    {"type": "pagebreak"},
+    {"type": "heading", "text": "Ngân sách"},
+    {"type": "items", "vat": 8, "expect_total": 186840000, "items": [
+      {"name": "Khám phá và định vị", "unit": "gói", "qty": 1, "price": 28000000},
+      {"name": "Thiết kế nhận diện", "desc": "2 hướng ý tưởng, 2 vòng chỉnh sửa trên hướng được chọn", "unit": "gói", "qty": 1, "price": 85000000},
+      {"name": "Hướng dẫn sử dụng thương hiệu", "unit": "bộ", "qty": 1, "price": 24000000},
+      {"name": "Thiết kế bao bì quà Tết", "unit": "mẫu", "qty": 3, "price": 12000000}
+    ], "note": "Chưa gồm chi phí in ấn, chụp ảnh và mua phông chữ thương mại."},
+    {"type": "heading", "text": "Giả định và ngoài phạm vi"},
+    {"type": "list", "items": [
+      "Bình An cử một đầu mối duyệt, phản hồi trong 3 ngày làm việc mỗi vòng.",
+      "Vòng chỉnh sửa phát sinh ngoài số vòng nêu trên tính theo ngày công.",
+      "Ngoài phạm vi: website, đăng ký nhãn hiệu, sản xuất bao bì."
+    ]},
+    {"type": "note", "title": "Bước tiếp theo:", "text": "Xác nhận đề xuất trước ngày 07/01/2027 để giữ lịch bắt đầu 11/01/2027; chúng tôi gửi hợp đồng trong 2 ngày làm việc sau khi nhận xác nhận."},
+    {"type": "signatures", "parties": [{"role": "Người lập đề xuất", "title": "Giám đốc sáng tạo", "name": "Trần Gia Hân"}]}
+  ]
+}

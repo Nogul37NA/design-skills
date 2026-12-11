@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 100">
+<title>Họa tiết lá (mẫu)</title>
+<path d="M30 4C8 26 6 62 30 96C54 62 52 26 30 4Z" fill="#2F4A3A"/>
+<path d="M30 14V90M30 36L18 26M30 50L16 40M30 64L18 56M30 36L42 26M30 50L44 40M30 64L42 56" stroke="#F3EBDD" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+</svg>

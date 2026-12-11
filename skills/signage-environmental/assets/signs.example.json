@@ -1,0 +1,66 @@
+{
+  "_note": "Dự án minh hoạ. mm cho kích thước/ độ cao lắp; view_dist (m) quyết định cỡ chữ hoa nếu không ghi 'cap'. Toạ độ x, y trên mặt bằng (mm), face = hướng mặt biển (n/e/s/w hoặc độ).",
+  "project": "Nhà trà Lộc Trà · Trung tâm trải nghiệm",
+  "description": "Hệ thống biển tầng 1: chỉ hướng, định danh phòng, cột totem lối vào, biển lối thoát. Song ngữ Việt - Anh.",
+  "bilingual": true,
+  "palette": {"bg": "#1F3A33", "fg": "#FFFFFF", "accent": "#E3B04B"},
+  "types": [
+    {"code": "O1", "name": "Cột totem lối vào", "w": 700, "h": 1900, "mount": "chân đứng", "bottom": 200, "view_dist": 12, "cap": 60, "band": true,
+     "material": "Thép sơn tĩnh điện, chữ cắt CNC mica", "illum": "Đèn LED hắt từ chân", "max_items": 6},
+    {"code": "D1", "name": "Biển chỉ hướng treo trần", "w": 2100, "h": 420, "mount": "treo trần", "bottom": 2400, "ceiling": 3600, "view_dist": 15, "cap": 75, "columns": 2,
+     "material": "Nhôm tổ ong 25 mm sơn, chữ decal phản quang nhẹ", "illum": "Không", "max_items": 3},
+    {"code": "D2", "name": "Biển chỉ hướng gắn tường", "w": 700, "h": 600, "mount": "tường", "center": 1500, "view_dist": 6, "cap": 30,
+     "material": "Mica 10 mm sơn mặt sau, ốc inox", "illum": "Không", "max_items": 6},
+    {"code": "I1", "name": "Biển định danh phòng", "w": 300, "h": 160, "mount": "tường", "center": 1500, "view_dist": 3, "radius": 6,
+     "palette": {"bg": "#E9E1D3", "fg": "#1F3A33", "accent": "#8A4B22"},
+     "material": "Gỗ sồi phủ PU, chữ in UV", "illum": "Không"},
+    {"code": "S1", "name": "Biển lối thoát (chiếu sáng)", "w": 400, "h": 180, "mount": "tường", "center": 2250, "over_door": true, "regulated": true, "view_dist": 12, "cap": 40,
+     "palette": {"bg": "#00704A", "fg": "#FFFFFF"},
+     "material": "Hộp đèn sự cố theo quy chuẩn PCCC", "illum": "Đèn sự cố, pin dự phòng"}
+  ],
+  "signs": [
+    {"id": "O1-01", "type": "O1", "location": "Ngoài cửa chính, bên phải lối đi", "x": 18600, "y": 19000, "face": "s",
+     "title": "Lộc Trà", "title_en": "Tea house", "items": [
+       {"picto": "cafe", "text": "Quầy trà", "en": "Tea bar"},
+       {"picto": "meeting", "text": "Phòng họp", "en": "Meeting rooms"},
+       {"picto": "wc", "text": "Vệ sinh", "en": "Toilets"},
+       {"picto": "elevator", "text": "Thang máy", "en": "Lift"}],
+     "footer": "Mở cửa 7:00 - 21:00"},
+    {"id": "D1-01", "type": "D1", "location": "Sảnh, sau cửa chính 4 m", "x": 15000, "y": 13500, "face": "s",
+     "items": [{"picto": "cafe", "text": "Quầy trà", "en": "Tea bar", "arrow": "left"},
+               {"picto": "meeting", "text": "Phòng họp", "en": "Meeting rooms", "arrow": "right"}]},
+    {"id": "D1-02", "type": "D1", "location": "Hành lang phải, trước ngã rẽ", "x": 22500, "y": 8500, "face": "w",
+     "items": [{"picto": "wc", "text": "Vệ sinh", "en": "Toilets", "arrow": "ahead"},
+               {"picto": "elevator", "text": "Thang máy", "en": "Lift", "arrow": "right"}]},
+    {"id": "D2-01", "type": "D2", "location": "Tường sảnh, cạnh quầy lễ tân", "x": 12000, "y": 12000, "face": "e",
+     "items": [{"picto": "cafe", "text": "Quầy trà", "en": "Tea bar", "arrow": "left"},
+               {"picto": "meeting", "text": "Phòng họp", "en": "Meeting rooms", "arrow": "right"},
+               {"picto": "wc", "text": "Vệ sinh", "en": "Toilets", "arrow": "right"},
+               {"picto": "accessible", "text": "Vệ sinh tiếp cận", "en": "Accessible toilet", "arrow": "right"},
+               {"picto": "elevator", "text": "Thang máy", "en": "Lift", "arrow": "right"},
+               {"picto": "stairs", "text": "Cầu thang", "en": "Stairs", "arrow": "up-right"}]},
+    {"id": "I1-01", "type": "I1", "location": "Cạnh cửa phòng họp 1, phía tay nắm", "x": 21000, "y": 3800, "face": "s",
+     "title": "Phòng Sen", "title_en": "Lotus room", "number": "101"},
+    {"id": "I1-02", "type": "I1", "location": "Cạnh cửa phòng họp 2, phía tay nắm", "x": 26000, "y": 3800, "face": "s",
+     "title": "Phòng Cúc", "title_en": "Daisy room", "number": "102"},
+    {"id": "I1-03", "type": "I1", "location": "Cửa nhà vệ sinh", "x": 27500, "y": 12500, "face": "w", "qty": 1,
+     "items": [{"picto": "wc", "text": "Vệ sinh", "en": "Toilets"}]},
+    {"id": "S1-01", "type": "S1", "location": "Trên cửa thoát hiểm phía sau", "x": 4000, "y": 1000, "face": "s", "qty": 2,
+     "items": [{"picto": "exit", "text": "LỐI RA", "en": "EXIT"}], "notes": "Mẫu chỉ minh hoạ - dùng biển đạt quy chuẩn PCCC hiện hành"}
+  ],
+  "plan": {
+    "w": 30000, "h": 18000,
+    "rooms": [
+      {"name": "Sảnh", "x": 10000, "y": 10000, "w": 12000, "h": 8000, "fill": "#F3EEE4"},
+      {"name": "Quầy trà", "x": 0, "y": 6000, "w": 10000, "h": 12000},
+      {"name": "Không gian thưởng trà", "x": 0, "y": 0, "w": 18000, "h": 6000},
+      {"name": "Phòng Sen 101", "x": 18000, "y": 0, "w": 5000, "h": 4000},
+      {"name": "Phòng Cúc 102", "x": 23000, "y": 0, "w": 5000, "h": 4000},
+      {"name": "Hành lang", "x": 18000, "y": 4000, "w": 12000, "h": 6000, "fill": "#F3EEE4"},
+      {"name": "Vệ sinh", "x": 28000, "y": 10000, "w": 2000, "h": 5000},
+      {"name": "Thang máy", "x": 22000, "y": 10000, "w": 3000, "h": 3000},
+      {"name": "Cầu thang", "x": 25000, "y": 10000, "w": 3000, "h": 5000}
+    ],
+    "entrances": [{"x": 16000, "y": 18000, "name": "Lối vào chính"}]
+  }
+}

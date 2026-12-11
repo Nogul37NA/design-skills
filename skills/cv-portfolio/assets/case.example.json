@@ -1,0 +1,20 @@
+{
+  "title": "Rút luồng đăng ký ví từ 9 bước còn 5 (minh hoạ)",
+  "role": "Nhà thiết kế chính: nghiên cứu, luồng, giao diện, thử nghiệm",
+  "team": "1 quản lý sản phẩm, 4 kỹ sư, 1 chuyên viên pháp chế",
+  "duration": "4 tháng, 2023",
+  "cover": "cover.png",
+  "summary": "Hơn một nửa người tải ứng dụng bỏ giữa chừng khi đăng ký. Tôi dẫn việc thiết kế lại luồng đăng ký và xác minh, rút từ 9 bước còn 5. Sau 3 tháng, tỉ lệ hoàn tất tăng từ 41% lên 58%.",
+  "sections": [
+    {"type": "context", "text": "Ví Sen (minh hoạ) là ví điện tử cho người mua bán nhỏ. Để dùng được, người mới phải đăng ký và xác minh danh tính theo quy định. Số liệu năm 2022 cho thấy chỉ 41% người bắt đầu đăng ký đi tới cuối.",
+     "images": [{"src": "funnel-before.png", "alt": "Biểu đồ phễu đăng ký cũ, rơi mạnh ở bước chụp giấy tờ", "caption": "Phễu cũ: mất nhiều nhất ở bước chụp giấy tờ và bước nhập địa chỉ"}]},
+    {"type": "problem", "text": "Mục tiêu: tăng tỉ lệ hoàn tất đăng ký mà không giảm chất lượng xác minh. Ràng buộc: các trường thông tin pháp luật yêu cầu không được bỏ; đội kỹ sư có 2 đợt phát hành."},
+    {"type": "process", "text": "Tôi phỏng vấn 12 người vừa bỏ dở và xem lại 40 phiên ghi màn hình. Ba rào cản lặp lại: không biết cần chuẩn bị giấy tờ gì, chụp ảnh bị từ chối mà không rõ lý do, và phải gõ lại thông tin đã có trên giấy tờ. Vì hai rào cản đầu nằm ở bước chụp, tôi chọn sửa bước này trước thay vì làm lại cả luồng. Tôi thử ba phương án khung chụp với 8 người; phương án có hướng dẫn trực tiếp trên khung hình cho ít lần chụp lại nhất nên được chọn. Việc gộp bước đòi hỏi đọc chữ từ ảnh giấy tờ; chúng tôi đánh đổi: chấp nhận thêm một màn xác nhận thông tin để người dùng sửa chỗ máy đọc sai.",
+     "images": [{"src": "capture-options.png", "alt": "Ba phương án khung chụp giấy tờ đặt cạnh nhau", "caption": "Ba phương án đã thử; phương án giữa được chọn"}]},
+    {"type": "solution", "text": "Luồng mới có 5 bước: số điện thoại, chụp giấy tờ có hướng dẫn tại chỗ, xác nhận thông tin đã điền sẵn, chụp chân dung, đặt mã PIN. Một màn mở đầu nói rõ cần chuẩn bị gì và mất khoảng bao lâu.",
+     "images": [{"src": "flow-after.png", "alt": "Năm màn hình của luồng đăng ký mới", "caption": "Luồng mới, 5 bước"}]},
+    {"type": "result", "text": "Ba tháng sau khi phát hành cho toàn bộ người dùng: tỉ lệ hoàn tất tăng từ 41% lên 58%; số lần chụp lại giấy tờ trung bình giảm từ 2,4 xuống 1,3; tỉ lệ hồ sơ bị từ chối khi duyệt không đổi."},
+    {"type": "learning", "text": "Nếu làm lại, tôi sẽ mời pháp chế vào từ buổi đầu: một phương án tốt bị loại muộn vì quy định lưu ảnh, làm mất hai tuần."}
+  ],
+  "confidential": false
+}

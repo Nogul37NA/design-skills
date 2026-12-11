@@ -1,0 +1,101 @@
+{
+  "title": "Kế hoạch ra mắt Lộc Trà",
+  "theme": "ink",
+  "footer": "Lộc Trà · Kế hoạch ra mắt · số liệu minh hoạ",
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Lộc Trà: trà Việt cho nhịp sống mới",
+      "subtitle": "Kế hoạch ra mắt dòng trà đóng hộp quà cho quý IV",
+      "meta": "Nguyễn Văn A · Trưởng nhóm sản phẩm\nHọp ban điều hành · 20/12/2026",
+      "notes": "Mở đầu: nói ngay mục tiêu cuộc họp là xin duyệt ngân sách và lịch ra mắt. 30 giây."
+    },
+    {
+      "layout": "bullets",
+      "kicker": "Tóm tắt",
+      "title": "Chúng tôi cần duyệt ngân sách để ra mắt trước Tết",
+      "bullets": [
+        "**Cơ hội**: quà biếu Tết cao cấp, đang thiếu lựa chọn trà Việt",
+        "**Giải pháp**: hộp quà 3 vị, bao bì thủ công, giá tầm trung",
+        "**Cần duyệt**: ngân sách sản xuất đợt đầu và lịch ra mắt"
+      ],
+      "notes": "Cho người nghe biết kết luận trước, phần sau là bằng chứng."
+    },
+    {
+      "layout": "section",
+      "kicker": "Phần một",
+      "title": "Khách hàng đang tìm gì?",
+      "notes": "Chuyển phần. Nghỉ nửa nhịp."
+    },
+    {
+      "layout": "stat",
+      "title": "Quà biếu Tết là dịp bán chạy nhất của ngành trà",
+      "stats": [
+        {"value": "60%", "label": "doanh số cả năm dồn vào hai tháng trước Tết (số minh hoạ)"},
+        {"value": "3,5 tr", "label": "mức chi trung bình (đồng) cho một hộp quà (số minh hoạ)"},
+        {"value": "2/3", "label": "người mua nói khó chọn quà trà vừa đẹp vừa có câu chuyện (số minh hoạ)"}
+      ],
+      "notes": "Thay bằng số liệu khảo sát thật và ghi nguồn trước khi trình bày."
+    },
+    {
+      "layout": "quote",
+      "quote": "Tôi muốn tặng thứ gì đó Việt Nam mà không bị cũ kỹ.",
+      "by": "Khách hàng phỏng vấn, 35 tuổi, TP. Hồ Chí Minh (ví dụ minh hoạ)",
+      "notes": "Dùng trích dẫn thật từ phỏng vấn; giữ nguyên lời, bỏ tên nếu chưa xin phép."
+    },
+    {
+      "layout": "section",
+      "kicker": "Phần hai",
+      "title": "Giải pháp của chúng tôi",
+      "notes": ""
+    },
+    {
+      "layout": "two-col",
+      "title": "Hộp quà Lộc Trà khác ở vị, hộp và câu chuyện",
+      "left": {
+        "heading": "Sản phẩm",
+        "bullets": ["Ba vị: sen, nhài, ô long", "Trà lên men tự nhiên, không hương liệu", "Hộp gài, in một mặt, tái chế được"]
+      },
+      "right": {
+        "heading": "Trải nghiệm",
+        "bullets": ["Thiệp chúc in sẵn, viết tay thêm được", "Mã QR dẫn tới câu chuyện vùng trồng", "Giao trong ngày tại nội thành"]
+      },
+      "highlight": "right",
+      "notes": "Cho xem mẫu hộp thật nếu có."
+    },
+    {
+      "layout": "compare",
+      "title": "So với đối thủ, chúng tôi nằm ở khoảng trống giữa",
+      "columns": [
+        {"heading": "Trà bình dân", "points": ["Giá thấp", "Bao bì đơn giản", "Ít câu chuyện"]},
+        {"heading": "Lộc Trà", "points": ["Giá tầm trung", "Bao bì thủ công", "Truy xuất vùng trồng"]},
+        {"heading": "Trà cao cấp nhập", "points": ["Giá rất cao", "Thương hiệu ngoại", "Ít bản sắc Việt"]}
+      ],
+      "highlight": 1,
+      "notes": "Nhấn vào cột giữa. Không chê đối thủ, chỉ nêu khoảng trống."
+    },
+    {
+      "layout": "image",
+      "title": "Hộp gài ba vị, hoàn thiện bằng tay",
+      "caption": "Ảnh mẫu thật sẽ thay vào đây (thêm trường src)",
+      "notes": "Ảnh sản phẩm là slide duy nhất cần xem lâu; để im vài giây."
+    },
+    {
+      "layout": "timeline",
+      "title": "Từ duyệt đến lên kệ chỉ mất mười hai tuần",
+      "steps": [
+        {"label": "Tuần 1-2", "text": "Chốt công thức và mẫu hộp"},
+        {"label": "Tuần 3-6", "text": "In bao bì, sản xuất đợt đầu"},
+        {"label": "Tuần 7-9", "text": "Chụp ảnh, mở đặt trước"},
+        {"label": "Tuần 10-12", "text": "Giao hàng mùa Tết"}
+      ],
+      "notes": "Nêu rủi ro lớn nhất: lịch in bao bì trùng cao điểm Tết."
+    },
+    {
+      "layout": "closing",
+      "title": "Đề nghị duyệt để bắt đầu ngay tuần sau",
+      "contact": ["nguyen.van.a@example.com", "0900 000 000"],
+      "notes": "Kết bằng một câu hỏi rõ: 'Ban điều hành có đồng ý không?'"
+    }
+  ]
+}

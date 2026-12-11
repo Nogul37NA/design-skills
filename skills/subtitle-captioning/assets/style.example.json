@@ -1,0 +1,18 @@
+{
+  "preset": "reels",
+  "font": "Arial",
+  "size_pct": 3.4,
+  "bold": true,
+  "color": "#FFFFFF",
+  "highlight": "#FFD400",
+  "outline_color": "#000000",
+  "outline_pct": 10,
+  "shadow": 0,
+  "box": false,
+  "box_color": "#000000",
+  "box_opacity": 0.65,
+  "position": "bottom",
+  "margin_v_pct": 21,
+  "max_width_pct": 84,
+  "uppercase": false
+}

@@ -1,0 +1,14 @@
+{
+  "name": "design-skill",
+  "owner": { "name": "Nogul37NA", "url": "https://github.com/Nogul37NA" },
+  "metadata": { "description": "Bộ skill thiết kế chuyên nghiệp tiếng Việt cho Claude Code" },
+  "plugins": [
+    {
+      "name": "design-skill",
+      "source": "./",
+      "description": "52 skill thiết kế: web, motion, social, video ngắn, in ấn, thương hiệu, nhân vật 2D/3D, âm thanh, UI…",
+      "version": "1.0.0",
+      "category": "design"
+    }
+  ]
+}
