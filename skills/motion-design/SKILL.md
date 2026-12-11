@@ -21,6 +21,7 @@ Không dùng (chuyển sang `motion-web-design`): dựng cả website cuộn có
 | Cần code mẫu: kinetic type, logo reveal, transition, micro-interaction, SVG, Lottie | `references/recipes.md` |
 | Xuất MP4/GIF/WebM, Remotion, frame-by-frame | `references/export-video.md` |
 | Sản phẩm 3D bằng CSS (điện thoại, thẻ, hộp), video so sánh sản phẩm dọc | `references/recipes.md` mục 13–14 |
+| Video kể chuyện có nhân vật 2D (du lịch, sự kiện): ánh sáng và bóng đổ theo nguồn sáng, phố có quán hai bên, đám đông xa | `references/recipes.md` mục 15 |
 | Xem nhanh một demo chạy được | `assets/demo.html` |
 
 Chỉ đọc file cần thiết; SKILL.md này đủ cho quyết định cấp cao.
@@ -175,5 +176,6 @@ Hiệu năng:
 - [ ] Khối lớn (hình, thẻ, thanh) cách nhau ≥ 24 px hoặc chồng hẳn lên nhau ở mọi khoảnh khắc (`check` đo sau transform).
 - [ ] Không đặt `opacity`/`filter` < 1 lên khối `preserve-3d` (làm phẳng 3D, lộ mặt sau) — mờ từng mặt con.
 - [ ] So sánh sản phẩm thật: số liệu từ trang chính thức, ghi nguồn + tháng, hình tự dựng ghi "mô phỏng", không logo hãng.
+- [ ] Cảnh có nhân vật: bóng đổ và viền sáng theo đúng nguồn sáng khai báo của từng cảnh (lửa, nắng ngược, đèn hai bên, flash); bóng tiếp xúc dưới chân; viền sáng không thành hào quang bao quanh (`recipes.md` mục 15).
 - [ ] Export: đúng kích thước, fps, `yuv420p`, dung lượng hợp lý, đã xem lại file thật.
 - [ ] Giao kèm file nguồn, thông số, và bản tĩnh/poster nếu nhúng web.

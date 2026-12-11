@@ -250,3 +250,59 @@ Cấu trúc đã kiểm (34 s): **hook 0–3,6 s** → 5 thẻ hạng mục × 5
 - **Khoảng thở:** sản phẩm cách thanh tiến độ và thẻ ≥ 24 px ở mọi cảnh, đo bằng khung thật sau transform 3D (`design.py check` cảnh báo "Khối … chỉ cách nhau …"). Muốn kính đè hình thì đè hẳn (cảnh camera), đừng để gần chạm.
 - Thanh tiến độ kiểu Story (mỗi vạch đầy theo thời lượng hạng mục) cho người xem biết còn bao lâu; kết bằng một câu hỏi để bình luận.
 - Thang chữ 4 cỡ ở 1080 px: 26 (nhãn, chú thích) / 34 (thân) / 46 (số) / 56 (tiêu đề).
+
+## 15. Video kể chuyện có nhân vật 2D: ánh sáng, bóng đổ, phố phối cảnh, đám đông
+
+Dùng khi dựng video nhóm nhân vật (du lịch, sự kiện, team building) bằng canvas + nhân vật `charkit.py parts` (SVG tách lớp, xoay tay chân quanh `data-pivot`). Rút ra từ các lần bị chê: "nhân vật như dán lên nền", "cảnh chợ không ra chợ", "bóng và ánh sáng không hợp lý".
+
+**1. Mỗi cảnh khai báo nguồn sáng, mọi thứ khác suy ra từ đó.** Không vẽ bóng tay từng nhân vật. Khai báo `LIGHTS` ở đầu cảnh, hàm `pose()` tự gọi `shade()`:
+
+| Cảnh | Nguồn sáng | Bóng | Viền sáng (rim) |
+|---|---|---|---|
+| Sương mù, trời đục | tản, từ trên | chỉ bóng tiếp xúc dưới chân, mờ | rất nhẹ, lạnh |
+| Lửa bếp, bếp than | điểm, nhấp nháy `1+sin(t*11)*.06` | toả ra xa lửa; càng gần lửa càng đậm và ngắn | cam, phía quay về lửa; sáng thêm theo khoảng cách |
+| Hoàng hôn ngược sáng | điểm ở mặt trời (xa vô cực) | dài 1-1,2 lần chiều cao, đổ về phía máy quay | cam đậm viền trên; thân hơi tối (`AMB≈.9`) |
+| Đèn dây trên đầu | hướng từ trên | ngắn ngay dưới chân | vàng nhẹ ở đỉnh đầu, vai |
+| Phố có quán hai bên | hai điểm hai bên + đèn dây giữa | hai bóng mờ toả chéo hai phía | hai viền mỏng hai bên |
+| Flash điện thoại | hướng từ máy quay, chỉ trong 0,1-0,6 s | ngắn, đổ thẳng ra sau | trắng, sáng cả người (`AMB+.4`) |
+
+```js
+let LIGHTS=[],AMB=1,CONTACT=.34; // reset đầu mỗi frame, từng cảnh ghi đè
+// {kind:'point',x,y | kind:'dir',dx,dy, col:'r,g,b', rim, bloom, sh, len, range, lift, squash}
+function castShadow(x,y,w,h,vx,vy,len,alpha){ // bóng thuôn, mờ dần, vẽ lên lớp NỀN (dưới nhân vật)
+  const L=len*h,n=Math.hypot(vx,vy)||1;vx/=n;vy/=n;const ex=x+vx*L,ey=y+vy*L,px=-vy,py=vx;
+  bg.save();bg.filter=`blur(${Math.max(4,L*.04)}px)`;const g=bg.createLinearGradient(x,y,ex,ey);
+  g.addColorStop(0,`rgba(10,8,20,${alpha})`);g.addColorStop(1,'rgba(10,8,20,0)');bg.fillStyle=g;bg.beginPath();
+  bg.moveTo(x+px*w*.26,y+py*w*.26);bg.lineTo(ex+px*w*.36,ey+py*w*.36);bg.lineTo(ex-px*w*.36,ey-py*w*.36);bg.lineTo(x-px*w*.26,y-py*w*.26);
+  bg.closePath();bg.fill();bg.restore()}
+function shade(a,o,w,h){ // gọi cuối pose(): bóng tiếp xúc + bóng đổ + rim/độ sáng qua CSS filter
+  let bri=AMB;const rims=[];/* bóng tiếp xúc: ellipse mờ w*.34 × h*.035 tại chân */
+  for(const L of LIGHTS){let vx,vy,f=1;
+    if(L.kind==='point'){vx=o.x-L.x;vy=o.y-L.y;f=clamp(1-Math.hypot(vx,vy)/(L.range||1400))}else{vx=L.dx;vy=L.dy}
+    if(L.sh)castShadow(o.x,o.y-4,w,h,vx,vy*(L.squash??.55),L.len||.6,L.sh*f);   // squash: nén trục dọc theo phối cảnh mặt đất
+    bri+=(L.lift||0)*f;
+    if(L.rim){/* hướng về nguồn sáng */rims.push(`drop-shadow(${dx*3.5}px ${dy*3.5}px 1px rgba(${L.col},${L.rim*f}))`)}}
+  a.div.style.filter=`brightness(${bri}) `+rims.join(' ')}
+```
+
+- Bóng vẽ lên canvas nền **sau** khi vẽ nền và **trước** lớp nhân vật, nên `pose()` phải gọi sau hàm vẽ nền của cảnh.
+- Rim dùng `drop-shadow` lệch 3-4 px về phía nguồn sáng, blur ≤ 1 px. Nếu blur lớn hoặc có nguồn sáng ở cả hai bên cùng `bloom`, viền sẽ thành hào quang bao quanh người, nhìn như sticker. `bloom` ≤ .18 và chỉ cho lửa hoặc mặt trời.
+- Khi bàn ăn hoặc quầy che chân, đặt `CONTACT=0` và bỏ `sh`, chỉ giữ rim và `lift`.
+
+**2. Phố có quán hai bên: phối cảnh một điểm, không xếp quán thành một dải ngang.** Một dải quán phía sau và nhóm người phía trước sẽ che hết quán, không ra chợ. Thay vào đó đặt điểm tụ giữa khung và chiếu từng quán:
+
+```js
+const HZ=900,FOC=820,CAMH=250,WF=.78;            // đường chân trời, tiêu cự, độ cao máy, độ rộng phố
+const P=(x,y,z)=>[W/2+FOC*x/z, HZ+FOC*(CAMH-y)/z];  // thế giới → màn hình
+// quán ở x=±430*WF, dài SL=300, lặp N=11 quán; z = ZMIN + ((k*SL + cam) % RANGE): cam tăng = máy lùi, quán trôi về điểm tụ
+// vẽ xa → gần (sort z giảm dần); mỗi quán: tường sau + đèn trong, người bán, quầy (mặt trên + mặt trước), hàng trên quầy,
+// mái sọc dốc ra đường, biển tên món, đèn lồng; dây bóng đèn ngang phố ở đầu mỗi quán
+```
+
+- **Biển tên trên mặt bên**: biến đổi affine theo cạnh trên của biển, góc `atan2(dy,dx)`. Nếu `|góc| > π/2` (dãy bên phải) thì cộng π, không thì chữ bị ngược.
+- Nhóm nhân vật chính đi giữa phố về phía máy quay, máy lùi cùng tốc độ. Dừng bằng `eout` dần tốc độ máy, đồng thời trộn `walk` sang `idle` theo cùng tiến độ.
+- Hạ `HZ` và thu hẹp `WF` để quán gần ôm sát hai bên nhóm người. Nếu nhóm đứng tách khỏi phố, có khoảng sàn trống giữa nhóm và quán, là do máy đặt quá cao.
+
+**3. Đám đông ở xa**: 40-50 người chibi tối giản (đầu tròn, thân bo góc màu áo trầm, hai chân đánh nhịp, tóc hoặc mũ đổi theo `i%5`), đặt cùng danh sách sắp xếp z với quán. Mỗi người có hướng ±1 và tốc độ riêng, `z` quay vòng trong khoảng [600, 4000]. Thêm khách đứng yên ở quầy cho khoảng 55% số quán. Người ở xa được phủ màu sương (`far*.65`) và có hai bóng mờ toả chéo giống nhân vật chính. Không vẽ hình chữ nhật đen làm bóng người: nhìn như cột, không ra đám đông.
+
+**4. Kiểm trước khi render cả video**: chụp 3-4 khung mỗi cảnh rồi phóng to vùng chân nhân vật. Hỏi: bóng có đổ ngược hướng nguồn sáng không? Ở cảnh ngược sáng, bóng có đổ về phía máy quay không? Viền sáng có nằm đúng phía nguồn sáng không? Ở cảnh đêm, nhân vật có sáng hơn nền không (`AMB` 0,84-0,9 cộng `lift` gần nguồn sáng)?

@@ -16,7 +16,7 @@ Liên quan: `illustration-design` (cảnh, phong cách vector), `brand-identity`
 3. **Khám phá bằng bóng đen**: 10-20 bóng dáng khác nhau về hình khối và tỉ lệ, chọn 2-3 cái đọc được nhất; rồi mới thêm mặt, màu, chi tiết.
 4. **Chốt** bằng `character.json` -> `charkit.py sheet` ra hồ sơ nhân vật; sửa theo cảnh báo của `check`.
 5. **Hồ sơ nhân vật đủ bộ**: bảng xoay, biểu cảm, dáng, màu, quy chuẩn được/ không được - `references/character-sheets.md`.
-6. **Chuyển động 2D**: `charkit.py parts` ra SVG tách lớp có điểm xoay; **3D**: `charkit.py render3d` dựng trong Blender - `references/character-3d.md`.
+6. **Chuyển động 2D**: `charkit.py parts` ra SVG tách lớp có điểm xoay (đưa vào video: ánh sáng, bóng đổ theo nguồn sáng, đám đông - `motion-design` recipes mục 15); **3D**: `charkit.py render3d` dựng trong Blender - `references/character-3d.md`.
 7. **Bàn giao**: SVG/ AI nguồn, PNG nền trong, hồ sơ nhân vật PDF, model .blend/ .glb, quyền sử dụng.
 
 ## Script

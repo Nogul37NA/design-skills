@@ -858,8 +858,10 @@ def hair(p, g, theta, ov=None):
                 y = fy + (.08 if i % 2 == 0 else -.1)
             elif kind in ("crop", "undercut"):
                 y = fy + .12 + .05 * (1 - t)
-            elif kind in ("bob", "long"):
+            elif kind == "bob":
                 y = fy - .02 - .03 * math.sin(math.pi * t)
+            elif kind == "long":  # mái lệch một bên, cong mềm
+                y = fy + .1 - .2 * t + .06 * math.sin(math.pi * t)
             else:
                 y = fy + .09 - .17 * t + .03 * math.sin(math.pi * t)
             pts.append((x, y))
@@ -886,8 +888,22 @@ def hair(p, g, theta, ov=None):
         back.append(ell(p, 0, cy - .08, hrx * 1.09, .55, "hair"))
     elif kind == "long":
         y1 = max(g["yt"] - .32, cy - 1.1)
-        rect = f'<rect x="{p.X(-hrx * 1.1):.1f}" y="{p.Y(cy + .2):.1f}" width="{hrx * 2.2 * p.H:.1f}" height="{(cy + .2 - y1) * p.H:.1f}" rx="{.16 * p.H:.1f}"{p.st("hair")}/>'
-        (front if lo >= 88 else back).insert(0, rect)
+        # tóc dài buông mềm: hai bên phồng nhẹ rồi thon, đuôi tóc chia lọn tròn (không phải khối chữ nhật)
+        top, h = cy + .2, cy + .2 - y1
+        L, Lw = hrx * 1.08, hrx * 1.2
+        d = [f"M{p.P(-L, top)}",
+             f"C{p.P(-L * 1.12, top - .35 * h)} {p.P(-Lw * 1.04, y1 + .3 * h)} {p.P(-Lw * .95, y1 + .05)}"]
+        xs = [-Lw * .95, -Lw * .48, 0, Lw * .48, Lw * .95]
+        for a, b in zip(xs, xs[1:]):
+            m = (a + b) / 2
+            d.append(f"Q{p.P(m, y1 - .1)} {p.P(b, y1 + .08 if abs(b) < Lw * .9 else y1 + .05)}")
+        d.append(f"C{p.P(Lw * 1.04, y1 + .3 * h)} {p.P(L * 1.12, top - .35 * h)} {p.P(L, top)} Z")
+        hair_long = f'<path d="{" ".join(d)}"{p.st("hair")}/>'
+        if p.mode != "mono":
+            for sx in (-.55, .55):
+                hair_long += (f'<path d="M{p.P(sx * Lw, top - .25 * h)} Q{p.P(sx * Lw * 1.08, y1 + .45 * h)} {p.P(sx * Lw * .9, y1 + .18)}"'
+                              f' fill="none" stroke="{p.col("hair_side")}" stroke-width="{max(.6, .02 * p.H):.2f}" stroke-linecap="round" stroke-opacity=".5"/>')
+        (front if lo >= 88 else back).insert(0, hair_long)
     elif kind == "buns":
         for side in (-1, 1):
             s, co = proj(theta, side * 48)
