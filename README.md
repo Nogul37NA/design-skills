@@ -160,7 +160,7 @@ skills/event-invitation-design/assets/invite-template.html  thiệp 2 mặt + b�
 tools/scene-runtime.js       khung chung cho mọi thiết kế ảnh/motion (định dạng, theme, seek, safe zone)
 tools/design.py              một lệnh: info / export / check
 tools/lint_skills.py         soát cấu trúc bộ skill (frontmatter, đường dẫn references/scripts, khớp số phiên bản)
-tools/smoke_test.py          chạy thử mọi script (biên dịch + --help, không cần thư viện ngoài)
+tools/smoke_test.py          chạy thử mọi script (biên dịch + --help; chỉ cần numpy + Pillow)
 .github/workflows/ci.yml     CI: lint + smoke trên Ubuntu và Windows, dựng thật bằng Chromium
 examples/<dự án>/            thiết kế mẫu; export/ và _check/ là kết quả sinh ra (không đưa vào git)
 output/                      thư mục làm việc riêng của bạn (bị bỏ qua, không lên repo)

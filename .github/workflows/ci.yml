@@ -22,8 +22,10 @@ jobs:
           python-version: "3.12"
       - name: Soát cấu trúc skill
         run: python tools/lint_skills.py
-      - name: Chạy thử mọi script (không cài thư viện ngoài)
-        run: python tools/smoke_test.py
+      - name: Chạy thử mọi script (chỉ cài numpy + Pillow, không Playwright/ ffmpeg/ Blender)
+        run: |
+          python -m pip install numpy pillow
+          python tools/smoke_test.py
 
   render:
     name: Dựng thật bằng Chromium (Linux)
@@ -36,7 +38,7 @@ jobs:
           python-version: "3.12"
       - name: Cài Playwright + Chromium + ffmpeg
         run: |
-          python -m pip install playwright
+          python -m pip install playwright numpy pillow
           python -m playwright install --with-deps chromium
           sudo apt-get install -y ffmpeg
       - name: design.py check mẫu Tết 2027

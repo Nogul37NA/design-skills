@@ -14,7 +14,11 @@ và --drop = mốc cảnh chính đầu tiên: lưới phách được dời đ�
 Ra WAV 48 kHz 16 bit stereo, đỉnh ~ -1 dBFS; trộn với hiệu ứng bằng `soundkit.py cue … --normalize`.
 
 """
-import numpy as np, wave, os, sys, argparse
+import wave, os, sys, argparse
+try:
+    import numpy as np
+except ImportError:
+    sys.exit("Thiếu numpy. Cài: python -m pip install numpy (Windows: py -m pip install numpy)")
 sys.stdout.reconfigure(encoding="utf-8")
 
 ap = argparse.ArgumentParser(description="Soạn nhạc nền gốc (electronic êm) khớp mốc cảnh")

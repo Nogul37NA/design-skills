@@ -6,7 +6,7 @@ Theo [Semantic Versioning](https://semver.org/lang/vi/): `MAJOR.MINOR.PATCH`. Đ
 
 ### Thêm
 - `tools/lint_skills.py`: soát frontmatter (`name` trùng thư mục, độ dài `description`), đường dẫn `references/`, `scripts/`, `assets/` nhắc trong SKILL.md có tồn tại không, tệp references bị bỏ quên, số phiên bản khớp giữa `plugin.json` và `marketplace.json`.
-- `tools/smoke_test.py`: mọi script phải biên dịch được và chạy `--help` khi chưa cài thư viện ngoài.
+- `tools/smoke_test.py`: mọi script phải biên dịch được và chạy `--help` khi chỉ có numpy + Pillow (chưa cài Playwright, ffmpeg, Blender).
 - `tools/bump_version.py`: đổi số phiên bản ở mọi nơi cùng lúc.
 - CI GitHub Actions: lint + smoke trên Ubuntu và Windows; dựng thật mẫu `tet-2027`, PDF in và PNG bằng Chromium.
 - Hướng dẫn cài thủ công cho macOS/ Linux.

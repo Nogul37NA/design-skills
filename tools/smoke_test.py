@@ -4,8 +4,9 @@
 
 Mỗi script trong skills/*/scripts/, tools/ và examples/*/ phải:
 1. biên dịch được (không lỗi cú pháp);
-2. chạy `--help` thành công trong 60 giây, KỂ CẢ khi máy chưa cài Playwright/ ffmpeg/ Blender:
-   thư viện ngoài phải được nạp muộn, khi thật sự cần, và báo cách cài thay vì văng lỗi.
+2. chạy `--help` thành công trong 60 giây khi máy chỉ có numpy + Pillow (thư viện lõi),
+   KỂ CẢ khi chưa cài Playwright/ ffmpeg/ Blender: các thư viện nặng đó phải được nạp muộn,
+   khi thật sự cần, và báo cách cài thay vì văng lỗi.
 Script chạy bên trong Blender (có `import bpy`) và script trong examples/ chỉ được kiểm bước 1.
 """
 import os
