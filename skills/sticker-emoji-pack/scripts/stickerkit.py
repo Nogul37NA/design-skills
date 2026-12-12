@@ -57,6 +57,22 @@ NEG = {"no", "sad", "angry", "sorry", "tired"}
 PAPER = {"A5": (148, 210), "A4": (210, 297), "A3": (297, 420), "SRA3": (320, 450)}
 
 
+def _launch_browser(pw, **kw):
+    """Mở Chromium qua Playwright: Edge -> Chrome -> Chromium của Playwright.
+    Đặt biến DESIGN_BROWSER=<đường dẫn tới chrome/msedge/chromium> để chỉ định trình duyệt."""
+    import os
+    exe = os.environ.get("DESIGN_BROWSER")
+    tries = ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]
+    err = None
+    for t in tries:
+        try:
+            return pw.chromium.launch(**t, **kw)
+        except Exception as e:  # thử trình duyệt kế tiếp
+            err = e
+    raise RuntimeError("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, "
+                       "hoặc chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER.\n" + str(err))
+
+
 def vn(x, nd=1):
     s = f"{x:,.{nd}f}".replace(",", "\x00").replace(".", ",").replace("\x00", ".")
     if "," in s:
@@ -391,7 +407,7 @@ def cmd_preview(a):
             'figure{margin:0;text-align:center}figcaption{font-size:10px;opacity:.7;margin-top:2px}img{object-fit:contain}</style>' + "".join(rows) + "</html>")
     (out / "preview.html").write_text(html, encoding="utf-8")
     with browser()() as p:
-        br = p.chromium.launch(channel="msedge", args=["--allow-file-access-from-files"])
+        br = _launch_browser(p, args=["--allow-file-access-from-files"])
         pg = br.new_page(viewport={"width": min(1400, max(520, 40 + len(fs) * 164)), "height": 800})
         pg.goto((out / "preview.html").resolve().as_uri())
         pg.wait_for_timeout(200)
@@ -442,7 +458,7 @@ def cmd_export(a):
     out.mkdir(parents=True, exist_ok=True)
     n = 0
     with browser()() as p:
-        br = p.chromium.launch(channel="msedge")
+        br = _launch_browser(p)
         pg = br.new_page()
         pg.set_content("<html><body></body></html>")
         for f in fs:

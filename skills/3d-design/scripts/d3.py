@@ -29,6 +29,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 # ---------------------------------------------------------------- iso
+def _launch_browser(pw, **kw):
+    """Mở Chromium qua Playwright: Edge -> Chrome -> Chromium của Playwright.
+    Đặt biến DESIGN_BROWSER=<đường dẫn tới chrome/msedge/chromium> để chỉ định trình duyệt."""
+    import os
+    exe = os.environ.get("DESIGN_BROWSER")
+    tries = ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]
+    err = None
+    for t in tries:
+        try:
+            return pw.chromium.launch(**t, **kw)
+        except Exception as e:  # thử trình duyệt kế tiếp
+            err = e
+    raise RuntimeError("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, "
+                       "hoặc chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER.\n" + str(err))
+
+
 def hex_rgb(h):
     h = h.lstrip("#")
     return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
@@ -403,7 +419,7 @@ def cmd_texture(a):
         raise SystemExit("Cần: py -m pip install playwright (dùng Microsoft Edge có sẵn)")
     url = "file:///" + os.path.abspath(a.src).replace("\\", "/")
     with sync_playwright() as p:
-        b = p.chromium.launch(channel="msedge", args=["--allow-file-access-from-files"])
+        b = _launch_browser(p, args=["--allow-file-access-from-files"])
         pg = b.new_page(viewport={"width": w, "height": h})
         pg.goto(url + f"?w={w}&h={h}")
         pg.wait_for_timeout(400)

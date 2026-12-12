@@ -29,6 +29,8 @@ Liên quan: `copy-editing-vi` (biên tập câu chữ, quy ước viết - làm 
 6. **Kiểm sửa** (bông sau): từng mục đã sửa đúng chưa → trang đó và trang kế có bị xô không → chạy lại `check` → so nhanh số trang, mục lục.
 7. **Duyệt in**: phiếu ký. Sau chữ ký, mọi thay đổi phải qua người ký.
 
+Số vòng bông, cách kiểm sửa, phiếu duyệt in và in thử với nhà in: `references/rounds-and-signoff.md`.
+
 ## Nguyên tắc cốt lõi
 
 - **Đọc cái đang có trên trang, không đọc cái mình nghĩ là có.** Não tự sửa lỗi quen; phải phá thói quen đọc: chậm lại, che dòng, đọc thành tiếng, đổi cỡ hiển thị, in ra giấy.

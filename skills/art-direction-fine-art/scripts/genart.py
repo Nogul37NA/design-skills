@@ -42,6 +42,22 @@ NAMED = {
 
 
 # ---------------------------------------------------------------- utils
+def _launch_browser(pw, **kw):
+    """Mở Chromium qua Playwright: Edge -> Chrome -> Chromium của Playwright.
+    Đặt biến DESIGN_BROWSER=<đường dẫn tới chrome/msedge/chromium> để chỉ định trình duyệt."""
+    import os
+    exe = os.environ.get("DESIGN_BROWSER")
+    tries = ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]
+    err = None
+    for t in tries:
+        try:
+            return pw.chromium.launch(**t, **kw)
+        except Exception as e:  # thử trình duyệt kế tiếp
+            err = e
+    raise RuntimeError("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, "
+                       "hoặc chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER.\n" + str(err))
+
+
 def f(v):
     return f"{v:.1f}".rstrip("0").rstrip(".")
 
@@ -109,7 +125,7 @@ def do_png(svg, png):
     m = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', text)
     W, H = int(float(m.group(1))), int(float(m.group(2)))
     with sync_playwright() as p:
-        b = p.chromium.launch(channel="msedge")
+        b = _launch_browser(p)
         pg = b.new_page(viewport={"width": W, "height": H})
         pg.set_content(f'<!doctype html><body style="margin:0">{text}</body>')
         pg.screenshot(path=str(png), clip={"x": 0, "y": 0, "width": W, "height": H})

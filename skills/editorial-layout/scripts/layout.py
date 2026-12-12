@@ -40,6 +40,22 @@ ASSETS = HERE.parent / "assets"
 PT = 25.4 / 72  # mm / pt
 
 
+def _launch_browser(pw, **kw):
+    """Mở Chromium qua Playwright: Edge -> Chrome -> Chromium của Playwright.
+    Đặt biến DESIGN_BROWSER=<đường dẫn tới chrome/msedge/chromium> để chỉ định trình duyệt."""
+    import os
+    exe = os.environ.get("DESIGN_BROWSER")
+    tries = ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]
+    err = None
+    for t in tries:
+        try:
+            return pw.chromium.launch(**t, **kw)
+        except Exception as e:  # thử trình duyệt kế tiếp
+            err = e
+    raise RuntimeError("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, "
+                       "hoặc chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER.\n" + str(err))
+
+
 def parse_size(s):
     w, h = s.lower().replace("×", "x").split("x")
     return float(w), float(h)
@@ -520,7 +536,7 @@ def cmd_build(a):
         from playwright.sync_api import sync_playwright
         import tempfile
         with sync_playwright() as p:
-            b = p.chromium.launch(channel="msedge", args=["--allow-file-access-from-files"])
+            b = _launch_browser(p, args=["--allow-file-access-from-files"])
 
             def render(parts, path, nums=None, blanks=()):
                 (out / "_tmp.html").write_text(page_doc(cfg, chapters, css, parts, nums, blanks), encoding="utf-8")

@@ -35,6 +35,22 @@ ALLOWED_EXT = {".html", ".css", ".js", ".png", ".jpg", ".jpeg", ".gif", ".svg", 
 FONT_FILES = {"Be Vietnam Pro": ("BeVietnamPro", 500), "Playfair Display": ("PlayfairDisplay", 500)}
 
 
+def _launch_browser(pw, **kw):
+    """Mở Chromium qua Playwright: Edge -> Chrome -> Chromium của Playwright.
+    Đặt biến DESIGN_BROWSER=<đường dẫn tới chrome/msedge/chromium> để chỉ định trình duyệt."""
+    import os
+    exe = os.environ.get("DESIGN_BROWSER")
+    tries = ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]
+    err = None
+    for t in tries:
+        try:
+            return pw.chromium.launch(**t, **kw)
+        except Exception as e:  # thử trình duyệt kế tiếp
+            err = e
+    raise RuntimeError("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, "
+                       "hoặc chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER.\n" + str(err))
+
+
 def vn(x, d=1):
     s = f"{x:,.{d}f}".replace(",", "§").replace(".", ",").replace("§", ".")
     if d and "," in s:
@@ -337,7 +353,7 @@ def shoot(spec, out, built, statics, issues):
     (out / "static").mkdir(parents=True, exist_ok=True)
     lim = LIMITS[spec.get("platform", "google-ads")]
     with sync_playwright() as p:
-        br = p.chromium.launch(channel="msedge", args=["--allow-file-access-from-files"])
+        br = _launch_browser(p, args=["--allow-file-access-from-files"])
         for group, items in (("html5", built), ("static", statics)):
             for m in items:
                 w, h = m["w"], m["h"]

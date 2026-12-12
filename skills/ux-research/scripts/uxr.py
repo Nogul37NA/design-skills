@@ -36,6 +36,22 @@ T95 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.
 Z = {90: 1.645, 95: 1.96, 99: 2.576}
 
 
+def _launch_browser(pw, **kw):
+    """Mở Chromium qua Playwright: Edge -> Chrome -> Chromium của Playwright.
+    Đặt biến DESIGN_BROWSER=<đường dẫn tới chrome/msedge/chromium> để chỉ định trình duyệt."""
+    import os
+    exe = os.environ.get("DESIGN_BROWSER")
+    tries = ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]
+    err = None
+    for t in tries:
+        try:
+            return pw.chromium.launch(**t, **kw)
+        except Exception as e:  # thử trình duyệt kế tiếp
+            err = e
+    raise RuntimeError("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, "
+                       "hoặc chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER.\n" + str(err))
+
+
 def vn(x, d=1):
     s = f"{x:,.{d}f}".replace(",", "§").replace(".", ",").replace("§", ".")
     if d and "," in s:
@@ -323,7 +339,7 @@ def write_page(out, name, title, css, body, width, png):
             print("CẢNH BÁO chưa cài playwright - bỏ qua PNG")
             return over
         with sync_playwright() as p:
-            br = p.chromium.launch(channel="msedge", args=["--allow-file-access-from-files"])
+            br = _launch_browser(p, args=["--allow-file-access-from-files"])
             pg = br.new_page(viewport={"width": width, "height": 900})
             pg.goto(hp.resolve().as_uri())
             pg.wait_for_load_state("networkidle")

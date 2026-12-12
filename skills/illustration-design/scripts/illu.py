@@ -34,6 +34,22 @@ ET.register_namespace("", NS)
 ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 
 
+def _launch_browser(pw, **kw):
+    """Mở Chromium qua Playwright: Edge -> Chrome -> Chromium của Playwright.
+    Đặt biến DESIGN_BROWSER=<đường dẫn tới chrome/msedge/chromium> để chỉ định trình duyệt."""
+    import os
+    exe = os.environ.get("DESIGN_BROWSER")
+    tries = ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]
+    err = None
+    for t in tries:
+        try:
+            return pw.chromium.launch(**t, **kw)
+        except Exception as e:  # thử trình duyệt kế tiếp
+            err = e
+    raise RuntimeError("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, "
+                       "hoặc chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER.\n" + str(err))
+
+
 def f(v):
     return f"{v:.2f}".rstrip("0").rstrip(".")
 
@@ -292,7 +308,7 @@ def do_png(svg, png, width):
     svg_text = re.sub(r"^<\?xml[^>]*\?>", "", svg_text.strip())
     html = f'<!doctype html><html><body style="margin:0;background:transparent">{svg_text}</body></html>'
     with sync_playwright() as p:
-        b = p.chromium.launch(channel="msedge")
+        b = _launch_browser(p)
         pg = b.new_page(viewport={"width": W, "height": H})
         pg.set_content(html)
         pg.evaluate("(d)=>{const s=document.querySelector('svg');s.setAttribute('width',d[0]);s.setAttribute('height',d[1]);}", [W, H])

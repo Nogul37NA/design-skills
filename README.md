@@ -87,6 +87,14 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 Lệnh này chép các thư mục trong `skills/` vào `%USERPROFILE%\.claude\skills\`. Mở phiên mới để nạp.
 
+**Claude Code trên macOS/ Linux:**
+
+```bash
+mkdir -p ~/.claude/skills && cp -R skills/* ~/.claude/skills/
+```
+
+Các script ghi lệnh dạng `py …` (Windows); trên macOS/ Linux dùng `python3 …`. Script cần trình duyệt sẽ thử lần lượt Edge → Chrome → Chromium của Playwright (`python3 -m playwright install chromium`); muốn chỉ định thì đặt `DESIGN_BROWSER=<đường dẫn trình duyệt>`.
+
 **claude.ai / app Claude:** chạy `py package.py` để tạo `dist/<tên-skill>.zip`, rồi vào Settings → Capabilities → Skills → Upload skill.
 
 ## Cập nhật
@@ -151,6 +159,9 @@ skills/packaging-design/assets/label-template.html  tem nhãn 2 mặt có khối
 skills/event-invitation-design/assets/invite-template.html  thiệp 2 mặt + bản điện thoại, sửa khối EVENT là xong
 tools/scene-runtime.js       khung chung cho mọi thiết kế ảnh/motion (định dạng, theme, seek, safe zone)
 tools/design.py              một lệnh: info / export / check
+tools/lint_skills.py         soát cấu trúc bộ skill (frontmatter, đường dẫn references/scripts, khớp số phiên bản)
+tools/smoke_test.py          chạy thử mọi script (biên dịch + --help, không cần thư viện ngoài)
+.github/workflows/ci.yml     CI: lint + smoke trên Ubuntu và Windows, dựng thật bằng Chromium
 examples/<dự án>/            thiết kế mẫu; export/ và _check/ là kết quả sinh ra (không đưa vào git)
 output/                      thư mục làm việc riêng của bạn (bị bỏ qua, không lên repo)
 ```
@@ -176,6 +187,15 @@ Xem thử trong trình duyệt: mở file, thêm `?format=post&theme=kem&debug` 
 `check` đo được tầng **Đúng** (contrast, safe zone, chữ tràn, font dự phòng cho chữ có dấu, cỡ chữ tối thiểu, số font/bo góc/bóng). Tầng **Rõ** và **Hay** xem bằng mắt trên ảnh review: gốc · làm mờ · xám · cỡ feed 300px · 8 khoảnh khắc video.
 
 **Video nhiều cảnh**: thêm `--scenes` vào `check`/ `review` để soát tương phản và cỡ chữ mỗi 0,5 giây thay vì chỉ ở khung poster. Lỗi được ghi kèm giây; khối chữ hai màu (từ được tô nền) chỉ báo góp ý để xem bằng mắt.
+
+## Kiểm tra trước khi phát hành
+
+```bash
+python tools/lint_skills.py    # 0 lỗi ❌
+python tools/smoke_test.py     # 0 script hỏng
+```
+
+CI (`.github/workflows/ci.yml`) chạy hai lệnh trên ở mỗi lần push, trên Ubuntu và Windows, rồi dựng thử mẫu `tet-2027`, PDF in lì xì và tranh generative bằng Chromium.
 
 ## Review hội đồng 5 vai
 

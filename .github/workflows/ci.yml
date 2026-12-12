@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-smoke:
+    name: Lint + smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Soát cấu trúc skill
+        run: python tools/lint_skills.py
+      - name: Chạy thử mọi script (không cài thư viện ngoài)
+        run: python tools/smoke_test.py
+
+  render:
+    name: Dựng thật bằng Chromium (Linux)
+    runs-on: ubuntu-latest
+    needs: lint-smoke
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài Playwright + Chromium + ffmpeg
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg
+      - name: design.py check mẫu Tết 2027
+        run: python tools/design.py check examples/tet-2027 --format post
+      - name: render_print.py xuất PDF in
+        run: python skills/print-production/scripts/render_print.py examples/li-xi-2027/li-xi-2027.html --trim 90x170 --views front --name ci --out-dir ci-out
+      - name: genart.py xuất PNG
+        run: python skills/art-direction-fine-art/scripts/genart.py phyllo --out ci-out/phyllo.svg --png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-output
+          path: |
+            ci-out/
+            examples/tet-2027/_check/
