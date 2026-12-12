@@ -1,6 +1,7 @@
 """Đo tỉ lệ Claude gọi đúng skill cho từng câu hỏi (chỉ bước chọn skill).
 
   python3 evals/trigger/run.py --out ket-qua.json [--model sonnet] [-j 8] [--case short-form]
+  python3 evals/trigger/run.py --out lan2.json --rerun ket-qua.json --repeat 3   # chỉ chạy lại câu trượt, mỗi câu 3 lần
 
 Mỗi câu chạy `claude -p` một lượt (--max-turns 1) với plugin nạp từ thư mục repo,
 rồi đọc lệnh gọi công cụ Skill đầu tiên. Tốn token: mỗi câu là một lần gọi Claude.
@@ -49,9 +50,19 @@ def main():
     ap.add_argument("--case", default="", help="chỉ chạy câu có expect chứa chuỗi này")
     ap.add_argument("--timeout", type=int, default=180)
     ap.add_argument("--queries", default=str(pathlib.Path(__file__).parent / "queries.json"))
+    ap.add_argument("--repeat", type=int, default=1, help="chạy mỗi câu N lần (giảm sai số ngẫu nhiên)")
+    ap.add_argument("--rerun", default="", help="tệp kết quả cũ: chỉ chạy lại các câu trượt trong đó")
+    ap.add_argument("--new-since", default="", help="tệp kết quả cũ: chỉ chạy các câu CHƯA có trong đó")
     a = ap.parse_args()
-    cases = json.loads(pathlib.Path(a.queries).read_text())["cases"]
+    cases = json.loads(pathlib.Path(a.queries).read_text(encoding="utf-8"))["cases"]
     cases = [c for c in cases if a.case in (c["expect"] or "none")]
+    if a.rerun:
+        bad = {r["q"] for r in json.loads(pathlib.Path(a.rerun).read_text(encoding="utf-8"))["rows"] if not r["ok"]}
+        cases = [c for c in cases if c["q"] in bad]
+    if a.new_since:
+        seen = {r["q"] for r in json.loads(pathlib.Path(a.new_since).read_text(encoding="utf-8"))["rows"]}
+        cases = [c for c in cases if c["q"] not in seen]
+    cases = [c for c in cases for _ in range(a.repeat)]
     with cf.ThreadPoolExecutor(a.j) as ex:
         res = list(ex.map(lambda c: run_one(c["q"], a.model, a.timeout), cases))
     rows, cost = [], 0.0
@@ -73,7 +84,7 @@ def main():
         "goi_nham_skill_khac": sum(r["ours"] is not None and not r["ok"] for r in pos),
         "cau_am_dung": sum(r["ok"] for r in neg), "tong_cau_am": len(neg),
     }
-    pathlib.Path(a.out).write_text(json.dumps({"summary": summary, "rows": rows}, ensure_ascii=False, indent=1))
+    pathlib.Path(a.out).write_text(json.dumps({"summary": summary, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=1))
     for r in rows:
         if not r["ok"]:
