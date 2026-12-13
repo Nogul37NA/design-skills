@@ -1,6 +1,6 @@
 ---
 name: photo-retouching
-description: "Retouch và chỉnh sửa ảnh: chân dung, cưới, thời trang, beauty (mịn da giữ chi tiết, tách tần số, dodge & burn), ảnh sản phẩm tách nền trắng cho Shopee/ TMĐT, món ăn, nội thất (sửa méo, sáng tối), làm nét, đạo đức chỉnh ảnh. Luôn dùng khi chỉnh ảnh, retouch, xoá phông, tách nền."
+description: "Retouch và chỉnh sửa ảnh: chân dung, cưới, thời trang, beauty (mịn da giữ chi tiết, tách tần số, dodge & burn), ảnh sản phẩm tách nền trắng cho Shopee/ TMĐT, món ăn, nội thất (sửa méo, sáng tối), làm nét, đạo đức chỉnh ảnh. Luôn dùng khi chỉnh ảnh, retouch, xoá phông, tách nền, kể cả khi người dùng đưa sẵn một tấm ảnh và chỉ nhờ sửa nhanh (ấm hơn, sáng da, nền trắng)."
 ---
 
 # Chỉnh sửa và retouch ảnh

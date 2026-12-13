@@ -1,6 +1,6 @@
 ---
 name: brand-identity
-description: "Nhận diện thương hiệu: định vị, cá tính, tên và slogan, logo và biến thể, hệ màu, font, brand guideline, danh thiếp, văn phòng phẩm; sinh tokens.css và trang guideline từ brand.json. Luôn dùng khi làm logo, bộ nhận diện, thương hiệu mới, đặt tên thương hiệu, brand guideline, rebrand."
+description: "Nhận diện thương hiệu: định vị, cá tính, tên và slogan, logo và biến thể, hệ màu, font, brand guideline, danh thiếp, văn phòng phẩm; sinh tokens.css và trang guideline từ brand.json. Luôn dùng khi làm logo, bộ nhận diện, thương hiệu mới, đặt tên thương hiệu, brand guideline (kể cả cho logo có sẵn), rebrand."
 ---
 
 # Brand Identity

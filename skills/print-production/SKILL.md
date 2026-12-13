@@ -1,6 +1,6 @@
 ---
 name: print-production
-description: "Chuẩn bị file in đúng kỹ thuật: khổ giấy, tràn lề 3 mm, vùng an toàn, 300 dpi, CMYK và RGB, màu đen in, Pantone, giấy và định lượng, gia công (cán màng, UV, ép kim, dập nổi, bế), kiểm PDF trước khi gửi nhà in. Luôn dùng khi hỏi chuẩn bị file in, in ấn, gửi nhà in, preflight."
+description: "Chuẩn bị file in đúng kỹ thuật: khổ giấy, tràn lề 3 mm, vùng an toàn, 300 dpi, CMYK và RGB, màu đen in, Pantone, giấy và định lượng, gia công (cán màng, UV, ép kim, dập nổi, bế), kiểm PDF trước khi gửi nhà in. Luôn dùng khi chuẩn bị file in, gửi nhà in, preflight, kể cả câu hỏi nhanh về tràn lề, CMYK/ RGB, lớp ép kim/ UV/ bế."
 ---
 
 # Print Production

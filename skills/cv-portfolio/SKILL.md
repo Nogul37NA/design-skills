@@ -1,6 +1,6 @@
 ---
 name: cv-portfolio
-description: "CV/ sơ yếu lý lịch, thư xin việc và portfolio cá nhân: định vị theo vị trí, gạch ý có kết quả và số, bố cục qua ATS, CV tiếng Anh, đối chiếu tin tuyển dụng; chọn dự án và viết case study cho portfolio, web và PDF. Luôn dùng khi viết CV, xin việc, cover letter, làm portfolio."
+description: "CV/ sơ yếu lý lịch, thư xin việc và portfolio cá nhân: định vị theo vị trí, gạch ý có kết quả và số, bố cục qua ATS, CV tiếng Anh, đối chiếu tin tuyển dụng; chọn dự án và viết case study cho portfolio, web và PDF. Luôn dùng khi viết CV, thư xin việc, cover letter, làm portfolio, kể cả khi chỉ cần viết nhanh một lá thư ứng tuyển."
 ---
 
 # CV và portfolio

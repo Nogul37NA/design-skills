@@ -1,6 +1,6 @@
 ---
 name: subtitle-captioning
-description: "Phụ đề và caption video tiếng Việt: SRT, VTT, ASS, đốt chữ vào video; tốc độ đọc, ngắt dòng theo nghĩa, căn lại thời gian, phụ đề cho người khiếm thính, song ngữ, caption chữ nổi từng từ kiểu Reels/ TikTok. Luôn dùng khi làm phụ đề, sub, caption, file SRT."
+description: "Phụ đề và caption video tiếng Việt: SRT, VTT, ASS, đốt chữ vào video; tốc độ đọc, ngắt dòng theo nghĩa, căn lại thời gian, phụ đề cho người khiếm thính, song ngữ, caption chữ nổi từng từ kiểu Reels/ TikTok. Luôn dùng khi làm hoặc sửa phụ đề, sub, caption; khi có file SRT/ VTT/ ASS bị lệch tiếng, lệch giờ, cần dời hay căn lại thời gian thì dùng skill này trước khi tự viết script."
 ---
 
 # Phụ đề và caption video

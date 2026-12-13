@@ -1,6 +1,6 @@
 ---
 name: sound-design
-description: "Âm thanh và nhạc cho video: nhạc nền, hiệu ứng tiếng (whoosh, pop, riser, impact), cắt/ kéo nhạc vừa thời lượng, dò nhịp và dựng theo phách, bảng cue, hạ nhạc dưới lời (ducking), LUFS, stem, nhạc không bản quyền. Luôn dùng khi thêm nhạc, hiệu ứng âm thanh, sound design cho video."
+description: "Âm thanh và nhạc cho video: nhạc nền, hiệu ứng tiếng (whoosh, pop, riser, impact), cắt/ kéo nhạc vừa thời lượng, dò nhịp và dựng theo phách, bảng cue, hạ nhạc dưới lời (ducking), LUFS, stem, nhạc không bản quyền. Luôn dùng khi thêm nhạc, hiệu ứng âm thanh, sound design cho video, hoặc khi lời bị chìm dưới nhạc nền trong một video có sẵn."
 ---
 
 # Thiết kế âm thanh và nhạc cho video

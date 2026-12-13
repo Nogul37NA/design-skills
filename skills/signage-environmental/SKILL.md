@@ -1,6 +1,6 @@
 ---
 name: signage-environmental
-description: "Biển báo, biển hiệu và hệ thống định hướng (wayfinding): bệnh viện, trường học, văn phòng, trung tâm thương mại, bãi xe, sự kiện; điểm ra quyết định, cỡ chữ theo khoảng cách nhìn, song ngữ, mũi tên, độ cao lắp, vật liệu, sơ đồ tầng. Luôn dùng khi thiết kế biển chỉ dẫn, biển hiệu, signage."
+description: "Biển báo, biển hiệu và hệ thống định hướng (wayfinding): bệnh viện, trường học, văn phòng, trung tâm thương mại, bãi xe, sự kiện; điểm ra quyết định, cỡ chữ theo khoảng cách nhìn, song ngữ, mũi tên, độ cao lắp, vật liệu, sơ đồ tầng. Luôn dùng khi thiết kế biển chỉ dẫn, biển hiệu, signage; mọi câu hỏi biển hiệu cần chữ cao bao nhiêu để đọc từ xa (10 m, 20 m, 50 m) đều dùng skill này."
 ---
 
 # Signage & Environmental Graphics

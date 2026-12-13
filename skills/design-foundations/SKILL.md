@@ -1,6 +1,6 @@
 ---
 name: design-foundations
-description: "Nguyên tắc thiết kế nền cho mọi sản phẩm hình ảnh: quy trình (brief, hướng thẩm mỹ, 2-3 phương án), typography, màu, bố cục, lưới, khoảng trắng, design token, checklist tự chấm, tránh kiểu thiết kế AI na ná nhau. Luôn dùng khi góp ý/ chấm một thiết kế, hỏi nguyên tắc màu - chữ - bố cục, hoặc làm nền cho các skill thiết kế khác."
+description: "Nguyên tắc thiết kế nền cho mọi sản phẩm hình ảnh: quy trình (brief, hướng thẩm mỹ, 2-3 phương án), typography, màu, bố cục, lưới, khoảng trắng, design token, checklist tự chấm, tránh kiểu thiết kế AI na ná nhau. Luôn dùng khi góp ý/ chấm một thiết kế (kể cả ảnh, poster người dùng đưa sẵn), hỏi nguyên tắc màu - chữ - bố cục, hoặc làm nền cho các skill thiết kế khác."
 ---
 
 # Design Foundations
