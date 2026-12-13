@@ -2,7 +2,7 @@
 
 Theo [Semantic Versioning](https://semver.org/lang/vi/): `MAJOR.MINOR.PATCH`. Đổi số phiên bản bằng `python tools/bump_version.py <X.Y.Z|minor|patch>`.
 
-## Chưa phát hành
+## 1.2.0 - 2026-12-13
 
 ### Thêm
 - `tools/lint_skills.py`: soát frontmatter (`name` trùng thư mục, độ dài `description`), đường dẫn `references/`, `scripts/`, `assets/` nhắc trong SKILL.md có tồn tại không, tệp references bị bỏ quên, số phiên bản khớp giữa `plugin.json` và `marketplace.json`.
