@@ -10,8 +10,10 @@ Theo [Semantic Versioning](https://semver.org/lang/vi/): `MAJOR.MINOR.PATCH`. Đ
 - `tools/bump_version.py`: đổi số phiên bản ở mọi nơi cùng lúc.
 - CI GitHub Actions: lint + smoke trên Ubuntu và Windows; dựng thật mẫu `tet-2027`, PDF in và PNG bằng Chromium.
 - Hướng dẫn cài thủ công cho macOS/ Linux.
+- Bộ đo gọi skill: 38 câu khó (dễ nhầm, nhắc tới tệp, gần lĩnh vực); `run.py` có `--repeat`, `--rerun`, `--turns`, tự sinh tệp mẫu, tách lượt chạy hỏng.
 
 ### Sửa
+- Mô tả 13 skill (photo-retouching, video-editing, design-foundations, subtitle-captioning, typography-lettering, sound-design, motion-design, copy-editing-vi, data-infographic, print-production, signage-environmental, cv-portfolio, brand-identity): gọi skill cả khi người dùng đưa sẵn tệp và khi chỉ hỏi nhanh. Sonnet gọi đúng skill 89% → 99% (187 câu), không gọi nhầm câu không liên quan. Chi tiết: `evals/trigger/KET-QUA.md`.
 - 27 script không còn gọi cứng Microsoft Edge: thử lần lượt Edge → Chrome → Chromium của Playwright, hoặc trình duyệt chỉ định qua biến `DESIGN_BROWSER`. Trước đây chỉ chạy được trên máy có Edge.
 - `tools/design.py` và `render_print.py` nạp Playwright khi cần: `--help` chạy được khi chưa cài.
 - Thông báo cài ffmpeg có lệnh cho cả Windows, macOS, Linux.

@@ -130,7 +130,9 @@ def main():
         if r.get("error"):
             continue
         got = r["called"]
-        got_ours = got[len(PREFIX):] if got and got.startswith(PREFIX) else None
+        ours = {d.name for d in (ROOT / "skills").iterdir() if d.is_dir()}
+        bare = got[len(PREFIX):] if got and got.startswith(PREFIX) else got
+        got_ours = bare if bare in ours else None  # có model gọi tên skill không kèm tiền tố plugin
         if c["expect"] is None:
             ok = got_ours is None
         else:
