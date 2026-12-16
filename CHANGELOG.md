@@ -2,6 +2,11 @@
 
 Theo [Semantic Versioning](https://semver.org/lang/vi/): `MAJOR.MINOR.PATCH`. Đổi số phiên bản bằng `python tools/bump_version.py <X.Y.Z|minor|patch>`.
 
+## 1.3.1 - 2026-12-16
+
+### Sửa
+- `game-ui-design`: `gameui.py` chạy được với Python dưới 3.12.
+
 ## 1.3.0 - 2026-12-16
 
 ### Thêm

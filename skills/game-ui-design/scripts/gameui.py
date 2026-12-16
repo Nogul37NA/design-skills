@@ -558,7 +558,8 @@ def flow_svg(fl, ids, depth):
             else:
                 yy = max(y, ty) + bh + 14
                 p = f"M{x + bw * .3:.0f} {y + bh:.0f} C{x + bw * .3:.0f} {yy:.0f} {tx + bw * .7:.0f} {yy:.0f} {tx + bw * .7:.0f} {ty + bh:.0f}"
-            o.append(f'<path d="{p}" fill="none" stroke="#555" stroke-width="1.2"{"" if fwd else " stroke-dasharray=\"4 3\""} marker-end="url(#ar)"/>')
+            dash = "" if fwd else ' stroke-dasharray="4 3"'  # để ngoài f-string: Python < 3.12 không cho dấu \ bên trong
+            o.append(f'<path d="{p}" fill="none" stroke="#555" stroke-width="1.2"{dash} marker-end="url(#ar)"/>')
     for sid, s in ids.items():
         x, y = pos[sid]
         st = "#C0392B" if sid not in depth else "#333"
