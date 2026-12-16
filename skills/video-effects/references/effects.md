@@ -1,6 +1,6 @@
 # Cách dùng từng hiệu ứng
 
-Thời lượng trong ngoặc là mặc định của `--dur`. Mốc cú đáp tính theo tỉ lệ để canh tiếng động.
+Thời lượng trong ngoặc là mặc định của `--dur`. Mốc cú đáp tính theo tỉ lệ để canh tiếng động; chắc nhất là đo bằng `fxkit.py moc`.
 
 | Lệnh | Vào | Cú đáp | Khoá riêng và mẹo |
 |---|---|---|---|
@@ -9,15 +9,15 @@ Thời lượng trong ngoặc là mặc định của `--dur`. Mốc cú đáp t
 | `ripple` (2s) | cảnh trước, cảnh sau | 25% | `--cx --cy` là tâm sóng, đặt vào vật chính |
 | `colorpop` (2s mỗi cảnh) | 1 hoặc nhiều | `--at` (30%) | nhiều ảnh thì mỗi ảnh một lần bừng; ảnh màu mạnh mới đáng |
 | `textfill` (3,5s) | 1 | lao vào từ 55%, đầy khung ở cuối | `--text "SA\nPA"`; chữ ngắn 3-8 ký tự, font đậm |
-| `counter` (4s) | 1 | số dừng 55%, lao vào 66% | `--from --to --suffix`; số viết liền, không dấu chấm nghìn |
+| `counter` (4s) | 1 | số dừng 55%, bắt đầu lao vào 66%, mạnh nhất khoảng 85% | `--from --to --suffix`; số viết liền, không dấu chấm nghìn |
 | `curved` (5s) | 2 trở lên | vào khung 0,7s | `--title --sub --speed`; tối thiểu 4 ảnh để không thấy lặp |
-| `cube` (6s) | 1-n | mỗi mặt `dur / số mặt`, xoay ở nửa sau | chủ thể nằm giữa ảnh vì mặt khối hình vuông |
-| `cards` (5s) | 2-9 | lật từ 0,75s; phóng lá cuối từ `dur - 0,95s` | ảnh quan trọng nhất để **cuối**; `--mark --back` đổi lưng thẻ |
+| `cube` (6s) | 1-n | mỗi mặt `dur / số mặt` (dưới 4 ảnh vẫn xoay 4 mặt), xoay mạnh nhất khoảng 73% mỗi mặt | chủ thể nằm giữa ảnh vì mặt khối hình vuông |
+| `cards` (5s) | 2-9 | lá thứ k (từ 0) lật ở `0,94 + k x (dur - 2,25) / số lá`; phóng lá cuối từ `dur - 0,95s`, mạnh nhất sau đó khoảng 0,25s | ảnh quan trọng nhất để **cuối**; `--mark --back` đổi lưng thẻ. Không muốn phóng lá cuối ("chọn mẫu nào?"): dựng dài thêm 0,95s rồi cắt đúng chỗ đó |
 | `beatcut` (theo số ảnh) | 2 trở lên | mỗi lần cắt | `--every` số phách mỗi ảnh; `--style mix/zoom/spin/push/shake/flash` |
 | `speedramp` (6s) | 1 clip | đầu mỗi nhịp | `--every --power --speed`; clip phải dài ít nhất `dur x speed`. Quay 60 hình/giây thì chậm mượt hơn; `--smooth` nội suy thêm nhưng có thể méo ở mép vật. `--mode boomerang` tua tới - lui |
 | `player` (8s) | ảnh bìa | - | `--title --artist --lyrics x.lrc` (hoặc .srt); thời gian lời tính theo bài nhạc, `--music-in` tự bù |
 | `wave` (8s) | ảnh | theo tiếng | `--music` bắt buộc; `--accent --accent2` |
-| `orbit` (3s) | nền + `--subject` | chữ bung 0,2-0,6s | câu ngắn viết hoa; `--cy` đặt ngang thân, không che mặt; `--turn` âm để đổi chiều |
+| `orbit` (3s) | nền + `--subject` | chữ bung 0,2-0,6s | câu ngắn viết hoa; chữ bị giãn quá 1,5 lần là mất dấu mũ, script có cảnh báo: tăng `--size-text` (đã dùng 0.2); `--cy` đặt ngang thân, không che mặt; `--turn` âm để đổi chiều |
 | `popout` (2,5s) | nền + `--subject` | khung thu 22%, chủ thể bật sau 0,1s | `--box` trái,trên,phải,dưới; mép trên khung nên cắt ngang đầu hoặc vai |
 | `band` (5s) | 1 trở lên | dải mở 6%, ngang lại 72%, đầy khung 84% | ảnh đáng xem nhất để **cuối** vì nở đầy khung; `--title`, `--accent` hoặc `--backdrop` ảnh nền; có `--music`/`--bpm` thì cắt nửa phách, không thì `--cut` giây. Nhạc nhanh trên 180 BPM: dùng `--cut 0.35` |
 | `flip` (theo số trang) | 2 trở lên | giữa mỗi lần lật | `--hold --turn` giây; `--tilt` 0 thì cuộn thẳng; `--right` lật ngược; `--paper` màu mặt sau |

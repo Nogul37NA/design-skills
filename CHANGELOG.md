@@ -2,6 +2,13 @@
 
 Theo [Semantic Versioning](https://semver.org/lang/vi/): `MAJOR.MINOR.PATCH`. Đổi số phiên bản bằng `python tools/bump_version.py <X.Y.Z|minor|patch>`.
 
+## 1.4.0 - 2026-12-16
+
+### Thêm
+- `video-editing`: `soat.py` và mẫu `job.md` - soát đầu vào trước khi dựng, soát tệp trước khi gửi (khung đen, hình tối, âm lượng, tiếng lệch hình, chữ đọc kịp), lời giao cho người soát độc lập và cổng gửi.
+- `capcut-draft`, `icomfy-video-style`: có `job.md` thì lệnh dựng tự chạy cổng soát; `capkit.py pack` cần `--duyet VIDEO.mp4`.
+- `video-effects`: lệnh `moc` đo giây chuyển động mạnh để đặt tiếng; `--bg` nhận dải hai màu ở `cards`, `cube`, `popout`.
+
 ## 1.3.1 - 2026-12-16
 
 ### Sửa

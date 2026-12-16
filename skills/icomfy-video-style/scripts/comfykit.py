@@ -386,8 +386,29 @@ def encode(out, W, H, fps, frames, pix, vargs, inp=(), tail=()):
 H264 = ["-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart"]
 
 
+def job_gate(start, video=None, skip=None):
+    """Có job.md ở thư mục này hoặc trên nó (tối đa 4 cấp) thì phải qua cổng soat.py của skill video-editing."""
+    import subprocess
+    here = Path(start).resolve()
+    job = next((d / "job.md" for d in [here, *here.parents][:5] if (d / "job.md").is_file()), None)
+    tool = Path(__file__).resolve().parents[2] / "video-editing" / "scripts" / "soat.py"
+    if not job or "```soat" not in job.read_text("utf-8", "replace"):
+        return print("  lưu ý: không có job.md, không qua cổng soát")
+    if skip:
+        return print(f"  BỎ QUA CỔNG SOÁT, lý do: {skip}")
+    if not tool.is_file():
+        sys.exit(f"LỖI: có {job} nhưng thiếu skill video-editing (soat.py)")
+    if video == "":
+        sys.exit("LỖI: thêm --duyet VIDEO.mp4 (bản đã soát và đã nghe) để qua cổng gửi")
+    sys.stdout.flush()
+    cmd = ["gui", str(job), str(video)] if video else ["truoc", str(job)]
+    if subprocess.run([sys.executable, str(tool), *cmd]).returncode:
+        sys.exit("DỪNG: chưa qua cổng soát. Sửa LỖI ở trên; chỉ dùng --bo-cong \"lý do\" khi người dùng đồng ý.")
+
+
 def cmd_build(a):
     s = load_spec(a.spec, a.draft)
+    if not a.draft: job_gate(s["base"], skip=a.bo_cong)
 
     def go():
         at = composer(s); inp, tail = audio_args(s); n = round(s["dur"] * s["fps"]); encode(a.out, s["W"], s["H"], s["fps"], (at(i / s["fps"]) for i in range(n)), "rgb24", H264, inp, tail); print(f"Đã dựng: {a.out} ({s['W']}x{s['H']}, {s['dur']:.2f}s{'' if tail else ', không có tiếng'})")
@@ -421,7 +442,7 @@ def main():
     ap = argparse.ArgumentParser(description="Dựng video dọc theo phong cách iComfy"); sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("check"); p.add_argument("spec"); p.set_defaults(fn=lambda a: load_spec(a.spec))
     p = sub.add_parser("sheet"); p.add_argument("spec"); p.add_argument("--out", required=True); p.add_argument("--frames", type=int, default=14); p.add_argument("--at", help="các giây, ví dụ 0.5,1.2,3"); p.set_defaults(fn=cmd_sheet)
-    p = sub.add_parser("build"); p.add_argument("spec"); p.add_argument("--out", required=True); p.add_argument("--draft", action="store_true"); p.set_defaults(fn=cmd_build)
+    p = sub.add_parser("build"); p.add_argument("spec"); p.add_argument("--out", required=True); p.add_argument("--draft", action="store_true", help="bản nháp nửa cỡ, không cần qua cổng soát"); p.add_argument("--bo-cong", metavar="LY_DO", help="bỏ qua cổng soát job.md, chỉ khi người dùng đồng ý"); p.set_defaults(fn=cmd_build)
     p = sub.add_parser("capcut"); p.add_argument("spec"); p.add_argument("--dir", required=True); p.set_defaults(fn=cmd_capcut)
     a = ap.parse_args(); a.fn(a)
 

@@ -658,8 +658,29 @@ def cmd_check(args):
     return s
 
 
+def job_gate(start, video=None, skip=None):
+    """Có job.md ở thư mục này hoặc trên nó (tối đa 4 cấp) thì phải qua cổng soat.py của skill video-editing."""
+    import subprocess
+    here = Path(start).resolve()
+    job = next((d / "job.md" for d in [here, *here.parents][:5] if (d / "job.md").is_file()), None)
+    tool = Path(__file__).resolve().parents[2] / "video-editing" / "scripts" / "soat.py"
+    if not job or "```soat" not in job.read_text("utf-8", "replace"):
+        return print("  lưu ý: không có job.md, không qua cổng soát")
+    if skip:
+        return print(f"  BỎ QUA CỔNG SOÁT, lý do: {skip}")
+    if not tool.is_file():
+        sys.exit(f"LỖI: có {job} nhưng thiếu skill video-editing (soat.py)")
+    if video == "":
+        sys.exit("LỖI: thêm --duyet VIDEO.mp4 (bản đã soát và đã nghe) để qua cổng gửi")
+    sys.stdout.flush()
+    cmd = ["gui", str(job), str(video)] if video else ["truoc", str(job)]
+    if subprocess.run([sys.executable, str(tool), *cmd]).returncode:
+        sys.exit("DỪNG: chưa qua cổng soát. Sửa LỖI ở trên; chỉ dùng --bo-cong \"lý do\" khi người dùng đồng ý.")
+
+
 def cmd_build(args):
     s = cmd_check(args)
+    job_gate(Path(args.spec).resolve().parent, skip=args.bo_cong)
     root = drafts_root(args.root)
     name, k = s["name"], 2
     while (root / s["name"]).exists():
@@ -853,6 +874,7 @@ def cmd_pack(args):
         die(f"không có dự án {b}")
     if out.exists():
         die(f"đã có {out}")
+    job_gate(out.parent, args.duyet or "", args.bo_cong)
 
     def clean(o, here):
         if isinstance(o, dict):
@@ -921,6 +943,7 @@ def main():
     p.add_argument("--root", help="thư mục dự án CapCut")
     p.add_argument("--copy", action="store_true", help="chép tư liệu vào thư mục dự án")
     p.add_argument("--rename", action="store_true", help="trùng tên thì thêm số thay vì dừng")
+    p.add_argument("--bo-cong", metavar="LY_DO", help="bỏ qua cổng soát job.md, chỉ khi người dùng đồng ý")
     p.set_defaults(fn=cmd_build)
     p = sub.add_parser("verify")
     p.add_argument("name")
@@ -930,6 +953,8 @@ def main():
     p.add_argument("name")
     p.add_argument("--out", help="tệp .zip (mặc định: tên dự án, ở thư mục đang đứng)")
     p.add_argument("--root")
+    p.add_argument("--duyet", metavar="VIDEO.mp4", help="bản MP4 đã soát và đã nghe, bắt buộc khi job có job.md")
+    p.add_argument("--bo-cong", metavar="LY_DO", help="bỏ qua cổng soát job.md, chỉ khi người dùng đồng ý")
     p.set_defaults(fn=cmd_pack)
     p = sub.add_parser("list")
     p.add_argument("--root")

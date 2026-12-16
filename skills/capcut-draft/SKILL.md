@@ -19,6 +19,8 @@ Liên quan: `short-form-video` (hook, kịch bản, nhịp), `video-storyboard` 
 6. **Giao**: bảo người dùng về trang chủ CapCut, dự án mới hiện ở mục Projects (không cần khởi động lại). Nêu rõ việc còn lại phải làm tay.
 7. **Sửa theo góp ý**: sửa `spec.json`, đổi `name` (thêm v2, v3) và tạo bản mới. Không ghi đè bản người dùng có thể đã chỉnh.
 
+**Cổng soát** (`../video-editing/references/cong-soat.md`): có `job.md` thì `build` dừng khi đầu vào chưa đủ, và `pack` cần `--duyet BAN.mp4` đã qua người soát độc lập, người dùng đã nghe. Làm cho khách mà chưa có `job.md` thì tạo bằng `soat.py moi` trước.
+
 ## Giao dự án cho khách sửa tiếp
 
 Hỏi trước khi dựng: khách chỉ cần **video MP4**, hay cần **dự án sửa được**? Cần dự án thì ba thứ phải để mở:

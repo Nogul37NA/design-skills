@@ -20,6 +20,8 @@ Liên quan: `video-storyboard` (tiền kỳ: kịch bản, shot list), `subtitle
 7. **Duyệt**: `export --preset review` (nhẹ, có mã giờ) gửi khách; gom ghi chú **theo mã giờ**, một người tổng hợp, sửa theo vòng.
 8. **Giao**: `export` theo nơi đăng → `check` → **xem hết tệp đã xuất** → giao kèm bản master và ghi chú.
 
+**Cổng bắt buộc** (`references/cong-soat.md`): video giao cho khách thì tạo `job.md`, qua `soat.py truoc` mới dựng bản đầy đủ, qua `soat.py gui` mới gửi. Phiên dựng không tự chấm bài mình: giao `soat.py phieu` cho một agent mới.
+
 Làm trong phần mềm: `references/capcut-davinci.md` (chọn CapCut hay DaVinci, thao tác, phím tắt, cây node màu, xuất, nối với script). Giao gấp: `references/fast-turnaround.md` (bộ đồ nghề dựng sẵn, khung thời gian, bước không được bỏ).
 
 ## Nguyên tắc cốt lõi
@@ -54,6 +56,18 @@ py scripts/videdit.py export tinh.mp4 --preset vertical --fit blur --loudnorm --
 py scripts/videdit.py export tinh.mp4 --preset review --label "DUYET v2" --out duyet-v2.mp4
 py scripts/videdit.py check reels.mp4 --preset vertical               # soát tệp giao; mã thoát 1 nếu có LỖI
 ```
+
+### Soát job: `job.md` + `soat.py`
+
+```bash
+python scripts/soat.py moi THU_MUC --ten "Tên job"     # tạo job.md từ mẫu: điều phải chốt, thông số, việc chờ khách
+python scripts/soat.py truoc job.md                    # trước khi dựng: ô chưa chốt, tệp tải dở, thiếu clip, font thiếu dấu
+python scripts/soat.py sau job.md video.mp4            # trước khi gửi: khung, độ dài, khung đen, chớp hình, âm lượng, tiếng lệch hình, chữ đọc kịp + một bảng ảnh
+python scripts/soat.py phieu job.md video.mp4          # lời giao cho người soát độc lập; có báo cáo rồi thì chạy `ghi`
+python scripts/soat.py gui job.md video.mp4            # cổng gửi: máy đạt + không lỗi nặng + người dùng đã nghe, đúng tệp này
+```
+
+In tối đa 20 dòng, mã thoát 1 khi còn LỖI. Dòng CHƯA là điều script không kết luận được: phải xem hoặc nghe. Muốn đo tiếng khớp hình thì xuất riêng một WAV chỉ có tiếng động rồi khai ở `tieng-dong`.
 
 ### Danh sách cắt `cut.json` (xem `assets/cutlist.example.json`)
 ```json

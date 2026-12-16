@@ -13,6 +13,8 @@ Liên quan: `capcut-draft`, `video-effects` (bắt buộc có, script dùng chun
 
 ## Trước khi dựng, hỏi đủ
 
+Ghi câu trả lời vào `job.md` (tạo bằng `soat.py moi` của `video-editing`). Chưa đủ thì `build` dừng; `sheet` và `build --draft` vẫn chạy. Cả quy trình: `../video-editing/references/cong-soat.md`.
+
 - **Clip mẫu cụ thể** khách muốn giống. Không có thì chọn một trong ba kiểu bên dưới và nói rõ đã chọn kiểu nào.
 - **Font và màu**: xin tệp font và bộ nhận diện của khách, rồi khai báo `font` trong spec và sửa `assets/brand.json`. Màu có sẵn chỉ là số đo từ reel; font dự phòng là Montserrat (font của website).
 - **Khách nhận gì**: MP4, hay dự án CapCut để tự sửa chữ và màu? Quyết định cách dựng ngay từ đầu, xem mục Giao dự án.
@@ -85,11 +87,16 @@ Chung: `start`, `duration`, `x`, `y` (0-1), `size` (nhân cỡ chữ). Toàn vid
 
 ## Soát trước khi giao
 
+Danh sách này để tự sửa trong lúc dựng. Chấm bản cuối là việc của một agent mới, theo `soat.py phieu`; phiên dựng không tự đóng vai chấm điểm. Gửi khách chỉ khi `soat.py gui` đạt.
+
 - [ ] `check` không còn cảnh báo font.
 - [ ] Giao dự án: chữ bấm sửa được, cảnh màu gốc, đã xem trong CapCut.
 - [ ] Giá, ngày, tên sản phẩm khớp kịch bản từng ký tự.
 - [ ] Chữ trong `y` 0.10-0.80, không che mặt, đọc kịp (từ 1 giây).
 - [ ] Màu chỉ lấy trong `assets/brand.json`.
+- [ ] Xem khung hình của bản đã ghép: chữ không che mặt, kể cả lúc chuyển cảnh.
+- [ ] Không lặp một người hay một clip ở nhiều đoạn, trừ khi cố ý.
+- [ ] Tiếng động khớp hình: đo bằng `fxkit.py moc` của `video-effects`; đổi thời lượng thì đo lại.
 - [ ] Tắt tiếng vẫn hiểu được ý chính.
 - [ ] Đặt cạnh reel mẫu, xem liền hai video: cùng cỡ chữ, cùng nhịp.
 

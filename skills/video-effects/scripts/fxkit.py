@@ -49,7 +49,7 @@ class Src:
         if not self.video:
             im = ImageOps.exif_transpose(Image.open(p))
             if im.mode in ("RGBA", "LA", "P"):
-                im = im.convert("RGBA"); bg = Image.new("RGBA", im.size, a.bg); bg.alpha_composite(im); im = bg
+                im = im.convert("RGBA"); bg = Image.new("RGBA", im.size, a.bg.split(",")[0].strip()); bg.alpha_composite(im); im = bg
             im = im.convert("RGB")
             s = max(w / im.width, h / im.height)
             if s > 1.6: print(f"  cảnh báo: {p.name} nhỏ ({im.width}x{im.height}), phóng {s:.1f} lần sẽ mờ")
@@ -153,6 +153,12 @@ def flash(im, p, color="#ffffff"):
 def rounded(size, r):
     m = Image.new("L", (size[0] * 2, size[1] * 2)); ImageDraw.Draw(m).rounded_rectangle((0, 0, size[0] * 2 - 1, size[1] * 2 - 1), r * 2, fill=255)
     return m.resize(size, Image.LANCZOS)
+
+
+def nen(a, W, H):
+    """Nền theo --bg: một màu, hoặc "màu trên,màu dưới" thành dải chuyển."""
+    c = [Image.new("RGB", (1, 1), v.strip()).getpixel((0, 0)) for v in a.bg.split(",")]; g = Image.new("RGB", (1, H))
+    g.putdata([tuple(round(p + (q - p) * y / max(1, H - 1)) for p, q in zip(c[0], c[-1])) for y in range(H)]); return g.resize((W, H))
 
 
 def blurred(im, r, dark=1.0):
@@ -511,7 +517,7 @@ def fx_tear(a):
 
 @fx("cube", 1, "Khối lập phương 3D xoay, mỗi mặt một ảnh/ clip, cạnh phát sáng, nền mờ", "giới thiệu 3-4 sản phẩm, trang cá nhân", "whoosh mỗi lần đổi mặt", 6.0, [("--accent", dict(default="#8FD3FF"))])
 def fx_cube(a):
-    need(a, 1); W, H = a.w, a.h; S = round(min(W, H) * .62); ss = [Src(s, S, S, a) for s in a.src]; bgs = [blurred(Src(s, W, H, a).get(), W * .04, .45) for s in a.src]; n = max(4, len(ss)); n = n if n % 1 == 0 else 4; D = a.dur; sd = D / n; F = min(W, H) * 2.1
+    need(a, 1); W, H = a.w, a.h; S = round(min(W, H) * .62); ss = [Src(s, S, S, a) for s in a.src]; bgs = [blurred(Src(s, W, H, a).get(), W * .04, .45) if a.bg == "#000000" else nen(a, W, H) for s in a.src]; n = max(4, len(ss)); n = n if n % 1 == 0 else 4; D = a.dur; sd = D / n; F = min(W, H) * 2.1
 
     def f(t):
         i = min(n - 1, int(t / sd)); ang = i + e_io(seg(t - i * sd, sd * .45, sd)) * (1 if i < n - 1 else 0); k = e_io(seg(t - i * sd, sd * .45, sd)) if i < n - 1 else 0
@@ -547,7 +553,7 @@ def fx_cards(a):
     ss = [Src(s, w2, h2, a) for s in a.src]; bk = Image.new("RGB", (w2, h2), a.back); d = ImageDraw.Draw(bk)
     for k in range(-h2, w2 + h2, round(w2 * .12)): d.line((k, 0, k + h2, h2), fill=ImageChops.blend(Image.new("RGB", (1, 1), a.back), Image.new("RGB", (1, 1), a.accent), .28).getpixel((0, 0)), width=3); d.line((k, h2, k + h2, 0), fill=ImageChops.blend(Image.new("RGB", (1, 1), a.back), Image.new("RGB", (1, 1), a.accent), .28).getpixel((0, 0)), width=3)
     r = w2 * .24; d.ellipse((w2 / 2 - r, h2 / 2 - r, w2 / 2 + r, h2 / 2 + r), fill=a.back, outline=a.accent, width=max(3, w2 // 60)); d.text((w2 / 2, h2 / 2), a.mark, font=font(a, r * 1.1), fill=a.accent, anchor="mm"); bk = frame(bk)
-    full = Src(a.src[-1], W, H, a); bg = blurred(full.get(), W * .06, .28); D = a.dur; tf = .75; per = max(.16, (D - tf - 1.5) / n); tz = D - .95; pos = []
+    full = Src(a.src[-1], W, H, a); bg = blurred(full.get(), W * .06, .28) if a.bg == "#000000" else nen(a, W, H); D = a.dur; tf = .75; per = max(.16, (D - tf - 1.5) / n); tz = D - .95; pos = []
     for i in range(n):
         rw, cl = divmod(i, cols); cnt = min(cols, n - rw * cols); pos.append((W / 2 + (cl - (cnt - 1) / 2) * (cw + g), H * .48 + (rw - (rows - 1) / 2) * (ch + g)))
 
@@ -653,7 +659,7 @@ def subject(a, W, H):
 @fx("popout", 1, "Nhảy khỏi khung: cảnh thu lại thành khung ảnh nhưng chủ thể to ra, vượt khỏi khung", "nhấn sản phẩm/ nhân vật, ảnh bìa động", "pop lúc khung thu lại, impact khi chủ thể bật ra", 2.5,
     [("--subject", dict(required=True, help="PNG tách nền, cùng khung với ảnh nền")), ("--box", dict(default="0.1,0.34,0.9,0.8", help="khung ảnh cuối: trái,trên,phải,dưới")), ("--grow", dict(type=float, default=1.12)), ("--border", dict(default="#ffffff"))])
 def fx_popout(a):
-    need(a, 1, 1); W, H = a.w, a.h; bg = Src(a.src[0], W, H, a); sub = subject(a, W, H); bx = [float(v) * s for v, s in zip(a.box.split(","), (W, H, W, H))]; back = Image.new("RGB", (W, H), a.bg); gr = blurred(bg.get(), W * .08, .35) if a.bg == "#000000" else back; D = a.dur; t1 = D * .22
+    need(a, 1, 1); W, H = a.w, a.h; bg = Src(a.src[0], W, H, a); sub = subject(a, W, H); bx = [float(v) * s for v, s in zip(a.box.split(","), (W, H, W, H))]; back = nen(a, W, H); gr = blurred(bg.get(), W * .08, .35) if a.bg == "#000000" else back; D = a.dur; t1 = D * .22
 
     def f(t):
         p = e_back(seg(t, t1, t1 + .5)) if t < t1 + .5 else 1; g = e_back(seg(t, t1 + .1, t1 + .65)) if t > t1 else 0; q = clamp(p)
@@ -959,10 +965,21 @@ def cmd_batch(a, ap):
         run(["ffmpeg", "-v", "error", "-y", *inp, *(["-i", m] if m else []), "-filter_complex", fc, "-map", "[v]", *(["-map", f"{n}:a", "-c:a", "aac", "-b:a", "192k", "-shortest"] if m else []), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", spec["join"]]); print("Đã nối:", spec["join"])
 
 
+def cmd_moc(a):
+    """Giây có chuyển động mạnh nhất, để đặt tiếng động đúng hình. Đo lại mỗi khi đổi --dur hoặc số ảnh."""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", a.file, "-vf", "fps=30,scale=108:192,format=gray", "-f", "rawvideo", "-"], capture_output=True, stdin=subprocess.DEVNULL)
+    f = np.frombuffer(r.stdout, "u1").reshape(-1, 192, 108).astype(float)
+    if len(f) < 3: sys.exit(f"Không đọc được hình từ {a.file}: {r.stderr.decode('utf8', 'replace').strip()}")
+    d = np.abs(np.diff(f, axis=0)).mean((1, 2)); top = max(d.max(), 1e-9); o = []
+    while len(o) < a.n and d.max() >= max(.8, .2 * top): p = int(d.argmax()); o.append(((p + 1) / 30, d[p] / top)); d[max(0, p - 7):p + 8] = 0
+    print("  ".join(f"{t:.2f}s ({v:.0%})" for t, v in sorted(o)) or "Không có chuyển động rõ.")
+
+
 def main():
     for s in (sys.stdout, sys.stderr): s.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="Bộ hiệu ứng dựng video: ảnh/ clip vào, MP4 ra"); sub = ap.add_subparsers(dest="fx", required=True)
     sub.add_parser("list", help="liệt kê hiệu ứng"); b = sub.add_parser("batch", help="chạy nhiều hiệu ứng từ JSON"); b.add_argument("file"); b.add_argument("--sheet", action="store_true", help="chỉ xuất bảng xem"); b.add_argument("--draft", action="store_true")
+    m = sub.add_parser("moc", help="đo giây chuyển động mạnh của MP4 để đặt tiếng động"); m.add_argument("file"); m.add_argument("-n", type=int, default=12, help="số mốc tối đa")
     for k, v in FX.items():
         p = sub.add_parser(k, help=v["desc"], description=f"{v['desc']}. Dùng cho: {v['use']}. Tiếng: {v['sound']}."); p.add_argument("src", nargs="+" if v["n"] else "*", help="ảnh hoặc clip")
         for n, kw in v["extra"]: p.add_argument(n, **kw)
@@ -970,9 +987,10 @@ def main():
         p.add_argument("--size", default="1080x1920"); p.add_argument("--fps", type=int, default=30); p.add_argument("--draft", action="store_true", help="nửa độ phân giải, dựng nhanh"); p.add_argument("--blur", type=int, default=3, help="nhoè chuyển động, 1 = tắt"); p.add_argument("--crf", type=int, default=16)
         p.add_argument("--music", help="nhạc, ghép luôn vào video"); p.add_argument("--music-in", type=float, default=0); p.add_argument("--beats", help="JSON {beats:[giây]}"); p.add_argument("--bpm", type=float)
         p.add_argument("--src-in", type=float, default=0, help="bắt đầu từ giây nào của clip"); p.add_argument("--max-src", type=float, default=30, help="đọc tối đa bao nhiêu giây clip"); p.add_argument("--focus", type=float, default=.5, help="giữ phần nào khi cắt khung: 0 trên, 1 dưới")
-        p.add_argument("--font"); p.add_argument("--bg", default="#000000"); p.add_argument("--seed", type=int, default=7)
+        p.add_argument("--font"); p.add_argument("--bg", default="#000000", help="màu nền; cards, cube, popout nhận cả dải \"#F0F6FF,#A0C6FA\""); p.add_argument("--seed", type=int, default=7)
     a = ap.parse_args()
     if a.fx == "list": cmd_list()
+    elif a.fx == "moc": cmd_moc(a)
     elif a.fx == "batch": cmd_batch(a, ap)
     else: render(a)
 
