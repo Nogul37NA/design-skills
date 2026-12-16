@@ -1,0 +1,22 @@
+{
+  "name": "Tra sen 15s v1",
+  "size": [1080, 1920],
+  "fps": 30,
+  "text_style": {"fade": 0.2},
+  "scenes": [
+    {"src": "media/rot-tra.mp4", "in": 2.5, "duration": 2.5, "volume": 0,
+     "text": {"text": "Trà sen không hề đắng", "y": 0.22, "size": 18}},
+    {"src": "media/hop-tra.jpg", "duration": 3, "zoom": [1.0, 1.08]},
+    {"src": "media/uop-sen.mp4", "duration": 6.5, "volume": 0},
+    {"src": "media/ket.jpg", "duration": 3, "zoom": [1.08, 1.0]}
+  ],
+  "texts": [
+    {"text": "Giảm 20% tuần này", "start": 12.2, "duration": 2.6, "y": 0.25, "size": 14,
+     "color": "#1A1A1A", "stroke": null, "bg": "#FFD54A"}
+  ],
+  "captions": "phu-de.srt",
+  "audio": [
+    {"src": "media/loi-doc.wav", "start": 0.2},
+    {"src": "media/nhac.mp3", "volume": 0.15, "fade_out": 1.5}
+  ]
+}

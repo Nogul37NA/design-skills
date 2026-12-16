@@ -1,0 +1,11 @@
+{
+ "common": {"size": "1080x1920", "fps": 30},
+ "music": "nhac.wav",
+ "join": "video-ghep.mp4",
+ "jobs": [
+  {"fx": "tear", "src": ["anh1.jpg", "anh2.jpg"], "out": "fx/1-xe-giay.mp4", "dur": 2.5},
+  {"fx": "beatcut", "src": ["anh2.jpg", "anh3.jpg", "anh4.jpg", "anh5.jpg"], "out": "fx/2-dap-the.mp4", "bpm": 120, "every": 1},
+  {"fx": "colorpop", "src": "anh4.jpg", "out": "fx/3-bung-mau.mp4", "at": 0.5, "dur": 2},
+  {"fx": "cards", "src": ["anh1.jpg", "anh2.jpg", "anh3.jpg"], "out": "fx/4-the-bai.mp4", "dur": 4}
+ ]
+}
