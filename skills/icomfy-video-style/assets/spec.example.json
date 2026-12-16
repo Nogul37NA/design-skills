@@ -1,0 +1,21 @@
+{
+ "name": "iComfy - video mau (số liệu ví dụ)",
+ "music": "nhac.wav",
+ "music_volume": 0.14,
+ "scenes": [
+  {"src": "nguoi-noi.mp4", "in": 0, "duration": 3, "zoom": [1.0, 1.06]},
+  {"src": "nguoi-noi.mp4", "in": 3, "duration": 2.5, "into": "zoom", "zoom": [1.15, 1.2]},
+  {"src": "can-nem.mp4", "duration": 2, "into": "blur"},
+  {"src": ["nha1.jpg", "nha2.jpg", "nha3.jpg", "nha4.jpg"], "layout": "split4", "duration": 2.5},
+  {"src": "can-nem.mp4", "layout": "card", "title": "Cloud 2.0", "items": ["Ý một", "Ý hai", "Ý ba"], "product": "san-pham.png", "duration": 4, "into": "push"},
+  {"src": "nguoi-noi.mp4", "in": 6, "layout": "product", "title": "Tặng", "product": "san-pham.png", "duration": 2.5, "into": "blur"},
+  {"src": "nguoi-noi.mp4", "in": 8, "duration": 2.5, "into": "push"}
+ ],
+ "texts": [
+  {"style": "sale", "small": "Sale", "big": "12.12", "start": 0, "duration": 3, "y": 0.62},
+  {"style": "gia", "small": "Giảm thêm", "big": "500K", "start": 3.2, "duration": 2.2, "y": 0.64},
+  {"style": "tukhoa", "text": "HR Foam siêu đàn *hồi*", "start": 5.6, "duration": 1.8, "y": 0.72},
+  {"style": "hop", "text": "Ưu đãi mẫu", "start": 8, "duration": 1.9, "y": 0.5},
+  {"style": "trainghiem", "small": "Đến ngay", "big": "Vua Nệm", "ring": true, "start": 16.6, "duration": 2.4, "y": 0.64}
+ ]
+}

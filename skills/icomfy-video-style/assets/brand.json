@@ -1,0 +1,9 @@
+{
+ "name": "iComfy (số đo từ reel và website công khai)",
+ "colors": {
+  "blue": "#0F3C96", "navy": "#0A1E5A", "navy_box": "#1E285A", "royal": "#1E50C8", "blue_mid": "#325AAF", "highlight": "#3C5AAA",
+  "yellow": "#FAC81E", "red": "#F01E1E", "white": "#FFFFFF", "paper": "#E9F0FB",
+  "logo_blue": "#5B8BCB", "cream": "#FFF8EE", "web_navy": "#071F5C", "web_gold": "#CCAF83", "web_cream": "#FBEECF"
+ },
+ "font": "Montserrat ExtraBold / ExtraBold Italic"
+}

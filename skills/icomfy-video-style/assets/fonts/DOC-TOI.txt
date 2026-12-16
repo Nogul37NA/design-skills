@@ -1,0 +1,4 @@
+Bỏ font vào đây, đúng tên:
+  Montserrat-ExtraBold.ttf
+  Montserrat-ExtraBoldItalic.ttf
+Montserrat miễn phí (giấy phép OFL) trên Google Fonts. Khách gửi font riêng thì khai báo "font" trong spec.json; đừng đưa font có bản quyền lên repo.
