@@ -14,3 +14,4 @@ __pycache__/
 *.tmp.mp4
 examples/**/audio/*.wav
 examples/**/audio/sfx/
+ci-out/

@@ -41,6 +41,22 @@ OK_COLORS = {"none", "currentcolor", "inherit", ""}
 NUM = re.compile(r"-?\d*\.?\d+(?:[eE][-+]?\d+)?")
 
 
+def _launch_browser(pw, **kw):
+    """Mở Chromium qua Playwright: Edge -> Chrome -> Chromium của Playwright.
+    Đặt biến DESIGN_BROWSER=<đường dẫn tới chrome/msedge/chromium> để chỉ định trình duyệt."""
+    import os
+    exe = os.environ.get("DESIGN_BROWSER")
+    tries = ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]
+    err = None
+    for t in tries:
+        try:
+            return pw.chromium.launch(**t, **kw)
+        except Exception as e:  # thử trình duyệt kế tiếp
+            err = e
+    raise RuntimeError("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, "
+                       "hoặc chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER.\n" + str(err))
+
+
 def vn(x, d=1):
     s = f"{x:,.{d}f}".replace(",", "§").replace(".", ",").replace("§", ".")
     if d and "," in s:
@@ -320,7 +336,7 @@ def run_lint(folder, cfg, render=True, page=None):
             if page is None:
                 from playwright.sync_api import sync_playwright
                 own = sync_playwright().start()
-                br = own.chromium.launch(channel="msedge")
+                br = _launch_browser(own)
                 page = br.new_page()
             metrics = measure(icons, cfg, page)
             lint_metrics(metrics, cfg, E, W, I)
@@ -384,7 +400,7 @@ def cmd_build(a):
     try:
         from playwright.sync_api import sync_playwright
         pw = sync_playwright().start()
-        br = pw.chromium.launch(channel="msedge", args=["--allow-file-access-from-files"])
+        br = _launch_browser(pw, args=["--allow-file-access-from-files"])
         page = br.new_page(viewport={"width": 1280, "height": 900})
     except ImportError:
         pw = br = page = None

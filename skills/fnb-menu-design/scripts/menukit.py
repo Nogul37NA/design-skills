@@ -45,6 +45,22 @@ ALLERGENS = [("gluten", "Ngũ cốc chứa gluten", "Gluten"), ("giap-xac", "Gi�
 A_IDX = {a[0]: i + 1 for i, a in enumerate(ALLERGENS)}
 
 
+def _launch_browser(pw, **kw):
+    """Mở Chromium qua Playwright: Edge -> Chrome -> Chromium của Playwright.
+    Đặt biến DESIGN_BROWSER=<đường dẫn tới chrome/msedge/chromium> để chỉ định trình duyệt."""
+    import os
+    exe = os.environ.get("DESIGN_BROWSER")
+    tries = ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]
+    err = None
+    for t in tries:
+        try:
+            return pw.chromium.launch(**t, **kw)
+        except Exception as e:  # thử trình duyệt kế tiếp
+            err = e
+    raise RuntimeError("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, "
+                       "hoặc chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER.\n" + str(err))
+
+
 def vn(x, d=0):
     s = f"{x:,.{d}f}".replace(",", "§").replace(".", ",").replace("§", ".")
     if d and "," in s:
@@ -481,7 +497,7 @@ def cmd_build(a):
         print("CẢNH BÁO chưa cài playwright - chỉ xuất HTML (py -m pip install playwright)")
         return report(errs, warns, infos)
     with sync_playwright() as p:
-        br = p.chromium.launch(channel="msedge", args=["--allow-file-access-from-files"])
+        br = _launch_browser(p, args=["--allow-file-access-from-files"])
         if "print" in outputs:
             W, H = m.w + 2 * m.bleed, m.h + 2 * m.bleed
             pg = br.new_page(viewport={"width": round(W * 96 / 25.4), "height": round(H * 96 / 25.4)})

@@ -3,8 +3,10 @@
 Thay cho các bản export_mp4.py / render.py chép riêng ở từng dự án.
 
 Cần (cài một lần):
-    py -m pip install playwright      # chỉ thư viện; dùng Microsoft Edge có sẵn
+    py -m pip install playwright      # chỉ thư viện; dùng Microsoft Edge/ Chrome có sẵn
     winget install Gyan.FFmpeg        # cho MP4/GIF và ảnh xem lại
+macOS/ Linux: dùng `python3` thay `py`; ffmpeg: `brew install ffmpeg` hoặc `sudo apt install ffmpeg`.
+Không có Edge/ Chrome: `python3 -m playwright install chromium`, hoặc đặt DESIGN_BROWSER=<đường dẫn trình duyệt>.
 
 Lệnh:
     py tools/design.py info   <dự án>                 # xem định dạng, theme, thời lượng
@@ -32,6 +34,7 @@ import argparse
 import base64
 import json
 import math
+import os
 import pathlib
 import shutil
 import subprocess
@@ -40,10 +43,13 @@ import time
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-try:
-    from playwright.sync_api import sync_playwright
-except ImportError:
-    sys.exit("Thiếu Playwright. Cài: py -m pip install playwright")
+def sync_playwright():
+    """Nạp Playwright khi cần (để `--help`, `info` chạy được cả khi chưa cài)."""
+    try:
+        from playwright.sync_api import sync_playwright as sp
+    except ImportError:
+        sys.exit("Thiếu Playwright. Cài: python -m pip install playwright (Windows: py -m pip install playwright)")
+    return sp()
 
 
 # ---------------------------------------------------------------- chung
@@ -62,18 +68,19 @@ def resolve(path):
 
 
 def launch(p):
-    for kw in ({"channel": "msedge"}, {"channel": "chrome"}, {}):
+    exe = os.environ.get("DESIGN_BROWSER")  # chỉ định trình duyệt: đường dẫn chrome/msedge/chromium
+    for kw in ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]:
         try:
             return p.chromium.launch(**kw)
         except Exception:
             continue
-    sys.exit("Không mở được trình duyệt (Edge/Chrome). Cài Edge hoặc chạy: py -m playwright install chromium")
+    sys.exit("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER")
 
 
 def need_ffmpeg():
     f = shutil.which("ffmpeg")
     if not f:
-        sys.exit("Không thấy ffmpeg trong PATH. Cài: winget install Gyan.FFmpeg rồi mở terminal mới.")
+        sys.exit("Không thấy ffmpeg trong PATH. Cài: winget install Gyan.FFmpeg (Windows) · brew install ffmpeg (macOS) · sudo apt install ffmpeg (Linux), rồi mở terminal mới.")
     return f
 
 

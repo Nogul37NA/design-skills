@@ -30,6 +30,22 @@ ASSETS = HERE.parent / "assets"
 esc = html.escape
 
 
+def _launch_browser(pw, **kw):
+    """Mở Chromium qua Playwright: Edge -> Chrome -> Chromium của Playwright.
+    Đặt biến DESIGN_BROWSER=<đường dẫn tới chrome/msedge/chromium> để chỉ định trình duyệt."""
+    import os
+    exe = os.environ.get("DESIGN_BROWSER")
+    tries = ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]
+    err = None
+    for t in tries:
+        try:
+            return pw.chromium.launch(**t, **kw)
+        except Exception as e:  # thử trình duyệt kế tiếp
+            err = e
+    raise RuntimeError("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, "
+                       "hoặc chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER.\n" + str(err))
+
+
 def vn(x, d=2):
     s = f"{x:,.{d}f}".replace(",", "§").replace(".", ",").replace("§", ".")
     if d and "," in s:
@@ -198,7 +214,7 @@ def copy_fonts(out):
 def shoot(html_path, png, width=1200, selector=None, full=True):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
-        b = p.chromium.launch(channel="msedge", args=["--allow-file-access-from-files"])
+        b = _launch_browser(p, args=["--allow-file-access-from-files"])
         pg = b.new_page(viewport={"width": width, "height": 200}, device_scale_factor=1)
         pg.goto(pathlib.Path(html_path).resolve().as_uri())
         pg.evaluate("document.fonts.ready")
@@ -338,7 +354,7 @@ def cvd_page(t, out, a):
     else:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
-            b = p.chromium.launch(channel="msedge", args=["--allow-file-access-from-files"])
+            b = _launch_browser(p, args=["--allow-file-access-from-files"])
             pg = b.new_page(viewport={"width": a.width, "height": a.height})
             if t.suffix.lower() == ".svg":
                 wrap = out / "_wrap.html"
@@ -571,7 +587,7 @@ def cmd_strings(a):
     if a.fit or a.png:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
-            b = p.chromium.launch(channel="msedge", args=["--allow-file-access-from-files"])
+            b = _launch_browser(p, args=["--allow-file-access-from-files"])
             pg = b.new_page(viewport={"width": 300 + 340 * len(locs), "height": 800})
             pg.goto((out / "strings.html").resolve().as_uri())
             pg.evaluate("document.fonts.ready")

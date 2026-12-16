@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Bộ câu thử việc Claude có gọi đúng skill hay không (chỉ đo bước chọn skill, không đo chất lượng). expect = tên skill đúng; accept = skill khác cũng chấp nhận được; expect null = câu không nên gọi skill nào của bộ này. Chạy: python3 evals/trigger/run.py",
+  "_ghi_chu": "Bộ câu thử việc Claude có gọi đúng skill hay không (chỉ đo bước chọn skill, không đo chất lượng). expect = tên skill đúng; accept = skill khác cũng chấp nhận được; expect null = câu không nên gọi skill nào của bộ này. Chạy: python3 evals/trigger/run.py Trường nhom: phan-biet = câu dễ nhầm giữa hai skill; nhac-tep = câu nhắc tới tệp chưa đính kèm; gan-linh-vuc = câu gần lĩnh vực thiết kế nhưng không nên gọi skill. files = tệp mẫu đặt sẵn trong thư mục chạy (run.py tự sinh).",
   "cases": [
     {"expect": "3d-design", "q": "Dựng mockup 3D hộp trà 9x13 cm có nhãn của tôi, xuất ảnh nền trong suốt"},
     {"expect": "3d-design", "q": "render ảnh packshot chai serum thủy tinh bằng blender giúp mình"},
@@ -51,13 +51,13 @@
 
     {"expect": "copy-editing-vi", "q": "Biên tập giúp tôi bản thảo chương 3 này, sửa câu lủng củng và lỗi chính tả"},
     {"expect": "copy-editing-vi", "q": "Thống nhất cách viết hoa, dấu câu, viết số trong báo cáo 40 trang"},
-    {"expect": "copy-editing-vi", "q": "rà lại bản dịch tiếng Việt này cho tự nhiên, đỡ văn dịch"},
+    {"expect": "copy-editing-vi", "q": "rà lại bản dịch tiếng Việt này cho tự nhiên, đỡ văn dịch", "files": ["ban-dich.txt"]},
 
     {"expect": "cv-portfolio", "q": "Viết CV xin việc vị trí marketing cho sinh viên mới ra trường"},
     {"expect": "cv-portfolio", "q": "Làm portfolio cho designer UI/UX, chọn dự án và trình bày case study"},
     {"expect": "cv-portfolio", "q": "viết thư xin việc gửi kèm CV ứng tuyển kế toán"},
 
-    {"expect": "data-infographic", "q": "Làm infographic từ số liệu khảo sát này để đăng Facebook"},
+    {"expect": "data-infographic", "q": "Làm infographic từ số liệu khảo sát này để đăng Facebook", "files": ["khao-sat.csv"]},
     {"expect": "data-infographic", "q": "Vẽ biểu đồ so sánh doanh thu 4 quý cho báo cáo, nên dùng loại biểu đồ nào"},
     {"expect": "data-infographic", "q": "trình bày số liệu dân số theo tỉnh thành một trang poster dễ hiểu"},
 
@@ -113,7 +113,7 @@
     {"expect": "map-design", "q": "Làm bản đồ du lịch minh hoạ Hội An cho khách sạn"},
     {"expect": "map-design", "q": "sơ đồ mặt bằng khu hội chợ có vị trí các gian hàng"},
 
-    {"expect": "motion-design", "q": "Làm logo reveal 3 giây cho logo này, xuất MP4"},
+    {"expect": "motion-design", "q": "Làm logo reveal 3 giây cho logo này, xuất MP4", "files": ["logo.png"]},
     {"expect": "motion-design", "q": "Thêm hiệu ứng chuyển động cho nút và menu trên web, easing thế nào cho mượt"},
     {"expect": "motion-design", "q": "kinetic typography cho câu slogan, xuất GIF"},
 
@@ -177,7 +177,7 @@
     {"expect": "subtitle-captioning", "q": "Phụ đề chữ nổi từng từ kiểu Reels đốt thẳng vào video"},
     {"expect": "subtitle-captioning", "q": "chuyển phụ đề sang ASS có viền chữ và căn thời gian lại"},
 
-    {"expect": "typography-lettering", "q": "Font này có hiển thị đủ dấu tiếng Việt không, kiểm giúp tôi"},
+    {"expect": "typography-lettering", "q": "Font này có hiển thị đủ dấu tiếng Việt không, kiểm giúp tôi", "files": ["font.woff2"]},
     {"expect": "typography-lettering", "q": "Chọn cặp font tiêu đề và nội dung cho thương hiệu trà cao cấp"},
     {"expect": "typography-lettering", "q": "vẽ lettering chữ 'Lộc Trà' làm logotype"},
 
@@ -205,7 +205,7 @@
     {"expect": "web-landing-design", "q": "Thiết kế và code website giới thiệu nhà hàng, responsive"},
     {"expect": "web-landing-design", "q": "trang bán hàng một sản phẩm, tối ưu chuyển đổi"},
 
-    {"expect": "design-foundations", "q": "Thiết kế này trông nghiệp dư quá, góp ý về bố cục, màu và chữ giúp tôi"},
+    {"expect": "design-foundations", "q": "Thiết kế này trông nghiệp dư quá, góp ý về bố cục, màu và chữ giúp tôi", "files": ["thiet-ke.png"]},
     {"expect": "design-foundations", "q": "Nguyên tắc chọn bảng màu và thang cỡ chữ cho một thiết kế chuyên nghiệp"},
 
     {"expect": null, "q": "Viết hàm Python sắp xếp danh sách theo độ dài chuỗi"},
@@ -219,6 +219,47 @@
     {"expect": null, "q": "Viết email xin nghỉ phép 2 ngày gửi quản lý"},
     {"expect": null, "q": "Cài Docker trên Ubuntu 24.04 thế nào"},
     {"expect": null, "q": "Tính lãi kép 100 triệu lãi 6% một năm trong 5 năm"},
-    {"expect": null, "q": "Giải thích git rebase khác git merge"}
+    {"expect": null, "q": "Giải thích git rebase khác git merge"},
+
+    {"expect": "social-visual-design", "q": "Làm carousel Instagram 5 trang giới thiệu bộ sưu tập mới, đăng bài thường không chạy quảng cáo", "nhom": "phan-biet"},
+    {"expect": "display-ads", "q": "Banner 728x90 và 300x600 đặt trên báo điện tử cho chiến dịch mở bán căn hộ", "nhom": "phan-biet", "accept": ["social-visual-design"]},
+    {"expect": "short-form-video", "q": "Quay xong 20 clip ngắn rồi, dựng thành video TikTok 30 giây nhịp nhanh giúp mình", "nhom": "phan-biet", "accept": ["video-editing"]},
+    {"expect": "video-storyboard", "q": "Viết kịch bản phân cảnh trước khi đi quay TVC 30 giây cho nước giải khát", "nhom": "phan-biet", "accept": ["short-form-video"]},
+    {"expect": "subtitle-captioning", "q": "Thêm phụ đề tiếng Anh cho video YouTube 10 phút của kênh mình", "nhom": "phan-biet"},
+    {"expect": "sound-design", "q": "Giọng đọc trong video bị chìm dưới nhạc nền, chỉnh cho nghe rõ lời", "files": ["video.mp4"], "nhom": "phan-biet", "accept": ["audio-podcast-editing", "video-editing"]},
+    {"expect": "audio-podcast-editing", "q": "File lồng tiếng thu ở phòng ngủ bị vang, xử lý sao cho khô và gần", "nhom": "phan-biet"},
+    {"expect": "photo-culling-workflow", "q": "Chụp xong 200 tấm ảnh sản phẩm, chọn ra 30 tấm đẹp nhất để giao khách", "nhom": "phan-biet"},
+    {"expect": "photo-retouching", "q": "Ảnh món ăn bị ám vàng do đèn quán, chỉnh lại màu cho nhìn ngon hơn", "nhom": "phan-biet", "accept": ["color-grading"]},
+    {"expect": "photo-art-direction", "q": "Lên ý tưởng buổi chụp ảnh món ăn cho thực đơn mới: bố cục, đạo cụ, ánh sáng", "nhom": "phan-biet"},
+    {"expect": "event-invitation-design", "q": "Thiệp mời hội nghị khách hàng có mã QR để check-in tại cửa", "nhom": "phan-biet", "accept": ["certificate-voucher-design"]},
+    {"expect": "editorial-layout", "q": "Dàn trang ruột cuốn sách 200 trang, có đầu trang và số trang", "nhom": "phan-biet"},
+    {"expect": "book-cover-design", "q": "Thiết kế bìa cứng có gáy cho cuốn kỷ yếu 25 năm thành lập trường", "nhom": "phan-biet"},
+    {"expect": "print-production", "q": "Nhà in báo file thiếu tràn lề và font chưa nhúng, sửa thế nào", "nhom": "phan-biet"},
+    {"expect": "brand-identity", "q": "Thiết kế logo chữ cho tiệm bánh mì gia truyền, cần cả bản ngang và bản vuông", "nhom": "phan-biet", "accept": ["typography-lettering"]},
+    {"expect": "character-design", "q": "Làm linh vật con trâu cho đội bóng đá phong trào của công ty", "nhom": "phan-biet", "accept": ["brand-identity"]},
+    {"expect": "ui-app-design", "q": "Thiết kế 3 màn hình onboarding cho app quản lý chi tiêu", "nhom": "phan-biet"},
+    {"expect": "design-system", "q": "Gom các nút, ô nhập, thẻ đang dùng lung tung trong sản phẩm thành thư viện component Figma", "nhom": "phan-biet", "accept": ["ui-app-design"]},
+    {"expect": "copy-editing-vi", "q": "Sửa chính tả và câu cú bài blog 1500 chữ trước khi đăng", "nhom": "phan-biet"},
+    {"expect": "ux-writing", "q": "Viết lại chữ trên các nút và thông báo trong app cho ngắn gọn, dễ hiểu", "nhom": "phan-biet", "accept": ["copy-editing-vi"]},
+    {"expect": "sticker-emoji-pack", "q": "Làm bộ 16 sticker Zalo con mèo cam với các câu chào hỏi", "nhom": "phan-biet", "accept": ["character-design"]},
+    {"expect": "signage-environmental", "q": "Sơ đồ thoát hiểm treo ở hành lang mỗi tầng khách sạn", "nhom": "phan-biet", "accept": ["map-design"]},
+    {"expect": "motion-design", "q": "Làm đoạn intro 5 giây có logo bay vào cho kênh YouTube", "nhom": "phan-biet", "accept": ["short-form-video"]},
+    {"expect": "data-infographic", "q": "Biểu đồ nào hợp để thể hiện cơ cấu chi phí 6 hạng mục trong báo cáo", "nhom": "phan-biet", "accept": ["presentation-deck-design"]},
+
+    {"expect": "typography-lettering", "q": "Logo này đang dùng font gì vậy, có font nào giống mà đủ dấu tiếng Việt không", "files": ["logo.png"], "nhom": "nhac-tep", "accept": ["brand-identity"]},
+    {"expect": "photo-retouching", "q": "Chỉnh tấm ảnh này cho ấm hơn và sáng da một chút", "files": ["chan-dung.jpg"], "nhom": "nhac-tep", "accept": ["color-grading"]},
+    {"expect": "photo-retouching", "q": "Tách nền tấm ảnh sản phẩm này sang nền trắng giúp mình", "files": ["san-pham.jpg"], "nhom": "nhac-tep"},
+    {"expect": "book-cover-design", "q": "Làm lại cái bìa sách trong file đính kèm cho chuyên nghiệp hơn", "files": ["bia-sach.png"], "nhom": "nhac-tep"},
+    {"expect": "video-editing", "q": "Video này dài 3 phút, cắt bớt còn 60 giây giữ các đoạn hay nhất", "files": ["video.mp4"], "nhom": "nhac-tep", "accept": ["short-form-video"]},
+    {"expect": "design-foundations", "q": "Đánh giá giúp cái poster này đã ổn chưa, chỗ nào cần sửa", "files": ["poster.png"], "nhom": "nhac-tep", "accept": ["social-visual-design"]},
+    {"expect": "subtitle-captioning", "q": "File SRT này bị lệch tiếng 2 giây, căn lại giúp mình", "files": ["phu-de.srt"], "nhom": "nhac-tep"},
+    {"expect": "brand-identity", "q": "Đây là logo hiện tại của công ty, làm bảng hướng dẫn sử dụng logo cho nó", "files": ["logo.png"], "nhom": "nhac-tep"},
+
+    {"expect": null, "q": "Hôm nay là ngày bao nhiêu âm lịch?", "nhom": "gan-linh-vuc"},
+    {"expect": null, "q": "Nên mua máy ảnh nào dưới 20 triệu để chụp du lịch?", "nhom": "gan-linh-vuc"},
+    {"expect": null, "q": "Sửa lỗi VLOOKUP trong Excel trả về #N/A", "nhom": "gan-linh-vuc"},
+    {"expect": null, "q": "Tìm giúp tên bài hát có câu 'mưa trên phố Huế'", "nhom": "gan-linh-vuc"},
+    {"expect": null, "q": "Cách đổi mật khẩu Wi-Fi của router TP-Link", "nhom": "gan-linh-vuc"},
+    {"expect": null, "q": "Gợi ý quà sinh nhật cho mẹ khoảng 1 triệu", "nhom": "gan-linh-vuc"}
   ]
 }

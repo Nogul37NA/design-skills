@@ -1,6 +1,6 @@
 ---
 name: design-foundations
-description: "Nguyên tắc thiết kế nền cho mọi sản phẩm hình ảnh: quy trình (brief, hướng thẩm mỹ, 2-3 phương án), typography, màu, bố cục, lưới, khoảng trắng, design token, checklist tự chấm, tránh kiểu thiết kế AI na ná nhau. Luôn dùng khi góp ý/ chấm một thiết kế, hỏi nguyên tắc màu - chữ - bố cục, hoặc làm nền cho các skill thiết kế khác."
+description: "Nguyên tắc thiết kế nền cho mọi sản phẩm hình ảnh: quy trình (brief, hướng thẩm mỹ, 2-3 phương án), typography, màu, bố cục, lưới, khoảng trắng, design token, checklist tự chấm, tránh kiểu thiết kế AI na ná nhau. Luôn dùng khi góp ý/ chấm một thiết kế (kể cả ảnh, poster người dùng đưa sẵn), hỏi nguyên tắc màu - chữ - bố cục, hoặc làm nền cho các skill thiết kế khác."
 ---
 
 # Design Foundations
@@ -31,6 +31,7 @@ Bộ skill có thư mục `tools/` ở gốc (cạnh `skills/`; cài dạng plug
 - `py tools/design.py review <thư mục>` — `check` + số liệu cho **hội đồng 5 vai** (hook giây đầu, đoạn đứng im, màu nền, cỡ feed, cá nhân hoá) → `_check/review.md`. **Bắt buộc trước khi giao**: điền phiếu theo `references/review-panel.md`, trình bày điểm + việc sửa ưu tiên.
 - `py tools/design.py export <thư mục> [--still] [--gif] [--audio nhac.mp3] [--set from=… --tag ten]` — xuất JPG/PNG/MP4 cho mọi định dạng × theme vào `export/`; `--set` truyền tham số cá nhân hoá khai trong `Scene({ params })`.
 - Mẫu tham khảo đầy đủ: `examples/tet-2027/index.html` (gốc bộ skill).
+- Lệnh `py …` trong mọi skill là cách gọi trên Windows; trên macOS/ Linux dùng `python3 …`. Script cần trình duyệt tự thử Edge → Chrome → Chromium; nếu không mở được, cài `python3 -m playwright install chromium` hoặc đặt `DESIGN_BROWSER`.
 
 ## Quy trình bắt buộc
 

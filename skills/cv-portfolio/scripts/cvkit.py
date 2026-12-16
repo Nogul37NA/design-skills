@@ -52,6 +52,22 @@ is are be as on at by from you we our your will have has years year experience a
 required requirements preferred plus etc job role position company candidate including such that this""".split())
 
 
+def _launch_browser(pw, **kw):
+    """Mở Chromium qua Playwright: Edge -> Chrome -> Chromium của Playwright.
+    Đặt biến DESIGN_BROWSER=<đường dẫn tới chrome/msedge/chromium> để chỉ định trình duyệt."""
+    import os
+    exe = os.environ.get("DESIGN_BROWSER")
+    tries = ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]
+    err = None
+    for t in tries:
+        try:
+            return pw.chromium.launch(**t, **kw)
+        except Exception as e:  # thử trình duyệt kế tiếp
+            err = e
+    raise RuntimeError("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, "
+                       "hoặc chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER.\n" + str(err))
+
+
 def vn(x, nd=1):
     s = f"{x:,.{nd}f}".replace(",", "\x00").replace(".", ",").replace("\x00", ".")
     if "," in s:
@@ -480,7 +496,7 @@ def cmd_build(a):
         r.w.append("chưa cài Playwright nên chưa xuất PDF/ PNG: py -m pip install playwright")
         return r
     with sync_playwright() as p:
-        br = p.chromium.launch(channel="msedge", args=["--allow-file-access-from-files"])
+        br = _launch_browser(p, args=["--allow-file-access-from-files"])
         pg = br.new_page(viewport={"width": 794, "height": 1123})
         pg.goto((out / "cv.html").resolve().as_uri())
         pg.evaluate("document.fonts.ready")

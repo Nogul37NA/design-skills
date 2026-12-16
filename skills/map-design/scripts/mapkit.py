@@ -29,6 +29,22 @@ PX_MM = 96 / 25.4
 CHAR_W = 0.58   # bề rộng trung bình ký tự / cỡ chữ (Be Vietnam Pro, ước thận trọng)
 
 
+def _launch_browser(pw, **kw):
+    """Mở Chromium qua Playwright: Edge -> Chrome -> Chromium của Playwright.
+    Đặt biến DESIGN_BROWSER=<đường dẫn tới chrome/msedge/chromium> để chỉ định trình duyệt."""
+    import os
+    exe = os.environ.get("DESIGN_BROWSER")
+    tries = ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]
+    err = None
+    for t in tries:
+        try:
+            return pw.chromium.launch(**t, **kw)
+        except Exception as e:  # thử trình duyệt kế tiếp
+            err = e
+    raise RuntimeError("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, "
+                       "hoặc chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER.\n" + str(err))
+
+
 def vn(x, d=None):
     if d is None:
         d = 0 if abs(x) >= 100 or float(x).is_integer() else (1 if abs(x) >= 10 else 2)
@@ -806,7 +822,7 @@ def cmd_render(a):
                         f"<style>@page{{size:{m.W / PX_MM:.1f}mm {m.H / PX_MM:.1f}mm;margin:0}}body{{margin:0}}svg{{display:block}}</style>{svg}",
                         encoding="utf-8")
         with sync_playwright() as p:
-            b = p.chromium.launch(channel="msedge", args=["--allow-file-access-from-files"])
+            b = _launch_browser(p, args=["--allow-file-access-from-files"])
             pg = b.new_page(viewport={"width": m.W, "height": m.H}, device_scale_factor=a.scale)
             pg.goto(page.resolve().as_uri())
             pg.evaluate("document.fonts.ready")

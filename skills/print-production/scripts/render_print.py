@@ -20,14 +20,28 @@ import shutil
 import subprocess
 import sys
 
-from playwright.sync_api import sync_playwright
-
 MM = 96 / 25.4  # CSS px trên 1 mm
 
 # Console Windows hay là cp1252: ép UTF-8 để in được tiếng Việt
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
+
+
+def _launch_browser(pw, **kw):
+    """Mở Chromium qua Playwright: Edge -> Chrome -> Chromium của Playwright.
+    Đặt biến DESIGN_BROWSER=<đường dẫn tới chrome/msedge/chromium> để chỉ định trình duyệt."""
+    import os
+    exe = os.environ.get("DESIGN_BROWSER")
+    tries = ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]
+    err = None
+    for t in tries:
+        try:
+            return pw.chromium.launch(**t, **kw)
+        except Exception as e:  # thử trình duyệt kế tiếp
+            err = e
+    raise RuntimeError("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, "
+                       "hoặc chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER.\n" + str(err))
 
 
 def mm_to_px300(mm: float) -> int:
@@ -106,8 +120,12 @@ def main():
         print("CẢNH BÁO: không có ffmpeg: PNG sẽ không được cắt chính xác và không ghi 300 dpi.")
 
     warn = 0
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        sys.exit("Thiếu Playwright. Cài: python -m pip install playwright (Windows: py -m pip install playwright)")
     with sync_playwright() as p:
-        b = p.chromium.launch(channel="msedge")
+        b = _launch_browser(p)
         # viewport lớn hơn canvas một chút để không bị cắt do làm tròn
         vw, vh = int(cw * MM) + 8, int(ch * MM) + 8
         pg = b.new_page(viewport={"width": vw, "height": vh}, device_scale_factor=scale)

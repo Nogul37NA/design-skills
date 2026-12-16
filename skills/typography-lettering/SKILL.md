@@ -1,6 +1,6 @@
 ---
 name: typography-lettering
-description: "Chữ và lettering cho tiếng Việt: kiểm font đủ dấu (186 ký tự), chọn và ghép font, thang cỡ chữ, specimen, kerning, logotype/ lettering, nạp font web và subset, giấy phép font. Luôn dùng khi chọn font, kiểm font tiếng Việt, ghép font, vẽ chữ logo."
+description: "Chữ và lettering cho tiếng Việt: kiểm font đủ dấu (186 ký tự), chọn và ghép font, thang cỡ chữ, specimen, kerning, logotype/ lettering, nạp font web và subset, giấy phép font. Luôn dùng khi chọn font, kiểm font tiếng Việt (kể cả tệp font hay logo người dùng đưa sẵn), nhận diện/ tìm font tương tự, ghép font, vẽ chữ logo."
 ---
 
 # Typography & Lettering

@@ -1,6 +1,6 @@
 ---
 name: copy-editing-vi
-description: "Biên tập bản thảo và văn bản tiếng Việt: sửa câu lủng củng, lỗi chính tả (hỏi/ ngã, s/x, i/y), viết hoa, dấu câu, số - ngày - tiền, thuật ngữ nhất quán, câu rườm, văn dịch cho tự nhiên, ghi chú cho tác giả. Luôn dùng khi được nhờ biên tập, sửa văn, soát chính tả, hiệu đính bản dịch, rà bản thảo sách/ báo cáo/ bài viết. Bản đã dàn trang sắp in thì dùng proofreading-pre-press."
+description: "Biên tập bản thảo và văn bản tiếng Việt: sửa câu lủng củng, lỗi chính tả (hỏi/ ngã, s/x, i/y), viết hoa, dấu câu, số - ngày - tiền, thuật ngữ nhất quán, câu rườm, văn dịch cho tự nhiên, ghi chú cho tác giả. Luôn dùng khi được nhờ biên tập, sửa văn, soát chính tả, hiệu đính bản dịch, rà bản thảo/ tệp văn bản có sẵn. Bản đã dàn trang sắp in thì dùng proofreading-pre-press."
 ---
 
 # Biên tập bản thảo tiếng Việt

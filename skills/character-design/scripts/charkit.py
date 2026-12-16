@@ -84,6 +84,22 @@ EXPR_VI["calm"] = "điềm tĩnh"
 VIEWS = ((0, "TRƯỚC"), (45, "3/4"), (90, "NGHIÊNG"), (180, "SAU"))
 
 
+def _launch_browser(pw, **kw):
+    """Mở Chromium qua Playwright: Edge -> Chrome -> Chromium của Playwright.
+    Đặt biến DESIGN_BROWSER=<đường dẫn tới chrome/msedge/chromium> để chỉ định trình duyệt."""
+    import os
+    exe = os.environ.get("DESIGN_BROWSER")
+    tries = ([{"executable_path": exe}] if exe else []) + [{"channel": "msedge"}, {"channel": "chrome"}, {}]
+    err = None
+    for t in tries:
+        try:
+            return pw.chromium.launch(**t, **kw)
+        except Exception as e:  # thử trình duyệt kế tiếp
+            err = e
+    raise RuntimeError("Không mở được trình duyệt (Edge/Chrome/Chromium). Cài Edge hoặc Chrome, "
+                       "hoặc chạy: python -m playwright install chromium, hoặc đặt DESIGN_BROWSER.\n" + str(err))
+
+
 def vn(x, nd=1):
     s = f"{x:,.{nd}f}".replace(",", "\x00").replace(".", ",").replace("\x00", ".")
     if "," in s:
@@ -1299,7 +1315,7 @@ def write_png(svg_path, png_path, width):
     try:
         with sync_playwright() as pw:
             try:
-                b = pw.chromium.launch(channel="msedge")
+                b = _launch_browser(pw)
             except Exception:
                 b = pw.chromium.launch()
             pg = b.new_page(viewport={"width": width, "height": 800}, device_scale_factor=1)

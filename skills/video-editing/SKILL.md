@@ -1,6 +1,6 @@
 ---
 name: video-editing
-description: "Dựng và hậu kỳ video từ tư liệu quay tới tệp giao: video nói trước máy, phỏng vấn, vlog, hướng dẫn, quảng cáo, video doanh nghiệp; cắt khoảng lặng, chèn B-roll, J-cut/ L-cut, nhịp dựng, tiếng, đổi tỉ lệ khung, thông số xuất cho YouTube/ Facebook/ TikTok. Luôn dùng khi dựng, cắt ghép, xuất video trong CapCut, Premiere, DaVinci Resolve, Final Cut."
+description: "Dựng và hậu kỳ video từ tư liệu quay tới tệp giao: video nói trước máy, phỏng vấn, vlog, video doanh nghiệp; cắt khoảng lặng, B-roll, J-cut/ L-cut, nhịp dựng, đổi tỉ lệ khung, xuất cho YouTube/ TikTok. Luôn dùng khi dựng, cắt ghép, xuất video (CapCut, Premiere, DaVinci, ffmpeg); khi có tệp video cần cắt ngắn, chọn đoạn hay, hoặc chỉ hỏi thông số xuất thì dùng skill này trước khi tự viết script."
 ---
 
 # Dựng và hậu kỳ video

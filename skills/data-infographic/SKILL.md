@@ -1,6 +1,6 @@
 ---
 name: data-infographic
-description: "Biểu đồ và infographic: chọn loại biểu đồ theo câu hỏi, tiêu đề là kết luận, tô sáng điểm chính, nhãn trực tiếp, số kiểu Việt, nguồn số liệu; infographic ảnh dài cho mạng xã hội, trang báo cáo, poster số liệu, slide số liệu. Luôn dùng khi vẽ biểu đồ, trình bày số liệu, làm infographic, data viz."
+description: "Biểu đồ và infographic: chọn loại biểu đồ theo câu hỏi, tiêu đề là kết luận, tô sáng điểm chính, nhãn trực tiếp, số kiểu Việt, nguồn số liệu; infographic ảnh dài cho mạng xã hội, trang báo cáo, poster số liệu, slide số liệu. Luôn dùng khi vẽ biểu đồ, trình bày số liệu (kể cả tệp CSV/ Excel có sẵn), làm infographic, data viz, hoặc chỉ hỏi nên dùng loại biểu đồ nào."
 ---
 
 # Data & Infographic

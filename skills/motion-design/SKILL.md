@@ -1,6 +1,6 @@
 ---
 name: motion-design
-description: "Chuyển động cho giao diện và video: 12 nguyên tắc hoạt hình, easing và thời lượng, micro-interaction, chuyển trang, kinetic typography, logo reveal, motion graphic; CSS/ GSAP/ SVG/ Lottie, xuất MP4/ GIF từ code. Luôn dùng khi làm animation, hiệu ứng chuyển động, logo động, motion graphic."
+description: "Chuyển động cho giao diện và video: 12 nguyên tắc hoạt hình, easing và thời lượng, micro-interaction, chuyển trang, kinetic typography, logo reveal, motion graphic; CSS/ GSAP/ SVG/ Lottie, xuất MP4/ GIF từ code. Luôn dùng khi làm animation, hiệu ứng chuyển động, logo động (kể cả từ logo người dùng đưa sẵn), kinetic typography, motion graphic, xuất MP4/ GIF."
 ---
 
 # motion-design
