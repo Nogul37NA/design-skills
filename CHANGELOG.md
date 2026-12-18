@@ -2,6 +2,11 @@
 
 Theo [Semantic Versioning](https://semver.org/lang/vi/): `MAJOR.MINOR.PATCH`. Đổi số phiên bản bằng `python tools/bump_version.py <X.Y.Z|minor|patch>`.
 
+## 1.5.0 - 2026-12-18
+
+### Thêm
+- `interview-meme-style`: video phỏng vấn hài kiểu "REJECTED" dựng theo số đo của một clip mẫu (khung bo góc, câu hỏi vàng - đỏ, zoom, chữ bật, dấu đập, credit chạy); `rejectkit.py` check, sheet, build, words; spec mẫu từ job thật.
+
 ## 1.4.0 - 2026-12-16
 
 ### Thêm

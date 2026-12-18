@@ -1,0 +1,7 @@
+Bỏ font vào đây, đúng tên (hoặc khai báo "fonts" trong spec.json):
+  Itim-Regular.ttf           câu hỏi
+  Mali-Bold.ttf              chữ bật
+  OldStandard-Regular.ttf    chữ chạy (credit)
+  BlackOpsOne-Regular.ttf    dấu REJECTED
+Cả bốn miễn phí (giấy phép OFL) trên Google Fonts, đủ dấu tiếng Việt.
+Thiếu font thì script dùng font hệ thống và báo khi chạy check. Đừng đưa font có bản quyền lên repo.

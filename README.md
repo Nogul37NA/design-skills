@@ -1,6 +1,6 @@
 # Bộ skill design chuyên nghiệp cho Claude
 
-55 skill giúp Claude thiết kế như một designer: web/landing, motion, ảnh social/poster, video/storyboard, in ấn, sự kiện, bao bì, nhận diện thương hiệu, pixel art, minh hoạ, nghệ thuật, typography/lettering, bài thuyết trình, UI/ứng dụng, dàn trang ấn phẩm, infographic số liệu, 3D, chỉ đạo hình ảnh, biển báo/ định hướng, thời trang/ họa tiết vải, tiếp cận/ bản địa hoá, email, bản đồ, quảng cáo hiển thị, tài liệu doanh nghiệp, thực đơn, nghiên cứu người dùng, hệ thống icon, bàn giao thiết kế, hệ thống thiết kế, chữ giao diện, bìa sách, lịch/ văn phòng phẩm, gian hàng triển lãm, giao diện game, CV/ portfolio, thiết kế dịch vụ, áo/ vật phẩm in, sticker/ emoji và giấy chứng nhận/ voucher/ vé — dựa trên một skill nền chung.
+56 skill giúp Claude thiết kế như một designer: web/landing, motion, ảnh social/poster, video/storyboard, in ấn, sự kiện, bao bì, nhận diện thương hiệu, pixel art, minh hoạ, nghệ thuật, typography/lettering, bài thuyết trình, UI/ứng dụng, dàn trang ấn phẩm, infographic số liệu, 3D, chỉ đạo hình ảnh, biển báo/ định hướng, thời trang/ họa tiết vải, tiếp cận/ bản địa hoá, email, bản đồ, quảng cáo hiển thị, tài liệu doanh nghiệp, thực đơn, nghiên cứu người dùng, hệ thống icon, bàn giao thiết kế, hệ thống thiết kế, chữ giao diện, bìa sách, lịch/ văn phòng phẩm, gian hàng triển lãm, giao diện game, CV/ portfolio, thiết kế dịch vụ, áo/ vật phẩm in, sticker/ emoji và giấy chứng nhận/ voucher/ vé — dựa trên một skill nền chung.
 
 
 ## Cài đặt (Claude Code)
@@ -77,6 +77,7 @@ Cập nhật bản mới: `/plugin marketplace update design-skill`. Mở phiên
 | `capcut-draft` | Tạo sẵn dự án CapCut máy tính (Windows) từ tư liệu và kịch bản: ghép cảnh, zoom ảnh, chữ tiếng Việt, phụ đề SRT, nhạc; mở bằng CapCut chỉnh tiếp rồi xuất; làm hàng loạt từ một mẫu | "Dựng video 15 giây từ 4 ảnh này thành dự án CapCut, có phụ đề và nhạc nền" |
 | `video-effects` | Hiệu ứng dựng video bằng lệnh: xé giấy, nhát chém, bừng màu, cảnh trong chữ, số chạy, dải ảnh cong, khối lập phương, thẻ bài, cắt theo phách, speed ramp, sóng nhạc, trình phát nhạc, chữ vòng quanh, nhảy khỏi khung, gợn sóng, phản chiếu, kính mờ, viết tay, viền phát sáng, dải chéo mở đầu, lật trang | "Làm đoạn mở đầu xé giấy rồi lướt 5 ảnh theo nhạc" |
 | `icomfy-video-style` | Dựng video dọc theo phong cách reel iComfy: 3 kiểu (khuyến mãi, trải nghiệm, kiến thức), màu, font, chữ động, bố cục thẻ | "Dựng clip này giống page iComfy" |
+| `interview-meme-style` | Video phỏng vấn hài kiểu "REJECTED" (trend hỏi xong trả lời xong có nhạc): khung bo góc nền đen, câu hỏi vàng từ khoá đỏ, zoom vào người trả lời, chữ bật nghiêng, dấu REJECTED + nhạc + chữ chạy địa chỉ quán | "Dựng 5 clip phỏng vấn này theo trend REJECTED, chữ chạy là địa chỉ 4 cơ sở" |
 
 Ghi chú: `motion-design` bổ sung cho skill `motion-web-design` sẵn có (website animation GSAP/Three.js) — không trùng.
 
@@ -150,6 +151,7 @@ skills/video-editing/scripts/videdit.py    probe, silence (cắt khoảng lặng
 skills/capcut-draft/scripts/capkit.py    list, check (soát spec), preview (ảnh xem thử), build (ghi dự án CapCut mới), verify (kiểm tệp thiếu, đoạn chồng), pack (nén dự án gửi khách); assets/spec.example.json
 skills/video-effects/scripts/fxkit.py    21 hiệu ứng (ảnh/ clip -> MP4), --sheet xem nhanh, batch chạy hàng loạt và nối clip, tự dò phách; list để xem danh sách
 skills/icomfy-video-style/scripts/comfykit.py    check, sheet, build (MP4 có tiếng từ spec), capcut (lớp chữ trong suốt + spec cho capkit); assets/brand.json, cần video-effects
+skills/interview-meme-style/scripts/rejectkit.py    check, sheet (ảnh soát từng vòng), build (MP4 có tiếng và nhạc từ spec), words (mốc từng từ, cần faster-whisper)
 skills/apparel-merch/scripts/merchkit.py    check/ build (soát đơn in/ thêu áo - quần - túi, vẽ phiếu kỹ thuật SVG mặt trước - sau + spec.csv; quần: jogger/ shorts/ leggings), run (chia số lượng theo tỉ lệ size), dpi (độ phân giải ở cỡ in thật)
 skills/color-grading/scripts/gradekit.py    analyze (phơi sáng, cân trắng, bão hoà, màu da, bảng so khớp cảnh), scopes (waveform + vectorscope), lut (LUT .cube từ JSON hoặc 8 look), match (khớp theo ảnh mẫu), apply (áp LUT, ảnh so sánh trước - sau)
 skills/audio-podcast-editing/scripts/audiokit.py    analyze (LUFS, đỉnh thật, nền ồn, vỡ tiếng, lệch kênh), clean (làm sạch giọng 3 mức), tighten (rút khoảng lặng), mix (nhạc nền có ducking, mở/ kết), export (5 preset, thẻ ID3 + ảnh bìa), check (soát tệp giao)
