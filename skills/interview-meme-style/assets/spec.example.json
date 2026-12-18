@@ -2,10 +2,10 @@
   "fps": 30,
   "grade": true,
   "fonts": {
-    "question": "fonts/Itim-Regular.ttf",
-    "pop": "fonts/Mali-Bold.ttf",
-    "credits": "fonts/OldStandard-Regular.ttf",
-    "stamp": "fonts/BlackOpsOne-Regular.ttf"
+    "question": "fonts/ShantellSans[BNCE,INFM,SPAC,wght].ttf",
+    "pop": "fonts/ShantellSans[BNCE,INFM,SPAC,wght].ttf",
+    "credits": "fonts/Texturina[opsz,wght].ttf",
+    "stamp": "fonts/AlfaSlabOne-Regular.ttf"
   },
   "stamp_text": "REJECTED",
   "sting": null,
@@ -28,6 +28,25 @@
   ],
   "rounds": [
     {
+      "src": "clips/DJI_20261126134716_0479_D.MP4",
+      "in": 3.35,
+      "punch": 5.55,
+      "end": 7.78,
+      "frame_y": 0.27,
+      "face": [
+        0.67,
+        0.45
+      ],
+      "zoom": 1.4,
+      "question": "Theo anh ăn nhậu có *giải quyết được vấn đề* không?",
+      "pop": {
+        "text": "QUÊN ĐI VẤN ĐỀ",
+        "at": 7.1,
+        "x": 0.5,
+        "y": 0.76
+      }
+    },
+    {
       "src": "clips/DJI_20261126135940_0489_D.MP4",
       "in": 0.0,
       "punch": 3.0,
@@ -43,8 +62,7 @@
         "text": "GOM LẠI LÀM 1",
         "at": 5.85,
         "x": 0.5,
-        "y": 0.74,
-        "size": 92
+        "y": 0.74
       }
     },
     {
@@ -63,8 +81,7 @@
         "text": "ĐÀN DU DƯƠNG",
         "at": 7.75,
         "x": 0.5,
-        "y": 0.76,
-        "size": 92
+        "y": 0.76
       }
     },
     {
@@ -83,8 +100,7 @@
         "text": "ANH EM KẾT NGHĨA",
         "at": 7.45,
         "x": 0.5,
-        "y": 0.76,
-        "size": 84
+        "y": 0.76
       }
     },
     {
@@ -104,26 +120,6 @@
         "at": 5.45,
         "x": 0.5,
         "y": 0.74
-      }
-    },
-    {
-      "src": "clips/DJI_20261126134716_0479_D.MP4",
-      "in": 3.35,
-      "punch": 5.55,
-      "end": 7.78,
-      "frame_y": 0.27,
-      "face": [
-        0.67,
-        0.45
-      ],
-      "zoom": 1.4,
-      "question": "Theo anh ăn nhậu có *giải quyết được vấn đề* không?",
-      "pop": {
-        "text": "QUÊN ĐI VẤN ĐỀ",
-        "at": 7.1,
-        "x": 0.5,
-        "y": 0.76,
-        "size": 88
       }
     }
   ],

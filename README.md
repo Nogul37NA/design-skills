@@ -151,7 +151,7 @@ skills/video-editing/scripts/videdit.py    probe, silence (cắt khoảng lặng
 skills/capcut-draft/scripts/capkit.py    list, check (soát spec), preview (ảnh xem thử), build (ghi dự án CapCut mới), verify (kiểm tệp thiếu, đoạn chồng), pack (nén dự án gửi khách); assets/spec.example.json
 skills/video-effects/scripts/fxkit.py    21 hiệu ứng (ảnh/ clip -> MP4), --sheet xem nhanh, batch chạy hàng loạt và nối clip, tự dò phách; list để xem danh sách
 skills/icomfy-video-style/scripts/comfykit.py    check, sheet, build (MP4 có tiếng từ spec), capcut (lớp chữ trong suốt + spec cho capkit); assets/brand.json, cần video-effects
-skills/interview-meme-style/scripts/rejectkit.py    check, sheet (ảnh soát từng vòng), build (MP4 có tiếng và nhạc từ spec), words (mốc từng từ, cần faster-whisper)
+skills/interview-meme-style/scripts/rejectkit.py    check, sheet (ảnh soát từng vòng), build (MP4 có tiếng và nhạc từ spec), capcut (clip từng vòng + spec cho capkit, chữ sửa được), words (mốc từng từ, cần faster-whisper)
 skills/apparel-merch/scripts/merchkit.py    check/ build (soát đơn in/ thêu áo - quần - túi, vẽ phiếu kỹ thuật SVG mặt trước - sau + spec.csv; quần: jogger/ shorts/ leggings), run (chia số lượng theo tỉ lệ size), dpi (độ phân giải ở cỡ in thật)
 skills/color-grading/scripts/gradekit.py    analyze (phơi sáng, cân trắng, bão hoà, màu da, bảng so khớp cảnh), scopes (waveform + vectorscope), lut (LUT .cube từ JSON hoặc 8 look), match (khớp theo ảnh mẫu), apply (áp LUT, ảnh so sánh trước - sau)
 skills/audio-podcast-editing/scripts/audiokit.py    analyze (LUFS, đỉnh thật, nền ồn, vỡ tiếng, lệch kênh), clean (làm sạch giọng 3 mức), tighten (rút khoảng lặng), mix (nhạc nền có ducking, mở/ kết), export (5 preset, thẻ ID3 + ảnh bìa), check (soát tệp giao)

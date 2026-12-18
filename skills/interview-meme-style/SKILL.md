@@ -27,7 +27,7 @@ Liên quan: `short-form-video` (hook, đăng), `video-editing` (`soat.py`, cắt
 
 - **Clip gốc** và mỗi clip là câu hỏi nào. Một clip một câu, quay dọc, có cả người hỏi và người trả lời trong hình.
 - **Đoạn chữ chạy** đúng từng chữ khách gửi (tên quán, hệ thống, địa chỉ các cơ sở). Lỗi gõ như "Ngõ1" sửa thành "Ngõ 1" thì nói lại với khách.
-- **Nhạc**: trend dùng âm thanh thịnh hành, thường gắn khi đăng trên TikTok. Có tệp nhạc được phép dùng thì khai `sting`. Không có thì script tạo nhạc tạm, **phải thay trước khi đăng**.
+- **Nhạc**: không tách nhạc từ clip của trang khác. Khách muốn đúng bài của clip mẫu thì nhờ khách dò tên bài (Shazam đúng đoạn đóng dấu) rồi lấy từ kho nhạc CapCut/ TikTok. Trend dùng âm thanh thịnh hành, thường gắn khi đăng trên TikTok. Có tệp nhạc được phép dùng thì khai `sting`. Không có thì script tạo nhạc tạm, **phải thay trước khi đăng**.
 - Thứ tự vòng: vòng đầu là câu buồn cười nhất (làm hook).
 - Giao MP4 hay dự án CapCut để khách tự sửa (`capcut-draft`).
 
@@ -37,8 +37,9 @@ Liên quan: `short-form-video` (hook, đăng), `video-editing` (`soat.py`, cắt
 2. Với mỗi clip ghi mốc theo giờ clip gốc: `in` (ngay trước câu hỏi, bỏ lần quay hỏng), `punch` (trong khoảng lặng, sau câu hỏi khoảng 0,3s), `end` (hết từ cuối của câu trả lời), `pop.at` (chữ chốt).
 3. Xem khung hình để đặt `frame_y` (mép trên của khung vuông, 0-1) và `face` (tâm mặt người trả lời, x/y 0-1 theo khung gốc).
 4. Viết `spec.json` theo `assets/spec.example.json`. Câu hỏi: đánh dấu từ khoá đỏ bằng `*...*`.
-5. `check spec.json` → `sheet spec.json --out xem.jpg` và **mở ảnh ra xem** (mỗi hàng một vòng: câu hỏi, zoom, chữ bật, dấu, credit, cuối vòng) → `build spec.json --out video.mp4 --draft` → xem → bỏ `--draft`.
-6. Soát theo danh sách cuối trang, rồi `soat.py` của `video-editing` nếu có `job.md`.
+5. Khách cần sửa chữ trong CapCut: `capcut spec.json --dir capcut --name "Tên v1"` xuất mỗi vòng một clip (khung, zoom, dấu, tiếng nói; không chữ, không nhạc) cùng `capcut.json`, rồi `capkit.py build capcut.json --root <thư mục> --copy` và `pack` (`capcut-draft`). Câu hỏi, chữ bật và credit thành chữ CapCut; nhạc là tệp riêng ở mỗi lần đóng dấu. Credit trong bản CapCut chạy chậm hơn (150 px/giây) vì CapCut không làm mờ dần được chỗ chữ trôi lên khung.
+6. `check spec.json` → `sheet spec.json --out xem.jpg` và **mở ảnh ra xem** (mỗi hàng một vòng: câu hỏi, zoom, chữ bật, dấu, credit, cuối vòng) → `build spec.json --out video.mp4 --draft` → xem → bỏ `--draft`.
+7. Soát theo danh sách cuối trang, rồi `soat.py` của `video-editing` nếu có `job.md`.
 
 ## Spec
 
@@ -55,7 +56,7 @@ Thời gian theo **giờ của clip gốc** (giây), đường dẫn tính từ 
 
 Toàn video: `credits` (mỗi phần tử một dòng, `""` là dòng trống, dòng đầu to hơn), `stamp_text`, `sting`, `sting_in` (bắt đầu từ giây nào của tệp nhạc), `sting_volume`, `voice_volume`, `fonts`, `grade` (tăng nhẹ bão hoà, mặc định bật).
 
-Font mặc định (OFL, tải theo `assets/fonts/DOC-TOI.txt`): Itim cho câu hỏi, Mali Bold cho chữ bật, Old Standard TT cho credit, Black Ops One cho dấu.
+Font mặc định (OFL, tải theo `assets/fonts/DOC-TOI.txt`), chọn bằng cách đặt cạnh chữ trong clip mẫu: **Shantell Sans** (trục Informal 100, Bounce 40) cho câu hỏi và chữ bật, **Texturina** (opsz 12, wght 340) cho credit, **Alfa Slab One** cho dấu. Clip mẫu dùng font của CapCut; ba font này là bản miễn phí gần dáng nhất trong khoảng 50 font đã thử.
 
 ## Quy tắc chính
 

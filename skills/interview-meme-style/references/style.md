@@ -21,10 +21,10 @@ Mỗi vòng khoảng 8,5 giây. Từ lúc đóng dấu tới hết vòng khoản
 
 ## Chữ
 
-- **Câu hỏi**: font viết tay tròn nét (tương tự Itim/ Pangolin), cao chữ hoa khoảng 40 px, cỡ khoảng 58-64 px, cách dòng 1,2. Vàng #FFEC1F, từ khoá đỏ #E6141C, bóng tối mờ lệch xuống dưới. Căn trái, lề khoảng 80 px tính từ mép khung, khối chữ ở 1/5 dưới khung. Hiện ngay khung đầu, không có chuyển động; tắt cùng nhát cắt zoom.
-- **Chữ bật**: chữ đậm tròn (tương tự Mali Bold), vàng, cỡ khoảng 100 px, nghiêng lên phải khoảng 20°, bóng mờ. Ví dụ "05:30 PM", "NÓI ĐỂU", "FINAL". Đặt ngang ngực người trả lời; tắt khi khung bắt đầu thu nhỏ.
-- **Dấu REJECTED**: dấu cao su đỏ #C81024, khung chữ nhật bo góc viền đôi, chữ dạng stencil/ slab đậm, mực loang lổ. Nghiêng lên phải khoảng 24°. Rộng khoảng 0,6 khung nhỏ, tâm ở khoảng (0,52; 0,70) của khung. Xuất hiện to gấp khoảng 2,8 lần, tràn ra ngoài khung, đập xuống trong 4-5 khung, rồi lún nhẹ thêm 5-7% trong 0,3 giây. Khung rung 2-3 khung lúc chạm.
-- **Credit**: chữ có chân mảnh (tương tự Old Standard TT), xám sáng, căn giữa, cỡ khoảng 30 px, dòng tiêu đề viết hoa. Dạng "tiêu đề / nội dung / dòng trống". Bắt đầu từ y ≈ 1454 ngay khi dấu đập, chạy lên 10 px/khung (300 px/giây), mờ dần và khuất ở khoảng y 1060-1160 (ngay dưới khung). Mỗi vòng chạy lại từ đầu.
+- **Câu hỏi**: font viết tay kiểu bút dạ, chữ nảy, `f` thò xuống dưới dòng (gần nhất: Shantell Sans, Informal 100), cao chữ hoa khoảng 40 px, cỡ khoảng 58-64 px, cách dòng 1,2. Vàng #FFEC1F, từ khoá đỏ #E6141C, bóng tối mờ lệch xuống dưới. Các dòng căn trái nhưng cả khối nằm giữa khung; luôn 2 dòng, khối chữ ở 1/5 dưới khung. Hiện ngay khung đầu, không có chuyển động; tắt cùng nhát cắt zoom.
+- **Chữ bật**: cùng kiểu viết tay, đậm hơn (Shantell Sans 760), vàng, cỡ khoảng 100 px, nghiêng lên phải 25-30°, không viền, chỉ bóng mờ. Ví dụ "05:30 PM", "NÓI ĐỂU", "FINAL". Đặt ngang ngực người trả lời; tắt khi khung bắt đầu thu nhỏ.
+- **Dấu REJECTED**: dấu cao su đỏ #C81024, khung chữ nhật bo góc viền đôi, chữ slab serif đậm (gần nhất: Alfa Slab One), một viền dày, mực loang lổ. Nghiêng lên phải khoảng 24°. Rộng khoảng 0,6 khung nhỏ, tâm ở khoảng (0,52; 0,70) của khung. Xuất hiện to gấp khoảng 2,8 lần, tràn ra ngoài khung, đập xuống trong 4-5 khung, rồi lún nhẹ thêm 5-7% trong 0,3 giây. Khung rung 2-3 khung lúc chạm.
+- **Credit**: chữ có chân kiểu viết bút, số kiểu cũ "10" thấp (gần nhất: Texturina mảnh), xám sáng, căn giữa, cỡ khoảng 40 px, dòng tiêu đề viết hoa. Dạng "tiêu đề / nội dung / dòng trống". Bắt đầu từ y ≈ 1454 ngay khi dấu đập, chạy lên 10 px/khung (300 px/giây), mờ dần và khuất ở khoảng y 1060-1160 (ngay dưới khung). Mỗi vòng chạy lại từ đầu.
 
 ## Âm thanh
 

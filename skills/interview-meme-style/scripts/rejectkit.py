@@ -8,6 +8,7 @@ Mỗi vòng: câu hỏi chữ vàng (từ khoá đỏ) trên khung bo góc -> kh
     python rejectkit.py check spec.json
     python rejectkit.py sheet spec.json --out xem.jpg
     python rejectkit.py build spec.json --out video.mp4 [--draft]
+    python rejectkit.py capcut spec.json --dir capcut --name "Ten du an"   # clip từng vòng + spec cho capkit
     python rejectkit.py words clip.mp4 [clip2.mp4 ...]     # mốc từng từ (cần faster-whisper)
 
 Cần: Python 3.9+, Pillow, numpy, ffmpeg/ffprobe trong PATH.
@@ -48,16 +49,26 @@ CREDIT_START_Y = 1454
 CREDIT_SPEED = 300                   # px/giây
 CREDIT_FADE = (1060, 1160)           # chữ chạy mờ dần khi lên gần khung
 
+# Font gần nhất với clip mẫu (so từng chữ, xem references/style.md). Đều là OFL, đủ dấu tiếng Việt.
 DEFAULT_FONTS = {
-    "question": ["Itim-Regular.ttf", "Pangolin-Regular.ttf", "Mali-Bold.ttf"],
-    "pop": ["Mali-Bold.ttf", "Baloo2-ExtraBold.ttf", "Itim-Regular.ttf"],
-    "credits": ["OldStandard-Regular.ttf", "Lora-Regular.ttf", "NotoSerif-Regular.ttf"],
-    "stamp": ["BlackOpsOne-Regular.ttf", "Anton-Regular.ttf"],
+    "question": ["ShantellSans[BNCE,INFM,SPAC,wght].ttf", "Itim-Regular.ttf", "Mali-SemiBold.ttf"],
+    "pop": ["ShantellSans[BNCE,INFM,SPAC,wght].ttf", "Mali-Bold.ttf"],
+    "credits": ["Texturina[opsz,wght].ttf", "OldStandard-Regular.ttf", "Lora-Regular.ttf"],
+    "stamp": ["AlfaSlabOne-Regular.ttf", "BlackOpsOne-Regular.ttf", "Anton-Regular.ttf"],
 }
+# Trục của font biến thiên (chỉ áp nếu font có trục đó). Ghi đè bằng "font_axes" trong spec.
+DEFAULT_AXES = {
+    "question": {"wght": 620, "INFM": 100, "BNCE": 40, "SPAC": 0},
+    "pop": {"wght": 760, "INFM": 100, "BNCE": 30, "SPAC": 0},
+    "credits": {"opsz": 12, "wght": 340},
+    "stamp": {},
+}
+AXIS_TAGS = {"weight": "wght", "informality": "INFM", "bounce": "BNCE", "spacing": "SPAC",
+             "optical size": "opsz", "optical_size": "opsz", "width": "wdth", "slant": "slnt"}
 SYSTEM_FALLBACK = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
                    "C:/Windows/Fonts/arialbd.ttf", "/Library/Fonts/Arial Bold.ttf"]
 
-YELLOW = (255, 236, 31)
+YELLOW = (255, 238, 0)
 RED = (230, 20, 28)
 STAMP_RED = (200, 16, 36)
 CREDIT_COLOR = (222, 222, 222)
@@ -98,9 +109,25 @@ def find_font(spec, role, warn=None):
 
 
 def font(path, size):
+    """path là đường dẫn, hoặc (đường dẫn, {trục: giá trị}) cho font biến thiên."""
+    axes = {}
+    if isinstance(path, tuple):
+        path, axes = path
     if path is None:
         return ImageFont.load_default()
     f = ImageFont.truetype(path, size)
+    if axes:
+        try:
+            vals = []
+            for a in f.get_variation_axes():
+                name = a.get("name", b"")
+                name = name.decode() if isinstance(name, bytes) else str(name)
+                tag = AXIS_TAGS.get(name.lower(), name)
+                v = axes.get(tag, a.get("default"))
+                vals.append(min(max(v, a["minimum"]), a["maximum"]))
+            f.set_variation_by_axes(vals)
+        except (OSError, AttributeError):
+            pass                      # font tĩnh
     return f
 
 
@@ -209,9 +236,9 @@ def text_w(f, s):
     return f.getlength(s)
 
 
-def render_question(text, fpath, card_w, card_h, size=64):
+def render_question(text, fpath, card_w, card_h, size=60):
     toks = rich_tokens(text)
-    max_w = card_w - 2 * 80
+    max_w = card_w - 2 * 60
     while True:
         f = font(fpath, size)
         lines, cur, cw = [], [], 0
@@ -225,7 +252,7 @@ def render_question(text, fpath, card_w, card_h, size=64):
             cur.append((w, red, ww))
         if cur:
             lines.append(cur)
-        if len(lines) <= 3 or size <= 44:
+        if len(lines) <= 2 or size <= 46:      # clip mẫu luôn 2 dòng; thu chữ trước khi để 3 dòng
             break
         size -= 4
     lh = int(size * 1.22)
@@ -234,8 +261,11 @@ def render_question(text, fpath, card_w, card_h, size=64):
     d, ds = ImageDraw.Draw(layer), ImageDraw.Draw(shadow)
     block_h = lh * len(lines)
     y0 = int(card_h * 0.80) - block_h // 2       # khối chữ ở 1/5 dưới của khung
+    space = text_w(f, " ")
+    block_w = max(sum(ww for _, _, ww in ln) + space * (len(ln) - 1) for ln in lines)
+    x0 = int((card_w - block_w) / 2)             # dòng căn trái, cả khối nằm giữa khung (như clip mẫu)
     for li, line in enumerate(lines):
-        x, y = 80, y0 + li * lh
+        x, y = x0, y0 + li * lh
         for w, red, ww in line:
             col = RED if red else YELLOW
             ds.text((x + 3, y + 5), w, font=f, fill=(0, 0, 0, 200), stroke_width=3, stroke_fill=(0, 0, 0, 200))
@@ -253,8 +283,7 @@ def render_pop(text, fpath, size=104, angle=-20):
     sh = img.copy()
     ImageDraw.Draw(sh).text((24, 22), text, font=f, fill=(0, 0, 0, 170))
     sh = sh.filter(ImageFilter.GaussianBlur(4))
-    ImageDraw.Draw(img).text((20, 14), text, font=f, fill=YELLOW + (255,),
-                             stroke_width=2, stroke_fill=(120, 90, 0, 255))
+    ImageDraw.Draw(img).text((20, 14), text, font=f, fill=YELLOW + (255,))   # clip mẫu: không viền, chỉ bóng
     img = Image.alpha_composite(sh, img)
     return img.rotate(angle, resample=Image.BICUBIC, expand=True)   # dương = nghiêng lên bên phải
 
@@ -271,8 +300,7 @@ def render_stamp(text, fpath, width=600, angle=24, seed=7):
     m = 16
     img = Image.new("L", (bw + 2 * m, bh + 2 * m), 0)
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle((m, m, m + bw, m + bh), radius=22, outline=255, width=12)
-    d.rounded_rectangle((m + 20, m + 20, m + bw - 20, m + bh - 20), radius=12, outline=255, width=5)
+    d.rounded_rectangle((m, m, m + bw, m + bh), radius=10, outline=255, width=16)   # một viền dày như clip mẫu
     d.text((m + pad_x, m + pad_y - bb[1]), text, font=f, fill=255)
     # ăn mòn kiểu mực dấu
     rng = np.random.default_rng(seed)
@@ -293,7 +321,7 @@ def render_stamp(text, fpath, width=600, angle=24, seed=7):
 
 def render_credits(lines, fpath):
     """Chữ chạy kiểu credit cuối phim: căn giữa, chữ có chân, xám sáng."""
-    title_f, body_f = font(fpath, 40), font(fpath, 33)
+    title_f, body_f = font(fpath, 40), font(fpath, 36)
     rows = []
     for i, ln in enumerate(lines):
         f = title_f if i == 0 else body_f
@@ -304,7 +332,7 @@ def render_credits(lines, fpath):
         words, cur = ln.split(), ""
         for w in words:
             t = (cur + " " + w).strip()
-            if text_w(f, t) > 900 and cur:
+            if text_w(f, t) > 1000 and cur:
                 rows.append((cur, f, int(f.size * 1.45)))
                 cur = w
             else:
@@ -356,12 +384,17 @@ class Round:
         pop = r.get("pop")
         self.pop = None
         if pop:
-            img = render_pop(pop["text"], fonts["pop"], int(pop.get("size", 104)), float(pop.get("angle", 20)))
+            size = int(pop.get("size", 104))
+            img = render_pop(pop["text"], fonts["pop"], size, float(pop.get("angle", 26)))
+            while img.width > 0.86 * bw and size > 60:      # chữ dài: thu lại cho khỏi tràn khung
+                size -= 6
+                img = render_pop(pop["text"], fonts["pop"], size, float(pop.get("angle", 26)))
+            pop["_size"] = size
             self.pop = (img, float(pop["at"]) - self.tm["t_in"], float(pop.get("x", 0.5)), float(pop.get("y", 0.72)))
         self.stamp = render_stamp(spec.get("stamp_text", "REJECTED"), fonts["stamp"],
-                                  width=int(r.get("stamp_width", 480)), angle=float(r.get("stamp_angle", 24)),
+                                  width=int(r.get("stamp_width", 500)), angle=float(r.get("stamp_angle", 27)),
                                   seed=len(str(r.get("src"))))
-        self.stamp_pos = r.get("stamp_pos", [0.52, 0.70])   # tâm dấu, theo khung nhỏ
+        self.stamp_pos = r.get("stamp_pos", [0.47, 0.74])   # tâm dấu, theo khung nhỏ
 
     # vùng cắt nguồn cho khung (tỉ lệ khung lớn)
     def crop_box(self, t):
@@ -389,17 +422,17 @@ class Round:
         k = min(max(k, 0), 1)                 # clip mẫu thu nhỏ đều, không ease
         return tuple(int(round(lerp(a, b, k))) for a, b in zip(CARD_BIG, CARD_SMALL))
 
-    def frame(self, src_img, t, credits):
+    def frame(self, src_img, t, credits, text=True):
         tm = self.tm
         canvas = Image.new("RGB", (W, H), (0, 0, 0))
         bw, bh = CARD_BIG[2], CARD_BIG[3]
         card = src_img.crop(self.crop_box(t)).resize((bw, bh), Image.BILINEAR if self.draft else Image.LANCZOS)
         card = card.convert("RGBA")
-        if self.q_img is not None and t < tm["q_until"]:
+        if text and self.q_img is not None and t < tm["q_until"]:
             card.alpha_composite(self.q_img)
         # chữ bật tắt khi khung bắt đầu thu nhỏ; nếu hiện quá sát lúc đó thì giữ tới khi đóng dấu
         pop_end = tm["shrink0"] if self.pop and tm["shrink0"] - self.pop[1] >= 0.6 else tm["stamp"]
-        if self.pop and self.pop[1] <= t < pop_end:
+        if text and self.pop and self.pop[1] <= t < pop_end:
             img, at, px, py = self.pop
             k = ease_out((t - at) / 0.13)
             s = lerp(1.35, 1.0, k)
@@ -421,7 +454,7 @@ class Round:
             top = CREDIT_FADE[0]                       # chỉ hiện chữ chạy bên dưới khung
             win = Image.new("RGBA", (W, H - top), (0, 0, 0, 0))
             src_y0 = top - cy                          # dòng của ảnh credit nằm ở mép trên cửa sổ
-            if src_y0 < credits.height and cy < H:
+            if credits is not None and src_y0 < credits.height and cy < H:
                 part = credits.crop((0, max(0, src_y0), W, min(credits.height, src_y0 + H - top)))
                 win.paste(part, (0, max(0, -src_y0)))
                 a = np.asarray(win.getchannel("A"), np.float32)
@@ -461,7 +494,12 @@ def read_frames(src, t_in, dur, fps, sw, sh, grade):
 
 
 def load_fonts(spec):
-    return {k: find_font(spec, k) for k in DEFAULT_FONTS}
+    out = {}
+    for k in DEFAULT_FONTS:
+        axes = dict(DEFAULT_AXES[k])
+        axes.update((spec.get("font_axes") or {}).get(k, {}))
+        out[k] = (find_font(spec, k), axes)
+    return out
 
 
 # ---------------------------------------------------------------- âm thanh
@@ -612,6 +650,99 @@ def cmd_sheet(spec, out):
     print("Đã lưu", out, "- mỗi hàng một vòng: câu hỏi | zoom | chữ bật | dấu đập | chữ chạy | cuối vòng")
 
 
+def render_round_clip(spec, rd, out, fps):
+    """Một vòng thành MP4: khung, zoom, thu nhỏ, dấu, tiếng nói. Không chữ, không nhạc (để CapCut lo)."""
+    tm = rd.tm
+    voice_end = tm["stamp"] - 0.05
+    af = (f"atrim={tm['t_in']:.3f}:{tm['t_in'] + voice_end:.3f},asetpts=PTS-STARTPTS,aresample=44100,"
+          f"aformat=channel_layouts=stereo,volume={float(spec.get('voice_volume', 1.0))},"
+          f"afade=t=out:st={max(0, voice_end - 0.12):.3f}:d=0.12,apad=whole_dur={tm['total']:.3f},atrim=0:{tm['total']:.3f}")
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                            "-r", str(fps), "-i", "-", "-i", str(rd.src), "-map", "0:v", "-map", "1:a", "-af", af,
+                            "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p",
+                            "-c:a", "aac", "-b:a", "192k", "-t", f"{tm['total']:.3f}", str(out)], stdin=subprocess.PIPE)
+    gen = read_frames(rd.src, tm["t_in"], tm["total"], fps, rd.sw, rd.sh, spec.get("grade", True))
+    for k in range(int(round(tm["total"] * fps))):
+        enc.stdin.write(rd.frame(next(gen), k / fps, None, text=False).tobytes())
+    gen.close()
+    enc.stdin.close()
+    enc.wait()
+
+
+def hexcol(c):
+    return "#%02X%02X%02X" % c
+
+
+def cmd_capcut(spec, outdir, name, unit=6.7, credit_speed=150):
+    """Clip từng vòng (không chữ) + spec cho capcut-draft/capkit.py, chữ là chữ CapCut sửa được."""
+    errs, _, _ = check(spec)
+    if errs:
+        sys.exit(1)
+    outdir = pathlib.Path(outdir).resolve()
+    (outdir / "clips").mkdir(parents=True, exist_ok=True)
+    (outdir / "fonts").mkdir(exist_ok=True)
+    fps = int(spec.get("fps", 30))
+    fonts = load_fonts(spec)
+    for role in ("question", "credits"):
+        if fonts[role][0]:
+            shutil.copy(fonts[role][0], outdir / "fonts" / pathlib.Path(fonts[role][0]).name)
+    sting = rel(spec, spec.get("sting")) if spec.get("sting") else None
+    if sting is None:
+        sting = outdir / "NHAC_TAM_thay_bang_nhac_that.wav"
+        synth_sting(sting)
+    else:
+        shutil.copy(sting, outdir / sting.name)
+        sting = outdir / sting.name
+    qfont = "fonts/" + pathlib.Path(fonts["question"][0]).name if fonts["question"][0] else None
+    cfont = "fonts/" + pathlib.Path(fonts["credits"][0]).name if fonts["credits"][0] else None
+    bx, by, bw, bh = CARD_BIG
+    lines = spec.get("credits", [])
+    credit_text = "\n".join(lines)
+    credit_h = len(lines) * 40 * 1.45
+    cap = {"name": name, "size": [W, H], "fps": fps, "scenes": [], "texts": [], "audio": []}
+    if qfont:
+        cap["font"] = qfont
+    offset = 0.0
+    for i, r in enumerate(spec["rounds"], 1):
+        rd = Round(spec, r, fonts, fps)
+        tm = rd.tm
+        clip = outdir / "clips" / f"vong_{i}.mp4"
+        render_round_clip(spec, rd, clip, fps)
+        print(f"  vòng {i}/{len(spec['rounds'])}: {clip.name}", flush=True)
+        cap["scenes"].append({"src": f"clips/{clip.name}", "duration": round(tm["total"], 3), "volume": 1.0})
+        if r.get("question"):
+            cap["texts"].append({"text": r["question"], "start": round(offset, 3), "duration": round(tm["q_until"], 3),
+                                 "x": 0.5, "y": round((by + 0.80 * bh) / H, 4), "size": round(60 / unit, 1),
+                                 "width": 0.80, "color": hexcol(YELLOW), "highlight": hexcol(RED),
+                                 "stroke": "#000000", "stroke_width": 0.04})
+        if rd.pop:
+            _, at, px, py = rd.pop
+            pop_end = tm["shrink0"] if tm["shrink0"] - at >= 0.6 else tm["stamp"]
+            pop = r["pop"]
+            t = {"text": pop["text"], "start": round(offset + at, 3), "duration": round(pop_end - at, 3),
+                 "x": round((bx + px * bw) / W, 4), "y": round((by + py * bh) / H, 4),
+                 "size": round(float(pop.get("_size", pop.get("size", 104))) / unit, 1), "color": hexcol(YELLOW), "stroke": None,
+                 "rotation": -float(pop.get("angle", 26))}        # CapCut: dương là thuận kim đồng hồ
+            cap["texts"].append(t)
+        tail = tm["total"] - tm["stamp"]
+        y0 = (CREDIT_START_Y + credit_h / 2) / H
+        y1 = y0 - credit_speed * tail / H                         # chậm hơn bản MP4 để không trôi lên khung
+        if credit_text:
+            t = {"text": credit_text, "start": round(offset + tm["stamp"], 3), "duration": round(tail, 3),
+                 "x": 0.5, "y": round(y0, 4), "size": round(40 / unit, 1), "width": 0.9,
+                 "color": hexcol(CREDIT_COLOR), "stroke": None,
+                 "anim": [[0, {"y": round(y0, 4)}], [round(tail, 3), {"y": round(y1, 4)}, "linear"]]}
+            if cfont:
+                t["font"] = cfont
+            cap["texts"].append(t)
+        cap["audio"].append({"src": sting.name, "start": round(offset + tm["stamp"] - 0.08, 3),
+                             "duration": round(tail + 0.08, 3), "volume": float(spec.get("sting_volume", 0.9)),
+                             "fade_out": 0.15, "in": float(spec.get("sting_in", 0.0))})
+        offset += tm["total"]
+    (outdir / "capcut.json").write_text(json.dumps(cap, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Xong: {outdir / 'capcut.json'} ({offset:.1f}s). Tiếp: capkit.py build capcut.json --copy")
+
+
 def cmd_words(files, model="large-v3"):
     try:
         from faster_whisper import WhisperModel
@@ -635,6 +766,7 @@ def main():
     p = sub.add_parser("check"); p.add_argument("spec")
     p = sub.add_parser("sheet"); p.add_argument("spec"); p.add_argument("--out", default="xem.jpg")
     p = sub.add_parser("build"); p.add_argument("spec"); p.add_argument("--out", default="video.mp4"); p.add_argument("--draft", action="store_true")
+    p = sub.add_parser("capcut"); p.add_argument("spec"); p.add_argument("--dir", default="capcut"); p.add_argument("--name", default="Phong van REJECTED")
     p = sub.add_parser("words"); p.add_argument("files", nargs="+"); p.add_argument("--model", default="large-v3")
     a = ap.parse_args()
     if a.cmd == "check":
@@ -644,6 +776,8 @@ def main():
         cmd_sheet(load_spec(a.spec), a.out)
     if a.cmd == "build":
         cmd_build(load_spec(a.spec), a.out, a.draft)
+    if a.cmd == "capcut":
+        cmd_capcut(load_spec(a.spec), a.dir, a.name)
     if a.cmd == "words":
         cmd_words(a.files, a.model)
 
