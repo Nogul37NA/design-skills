@@ -2,6 +2,11 @@
 
 Theo [Semantic Versioning](https://semver.org/lang/vi/): `MAJOR.MINOR.PATCH`. Đổi số phiên bản bằng `python tools/bump_version.py <X.Y.Z|minor|patch>`.
 
+## 1.5.0 - 2026-12-18
+
+### Thêm
+- `koc-store-vlog`: dựng video dọc kiểu KOC/ UGC đi sắm tại cửa hàng, đo từ một clip TikTok công khai. `vlogkit.py` có `mau` (phân tích clip mẫu: bảng khung theo giây, điểm cắt cảnh, nhịp, LUFS), `check` (móc mở đầu, tốc độ đọc, vùng an toàn, đè facecam, địa chỉ cuối, khai báo quảng cáo), `sheet`, `build` (facecam bo góc, 5 kiểu chữ, tự thêm nền tối khi nền sáng, chuẩn -14 LUFS), `capcut` (spec cho `capkit.py`, chữ CapCut sửa được). Kèm cách chấm clip mẫu 8 mục và bản chấm clip gốc.
+
 ## 1.4.0 - 2026-12-16
 
 ### Thêm

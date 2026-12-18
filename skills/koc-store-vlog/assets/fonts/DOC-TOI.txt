@@ -1,0 +1,10 @@
+Bỏ font vào đây, đúng tên:
+  BeVietnamPro-Medium.ttf      chữ ghi chú, địa chỉ
+  BeVietnamPro-Bold.ttf        con số giá
+  PlayfairDisplay-Italic.ttf   tiêu đề "Tên cửa hàng", tên sản phẩm
+
+Cả hai họ font miễn phí (giấy phép OFL) trên Google Fonts, đủ dấu tiếng Việt.
+Clip mẫu dùng một font có chân nghiêng kiểu Didone; Playfair Display Italic là bản gần nhất có giấy phép mở.
+Thiếu font thì script dùng tạm Segoe UI/ Georgia Italic (Windows), Arial/ Georgia Italic (macOS), DejaVu (Linux, chữ nghiêng giả) và cảnh báo.
+Khách gửi font riêng thì khai báo "font": {"sans": "...", "bold": "...", "serif": "..."} trong spec.json.
+Đừng đưa font có bản quyền lên repo.

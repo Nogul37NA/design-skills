@@ -1,0 +1,14 @@
+{
+ "name": "KOC đi sắm tại cửa hàng (số đo từ một clip TikTok công khai, 12/2026)",
+ "colors": {
+  "title": "#B9E5FB",
+  "text": "#FFFFFF",
+  "shadow": "#0B1A2E",
+  "pill": "#000000",
+  "pin": "#F04438"
+ },
+ "pill_alpha": 0.34,
+ "sizes": {"ghichu": 0.036, "tieude": 0.125},
+ "pip": {"w": 0.30, "ratio": 0.75, "round": 0.08, "x": 0.21, "y": 0.44},
+ "font": "Be Vietnam Pro Medium/ Bold (chữ ghi chú, giá) + Playfair Display Italic (tiêu đề, tên sản phẩm)"
+}

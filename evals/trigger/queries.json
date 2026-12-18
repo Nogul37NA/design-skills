@@ -109,6 +109,11 @@
     {"expect": "illustration-design", "q": "Làm họa tiết lá lặp liền mạch bằng SVG"},
     {"expect": "illustration-design", "q": "minh hoạ phẳng cho trang chủ website về người làm việc từ xa"},
 
+    {"expect": "koc-store-vlog", "q": "Dựng video KOC đi mua sofa ở showroom, có khung facecam góc trái và địa chỉ cửa hàng cuối video"},
+    {"expect": "koc-store-vlog", "q": "edit clip review tại cửa hàng giống video tiktok này: tiêu đề 'một ngày sắm sửa tại', chữ trắng nhỏ, sticker mèo"},
+    {"expect": "koc-store-vlog", "q": "Làm video UGC dắt khách đến store mỹ phẩm từ mấy clip quay điện thoại, có giá combo và hạn khuyến mãi"},
+    {"expect": "short-form-video", "accept": ["koc-store-vlog", "video-storyboard"], "q": "Viết kịch bản TikTok 30 giây cho KOC review son, chưa quay gì", "nhom": "phan-biet"},
+
     {"expect": "map-design", "q": "Vẽ bản đồ chỉ đường tới đám cưới để in vào thiệp"},
     {"expect": "map-design", "q": "Làm bản đồ du lịch minh hoạ Hội An cho khách sạn"},
     {"expect": "map-design", "q": "sơ đồ mặt bằng khu hội chợ có vị trí các gian hàng"},

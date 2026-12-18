@@ -1,0 +1,31 @@
+{
+ "name": "Đi sắm nệm - video mẫu (số liệu ví dụ)",
+ "quangcao": true,
+ "music": "nhac-nen.mp3",
+ "music_volume": 0.08,
+ "scenes": [
+  {"src": "di-toi-cua-hang.mp4", "in": 0, "duration": 6.5, "pip": {"src": "selfie.mp4", "in": 0, "y": 0.47}},
+  {"src": "di-trong-cua-hang.mp4", "in": 0, "duration": 8, "pip": {"src": "selfie.mp4", "in": 6.5, "y": 0.42}},
+  {"src": "nhan-vien-gioi-thieu.mp4", "in": 2, "duration": 4.5, "into": "whip"},
+  {"src": "can-tay-an-nem.mp4", "duration": 3},
+  {"src": "nam-thu.mp4", "in": 1, "duration": 4},
+  {"src": "gia-combo.mp4", "duration": 5},
+  {"src": "nam-thu.mp4", "in": 6, "duration": 3.5, "into": "blur"},
+  {"src": "ngoai-cua-hang.mp4", "duration": 5}
+ ],
+ "texts": [
+  {"style": "ghichu", "text": "nệm nhà mình nằm 15 năm\nlõm hết rồi", "start": 0.2, "duration": 2.8},
+  {"style": "tieude", "small": "một ngày sắm sửa tại", "big": "Tên Cửa Hàng", "start": 3, "duration": 3.4},
+  {"style": "ghichu", "text": "budget của tui chỉ bằng\nnửa tháng lương thui", "start": 8, "duration": 3},
+  {"style": "tieude", "big": "Tên Sản Phẩm", "size": 0.45, "y": 0.23, "start": 14.6, "duration": 3},
+  {"style": "ghichu", "text": "bề mặt thoáng khí, tản nhiệt nhanh", "start": 19.2, "duration": 2.8},
+  {"style": "ghichu", "text": "nằm ôm sát cơ thể mà không lún", "start": 22.2, "duration": 3.6},
+  {"style": "gia", "lead": "mua combo", "name": "Tên Sản Phẩm", "price": "0.000K", "note": "kèm quà theo kịch bản", "start": 26, "duration": 4.5},
+  {"style": "sticker", "src": "sticker-meo.png", "text": "full combo GIÁ SIÊU HỜI", "start": 30.6, "duration": 2.8, "y": 0.26},
+  {"style": "ghichu", "text": "ngủ thử 120 đêm, đổi trả 1 lần", "start": 31.5, "duration": 3.5, "y": 0.62},
+  {"style": "diachi", "text": "Số nhà, đường, phường, tỉnh", "start": 35, "duration": 4.5}
+ ],
+ "audio": [
+  {"src": "pop.wav", "start": 30.7, "volume": 0.5}
+ ]
+}
