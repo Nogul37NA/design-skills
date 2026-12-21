@@ -17,9 +17,9 @@ KIT = Path(__file__).resolve().parents[2] / "capcut-draft" / "scripts"
 if not (KIT / "layerkit.py").is_file():
     sys.exit(f"LỖI: cần skill capcut-draft cạnh skill này ({KIT / 'layerkit.py'})")
 sys.path.insert(0, str(KIT))
-import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+from layerkit import cv2  # noqa: E402  (báo cách cài nếu thiếu)
 from layerkit import FONT, Layer, common, cover, deliver, die, load, mix, place, rgb, show_from, unmul  # noqa: E402
 
 KEYS = {"name", "image", "background", "duration", "size", "fps", "focus", "camera", "parts", "breath", "particles"}

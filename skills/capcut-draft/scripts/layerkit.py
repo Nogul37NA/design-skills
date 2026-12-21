@@ -14,9 +14,18 @@ import sys
 import tempfile
 from pathlib import Path
 
-import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+try:
+    import cv2
+except ImportError:
+    class _NoCv2:  # --help vẫn chạy; chỉ báo khi thật sự cần dựng hình
+        def __getattr__(self, name):
+            if name.startswith("__"):
+                raise AttributeError(name)
+            sys.exit("LỖI: cần OpenCV. Cài: python -m pip install opencv-python")
+    cv2 = _NoCv2()
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import capkit  # noqa: E402
