@@ -11,6 +11,7 @@ description: "Ảnh sản phẩm và mockup 3D bằng Blender: packshot, mockup 
 - Nền tảng: đơn vị và tỉ lệ, mô hình hoá và lưới, vật liệu PBR, ánh sáng, máy ảnh, render và màu: `references/3d-fundamentals.md`
 - Ảnh sản phẩm và mockup: bố cục, góc máy, kiểu đèn, nhãn quấn trụ, phông, turntable, hậu kỳ, isometric: `references/product-viz.md`
 - Bàn giao: web (glTF, three.js, `<model-viewer>`), AR (GLB/ USDZ), in 3D, ngân sách lưới/ texture, đặt tên, bản quyền model/ HDRI/ font: `references/delivery-web-ar-print.md`
+- Mô phỏng vải (Cloth), gắn xương (Rigging IK) và animation nảy bóng trong Blender: `references/blender-sim-rig-anim.md`
 - Công cụ: `scripts/d3.py` (gọi `scripts/blender_scene.py` bên trong Blender); mẫu: `assets/product.example.json`, `assets/label-tin.html`, `assets/iso.example.json`
 
 ## Quy trình

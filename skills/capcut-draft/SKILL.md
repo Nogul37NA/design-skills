@@ -82,7 +82,7 @@ Thời gian tính bằng giây, đường dẫn tính từ vị trí của `spec
 - Lớp hình có `anim` chỉ trượt ngang kèm mờ dần: CapCut đặt ngược trên dưới (thẻ tên lên đầu khung).
 - Chữ có `fade` hoặc mốc `alpha`: nhấp nháy.
 
-Cách đã chạy đúng: **dựng sẵn chuyển động vào clip `.mov` ProRes 4444 nền trong suốt** rồi đặt làm lớp không `anim`; chữ CapCut đứng yên, hiện sau khi hộp đáp 0,1-0,4 giây và tắt cùng lúc. `preview` vẽ clip này thành nền đen; muốn soát thì ghép khung bằng ffmpeg `-pix_fmt rgba`. Các mẫu `anim` dưới đây chỉ dùng khi đã thử trong CapCut.
+Cách đã chạy đúng: **dựng sẵn chuyển động vào clip `.mov` ProRes 4444 nền trong suốt** rồi đặt làm lớp không `anim`; chữ CapCut đứng yên, hiện sau khi hộp đáp 0,1-0,4 giây và tắt cùng lúc. Màu trong `.mov` phải **nhân sẵn alpha** (premultiplied), không thì mép mờ bị viền sáng trong CapCut; `check` cảnh báo và in lệnh sửa. Các mẫu `anim` dưới đây chỉ dùng khi đã thử trong CapCut. `scripts/layerkit.py` lo sẵn việc dựng từng lớp thành clip và ghi spec; bốn skill `photo-memory-video`, `beat-sync-editing`, `shape-motion-graphics`, `photo-puppet-animation` đều chạy trên nó.
 
 Chỉ zoom ảnh và cắt thẳng thì video trông sơ sài. Video giới thiệu, quảng cáo nên có lớp và chuyển động.
 
@@ -116,4 +116,4 @@ Viết một `spec.json` chuẩn, cho người dùng duyệt **một** video tro
 
 - Hiệu ứng, chuyển cảnh, bộ lọc, template, nhạc và giọng đọc trong **kho CapCut**: thêm bằng tay.
 - **Xuất video**: người dùng bấm trong CapCut.
-- CapCut không công bố định dạng tệp. Đã thấy chạy đúng trên **bản 10.0.0, Windows**: cảnh, zoom, chữ, nền chữ, phụ đề, `overlays` không `anim` (PNG và .mov trong suốt), font trong `media/fonts`, tải dự án lên Space. **Đã thấy lỗi**: `anim` trên lớp hình, mốc mờ dần trên chữ. **Chưa xác nhận**: `highlight`, mở tệp `pack` trên máy khác; khi có kết quả thì sửa dòng này. Sau khi CapCut cập nhật, tạo một dự án ngắn và mở thử trước khi làm nhiều. Cách xử lý khi hỏng: `references/draft-format.md`.
+- CapCut không công bố định dạng tệp. Đã thấy chạy đúng trên **bản 10.0.0, Windows**: cảnh, zoom, chữ, nền chữ, phụ đề, `overlays` không `anim` (PNG và .mov trong suốt), font trong `media/fonts`, tải dự án lên Space. **Đã thấy lỗi**: `anim` trên lớp hình, mốc mờ dần trên chữ, lớp hình không bao giờ nằm trên chữ (không che chữ được). **Đọc `references/loi-da-gap.md` trước khi xuất** (các lỗi thật đã gặp và cách tránh). **Chưa xác nhận**: `highlight`, mở tệp `pack` trên máy khác; khi có kết quả thì sửa dòng này. Sau khi CapCut cập nhật, tạo một dự án ngắn và mở thử trước khi làm nhiều. Cách xử lý khi hỏng: `references/draft-format.md`.

@@ -29,7 +29,7 @@ ASSETS = Path(__file__).resolve().parent.parent / "assets"
 IMAGE = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 US = 1_000_000
 FONT_UNIT = 6.7 / 1080  # 1 đơn vị cỡ chữ CapCut = 6,7px trên khung rộng 1080 (đo ở bản 10.0.0, font Segoe UI)
-FONT_UNITS = {"aeonik": 5.36}  # px mỗi đơn vị của font khác, đo từ ảnh chụp CapCut; spec "font_unit" đè lên bảng này
+FONT_UNITS = {"aeonik": 5.36, "bricolage": 5.25}  # px mỗi đơn vị của font khác, đo từ ảnh chụp CapCut; spec "font_unit" đè lên bảng này
 PLACEHOLDER = "##_draftpath_placeholder_0E685133-18CE-45ED-8CB8-2904A212EC80_##"  # thư mục dự án, theo cách CapCut tự ghi
 MACHINE_IDS = {"device_id", "mac_address", "hard_disk_id"}
 PHOTO_US = 10_800_000_000
@@ -487,8 +487,8 @@ def assemble(s, folder, root, copy_media):
 
     def stored_font(font):
         """--copy thì font cũng đi theo dự án (media/fonts)."""
-        if not copy_media:
-            return Path(font).as_posix()
+        if not copy_media or Path(font).parent.as_posix().lower() == "c:/windows/fonts":
+            return Path(font).as_posix()                  # font Windows: máy nào cũng có, không chép (bản quyền)
         d = folder / "media" / "fonts"
         d.mkdir(parents=True, exist_ok=True)
         if not (d / Path(font).name).exists():
@@ -548,6 +548,9 @@ def assemble(s, folder, root, copy_media):
                               ("alpha", alpha, float)):
             if prop in it["kf"]:
                 out.append(keyframes(kind, [(t, f(v)) for t, v in sampled(it, prop, s["fps"])]))
+                if kind == "KFTypeScaleX" and alpha == "KFTypeGlobalAlpha":
+                    # chữ không có uniform_scale: CapCut ghi cả X lẫn Y khi phóng to/thu nhỏ chữ
+                    out.append(keyframes("KFTypeScaleY", [(t, f(v)) for t, v in sampled(it, prop, s["fps"])]))
         return out
 
     def placed(it):
@@ -648,8 +651,30 @@ def report(err, warn):
         print("  LỖI:", e)
 
 
+def straight_alpha(path, dur):
+    """Lớp .mov trong suốt có màu chưa nhân alpha: CapCut hiện viền sáng quanh mép mờ."""
+    from PIL import Image, ImageChops
+    w = h = 240
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vf", f"fps={max(1, 8 / max(dur, 0.1)):.3f},scale={w}:{h}:flags=neighbor",
+                        "-frames:v", "8", "-f", "rawvideo", "-pix_fmt", "rgba", "-"], capture_output=True).stdout
+    bad = 0
+    for i in range(0, len(r) - w * h * 4 + 1, w * h * 4):
+        c = Image.frombytes("RGBA", (w, h), r[i:i + w * h * 4]).split()
+        over = ImageChops.subtract(ImageChops.lighter(ImageChops.lighter(c[0], c[1]), c[2]), c[3])
+        bad = max(bad, sum(over.histogram()[32:]))
+    return bad > 30
+
+
 def cmd_check(args):
     s, err, warn = load(args.spec)
+    if not err:
+        bad = []
+        for p, d in {o["path"]: (o["t1"] - o["t0"]) / US for o in s.get("overlays", []) if o["path"].suffix.lower() == ".mov"}.items():
+            if straight_alpha(p, d):
+                bad.append(p.name)
+        if bad:
+            warn.append(f"{', '.join(bad)}: màu chưa nhân alpha, CapCut sẽ hiện viền sáng. Sửa: ffmpeg -i vao.mov -vf "
+                        '"format=gbrap12le,premultiply=inplace=1" -c:v prores_ks -profile:v 4444 -pix_fmt yuva444p10le ra.mov')
     report(err, warn)
     if err:
         sys.exit(1)
@@ -718,13 +743,17 @@ class Painter:
                 self.src[it["path"]] = im
             return self.src[it["path"]]
         d = self.tmp / str(id(it))
+        ext = "png" if it["path"].suffix.lower() == ".mov" and "base" in it else "jpg"  # lớp .mov: giữ nền trong suốt
         if not d.is_dir():
             d.mkdir()
             subprocess.run(["ffmpeg", "-v", "error", "-ss", str(it.get("in", 0)), "-t", str((it["t1"] - it["t0"]) / US),
-                            "-i", str(it["path"]), "-vf", f"fps={self.s['fps']},scale={self.W}:-2",
-                            str(d / "%05d.jpg")], check=True)
+                            "-i", str(it["path"]), "-vf", f"fps={self.s['fps']},scale={self.W}:-2" + (":out_color_matrix=bt601:out_range=pc" if ext == "jpg" else ""),  # JPG đọc theo BT.601
+                            *(["-pix_fmt", "rgba"] if ext == "png" else []), str(d / f"%05d.{ext}")], check=True)
         fs = len(list(d.iterdir()))
-        return Image.open(d / f"{min(fs, int(u / US * self.s['fps']) + 1):05d}.jpg").convert("RGBA")
+        im = Image.open(d / f"{min(fs, int(u / US * self.s['fps']) + 1):05d}.{ext}").convert("RGBA")
+        if ext == "png":  # CapCut coi màu trong .mov là đã nhân alpha
+            im = Image.frombytes("RGBa", im.size, im.tobytes()).convert("RGBA")
+        return im
 
     def words(self, i, tx):
         from PIL import Image, ImageDraw, ImageFont
@@ -897,7 +926,8 @@ def cmd_pack(args):
     names = {f"{PLACEHOLDER}/{f.relative_to(b).as_posix()}" for f in files}
     m = c["materials"]
     used = {x["path"] for k in ("videos", "audios") for x in m.get(k) or [] if x.get("path")}
-    used |= {x["font_path"] for x in m.get("texts") or [] if x.get("font_path")}
+    used |= {x["font_path"] for x in m.get("texts") or [] if x.get("font_path")
+             and not x["font_path"].lower().startswith("c:/windows/fonts/")}   # font Windows: máy nhận có sẵn
     if used - names:
         die("tư liệu nằm ngoài dự án, tạo lại bằng build --copy: " + ", ".join(sorted(used - names)[:5]))
     text = [json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in (c, meta)]

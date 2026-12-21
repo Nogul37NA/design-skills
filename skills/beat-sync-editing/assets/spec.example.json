@@ -1,0 +1,15 @@
+{
+  "name": "Bat beat v1",
+  "music": "nhac.wav",
+  "sections": [
+    {"style": "slow", "beats": 8, "speed": 0.5, "items": ["c1.mp4"]},
+    {"style": "hold", "beats": 4, "items": [
+      "a1.jpg",
+      {"src": "a2.jpg", "subject": "a2-tach.png"},
+      {"src": "a3.jpg", "subject": "a3-tach.png"}]},
+    {"style": "ramp", "beats": 2, "items": ["c1.mp4", "a4.jpg"]},
+    {"style": "hit", "beats": 1, "items": ["a5.jpg", "a6.jpg", "a7.jpg", "a8.jpg"]},
+    {"style": "end", "beats": 4, "items": ["a1.jpg"]}
+  ],
+  "texts": [{"text": "Mùa hè của tụi mình", "section": 5, "y": 0.22, "size": 14}]
+}

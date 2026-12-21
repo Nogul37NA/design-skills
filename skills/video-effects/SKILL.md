@@ -1,11 +1,11 @@
 ---
 name: video-effects
-description: Bộ 21 hiệu ứng dựng video chạy bằng lệnh (fxkit.py), ảnh/ clip vào - MP4 ra, ghép được vào CapCut - xé giấy, nhát chém, bừng màu, cảnh trong chữ, số chạy, dải ảnh cong, khối lập phương, thẻ bài, cắt theo phách, speed ramp, sóng nhạc, trình phát nhạc kèm lời, chữ vòng quanh vật, nhảy khỏi khung, gợn sóng, phản chiếu nước, kính mờ, viết tay, viền phát sáng, dải chéo mở đầu, lật trang. Use when asked for "hiệu ứng video, hiệu ứng CapCut, chuyển cảnh đẹp, bắt beat, dựng theo nhạc, intro, xé giấy, video trong chữ, sóng nhạc, video lời bài hát, speed ramp, kính mờ, viết tay, viền phát sáng, lật trang, video effects, transition, beat sync".
+description: Bộ 39 hiệu ứng dựng video chạy bằng lệnh (fxkit.py), ảnh/ clip vào - MP4 ra, ghép được vào CapCut - xé giấy, nhát chém, bừng màu, chỉ màu/ đổi màu, cảnh trong chữ, số chạy, dải ảnh cong, không gian 3D, khối lập phương, thẻ bài, intro nhóm/ team, cắt theo phách, speed ramp/ đảo ngược, sóng nhạc, trình phát nhạc, layout lyrics, chữ vòng quanh, nhảy khung, gợn sóng, phản chiếu, kính mờ, viết tay, viền sáng, dải chéo, lật trang, âm bản, vòng sáng, lưới 4/9 ô flashy, trượt gương, chớp mắt/ đồng tử, ảnh 2.5D, lắc đồng hồ, radar, sân khấu, sóng/ treo/ 3D chữ, xé không gian, bắn đạn, mắt đỏ, mờ mặt/ nét HD. Use when asked for "hiệu ứng video, hiệu ứng CapCut, bắt beat, chỉ màu, không gian 3D, intro team, bắn đạn, mắt đỏ, mờ mặt, nét HD, âm bản, lưới 9 ô, layout lyrics, xuyên đồng tử, xé không gian, video effects, transition".
 ---
 
 # Hiệu ứng dựng video
 
-Mỗi hiệu ứng là một lệnh trong `scripts/fxkit.py`: đưa ảnh hoặc clip vào, nhận một đoạn MP4. Ghép các đoạn bằng `capcut-draft` (mỗi đoạn là một cảnh), `video-editing`, hoặc `batch` có `join`.
+Mỗi hiệu ứng là một lệnh trong `scripts/fxkit.py`: đưa ảnh hoặc clip vào, nhận một đoạn MP4. Ghép các đoạn bằng `capcut-draft` (mỗi đoạn là một cảnh), `video-editing`, hoặc `batch` có `join`. Công thức làm tay trực tiếp trong CapCut (tracking, 3D XYZ, VFX tu tiên, bố cục tutorial 2-3 tầng): `references/capcut-recipes.md`.
 
 Liên quan: `short-form-video` (hook, kịch bản), `sound-design` (tiếng đi kèm, nhạc), `motion-design` (đồ hoạ chuyển động bằng code), `capcut-draft` (dự án CapCut), `color-grading`.
 
@@ -27,15 +27,18 @@ Liên quan: `short-form-video` (hook, kịch bản), `sound-design` (tiếng đi
 | Tên, lời chúc, chữ ký | `write` viết tay | bút sột soạt, ding |
 | Thông số, giá, thông tin | `glass` thẻ kính mờ | whoosh nhẹ, tích mỗi dòng |
 | Mốc năm, con số | `counter` | tích tắc, impact ở số cuối |
-| Nhiều ảnh, nhiều mẫu | `beatcut` theo phách, `curved` dải cong, `cube` khối lập phương | trống, whoosh |
+| Nhiều ảnh, nhiều mẫu | `beatcut` theo phách, `curved` dải cong, `space3d` không gian 3D, `cube` khối lập phương, `teamintro` intro nhóm/ team, `charintro` intro nhân vật kiểu p69 | trống, whoosh |
 | Album, catalogue, thực đơn | `flip` lật trang | lật giấy |
 | Chọn một trong nhiều | `cards` thẻ bài | lật thẻ, impact |
-| Trước/ sau, đổi cảm xúc | `colorpop` bừng màu, `slice` nhát chém | ding, tiếng kiếm |
-| Chuyển cảnh êm | `ripple` gợn sóng | giọt nước |
-| Nhấn chủ thể | `popout` nhảy khỏi khung, `orbit` chữ vòng quanh, `outline` nét vẽ phát sáng | pop, shimmer |
-| Cảnh quay thật | `speedramp` nhanh chậm theo phách | trống rõ |
-| Bài hát, podcast | `player` đĩa than + lời, `wave` sóng nhạc | chính bài nhạc |
-| Không gian sang, tĩnh | `reflect` mặt nước | nước nhẹ |
+| Trước/ sau, đổi cảm xúc | `colorpop` bừng màu, `colorthread` chỉ màu / đổi màu, `slice` nhát chém, `bullet` bắn đạn xuyên khung | ding, tiếng kiếm, súng |
+| Chuyển cảnh êm | `ripple` gợn sóng, `blink` chớp mắt / xuyên đồng tử, `slide` trượt dọc / gương | giọt nước, whoosh mềm |
+| Nhấn chủ thể | `popout` nhảy khỏi khung, `orbit` chữ vòng quanh, `outline` nét vẽ phát sáng, `ring` vòng tròn sáng, `spotlight` sân khấu, `redeye` mắt đỏ | pop, shimmer, bật đèn |
+| Cảnh quay thật & xử lý nhanh | `speedramp` nhanh chậm / boomerang / `reverse` đảo ngược slow, `faceblur` che mặt / nét HD | trống rõ |
+| Bài hát, podcast | `player` đĩa than + lời, `lyriclayout` layout lyrics đa lớp, `wave` sóng nhạc | chính bài nhạc |
+| Không gian sang, tĩnh | `reflect` mặt nước, `parallax` ảnh tĩnh 2.5D | nước nhẹ, nhạc nền |
+| Nhiều góc / trend | `grid` lưới 4 ô / body 9 ô đèn flashy, `pendulum` lắc đồng hồ / quét kim | trống rõ, tích tắc |
+| Chữ động nổi bật | `textwave` sóng chữ / treo chữ / chữ 3D | pop nhẹ |
+| Cao trào, kỳ ảo, BĐS | `invert` âm bản, `portal` xé rách không gian, `scan` radar / tia quét | impact, sấm, radar ping |
 
 ```
 python scripts/fxkit.py list

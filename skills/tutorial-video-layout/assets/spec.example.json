@@ -1,0 +1,22 @@
+{
+  "layout": "3tier",
+  "duration": 6.0,
+  "size": "1080x1920",
+  "fps": 30,
+  "top": "ket_qua.mp4",
+  "screen": "man_hinh_capcut.mp4",
+  "captions": [
+    {"start": 0.0, "end": 2.0, "text": "Bước 1: Nhập ảnh vào timeline CapCut"},
+    {"start": 2.0, "end": 4.0, "text": "Bước 2: Chọn Mặt nạ tròn và kéo mờ viền"},
+    {"start": 4.0, "end": 6.0, "text": "Xong! Xem kết quả chuyển cảnh siêu mượt"}
+  ],
+  "pointers": [
+    {"start": 2.1, "end": 3.8, "x": 0.52, "y": 0.66, "label": "Mặt nạ tròn"}
+  ],
+  "brand": {
+    "name": "EDIT & DESIGN",
+    "role": "EDITOR · DESIGNER · 3D ARTIST",
+    "cta": "Liên hệ công việc qua tiểu sử",
+    "accent": "#FFD54A"
+  }
+}

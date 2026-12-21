@@ -1,0 +1,61 @@
+---
+name: beat-sync-editing
+description: Dựng cả video theo nhịp nhạc từ một spec (beatkit.py) - dò BPM và chỗ nhạc bùng, slow rồi bắt beat, nhân vật tách nền trượt vào xen kẽ, kéo giật nhanh chậm, mỗi phách một hình có rung. Ra MP4 hoặc dự án CapCut giữ clip gốc. Luôn dùng khi cần dựng video bắt beat, giật giật, dựt dựt, slow bắt beat, edit theo nhạc, montage nhiều clip theo nhạc.
+---
+
+# Dựng video theo nhịp nhạc
+
+Cả video được mô tả bằng **số phách**, không phải giây. Đổi nhạc thì chỉ đổi tệp nhạc rồi dựng lại.
+
+Liên quan: `video-effects` (`beatcut`, `speedramp`: một đoạn lẻ ra MP4), `photo-memory-video` (chỉ có ảnh, kiểu kỷ niệm), `sound-design` (chọn và cắt nhạc), `capcut-draft`, `color-grading`.
+
+## Cấu trúc đã chạy tốt
+
+| Đoạn nhạc | `style` | Số phách | Việc |
+|---|---|---|---|
+| Dạo đầu | `slow` | 8 | một clip chạy nửa tốc độ, phóng nhẹ, tạo chờ đợi |
+| Nhạc bùng | `hold` | 3-5 mỗi cảnh | nhân vật cảnh sau trượt vào trước chỗ cắt 0,33 giây, đổi bên trái phải |
+| Giữa | `ramp` | 2 mỗi cảnh | clip nhanh trước chậm sau, khung co rồi giãn |
+| Cao trào | `hit` | 1 mỗi hình | phóng vào rồi dừng, rung ngắn; 4-12 hình |
+| Kết | `end` | 4 | một cảnh đứng yên, có chữ |
+
+Sau đoạn `hit` luôn có `hold` hoặc `end`: mắt cần nghỉ.
+
+## Quy trình
+
+1. `python scripts/beatkit.py nhip nhac.mp3`: BPM, phách đầu, chỗ nhạc bùng. Đặt `slow` sao cho hết đúng chỗ bùng.
+2. Viết `spec.json` theo `assets/spec.example.json`. Cảnh mạnh nhất vào phách bùng đầu tiên.
+3. Cảnh `hold` có người: cần PNG tách nền **của đúng khung đầu cảnh đó**, ghi vào `subject`. Tách nháp: `beatkit.py tach anh.jpg --out anh-tach.png --box trái,trên,phải,dưới`. Tóc rối, nền rối thì tách trong CapCut hoặc Canva.
+4. `beatkit.py ke-hoach spec.json`: đọc bảng cắt, xem clip có đủ dài không.
+5. `beatkit.py dung spec.json --sheet xem.jpg --draft`, xem rồi mới `--out video.mp4`.
+6. Giao CapCut: `--capcut thu-muc --name "Tên"`, rồi `capkit.py check`, `preview`, `build --copy`.
+
+```json
+{"music": "nhac.mp3", "sections": [
+  {"style": "slow", "beats": 8, "speed": 0.5, "items": ["bien.mp4"]},
+  {"style": "hold", "beats": 4, "items": [{"src": "a.mp4", "in": 2.5}, {"src": "b.mp4", "subject": "b-tach.png"}]},
+  {"style": "hit", "beats": 1, "items": ["1.jpg", "2.jpg", "3.jpg", "4.jpg"]}],
+ "texts": [{"text": "Đà Lạt 2026", "section": 1, "y": 0.2, "size": 16}]}
+```
+
+Khoá chung: `music_in` (giây bắt đầu trong bài), `bpm` + `offset` (khi dò sai), `size`, `fps`. Mỗi mục: `src`, `in`, `subject`, `focus`. Cách dùng từng kiểu và cách làm tay: `references/patterns.md`.
+
+## Trong CapCut sửa được gì
+
+- `hold`, `end`: là **tệp gốc**, đổi đoạn, chỉnh màu, thay clip được.
+- `slow`, `ramp`, `hit`: là clip dựng sẵn vì CapCut chưa nhận đường cong tốc độ từ ngoài. Thay bằng *Thay thế* thì mất rung và kéo giật.
+- Chữ là chữ CapCut. Nhân vật trượt là lớp `.mov` riêng.
+
+## Giới hạn
+
+- Dò nhịp tin được với nhạc có trống rõ và BPM đều. Nhạc sống, đổi nhịp giữa bài: ghi `bpm`, `offset` và cắt thành nhiều video.
+- Nhạc trên 180 BPM: dùng `hit` với `beats` 2 (đổi hình không quá 3 lần mỗi giây).
+- Không tự tách người khỏi video.
+- Claude không nghe được nhạc: luôn nhờ người dùng nghe lại bản cuối.
+
+## Soát trước khi gửi
+
+- [ ] Chỗ bùng của nhạc trùng cảnh `hold` đầu tiên.
+- [ ] Nhân vật trượt vào khớp vị trí với khung đầu cảnh sau, không giật.
+- [ ] Không clip nào đứng hình ở cuối (script có cảnh báo).
+- [ ] Nhạc được phép dùng trên kênh sẽ đăng.

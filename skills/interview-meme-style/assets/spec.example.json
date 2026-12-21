@@ -1,0 +1,127 @@
+{
+  "fps": 30,
+  "grade": true,
+  "fonts": {
+    "question": "fonts/ShantellSans[BNCE,INFM,SPAC,wght].ttf",
+    "pop": "fonts/ShantellSans[BNCE,INFM,SPAC,wght].ttf",
+    "credits": "fonts/Texturina[opsz,wght].ttf",
+    "stamp": "fonts/AlfaSlabOne-Regular.ttf"
+  },
+  "stamp_text": "REJECTED",
+  "sting": null,
+  "sting_volume": 0.8,
+  "credits": [
+    "TÊN QUÁN",
+    "HỆ THỐNG CỬA HÀNG MẪU",
+    "",
+    "Cơ sở 1",
+    "Số 1, Đường Ví Dụ, Quận Mẫu",
+    "",
+    "Cơ sở 2",
+    "Số 2, Đường Ví Dụ, Quận Mẫu",
+    "",
+    "Cơ sở 3",
+    "Số 3, Đường Ví Dụ, Quận Mẫu",
+    "",
+    "Cơ sở 4",
+    "Số 4, Đường Ví Dụ, Quận Mẫu"
+  ],
+  "rounds": [
+    {
+      "src": "clips/clip-1.mp4",
+      "in": 3.35,
+      "punch": 5.55,
+      "end": 7.78,
+      "frame_y": 0.27,
+      "face": [
+        0.67,
+        0.45
+      ],
+      "zoom": 1.4,
+      "question": "Theo bạn uống cà phê có *tỉnh táo hơn* không?",
+      "pop": {
+        "text": "MẤT NGỦ LUÔN",
+        "at": 7.1,
+        "x": 0.5,
+        "y": 0.76
+      }
+    },
+    {
+      "src": "clips/clip-2.mp4",
+      "in": 0.8,
+      "punch": 3.0,
+      "end": 5.87,
+      "frame_y": 0.25,
+      "face": [
+        0.65,
+        0.4
+      ],
+      "zoom": 1.4,
+      "question": "Theo bạn đi làm sớm có giúp *lương cao hơn* không?",
+      "pop": {
+        "text": "CHỈ BUỒN NGỦ",
+        "at": 5.45,
+        "x": 0.5,
+        "y": 0.74
+      }
+    },
+    {
+      "src": "clips/clip-3.mp4",
+      "in": 0.0,
+      "punch": 3.0,
+      "end": 6.86,
+      "frame_y": 0.26,
+      "face": [
+        0.7,
+        0.46
+      ],
+      "zoom": 1.4,
+      "question": "Theo bạn mua thẻ tập có giúp *giảm cân* không ạ?",
+      "pop": {
+        "text": "GIẢM MỖI TIỀN",
+        "at": 5.85,
+        "x": 0.5,
+        "y": 0.74
+      }
+    },
+    {
+      "src": "clips/clip-4.mp4",
+      "in": 0.0,
+      "punch": 2.6,
+      "end": 8.24,
+      "frame_y": 0.2,
+      "face": [
+        0.7,
+        0.31
+      ],
+      "zoom": 1.4,
+      "question": "Theo bạn họp nhiều có giúp *xong việc sớm* không?",
+      "pop": {
+        "text": "HỌP TIẾP",
+        "at": 7.45,
+        "x": 0.5,
+        "y": 0.76
+      }
+    },
+    {
+      "src": "clips/clip-5.mp4",
+      "in": 1.75,
+      "punch": 3.95,
+      "end": 8.56,
+      "frame_y": 0.3,
+      "face": [
+        0.67,
+        0.54
+      ],
+      "zoom": 1.4,
+      "question": "Theo bạn dậy sớm có giúp *yêu đời hơn* không?",
+      "pop": {
+        "text": "NGỦ TIẾP ĐI",
+        "at": 7.75,
+        "x": 0.5,
+        "y": 0.76
+      }
+    }
+  ],
+  "_ghi_chu": "Nội dung hư cấu, chỉ để minh hoạ định dạng. Thời gian theo giờ clip gốc. sting null = nhạc tạm, thay trước khi đăng."
+}

@@ -2,6 +2,26 @@
 
 Theo [Semantic Versioning](https://semver.org/lang/vi/): `MAJOR.MINOR.PATCH`. Đổi số phiên bản bằng `python tools/bump_version.py <X.Y.Z|minor|patch>`.
 
+## 1.5.0 - 2026-12-21
+
+### Thêm
+- `interview-meme-style`: video phỏng vấn hài kiểu "REJECTED" dựng theo số đo của một clip mẫu; `rejectkit.py` check, sheet, build, capcut, words; spec mẫu hư cấu.
+- `hibi-cake-style`: phong cách reel tiệm bánh, đo từ một reel công khai, không phải tài liệu chính thức.
+- `vfx-compositing`: 14 kỹ xảo năng lượng, tu tiên, hạt (`vfxkit.py`).
+- `after-effects-vfx`: lửa, logo cát chảy, biến hình (`aekit.py`) và công thức làm tay trong After Effects.
+- `tutorial-video-layout`: video hướng dẫn dọc 2-3 tầng (`tutkit.py`).
+- `beat-sync-editing`: dựng cả video theo nhịp nhạc (`beatkit.py`).
+- `photo-memory-video`: video kỷ niệm từ ảnh tĩnh (`memkit.py`).
+- `photo-puppet-animation`: ảnh tĩnh cử động, lặp liền mạch (`puppetkit.py`).
+- `shape-motion-graphics`: đồ hoạ chuyển động từ hình cơ bản (`shapekit.py`).
+- `video-effects`: mở rộng từ 21 lên 39 hiệu ứng.
+- `capcut-draft`: `layerkit.py` xuất lớp chuyển động dựng sẵn; `references/loi-da-gap.md` ghi lỗi đã gặp với CapCut 10.
+- `color-grading`: hướng dẫn chỉ màu trong CapCut. `3d-design`: Blender mô phỏng vải, rigging IK, bóng nảy.
+
+### Sửa
+- Lớp `.mov` nền trong suốt nhân sẵn alpha (đo trong CapCut 10), hết viền sáng quanh hình ở `capcut-draft`, `icomfy-video-style` và các bộ dựng mới; `capkit.py check` cảnh báo tệp chưa nhân sẵn.
+- `capkit.py preview`: hết lệch màu so với CapCut.
+
 ## 1.4.0 - 2026-12-16
 
 ### Thêm

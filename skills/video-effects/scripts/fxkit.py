@@ -54,9 +54,9 @@ class Src:
             s = max(w / im.width, h / im.height)
             if s > 1.6: print(f"  cảnh báo: {p.name} nhỏ ({im.width}x{im.height}), phóng {s:.1f} lần sẽ mờ")
             cw, ch = w / s, h / s
-            x0, y0 = (im.width - cw) / 2, (im.height - ch) * a.focus
+            x0, y0 = max(0.0, (im.width - cw) / 2), max(0.0, (im.height - ch) * a.focus)
             k = min(1.3, max(1.0, 1 / s))  # giữ dư độ phân giải để phóng vào vẫn nét
-            self.im = im.resize((round(w * k), round(h * k)), Image.LANCZOS, box=(x0, y0, x0 + cw, y0 + ch))
+            self.im = im.resize((round(w * k), round(h * k)), Image.LANCZOS, box=(x0, y0, min(im.width, x0 + cw), min(im.height, y0 + ch)))
             self.dur = None
         else:
             d = Path(tempfile.mkdtemp(dir=TMP))
@@ -571,19 +571,20 @@ def fx_cards(a):
     return D, f, lambda t: t < .6 or t > tz
 
 
-@fx("speedramp", 1, "Nhanh chậm theo phách: lao nhanh đúng phách rồi chậm lại; hoặc tua tới - tua lui", "cảnh quay thật: đi đường, thể thao, rót nước, xoay sản phẩm", "nhạc có trống rõ (--music)", 6.0,
-    [("--mode", dict(choices=["ramp", "boomerang"], default="ramp")), ("--every", dict(type=int, default=2, help="số phách mỗi nhịp nhanh - chậm")), ("--speed", dict(type=float, default=1.0, help="tốc độ trung bình so với gốc")),
+@fx("speedramp", 1, "Nhanh chậm theo phách: lao nhanh đúng phách rồi chậm lại; tua tới - lui; hoặc đảo ngược slow", "cảnh quay thật: đi đường, thể thao, rót nước, xoay sản phẩm", "nhạc có trống rõ (--music)", 6.0,
+    [("--mode", dict(choices=["ramp", "boomerang", "reverse"], default="ramp")), ("--every", dict(type=int, default=2, help="số phách mỗi nhịp nhanh - chậm")), ("--speed", dict(type=float, default=1.0, help="tốc độ trung bình so với gốc")),
      ("--power", dict(type=float, default=2.6, help="độ gắt 1-4")), ("--smooth", dict(action="store_true", help="nội suy khung hình cho đoạn chậm (dựng lâu hơn nhiều)"))])
 def fx_speedramp(a):
     need(a, 1, 1); s = Src(a.src[0], a.w, a.h, a, 3 if a.smooth else 1)
     if not s.video: die("speedramp: cần clip, không phải ảnh")
     b = [x for x in get_beats(a)[::a.every]]
     if b[0] > .02: b.insert(0, 0.0)
-    if a.mode == "ramp" and s.dur < a.dur * a.speed - .1: print(f"  cảnh báo: clip {s.dur:.1f}s, cần {a.dur * a.speed:.1f}s; đoạn cuối sẽ đứng hình - giảm --speed hoặc --dur")
+    if a.mode in ("ramp", "reverse") and s.dur < a.dur * a.speed - .1: print(f"  cảnh báo: clip {s.dur:.1f}s, cần {a.dur * a.speed:.1f}s; đoạn cuối sẽ đứng hình - giảm --speed hoặc --dur")
 
     def src_t(t):
         i = max(0, bisect.bisect_right(b, t + 1e-6) - 1); L = b[i + 1] - b[i]; p = clamp((t - b[i]) / L)
         if a.mode == "ramp": return (b[i] + L * (1 - (1 - p) ** a.power)) * a.speed
+        if a.mode == "reverse": return max(0.0, s.dur - (b[i] + L * (1 - (1 - p) ** a.power)) * a.speed)
         k = i // 2 * (b[1] - b[0]) * a.speed * .5; k %= max(.1, s.dur - L * a.speed); q = e_io(p); return k + L * a.speed * (q if i % 2 == 0 else 1 - q)
 
     def f(t):
@@ -895,6 +896,731 @@ def fx_flip(a):
         dr = np.array(Image.fromarray((ok * 255).astype("uint8")).resize((W // 6, H // 6), BL).filter(ImageFilter.GaussianBlur(W * .03 / 6)).resize((W, H), BL), np.float32) / 255
         out = np.where(ok[..., None], (paper * .90 + bk * .10) * edge[..., None], out * (1 - .38 * dr * (s <= 0))[..., None]); im = np.clip(out, 0, 255).astype("uint8"); return Image.fromarray(im[:, ::-1].copy() if a.right else im)
     return D, f, None
+
+
+@fx("invert", 1, "Âm bản: đảo màu kịch tính theo nhịp giật, vòng tròn lan rộng hoặc quét ngang", "nhấn cao trào nhạc, chuyển tâm trạng, clip game/ hành động", "impact/ bass drop lúc đảo màu", 2.5,
+    [("--mode", dict(choices=["pulse", "circle", "wipe"], default="circle")), ("--at", dict(type=float, default=.30, help="thời điểm bắt đầu (0-1)")),
+     ("--cx", dict(type=float, default=.5)), ("--cy", dict(type=float, default=.5)), ("--accent", dict(default="#00F0FF"))])
+def fx_invert(a):
+    need(a, 1, 1); W, H = a.w, a.h; s = Src(a.src[0], W, H, a); D = a.dur; t1 = D * a.at; w4, h4 = max(2, W // 4), max(2, H // 4)
+    yy, xx = np.mgrid[0:h4, 0:w4]; dm = np.hypot(xx * 4 - a.cx * W, yy * 4 - a.cy * H); far = max(math.hypot(x - a.cx * W, y - a.cy * H) for x in (0, W) for y in (0, H))
+
+    def f(t):
+        im = s.get(t, 1 + .05 * clamp(t / D)); inv = ImageOps.invert(im)
+        if a.mode == "pulse":
+            p = math.exp(-((t - t1) / .18) ** 2) if t >= t1 - .15 else 0
+            return flash(Image.blend(im, inv, clamp(p * 1.15)), p * .25)
+        p = e_io(seg(t, t1, D * .85))
+        if p <= 0: return im
+        if a.mode == "circle":
+            r = p * far * 1.15; m = np.clip((r - dm) / max(4, W * .04), 0, 1); edge = np.exp(-((dm - r) / max(3, W * .022)) ** 2) * (1 - p * .6)
+        else:
+            x0 = p * W * 1.1; m = np.clip((x0 - xx * 4) / max(4, W * .04), 0, 1); edge = np.exp(-((xx * 4 - x0) / max(3, W * .02)) ** 2) * (1 - p * .5)
+        out = Image.composite(inv, im, Image.fromarray((m * 255).astype("uint8")).resize((W, H), BL))
+        return glow(out, Image.fromarray((np.clip(edge, 0, 1) * 255).astype("uint8")), a.accent)
+    return D, f, lambda t: abs(t - t1) < .25
+
+
+@fx("ring", 1, "Vòng tròn sáng / vòng tròn màu sắc phát quang lan toả hoặc quay quanh tâm", "nhấn chủ thể, hiệu ứng năng lượng, intro sản phẩm", "shimmer, whoosh mềm", 3.0,
+    [("--cx", dict(type=float, default=.5)), ("--cy", dict(type=float, default=.5)), ("--accent", dict(default="#00F0FF")),
+     ("--rainbow", dict(action="store_true", help="vòng cầu vồng xoay thay vì một màu")), ("--count", dict(type=int, default=2, help="số vòng đồng tâm 1-4")),
+     ("--speed", dict(type=float, default=1.0)), ("--subject", dict(default=None, help="PNG tách nền để đặt vòng sáng sau lưng chủ thể"))])
+def fx_ring(a):
+    need(a, 1, 1); W, H = a.w, a.h; s = Src(a.src[0], W, H, a); sub = subject(a, W, H) if a.subject else None; D = a.dur; w4, h4 = max(2, W // 4), max(2, H // 4)
+    yy, xx = np.mgrid[0:h4, 0:w4]; dx, dy = xx * 4 - a.cx * W, yy * 4 - a.cy * H; dm = np.hypot(dx, dy); ang = np.arctan2(dy, dx); Rmax = min(W, H) * .46
+    n = max(1, min(4, a.count)); col = np.array(Image.new("RGB", (1, 1), a.accent).getpixel((0, 0)), np.float32)
+
+    def f(t):
+        im = ImageEnhance.Brightness(s.get(t, 1 + .04 * t / D)).enhance(.78); acc = np.zeros((h4, w4, 3), np.float32)
+        for i in range(n):
+            p = ((t * a.speed * .65 + i / n) % 1.0); r = Rmax * (.18 + .90 * e_out(p)); fade = math.sin(p * math.pi) ** .7
+            band = np.exp(-((dm - r) / (W * .014)) ** 2) * fade + .4 * np.exp(-((dm - r) / (W * .045)) ** 2) * fade
+            if a.rainbow:
+                h = ang + t * 2.5 + i * 1.4
+                rgb = np.stack([.5 + .5 * np.cos(h), .5 + .5 * np.cos(h - 2.094), .5 + .5 * np.cos(h + 2.094)], -1) * 255
+            else:
+                rgb = col
+            acc += band[..., None] * rgb
+        ov = Image.fromarray(np.clip(acc, 0, 255).astype("uint8")).resize((W, H), BL)
+        out = ImageChops.screen(im, ov)
+        if sub: out.paste(sub, (0, 0), sub)
+        return out
+    return D, f, None
+
+
+@fx("grid", 1, "Lưới 4 ô / Body 9 ô: chia khung nhiều ô, bật lần lượt hoặc chớp đèn flashy theo phách", "khoe nhiều góc/ ảnh, trend body 9 ô, đèn flashy", "trống rõ (--music), pop nhẹ mỗi ô", 4.0,
+    [("--cols", dict(type=int, default=2, help="số cột (2 hoặc 3)")), ("--rows", dict(type=int, default=2, help="số hàng (2 hoặc 3)")),
+     ("--style", dict(choices=["flashy", "stagger", "zoom"], default="flashy")), ("--every", dict(type=int, default=1, help="số phách mỗi nhịp chuyển ô")),
+     ("--gap", dict(type=float, default=.015)), ("--accent", dict(default="#FFD54A"))])
+def fx_grid(a):
+    need(a, 1); W, H = a.w, a.h; cols, rows = max(1, min(4, a.cols)), max(1, min(4, a.rows)); N = cols * rows; g = max(2, round(W * a.gap))
+    cw, ch = (W - g * (cols + 1)) // cols, (H - g * (rows + 1)) // rows; single = len(a.src) == 1
+    full = Src(a.src[0], W, H, a) if single else None
+    cells = [Src(a.src[i % len(a.src)], cw, ch, a) for i in range(N)] if not single else None
+    b = get_beats(a)[::max(1, a.every)]
+    if b[0] > .02: b.insert(0, 0.0)
+    if a.style == "flashy" and len(b) > 1 and (b[1] - b[0]) < .35:  # giới hạn <= 3 chớp/giây (an toàn ánh sáng)
+        step = max(.35, b[1] - b[0]); b = [i * step for i in range(int(a.dur / step) + 4)]
+    bgc = nen(a, W, H); D = a.dur
+
+    def f(t):
+        im = bgc.copy(); idx = max(0, bisect.bisect_right(b, t + 1e-6) - 1); active = idx % N; u = t - b[idx]
+        base = full.get(t, 1 + .04 * t / D) if single else None
+        for k in range(N):
+            rw, cl = divmod(k, cols); x0, y0 = g + cl * (cw + g), g + rw * (ch + g)
+            if a.style == "stagger":
+                p = e_back(seg(t, k * .14, k * .14 + .38))
+                if p <= .01: continue
+            else:
+                p = 1.0
+            c = base.crop((x0, y0, x0 + cw, y0 + ch)) if single else cells[k].get(t, 1 + (.08 * math.exp(-u * 6) if k == active and a.style == "zoom" else .03 * t / D))
+            if a.style == "flashy":
+                c = flash(c, .42 * math.exp(-u * 10)) if k == active else ImageEnhance.Brightness(c).enhance(.45)
+            elif a.style == "zoom" and k != active:
+                c = ImageEnhance.Brightness(c).enhance(.72)
+            if p < .995:
+                nw, nh = max(2, round(cw * clamp(p, .05, 1.15))), max(2, round(ch * clamp(p, .05, 1.15)))
+                c = c.resize((nw, nh), BL); im.paste(c, (x0 + (cw - nw) // 2, y0 + (ch - nh) // 2))
+            else:
+                im.paste(c, (x0, y0))
+            if a.style in ("flashy", "zoom") and k == active:
+                ImageDraw.Draw(im).rectangle((x0, y0, x0 + cw - 1, y0 + ch - 1), outline=a.accent, width=max(2, W // 220))
+        return im
+    return D, f, lambda t: a.style == "stagger" and t < N * .14 + .4
+
+
+@fx("lyriclayout", 1, "Layout video nhạc lyrics đa lớp: ảnh lệch phải, dải trắng mờ, thanh xám, đĩa xoay tròn, tách nền và lời", "video nhạc thẩm mỹ, lyrics TikTok/ Reels", "chính bài nhạc (--music)", 8.0,
+    [("--title", dict(default="")), ("--artist", dict(default="")), ("--lyrics", dict(default=None, help="tệp .lrc hoặc .srt")),
+     ("--subject", dict(default=None, help="PNG tách nền đặt đè lên đĩa xoay (tuỳ chọn)")), ("--accent", dict(default="#FFD54A")), ("--strip", dict(default="#4B5563"))])
+def fx_lyriclayout(a):
+    need(a, 1, 1); W, H = a.w, a.h; s = Src(a.src[0], W, H, a); sub = subject(a, W, H) if a.subject else None; L = parse_lyrics(a.lyrics) if a.lyrics else []
+    R = round(min(W, H) * .20); cov = Src(a.src[0], R * 2, R * 2, a); cm = Image.new("L", (R * 4, R * 4)); ImageDraw.Draw(cm).ellipse((0, 0, R * 4 - 1, R * 4 - 1), fill=255); cm = cm.resize((R * 2, R * 2), Image.LANCZOS)
+    gx = np.linspace(0, 1, W, dtype=np.float32); wm = np.clip((.58 - gx) / .44, 0, 1); wm = (wm * wm * (3 - 2 * wm) * 220).astype("uint8")
+    wmask = Image.fromarray(np.tile(wm, (H, 1))); white = Image.new("RGB", (W, H), "#ffffff"); sw = round(W * .14); D = a.dur
+
+    def f(t):
+        im = cam(s.get(t, 1.06), W, H, 1.0, 0, .06, 0)
+        im = Image.composite(white, im, wmask)
+        ImageDraw.Draw(im).rectangle((round(W * .06), 0, round(W * .06) + sw, H), fill=a.strip)
+        dc = cov.get(t).rotate(-t * 50, BL); dc.putalpha(cm); cx, cy = round(W * .24), round(H * .44)
+        sh = Image.new("L", (W, H)); ImageDraw.Draw(sh).ellipse((cx - R, cy - R + R * .08, cx + R, cy + R * 1.08), fill=110); im.paste("#000000", (0, 0), blurred(sh, R * .15))
+        put(im, dc, cx, cy)
+        dr = ImageDraw.Draw(im); dr.ellipse((cx - R * .14, cy - R * .14, cx + R * .14, cy + R * .14), fill="#18181b", outline="#e5e7eb", width=2)
+        if sub: im.paste(sub, (round(W * .06), 0), sub)
+        # Soft dark bottom gradient scrim so white title/artist & lyrics always pass >= 7:1 contrast
+        gy = np.clip((np.linspace(0, 1, H, dtype=np.float32) - .58) / .38, 0, 1) ** 1.4
+        scrim = Image.fromarray(np.tile((gy * 155).astype("uint8")[:, None], (1, W)))
+        im.paste("#090C14", (0, 0), scrim)
+        label(im, a, a.title, W * .52, H * .70, W * .065, "#ffffff", alpha=e_out(seg(t, .2, .6)), maxw=.82)
+        label(im, a, a.artist, W * .52, H * .745, W * .038, "#e5e7eb", alpha=e_out(seg(t, .35, .75)), maxw=.78)
+        if L:
+            i = bisect.bisect_right([x[0] for x in L], t + a.music_in) - 1
+            if i >= 0: label(im, a, L[i][1], W * .52, H * .81, W * .046, a.accent, alpha=e_out(seg(t + a.music_in - L[i][0], 0, .2)), maxw=.84)
+        return im
+    return D, f, None
+
+
+@fx("slide", 2, "Trượt dọc / đẩy màn hình / trượt mặt gương mượt giữa các cảnh", "chuyển cảnh nhanh, vlog, giới thiệu sản phẩm", "whoosh mỗi lần trượt", 0,
+    [("--dir", dict(choices=["up", "down", "left", "right"], default="up")), ("--mirror", dict(action="store_true", help="lật gương ở mép trượt")),
+     ("--hold", dict(type=float, default=1.0, help="giây đứng mỗi cảnh")), ("--move", dict(type=float, default=.42, help="giây trượt chuyển cảnh"))])
+def fx_slide(a):
+    need(a, 2); W, H = a.w, a.h; S = [Src(s, W, H, a) for s in a.src]; n = len(S); hold, move = a.hold, a.move
+    if a.dur: k = a.dur / (n * hold + (n - 1) * move); hold *= k; move *= k
+    D = n * hold + (n - 1) * move; vert = a.dir in ("up", "down"); sgn = -1 if a.dir in ("up", "left") else 1
+
+    def f(t):
+        u = hold + move; i = min(n - 1, int(t / u)); x = t - i * u; p = e_io(seg(x, hold, u)) if i < n - 1 else 0
+        A = S[i].get(x, 1 + .03 * clamp(x / u))
+        if p <= 0: return A
+        B = S[i + 1].get(x - hold, 1.02)
+        if a.mirror:
+            B_m = ImageOps.flip(B) if vert else ImageOps.mirror(B)
+            B = Image.blend(B_m, B, clamp(p * 1.4))
+        out = Image.new("RGB", (W, H))
+        if vert:
+            dy = round(p * H * sgn); out.paste(A, (0, dy)); out.paste(B, (0, dy - H * sgn))
+        else:
+            dx = round(p * W * sgn); out.paste(A, (dx, 0)); out.paste(B, (dx - W * sgn, 0))
+        return out
+    return D, f, lambda t: (t % (hold + move)) > hold
+
+
+@fx("blink", 2, "Chớp mắt (mí mắt đóng mở) hoặc chuyển cảnh xuyên đồng tử (phóng vào tâm mắt mở cảnh sau)", "chuyển cảnh kể chuyện, chuyển địa điểm, cận mặt", "whoosh mềm lúc mở mắt", 2.4,
+    [("--mode", dict(choices=["blink", "pupil"], default="blink")), ("--cx", dict(type=float, default=.5)), ("--cy", dict(type=float, default=.5)), ("--at", dict(type=float, default=.45))])
+def fx_blink(a):
+    need(a, 2, 2); W, H = a.w, a.h; A, B = (Src(s, W, H, a) for s in a.src); D = a.dur; t1 = D * a.at; w4, h4 = max(2, W // 4), max(2, H // 4)
+    yy, xx = np.mgrid[0:h4, 0:w4]; dm = np.hypot(xx * 4 - a.cx * W, yy * 4 - a.cy * H); far = max(math.hypot(x - a.cx * W, y - a.cy * H) for x in (0, W) for y in (0, H))
+    xn = (xx / max(1, w4 - 1)) * 2 - 1; yn = yy / max(1, h4 - 1)
+
+    def f(t):
+        if a.mode == "blink":
+            c = e_in(seg(t, t1 - .32, t1)) if t < t1 else 1 - e_out(seg(t, t1, t1 + .45))
+            im = A.get(t, 1 + .05 * seg(t, 0, t1)) if t < t1 else B.get(t - t1, 1.06 - .06 * e_out(seg(t, t1, D)))
+            if c <= .005: return im
+            gap = (1 - c) * .56 * (1 - .45 * xn * xn); d = np.abs(yn - .5) - gap
+            m = np.clip((d + .06) / .10, 0, 1); m = Image.fromarray((m * 255).astype("uint8")).resize((W, H), BL)
+            return Image.composite(Image.new("RGB", (W, H), "#000000"), im, m)
+        p = e_io(seg(t, t1, D * .92)); z = 1 + 1.8 * p; a_im = cam(A.get(t), W, H, z, 0, (a.cx - .5) * (1 - 1 / z), (a.cy - .5) * (1 - 1 / z))
+        if p <= 0: return a_im
+        r = (p ** 1.4) * far * 1.15; m = np.clip((r - dm) / max(6, W * .08), 0, 1)
+        return Image.composite(B.get(t - t1, 1.12 - .12 * p), a_im, Image.fromarray((m * 255).astype("uint8")).resize((W, H), BL))
+    return D, f, lambda t: abs(t - t1) < .35
+
+
+@fx("parallax", 1, "Chuyển động 2.5D cho ảnh tĩnh: nền và chủ thể tách lớp trôi lệch tốc độ tạo chiều sâu, tuỳ chọn hạt bokeh", "biến ảnh tĩnh thành clip sống động, chân dung, sản phẩm", "nhạc nền nhẹ", 4.0,
+    [("--subject", dict(default=None, help="PNG tách nền cùng khung để tạo lớp trước 2.5D")), ("--shift", dict(type=float, default=.05, help="độ dịch ngang nền")),
+     ("--zoom", dict(type=float, default=1.10)), ("--bokeh", dict(action="store_true", help="thêm đốm sáng trôi nhẹ")), ("--accent", dict(default="#FFE6A3"))])
+def fx_parallax(a):
+    need(a, 1, 1); W, H = a.w, a.h; bg = Src(a.src[0], W, H, a); sub = subject(a, W, H) if a.subject else None; D = a.dur; rng = np.random.default_rng(a.seed)
+    pts = [(rng.uniform(0, W), rng.uniform(0, H), rng.uniform(W * .012, W * .045), rng.uniform(-W * .03, W * .03), rng.uniform(-H * .05, -H * .015), rng.uniform(.25, .65)) for _ in range(18)] if a.bokeh else []
+
+    def f(t):
+        p = e_io(clamp(t / D)); dx = mix(-a.shift, a.shift, p); z0 = max(1.06, 1.05 + abs(a.shift) * 2.4); z1 = max(z0 + .05, a.zoom + abs(a.shift) * 2.0)
+        im = cam(bg.get(t), W, H, mix(z0, z1, p), mix(-.6, .6, p), dx, mix(.015, -.015, p))
+        if sub:
+            s = cam(sub, W, H, mix(1.0, a.zoom * 1.07, p), mix(.5, -.5, p), -dx * 1.35, mix(-.01, .02, p))
+            im.paste(s, (0, 0), s)
+        if pts:
+            ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dr = ImageDraw.Draw(ov); rgb = Image.new("RGB", (1, 1), a.accent).getpixel((0, 0))
+            for x0, y0, r, vx, vy, al in pts:
+                x, y = (x0 + vx * t) % W, (y0 + vy * t) % H; dr.ellipse((x - r, y - r, x + r, y + r), fill=(*rgb, int(al * 140)))
+            ov = ov.filter(ImageFilter.GaussianBlur(W * .012)); im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
+        return im
+    return D, f, None
+
+
+@fx("pendulum", 1, "Lắc đồng hồ quanh điểm neo (1 ảnh) hoặc chuyển cảnh quét kim đồng hồ (2 ảnh)", "thủ thuật xoay quanh điểm neo, chuyển cảnh thời gian", "tích tắc, whoosh theo nhịp lắc", 3.5,
+    [("--mode", dict(choices=["swing", "clock"], default="swing")), ("--pivot", dict(choices=["top", "bottom", "center"], default="top")),
+     ("--angle", dict(type=float, default=16.0, help="góc lắc tối đa (độ)")), ("--accent", dict(default="#FFD54A"))])
+def fx_pendulum(a):
+    W, H = a.w, a.h; D = a.dur
+    if a.mode == "clock":
+        need(a, 2, 2); A, B = (Src(s, W, H, a) for s in a.src); w4, h4 = max(2, W // 4), max(2, H // 4)
+        yy, xx = np.mgrid[0:h4, 0:w4]; ang = (np.arctan2(xx * 4 - W / 2, -(yy * 4 - H / 2)) + 2 * math.pi) % (2 * math.pi)
+
+        def f(t):
+            p = e_io(seg(t, D * .15, D * .85))
+            if p <= 0: return A.get(t)
+            if p >= 1: return B.get(t)
+            th = p * (2 * math.pi + .10)
+            m = np.clip((th - ang) / .08, 0, 1); out = Image.composite(B.get(t), A.get(t), Image.fromarray((m * 255).astype("uint8")).resize((W, H), BL))
+            R = math.hypot(W, H) * .6; gx, gy = W / 2 + R * math.sin(th), H / 2 - R * math.cos(th)
+            return glow(out, line_glow((W, H), [(W / 2, H / 2), (gx, gy)], W * .012, W * .03), a.accent)
+        return D, f, lambda t: D * .15 < t < D * .85
+    need(a, 1, 1); s = Src(a.src[0], W, H, a); bgc = nen(a, W, H)
+    px, py = W / 2, (0.0 if a.pivot == "top" else H if a.pivot == "bottom" else H / 2)
+
+    def f(t):
+        ang = a.angle * math.sin(t * 2.2) * math.exp(-t * .18); im = s.get(t, 1.18)
+        r = math.radians(ang); c, sn = math.cos(r), math.sin(r)
+        tx, ty = px - c * px - sn * py, py + sn * px - c * py
+        rot = im.convert("RGBA").transform((W, H), Image.AFFINE, (c, sn, tx, -sn, c, ty), BL)
+        out = bgc.copy(); out.paste(rot, (0, 0), rot); return out
+    return D, f, None
+
+
+@fx("scan", 1, "Quét vật thể / Rada khoanh vùng: chùm radar xoay hoặc tia laser quét kèm nhãn", "khoanh vùng BĐS, bản đồ, soi chi tiết sản phẩm/ công nghệ", "tiếng radar ping, laser scan nhẹ", 4.0,
+    [("--mode", dict(choices=["radar", "beam"], default="radar")), ("--cx", dict(type=float, default=.5)), ("--cy", dict(type=float, default=.5)),
+     ("--label", dict(default="", help="nhãn khoanh vùng")), ("--accent", dict(default="#00FF9D"))])
+def fx_scan(a):
+    need(a, 1, 1); W, H = a.w, a.h; s = Src(a.src[0], W, H, a); D = a.dur; w4, h4 = max(2, W // 4), max(2, H // 4)
+    yy, xx = np.mgrid[0:h4, 0:w4]; cx, cy = a.cx * W, a.cy * H; dx, dy = xx * 4 - cx, yy * 4 - cy; dm = np.hypot(dx, dy); ang = np.arctan2(dy, dx); R = min(W, H) * .28
+
+    def f(t):
+        im = s.get(t, 1 + .05 * t / D)
+        if a.mode == "beam":
+            y0 = H * (.1 + .8 * (.5 - .5 * math.cos(t * math.pi * 1.5)))
+            band = np.exp(-((yy * 4 - y0) / (H * .012)) ** 2) + .4 * np.exp(-((yy * 4 - y0) / (H * .045)) ** 2)
+            out = glow(im, Image.fromarray((np.clip(band, 0, 1) * 255).astype("uint8")), a.accent)
+        else:
+            th = (t * 2.8) % (2 * math.pi) - math.pi; diff = (th - ang + 2 * math.pi) % (2 * math.pi)
+            wedge = np.where((dm < R) & (diff < 1.1), (1 - diff / 1.1) ** 2 * .75, 0)
+            rings = sum(np.exp(-((dm - R * k) / (W * .006)) ** 2) for k in (.35, .68, 1.0)) * .85
+            pulse = np.exp(-((dm - R * ((t * .8) % 1.0)) / (W * .012)) ** 2) * .7
+            m = np.clip(wedge + rings + pulse, 0, 1)
+            out = glow(im, Image.fromarray((m * 255).astype("uint8")), a.accent)
+            dr = ImageDraw.Draw(out); r0 = W * .012; dr.ellipse((cx - r0, cy - r0, cx + r0, cy + r0), fill=a.accent)
+        if a.label:
+            al = e_out(seg(t, .4, .9)); ly = max(H * .14, cy - R - W * .07) if a.mode == "radar" else H * .16
+            lx = cx if a.mode == "radar" else W / 2; fl = font(a, W * .042); tw = fl.getlength(a.label); bw, bh = tw + W * .07, W * .068
+            ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d2 = ImageDraw.Draw(ov)
+            d2.rounded_rectangle((lx - bw / 2, ly - bh / 2, lx + bw / 2, ly + bh / 2), radius=round(bh * .3), fill=(10, 14, 24, int(215 * al)), outline=a.accent, width=max(2, W // 360))
+            d2.text((lx, ly), a.label, font=fl, fill=(255, 255, 255, int(255 * al)), anchor="mm")
+            out = Image.alpha_composite(out.convert("RGBA"), ov).convert("RGB")
+        return out
+    return D, f, None
+
+
+@fx("spotlight", 1, "Hiệu ứng sân khấu: làm tối xung quanh, 1-2 chùm đèn quét hội tụ vào chủ thể", "ra mắt nhân vật/ sản phẩm, sân khấu, tạo kịch tính", "tiếng bật đèn sân khấu, pad trầm", 3.5,
+    [("--cx", dict(type=float, default=.5)), ("--cy", dict(type=float, default=.55)), ("--beams", dict(type=int, default=2, help="1 hoặc 2 chùm đèn")),
+     ("--accent", dict(default="#FFF0C2")), ("--dark", dict(type=float, default=.22, help="độ sáng vùng tối 0.1-0.6"))])
+def fx_spotlight(a):
+    need(a, 1, 1); W, H = a.w, a.h; s = Src(a.src[0], W, H, a); D = a.dur; w4, h4 = max(2, W // 4), max(2, H // 4)
+    yy, xx = np.mgrid[0:h4, 0:w4]; X, Y = xx * 4.0, yy * 4.0; nb = max(1, min(2, a.beams))
+    srcs = [(W * .15, -H * .05), (W * .85, -H * .05)][:nb]
+
+    def f(t):
+        im = s.get(t, 1 + .05 * t / D); p = e_out(seg(t, 0, D * .55)); lit = np.zeros((h4, w4), np.float32); cone = np.zeros((h4, w4), np.float32)
+        for i, (sx, sy) in enumerate(srcs):
+            tx = mix(W * (.85 if i == 0 else .15), a.cx * W, p) + math.sin(t * 2 + i) * W * .02 * (1 - p * .6); ty = a.cy * H
+            vx, vy = tx - sx, ty - sy; ln = math.hypot(vx, vy) + 1e-6; ux, uy = vx / ln, vy / ln
+            dx, dy = X - sx, Y - sy; proj = dx * ux + dy * uy; perp = np.abs(dx * uy - dy * ux)
+            rad = np.maximum(W * .04, proj * .22); c = np.where(proj > 0, np.clip(1 - (perp / rad) ** 2, 0, 1), 0)
+            spot = np.exp(-((X - tx) ** 2 + (Y - ty) ** 2) / (2 * (W * .22) ** 2))
+            lit = np.maximum(lit, np.clip(spot + c * .55, 0, 1)); cone = np.maximum(cone, c * .35)
+        shade = Image.fromarray((np.clip(a.dark + (1 - a.dark) * lit, 0, 1) * 255).astype("uint8")).resize((W, H), BL)
+        out = ImageChops.multiply(im, Image.merge("RGB", (shade,) * 3))
+        return glow(out, Image.fromarray((np.clip(cone, 0, 1) * 255).astype("uint8")), a.accent)
+    return D, f, None
+
+
+@fx("textwave", 1, "Chữ động nâng cao: sóng chữ uốn lượn, treo chữ đung đưa từ trên xuống, hoặc chữ nổi 3D", "intro chữ, tiêu đề nổi bật, clip nhạc/ giải trí", "pop nhẹ lúc chữ hiện", 3.5,
+    [("--text", dict(required=True, help="chữ ngắn, \\n xuống dòng")), ("--style", dict(choices=["wave", "hang", "3d"], default="wave")),
+     ("--cy", dict(type=float, default=.46)), ("--size-text", dict(type=float, default=.12)), ("--accent", dict(default="#FFD54A")), ("--color", dict(default="#ffffff"))])
+def fx_textwave(a):
+    need(a, 1, 1); W, H = a.w, a.h; s = Src(a.src[0], W, H, a); txt = a.text.replace("\\n", "\n"); D = a.dur
+    fs = W * a.size_text; fo = fit_font(a, txt, W * .82, H * .30) if max(font(a, fs).getlength(l) for l in txt.split("\n")) > W * .84 else font(a, fs)
+
+    def f(t):
+        im = s.get(t, 1 + .05 * t / D); inn = e_out(seg(t, 0, .5))
+        if a.style == "wave":
+            L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+            d.multiline_text((W / 2, H * a.cy), txt, font=fo, fill=a.color, anchor="mm", align="center", stroke_width=max(2, round(W * .005)), stroke_fill="#111111")
+            arr = np.asarray(L); xs = np.arange(W); dy = (W * .018 * np.sin(xs / (W * .09) - t * 6.5) * inn).astype(int)
+            out_a = np.zeros_like(arr)
+            for x in range(W):
+                sh = dy[x]
+                if sh > 0: out_a[sh:, x] = arr[:-sh, x]
+                elif sh < 0: out_a[:sh, x] = arr[-sh:, x]
+                else: out_a[:, x] = arr[:, x]
+            im.paste(Image.fromarray(out_a), (0, 0), Image.fromarray(out_a[:, :, 3]))
+        elif a.style == "hang":
+            chars = list(txt.replace("\n", " ")); adv = [fo.getlength(c) for c in chars]; tot = sum(adv) or 1; x = (W - tot) / 2
+            dr = ImageDraw.Draw(im)
+            for idx, (ch, cw) in enumerate(zip(chars, adv)):
+                p = e_back(seg(t, idx * .05, idx * .05 + .55)); cx = x + cw / 2; cy = mix(-H * .1, H * a.cy, p); x += cw
+                if ch == " ": continue
+                sw = 14 * math.sin(t * 4.2 + idx * .7) * math.exp(-t * .35)
+                dr.line((cx, 0, cx, cy - fs * .45), fill=a.accent, width=max(2, W // 360))
+                G = max(16, round(cw * 2.2)); g = Image.new("RGBA", (G, G), (0, 0, 0, 0))
+                ImageDraw.Draw(g).text((G / 2, G / 2), ch, font=fo, fill=a.color, anchor="mm", stroke_width=max(2, round(W * .004)), stroke_fill="#111111")
+                g = g.rotate(sw, BL); put(im, g, cx, cy)
+        else:  # 3d extruded text
+            L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L); depth = max(6, round(W * .014)); sway = math.sin(t * 2.2) * W * .012
+            ac = Image.new("RGB", (1, 1), a.accent).getpixel((0, 0))
+            for k in range(depth, 0, -1):
+                sh = .35 + .55 * (1 - k / depth); col = (int(ac[0] * sh), int(ac[1] * sh), int(ac[2] * sh), 255)
+                d.multiline_text((W / 2 + k * (1.2 + sway / depth), H * a.cy + k * 1.1), txt, font=fo, fill=col, anchor="mm", align="center")
+            d.multiline_text((W / 2, H * a.cy), txt, font=fo, fill=a.color, anchor="mm", align="center", stroke_width=max(2, round(W * .004)), stroke_fill="#111111")
+            if inn < 1: L = cam(L, W, H, mix(.82, 1.0, inn))
+            im.paste(L, (0, 0), L)
+        return im
+    return D, f, None
+
+
+@fx("portal", 2, "Xé rách không gian (VFX tu tiên): vết nứt năng lượng phát sáng mở toạc cảnh trước, lộ cảnh sau", "chuyển cảnh kỳ ảo, game 3D, VFX tu tiên, công bố mạnh", "tiếng sấm/ năng lượng xé không gian + impact", 2.6,
+    [("--angle", dict(type=float, default=14.0, help="góc nghiêng vết nứt (độ)")), ("--accent", dict(default="#00F0FF")), ("--at", dict(type=float, default=.22))])
+def fx_portal(a):
+    need(a, 2, 2); W, H = a.w, a.h; A, B = (Src(s, W, H, a) for s in a.src); D = a.dur; t1 = D * a.at; w4, h4 = max(2, W // 4), max(2, H // 4)
+    yy, xx = np.mgrid[0:h4, 0:w4]; th = math.radians(a.angle); c, sn = math.cos(th), math.sin(th)
+    dx, dy = xx * 4 - W / 2, yy * 4 - H / 2; u = dx * c + dy * sn; v = -dx * sn + dy * c
+    jag = W * .018 * np.sin(v / (H * .045)) + W * .009 * np.cos(v / (H * .019))
+
+    def f(t):
+        if t < t1: return A.get(t, 1 + .03 * t / max(t1, .1))
+        p = e_io(seg(t, t1, D * .92)); half = (p ** 1.7) * max(W, H) * .95; lh = H * (.15 + 1.1 * e_out(seg(t, t1, t1 + .45)))
+        shape = np.maximum(0, 1 - (v / max(1, lh)) ** 2); wid = half * (shape ** .65) + W * .008 * e_out(seg(t, t1, t1 + .25)) * shape
+        dist = np.abs(u + jag) - wid
+        m = np.clip(-dist / max(4, W * .014), 0, 1)
+        rim_dark = np.exp(-((dist - W * .018) / max(3, W * .014)) ** 2) * .65 * (1 - p * .6)
+        edge = np.exp(-(dist / max(3, W * .026)) ** 2) * (1 - p * .45)
+        core = np.exp(-(dist / max(2, W * .007)) ** 2) * (1 - p * .45)
+        im = Image.composite(B.get(t - t1, 1.12 - .12 * p), A.get(t, 1 + .06 * p), Image.fromarray((m * 255).astype("uint8")).resize((W, H), BL))
+        dk = Image.fromarray((np.clip(1 - rim_dark, .25, 1) * 255).astype("uint8")).resize((W, H), BL)
+        im = ImageChops.multiply(im, Image.merge("RGB", (dk,) * 3))
+        im = glow(im, Image.fromarray((np.clip(edge * 1.4, 0, 1) * 255).astype("uint8")), a.accent)
+        return glow(im, Image.fromarray((np.clip(core * 1.2, 0, 1) * 255).astype("uint8")), "#ffffff")
+    return D, f, lambda t: t1 < t < D * .92
+
+
+@fx("colorthread", 1, "Chỉ màu (giữ 1 tông màu trên nền đen trắng) hoặc mặt nạ quét đổi tông màu HSL", "tạo điểm nhấn màu thời trang, chuyển tâm trạng, chỉ màu nghệ thuật", "whoosh mềm lúc quét màu", 3.0,
+    [("--mode", dict(choices=["select", "shift"], default="select")), ("--hue", dict(type=float, default=15.0, help="tâm màu giữ lại 0-360 độ (0 đỏ, 35 vàng, 120 lục, 210 lam)")),
+     ("--span", dict(type=float, default=42.0, help="độ rộng dải màu giữ lại (độ)")), ("--shift-deg", dict(type=float, default=140.0, help="độ xoay vòng màu khi --mode shift")),
+     ("--at", dict(type=float, default=.22)), ("--accent", dict(default="#FFD54A"))])
+def fx_colorthread(a):
+    need(a, 1, 1); W, H = a.w, a.h; s = Src(a.src[0], W, H, a); D = a.dur; t1 = D * a.at; w4, h4 = max(2, W // 4), max(2, H // 4)
+    xx = np.tile(np.linspace(0, 1, w4, dtype=np.float32), (h4, 1))
+
+    def proc(im):
+        hsv = np.asarray(im.convert("HSV"), np.float32)
+        if a.mode == "shift":
+            hsv[:, :, 0] = (hsv[:, :, 0] + a.shift_deg * 255.0 / 360.0) % 256.0
+            hsv[:, :, 1] = np.clip(hsv[:, :, 1] * 1.15, 0, 255)
+            return Image.fromarray(hsv.astype("uint8"), "HSV").convert("RGB")
+        h0 = a.hue * 255.0 / 360.0; sp = a.span * 255.0 / 360.0
+        dh = np.abs((hsv[:, :, 0] - h0 + 128.0) % 256.0 - 128.0)
+        keep = np.clip(1.0 - (dh - sp * .5) / max(4.0, sp * .6), 0.0, 1.0)
+        hsv[:, :, 1] = np.clip(hsv[:, :, 1] * (keep * 1.35), 0, 255)
+        return Image.fromarray(hsv.astype("uint8"), "HSV").convert("RGB")
+
+    def f(t):
+        im = s.get(t, 1 + .05 * t / D); p = e_io(seg(t, t1, D * .82))
+        if p <= 0: return im
+        styled = proc(im)
+        if p >= 1: return styled
+        m = np.clip((p * 1.12 - xx) / .08, 0, 1); edge = np.exp(-((xx - p * 1.06) / .025) ** 2) * (1 - p * .4)
+        out = Image.composite(styled, im, Image.fromarray((m * 255).astype("uint8")).resize((W, H), BL))
+        return glow(out, Image.fromarray((np.clip(edge, 0, 1) * 255).astype("uint8")), a.accent)
+    return D, f, lambda t: t1 < t < D * .85
+
+
+@fx("space3d", 2, "Không gian 3D: máy quay bay lướt qua nhiều ảnh treo lơ lửng có phối cảnh và chiều sâu", "album kỷ niệm 3D, giới thiệu bộ sưu tập, recap hành trình", "nhạc nền, whoosh nhẹ mỗi lần lướt qua ảnh", 5.0,
+    [("--accent", dict(default="#7DD3FC")), ("--tilt", dict(type=float, default=18.0, help="độ nghiêng phối cảnh (độ)"))])
+def fx_space3d(a):
+    need(a, 2, 8); W, H = a.w, a.h; n = len(a.src); cw, ch = round(W * .56), round(H * .44)
+    ss = [Src(s, cw, ch, a) for s in a.src]; bg = blurred(Src(a.src[0], W, H, a).get(), W * .08, .22) if a.bg == "#000000" else nen(a, W, H)
+    D = a.dur; F = W * 1.35; spacing = 1.15; rad = round(cw * .05); mk = rounded((cw, ch), rad)
+
+    def card(im):
+        im = im.copy(); ImageDraw.Draw(im).rounded_rectangle((2, 2, cw - 3, ch - 3), rad, outline=a.accent, width=max(2, cw // 120)); im.putalpha(mk); return im
+
+    def f(t):
+        im = bg.copy(); cam_z = mix(-.35, (n - 1) * spacing + .15, e_io(clamp(t / D)))
+        items = []
+        for i in range(n):
+            z = i * spacing - cam_z + 1.35
+            if z < .28 or z > 4.8: continue
+            side = (-1) ** i * W * .22; yoff = math.sin(i * 1.7) * H * .07; yaw = math.radians(a.tilt * (-1) ** (i + 1))
+            q = []
+            for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                X = side + sx * cw * .5 * math.cos(yaw); Y = yoff + sy * ch * .5; Z = z + sx * (cw * .5 / F) * math.sin(yaw)
+                k = 1.0 / max(.22, Z); q.append((W / 2 + X * k, H / 2 + Y * k))
+            items.append((z, i, q))
+        for z, i, q in sorted(items, reverse=True):
+            shade = clamp(1.18 - z * .22, .30, 1.0); put_quad(im, card(ss[i].get(t)), q, shade)
+        return im
+    return D, f, lambda t: .05 < t / D < .95
+
+
+@fx("teamintro", 2, "Intro nhiều nhân vật / Team 5 / MVP: chia dải chéo trượt lần lượt vào khung kèm tên", "giới thiệu đội hình, thành viên, nhóm bạn, top sản phẩm", "whoosh mỗi thành viên vào, impact ở tiêu đề", 4.0,
+    [("--names", dict(default="", help="tên các thành viên ngăn bằng |")), ("--title", dict(default="")), ("--slant", dict(type=float, default=.09, help="độ nghiêng dải chia")), ("--accent", dict(default="#FFD54A"))])
+def fx_teamintro(a):
+    need(a, 2, 5); W, H = a.w, a.h; n = len(a.src); ss = [Src(s, W, H, a) for s in a.src]; names = [x.strip() for x in a.names.split("|")] if a.names else []
+    bg = nen(a, W, H); D = a.dur; sl = W * a.slant; sw = W / n
+
+    def f(t):
+        im = bg.copy(); dr = ImageDraw.Draw(im)
+        for i in range(n):
+            p = e_back(seg(t, i * .18, i * .18 + .50))
+            if p <= .01: continue
+            x0, x1 = i * sw, (i + 1) * sw; dy = round((1 - clamp(p, 0, 1.08)) * H * (1 if i % 2 else -1))
+            poly = [(x0 + sl, 0), (x1 + sl, 0), (x1 - sl, H), (x0 - sl, H)]
+            m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).polygon(poly, fill=255)
+            src_im = ss[i].get(t, 1.04 + .03 * t / D)
+            dx = round((x0 + x1) / 2 - W / 2)
+            shifted = Image.new("RGB", (W, H), "#000000"); shifted.paste(src_im, (dx, dy))
+            im = Image.composite(shifted, im, m); dr = ImageDraw.Draw(im)
+            if i > 0: dr.line([(x0 + sl, 0), (x0 - sl, H)], fill=a.accent, width=max(3, W // 180))
+            if i < len(names) and names[i]:
+                # Dark bottom scrim behind names for high contrast over bright clothing
+                sc = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sc).rectangle((x0 - sl, H * .72, x1 + sl, H * .85), fill=(8, 12, 20, 155))
+                im = Image.alpha_composite(im.convert("RGBA"), Image.composite(sc, Image.new("RGBA", (W, H), (0, 0, 0, 0)), m)).convert("RGB")
+                label(im, a, names[i], (x0 + x1) / 2, H * .785, W * .044, "#ffffff", alpha=e_out(seg(t, i * .18 + .35, i * .18 + .7)), maxw=.9 / n + .08)
+        if a.title:
+            tw = font(a, W * .085).getlength(a.title) + W * .10; bh = W * .12
+            ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ov).rounded_rectangle((W / 2 - tw / 2, H * .16 - bh / 2, W / 2 + tw / 2, H * .16 + bh / 2), radius=14, fill=(8, 12, 20, 175))
+            im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
+            label(im, a, a.title, W / 2, H * .16, W * .085, a.accent, alpha=e_out(seg(t, n * .18 + .1, n * .18 + .5)))
+        return im
+    return D, f, lambda t: t < n * .18 + .5
+
+
+@fx("bullet", 2, "Bắn đạn xuyên khung hình: tia sáng lao xuyên ngang, vỡ tia lửa + rung khung chuyển cảnh", "chuyển cảnh hành động, game, giới thiệu mạnh", "tiếng súng/ laser + vỡ kính + impact", 2.4,
+    [("--angle", dict(type=float, default=-12.0, help="góc đường bay (độ)")), ("--at", dict(type=float, default=.35)), ("--accent", dict(default="#FF9F1C"))])
+def fx_bullet(a):
+    need(a, 2, 2); W, H = a.w, a.h; A, B = (Src(s, W, H, a) for s in a.src); D = a.dur; t1 = D * a.at; rng = np.random.default_rng(a.seed)
+    sparks = [(rng.uniform(0, 2 * math.pi), rng.uniform(W * .25, W * .75), rng.uniform(.04, .12)) for _ in range(28)]
+    th = math.radians(a.angle); dx, dy = math.cos(th), math.sin(th)
+
+    def f(t):
+        hit = t1 + .14
+        if t < hit:
+            im = A.get(t, 1 + .04 * t / max(hit, .1))
+            p = seg(t, t1, hit)
+            if p > 0:
+                x0, y0 = W * .5 + (p - .5) * W * 1.4 * dx, H * .5 + (p - .5) * W * 1.4 * dy
+                x1, y1 = x0 - W * .28 * dx, y0 - W * .28 * dy
+                im = glow(im, line_glow((W, H), [(x1, y1), (x0, y0)], W * .022, W * .045), a.accent)
+                im = glow(im, line_glow((W, H), [(x1 * .3 + x0 * .7, y1 * .3 + y0 * .7), (x0, y0)], W * .010, W * .015), "#ffffff")
+            return im
+        u = t - hit; q = math.exp(-u * 8.5); shx, shy = q * .035 * math.sin(u * 95), q * .035 * math.cos(u * 82)
+        im = cam(B.get(u, 1.08 - .08 * e_out(clamp(u / .6))), W, H, 1 + .08 * q, q * 4 * math.sin(u * 70), shx, shy)
+        if u < .55:
+            ov = Image.new("L", (W // 2, H // 2), 0); oc = Image.new("L", (W // 2, H // 2), 0)
+            dr, dc = ImageDraw.Draw(ov), ImageDraw.Draw(oc)
+            for ang, spd, ln in sparks:
+                r1 = u * spd * 1.35 + W * .04; r0 = max(0, r1 - W * ln * 1.4 * (1 - u / .6))
+                p0 = (W / 4 + r0 * math.cos(ang) / 2, H / 4 + r0 * math.sin(ang) / 2)
+                p1 = (W / 4 + r1 * math.cos(ang) / 2, H / 4 + r1 * math.sin(ang) / 2)
+                val = int(255 * clamp(1 - u / .55))
+                dr.line([p0, p1], fill=val, width=max(3, W // 150))
+                dc.line([p0, p1], fill=val, width=max(1, W // 360))
+            im = glow(im, ov.filter(ImageFilter.GaussianBlur(3.5)), a.accent)
+            im = glow(im, oc, "#FFFBEB")
+        return flash(im, .55 * math.exp(-u * 14))
+    return D, f, lambda t: t1 <= t <= t1 + .45
+
+
+@fx("redeye", 1, "Trend mắt đỏ / mắt phát sáng: nhuộm đỏ huyết trong đồng tử + tia neon mảnh khoá chặt theo zoom", "trend TikTok, chân dung ngầu, game/ anime edit", "bass drop / impact đúng lúc mắt sáng", 2.6,
+    [("--eyes", dict(default="0.44,0.38,0.56,0.38", help="toạ độ 2 đồng tử trên ảnh gốc: x1,y1,x2,y2 (tỉ lệ 0-1)")), ("--at", dict(type=float, default=.22)), ("--accent", dict(default="#CC0012"))])
+def fx_redeye(a):
+    need(a, 1, 1); W, H = a.w, a.h; s = Src(a.src[0], W, H, a); D = a.dur; t1 = D * a.at
+    ex1, ey1, ex2, ey2 = (float(v) for v in a.eyes.split(",")); w2, h2 = max(2, W // 2), max(2, H // 2)
+    yy, xx = np.mgrid[0:h2, 0:w2]; X, Y = xx * 2.0, yy * 2.0
+    rgb_ac = np.array(Image.new("RGB", (1, 1), a.accent).getpixel((0, 0)), np.float32)
+
+    def f(t):
+        p = e_out(seg(t, t1, t1 + .30)); pulse = 1 + .08 * math.sin((t - t1) * 14) if t > t1 else 0
+        z = 1 + .06 * e_out(seg(t, t1, D))
+        im = s.get(t, 1.0)
+        if p <= 0: return im
+        im = ImageEnhance.Brightness(im).enhance(mix(1.0, .58, p))
+        im = ImageEnhance.Contrast(im).enhance(mix(1.0, 1.24, p))
+        iris_m = np.zeros((h2, w2), np.float32); flare_m = np.zeros((h2, w2), np.float32); core_m = np.zeros((h2, w2), np.float32)
+        for ex, ey in ((ex1 * W, ey1 * H), (ex2 * W, ey2 * H)):
+            dx, dy = X - ex, Y - ey; d = np.hypot(dx, dy)
+            # 1. Deep crimson tint directly inside the pupil/iris
+            iris_m = np.maximum(iris_m, np.exp(-(d / (W * .014 * pulse)) ** 2) * p)
+            # 2. Focused crimson glow + razor-thin anamorphic streak (no salmon wash on nose)
+            halo = np.exp(-(d / (W * .034 * pulse)) ** 2) * .68
+            streak = np.exp(-(dy / (W * .0042)) ** 2) * np.exp(-(dx / (W * .13 * p)) ** 2) * .92
+            flare_m = np.maximum(flare_m, np.clip((halo + streak) * p, 0, 1))
+            core_m = np.maximum(core_m, np.exp(-(d / (W * .0055 * pulse)) ** 2) * p)
+        # Tint iris directly (crimson replacement, not washed-out pink)
+        im_arr = np.asarray(im, np.float32)
+        im_m = np.asarray(Image.fromarray((np.clip(iris_m, 0, 1) * 255).astype("uint8")).resize((W, H), BL), np.float32)[..., None] / 255.0
+        out = Image.fromarray(np.clip(im_arr * (1 - im_m * .85) + rgb_ac * (im_m * 1.15), 0, 255).astype("uint8"))
+        out = glow(out, Image.fromarray((np.clip(flare_m, 0, 1) * 255).astype("uint8")), a.accent)
+        out = glow(out, Image.fromarray((np.clip(core_m, 0, 1) * 255).astype("uint8")), "#FFE5E9")
+        return cam(out, W, H, z)  # zoom AFTER drawing so glow stays 100% locked to pupils
+    return D, f, lambda t: abs(t - t1) < .2
+
+
+@fx("faceblur", 1, "Làm mờ vùng tròn viền mềm (che mặt/ biển số) hoặc chỉnh nét video HD kèm so sánh trước - sau", "che mặt nhanh, nâng nét clip mờ thành HD", "không cần tiếng", 3.0,
+    [("--mode", dict(choices=["blur", "hd"], default="blur")), ("--cx", dict(type=float, default=.5)), ("--cy", dict(type=float, default=.35)),
+     ("--r", dict(type=float, default=.16, help="bán kính vùng mờ (tỉ lệ bề ngang)")), ("--strength", dict(type=float, default=1.0, help="độ mạnh 0.5-2.0")),
+     ("--compare", dict(action="store_true", help="quét đường chia trước/ sau khi --mode hd"))])
+def fx_faceblur(a):
+    need(a, 1, 1); W, H = a.w, a.h; s = Src(a.src[0], W, H, a); D = a.dur; w4, h4 = max(2, W // 4), max(2, H // 4)
+    yy, xx = np.mgrid[0:h4, 0:w4]; dm = np.hypot(xx * 4 - a.cx * W, (yy * 4 - a.cy * H) * .85); R = W * a.r
+    m_blur = Image.fromarray((np.clip((R - dm) / max(4, R * .35), 0, 1) * 255).astype("uint8")).resize((W, H), BL)
+
+    def f(t):
+        im = s.get(t, 1 + .03 * t / D)
+        if a.mode == "blur":
+            bl = blurred(im, W * .045 * a.strength)
+            return Image.composite(bl, im, m_blur)
+        hd = im.filter(ImageFilter.UnsharpMask(radius=2.6, percent=int(180 * a.strength), threshold=2))
+        hd = ImageEnhance.Contrast(hd).enhance(1 + .14 * a.strength)
+        if not a.compare: return hd
+        soft = im.filter(ImageFilter.GaussianBlur(max(1.2, W * .0035)))
+        x0 = round(W * e_io(seg(t, D * .15, D * .85)))
+        out = soft.copy(); out.paste(hd.crop((0, 0, x0, H)), (0, 0))
+        if 2 < x0 < W - 2:
+            ImageDraw.Draw(out).line([(x0, 0), (x0, H)], fill="#ffffff", width=max(2, W // 270))
+            fl = font(a, W * .034)
+            if x0 > W * .22: label(out, a, "HD", x0 - W * .08, H * .86, W * .036, "#F5C451")
+            if x0 < W * .78: label(out, a, "GỐC", x0 + W * .09, H * .86, W * .036, "#E2E8F0")
+        return out
+    return D, f, None
+
+
+def auto_cutout(path):
+    """Tự động tách nền chủ thể bằng rembg (nạp muộn để không làm hỏng smoke_test khi chưa cài)."""
+    try:
+        from rembg import remove
+    except ImportError:
+        return None
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGBA")
+    return remove(im).convert("RGBA")
+
+
+def _grunge_splatter(W, H, seed):
+    """Vết mực/ cọ vẩy hữu cơ bất đối xứng (mỗi góc mật độ khác nhau, không lặp kiểu tia gai đều)."""
+    rng = np.random.default_rng(seed)
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+    ink = (14, 14, 18, 248)
+    # Asymmetric corner weights: 2 bold corners + 2 lighter accent corners
+    specs = [
+        (0, 0, 1, 1, 1.05),
+        (W, 0, -1, 1, 0.72),
+        (0, H, 1, -1, 0.65),
+        (W, H, -1, -1, 1.15),
+    ]
+    for cx0, cy0, sx, sy, wt in specs:
+        # Organic ragged brush mass using multi-frequency wobble (no uniform spikes)
+        ph1, ph2, ph3 = rng.uniform(0, 6.28, 3)
+        pts = [(cx0, cy0)]
+        for k in range(36):
+            th = (k / 35.0) * (math.pi * .52)
+            wob = 1.0 + .28 * math.sin(th * 5 + ph1) + .18 * math.cos(th * 11 + ph2) + .12 * math.sin(th * 19 + ph3)
+            r = min(W, H) * .20 * wt * wob
+            pts.append((cx0 + sx * r * math.cos(th), cy0 + sy * r * math.sin(th)))
+        d.polygon(pts, fill=ink)
+        # 2-4 sweeping dry-brush smears + organic scattered ink drops
+        for _ in range(int(3 + 3 * wt)):
+            th = rng.uniform(.08, math.pi * .45)
+            r0 = min(W, H) * rng.uniform(.12, .22) * wt; ln = min(W, H) * rng.uniform(.07, .16) * wt
+            w0 = min(W, H) * rng.uniform(.008, .022)
+            x0, y0 = cx0 + sx * r0 * math.cos(th), cy0 + sy * r0 * math.sin(th)
+            x1, y1 = cx0 + sx * (r0 + ln) * math.cos(th), cy0 + sy * (r0 + ln) * math.sin(th)
+            nx, ny = -sy * math.sin(th) * w0, sx * math.cos(th) * w0
+            d.polygon([(x0 - nx, y0 - ny), (x0 + nx, y0 + ny), (x1 + nx * .2, y1 + ny * .2), (x1 - nx * .2, y1 - ny * .2)], fill=ink)
+        for _ in range(int(14 * wt)):
+            th = rng.uniform(.02, math.pi * .49); r = min(W, H) * rng.uniform(.18, .38) * wt
+            rx, ry = cx0 + sx * r * math.cos(th), cy0 + sy * r * math.sin(th)
+            rx_s, ry_s = min(W, H) * rng.uniform(.003, .013), min(W, H) * rng.uniform(.003, .011)
+            d.ellipse((rx - rx_s, ry - ry_s, rx + rx_s, ry + ry_s), fill=ink)
+    return ov
+
+
+def _hollow_chevron(dr, x, y, sz, lw, flip=False):
+    """Vẽ mũi tên nét đôi rỗng bên trong (>>> kiểu doodle p69)."""
+    s = -1 if flip else 1
+    t = sz * .30
+    outer = [(x, y - sz), (x + s * sz * .95, y), (x, y + sz),
+             (x - s * t, y + sz), (x + s * (sz * .95 - t), y), (x - s * t, y - sz)]
+    dr.polygon(outer, outline="#FFFFFF", width=lw)
+
+
+@fx("charintro", 1, "Intro nhân vật chuẩn p69 (Ezreal/ Sett): nền grunge màu đậm, vết mực vẩy góc, nhân vật tách nền tràn khung + bóng đen lệch, 2 dải chữ hình thoi, doodle rỗng và tiêu đề nghiêng", "intro nhân vật game/ chân dung/ KOL, mở đầu ấn tượng", "nhạc nhịp rõ + whoosh + flash impact lúc nhân vật xuất hiện", 4.0,
+    [("--title", dict(default="THE STAR\\nMY SUNSHINE", help="tên nhân vật 2 dòng, \\n xuống dòng")),
+     ("--ribbon", dict(default="MY SUNSHINE", help="chữ lặp trên 2 dải băng trắng chạy chéo")),
+     ("--subject", dict(default=None, help="PNG tách nền nhân vật; bỏ trống sẽ tự tách nền bằng rembg nếu đã cài")),
+     ("--side", dict(choices=["left", "right"], default="left", help="vị trí nhân vật (chữ tự đặt phía đối diện)")),
+     ("--accent", dict(default="#DFA406", help="màu nền chủ đạo (#DFA406 vàng Ezreal, #C92026 đỏ Sett)"))])
+def fx_charintro(a):
+    need(a, 1, 1); W, H = a.w, a.h; D = a.dur; is_left = a.side == "left"
+    bg_col = a.accent if a.bg == "#000000" else a.bg
+    # 1. Load transparent cutout (explicit --subject or auto rembg)
+    raw_sub = Image.open(a.subject).convert("RGBA") if a.subject else auto_cutout(a.src[0])
+    if raw_sub is not None:
+        bbox = raw_sub.getbbox()
+        if bbox: raw_sub = raw_sub.crop(bbox)
+        target_h = round(H * (.98 if W > H else .72))
+        sc0 = target_h / max(1, raw_sub.height)
+        nw0, nh0 = max(4, round(raw_sub.width * sc0)), target_h
+        sub_im = raw_sub.resize((nw0, nh0), Image.LANCZOS)
+    else:
+        cw, ch = round(W * (.38 if W > H else .62)), round(H * (.86 if W > H else .58))
+        raw = Src(a.src[0], cw, ch, a).get(0).convert("RGBA")
+        raw.putalpha(rounded((cw, ch), round(cw * .03)))
+        sub_im = raw
+    sh_al = sub_im.getchannel("A")
+    shadow_im = Image.new("RGBA", sub_im.size, (14, 14, 18, 255)); shadow_im.putalpha(sh_al)
+
+    # 2. Textured background (subtle grunge vignette & grain, never flat plastic)
+    rng = np.random.default_rng(a.seed)
+    base_rgb = np.array(Image.new("RGB", (1, 1), bg_col).getpixel((0, 0)), np.float32)
+    yy, xx = np.mgrid[0:H // 4, 0:W // 4]
+    vig = 1.0 - .22 * (((xx / (W / 4) - .5) * 2) ** 2 + ((yy / (H / 4) - .5) * 2) ** 2) * .5
+    grain = rng.normal(0, 7.0, (H // 4, W // 4))
+    bg_arr = np.clip(base_rgb[None, None, :] * vig[..., None] + grain[..., None], 0, 255).astype("uint8")
+    bg_tex = Image.fromarray(bg_arr).resize((W, H), BL)
+    splat = _grunge_splatter(W, H, a.seed)
+    bg_tex.paste(splat, (0, 0), splat)
+
+    # 3. Repeating white ticker-tape ribbon with SOLID DIAMOND polygon dividers & high-contrast text color
+    rb_h = max(44, round(min(W, H) * .078)); rb_w = round(math.hypot(W, H) * 1.45)
+    rb_font = font(a, rb_h * .58); txt_u = a.ribbon.upper()
+    tw_u = round(rb_font.getlength(txt_u)); dm_s = round(rb_h * .24); uw = tw_u + dm_s * 5
+    # Auto-darken bright ribbon text colors (e.g. yellow -> rich ochre #966800) so contrast on white >= 4.5:1
+    lum_bg = 0.299 * base_rgb[0] + 0.587 * base_rgb[1] + 0.114 * base_rgb[2]
+    rb_rgb = tuple(int(v * (.66 if lum_bg > 140 else .92)) for v in base_rgb)
+    rb_col = "#%02x%02x%02x" % rb_rgb
+    strip = Image.new("RGBA", (rb_w + uw * 2, rb_h), (252, 252, 252, 252))
+    rd = ImageDraw.Draw(strip)
+    for x in range(0, strip.width, uw):
+        rd.text((x + dm_s * 2, rb_h / 2), txt_u, font=rb_font, fill=rb_col, anchor="lm")
+        dx_d = x + dm_s * 2 + tw_u + dm_s * 1.5; dy_d = rb_h / 2
+        rd.polygon([(dx_d, dy_d - dm_s), (dx_d + dm_s, dy_d), (dx_d, dy_d + dm_s), (dx_d - dm_s, dy_d)], fill=rb_col)
+
+    # 4. Two-line comic/poster tilted title: strong hierarchy (line 1 ~58% of huge bold line 2) + hard 3D block shadow!
+    t_lines = a.title.replace("\\n", "\n").split("\n")
+    l1 = t_lines[0] if len(t_lines) > 1 else ""
+    l2 = t_lines[-1]
+    f2 = fit_font(a, l2, W * (.49 if W > H else .88), H * (.23 if W > H else .13))
+    f1 = font(a, max(16, round(f2.size * .58))) if l1 else None
+    title_box = Image.new("RGBA", (round(W * .64), round(H * .48)), (0, 0, 0, 0))
+    td = ImageDraw.Draw(title_box); tcx, tcy = title_box.width / 2, title_box.height / 2
+    sw_t = max(4, round(min(W, H) * .0085)); sh_steps = max(7, round(min(W, H) * .011)); sh_dx = 1 if is_left else -1
+    y1 = tcy - f2.size * .58; y2 = tcy + (f2.size * .34 if l1 else 0)
+    # Extruded hard comic 3D block drop shadow
+    for k in range(sh_steps, 0, -1):
+        ox, oy = k * sh_dx, round(k * 1.15)
+        if l1: td.text((tcx + ox, y1 + oy), l1, font=f1, fill=(14, 14, 18, 255), anchor="mm", stroke_width=sw_t, stroke_fill=(14, 14, 18, 255))
+        td.text((tcx + ox, y2 + oy), l2, font=f2, fill=(14, 14, 18, 255), anchor="mm", stroke_width=sw_t + 1, stroke_fill=(14, 14, 18, 255))
+    if l1: td.text((tcx, y1), l1, font=f1, fill="#FFFFFF", anchor="mm", stroke_width=sw_t, stroke_fill="#101218")
+    td.text((tcx, y2), l2, font=f2, fill="#FFFFFF", anchor="mm", stroke_width=sw_t + 1, stroke_fill="#101218")
+    title_rot = title_box.rotate(5 if is_left else -5, Image.BICUBIC, expand=True)
+
+    char_cx = W * (.27 if is_left else .73) if W > H else W * .5
+    tx_pos = W * (.66 if is_left else .34) if W > H else W * .5
+    ty_pos = H * (.46 if W > H else .20)
+
+    def draw_doodles(im, p, t):
+        if p <= 0: return
+        # Stepped 5-fps comic micro-wiggle & pulse for living poster energy
+        step_ph = int(t * 5)
+        wig = (1 if step_ph % 2 == 0 else -1) * min(W, H) * .004
+        pul = 1.0 + (.06 if step_ph % 3 == 0 else 0.0)
+        dr = ImageDraw.Draw(im); lw = max(4, round(min(W, H) * .0055))
+        sz = min(W, H) * .044 * clamp(p, 0, 1.1) * pul
+        ux = W * (.07 if is_left else .85) + wig; uy = H * .19 - wig * .5
+        for k in range(2): _hollow_chevron(dr, ux + k * sz * 1.15, uy, sz, lw, flip=not is_left)
+        lx = W * (.82 if is_left else .10) - wig; ly = H * .75 + wig * .5
+        for k in range(2): _hollow_chevron(dr, lx + k * sz * .95, ly, sz * .78, lw, flip=not is_left)
+        # Bold hand-drawn 4-point sparkle star matching chevron stroke weight + tiny accent rays
+        sx, sy = W * (.89 if is_left else .11), H * .25 + wig; sr = min(W, H) * .048 * clamp(p, 0, 1.1) * pul
+        pts = [(sx + (sr if i % 2 == 0 else sr * .28) * math.cos(math.radians(i * 45 - 90)),
+                sy + (sr if i % 2 == 0 else sr * .28) * math.sin(math.radians(i * 45 - 90))) for i in range(8)]
+        dr.polygon(pts, outline="#FFFFFF", width=lw + 1)
+        for ang_r in (45, 135, 225, 315):
+            r1, r2 = sr * .68, sr * .95; rad = math.radians(ang_r)
+            dr.line([(sx + r1 * math.cos(rad), sy + r1 * math.sin(rad)), (sx + r2 * math.cos(rad), sy + r2 * math.sin(rad))], fill="#FFFFFF", width=max(3, lw - 1))
+
+    def f(t):
+        im = bg_tex.copy()
+        off = int((t * W * .24) % uw)
+        # Hold-phase micro-motion: slow zoom 1.00 -> 1.045 + subtle opposing parallax drift
+        hold_p = clamp((t - .50) / max(.5, D - .50))
+        ang_top = 15 if is_left else -15
+        rt = strip.crop((off, 0, off + rb_w, rb_h)).rotate(ang_top, BL, expand=True)
+        put(im, rt, W * (.62 if is_left else .38), H * .12)
+
+        p_in = e_back(seg(t, .08, .48)); sc = mix(.88, 1.0, clamp(p_in, 0, 1.05)) * (1.0 + .045 * hold_p)
+        drift_c = hold_p * W * .010 * (1 if is_left else -1)
+        dx_s = round(min(W, H) * .028 * (1 if is_left else -1)); dy_s = round(min(W, H) * .022)
+        nw, nh = max(4, round(sub_im.width * sc)), max(4, round(sub_im.height * sc))
+        sh_r = shadow_im.resize((nw, nh), BL); ch_r = sub_im.resize((nw, nh), BL)
+        cy_now = H - nh / 2 + H * .02
+        put(im, sh_r, char_cx + drift_c + dx_s, cy_now + dy_s)
+        put(im, sh_r if t < .22 else ch_r, char_cx + drift_c, cy_now)
+
+        ang_bot = -14 if is_left else 14
+        o2 = uw - off
+        rb = strip.crop((o2, 0, o2 + rb_w, rb_h)).rotate(ang_bot, BL, expand=True)
+        put(im, rb, W * (.45 if is_left else .55), H * .80)
+
+        p_tx = e_out(seg(t, .24, .60))
+        if p_tx > 0:
+            tr = title_rot.copy()
+            if p_tx < 1: tr.putalpha(tr.getchannel("A").point(lambda v: int(v * p_tx)))
+            slide_x = (1 - p_tx) * W * (.07 if is_left else -.07) - hold_p * W * .008 * (1 if is_left else -1)
+            put(im, tr, tx_pos + slide_x, ty_pos)
+        draw_doodles(im, e_back(seg(t, .36, .72)), t)
+        return flash(im, .42 * math.exp(-((t - .22) / .08) ** 2)) if .16 < t < .48 else im
+    return D, f, lambda t: t < .70
 
 
 # ------------------------------------------------------------------ xuất

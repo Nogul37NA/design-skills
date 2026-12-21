@@ -9,7 +9,7 @@ Chỉnh màu có hai việc khác nhau, làm theo thứ tự: **sửa cho đúng
 
 Liên quan: `video-editing` (chỉnh màu sau khi khoá hình), `photo-art-direction` (ánh sáng lúc chụp quyết định 80% màu), `design-foundations` và `brand-identity` (bảng màu thương hiệu), `accessibility-localization` (tương phản chữ trên hình).
 
-Làm trong CapCut (*Adjust*, *HSL*, *Curves*, nạp LUT) hoặc DaVinci Resolve (cây node chuẩn, scope, khớp cảnh, LUT): xem `video-editing/references/capcut-davinci.md`. Look theo mood video: `video-editing/references/mood-recipes.md`.
+Làm trong CapCut (*Adjust*, *HSL*, *Curves*, nạp LUT) hoặc DaVinci Resolve (cây node chuẩn, scope, khớp cảnh, LUT): xem `video-editing/references/capcut-davinci.md`. Chỉ màu (selective color) & chỉnh màu nhanh chân dung trên CapCut: `references/selective-color-capcut.md`. Look theo mood video: `video-editing/references/mood-recipes.md`.
 
 ## Quy trình
 

@@ -1,0 +1,14 @@
+{
+  "name": "Anh cu dong v1",
+  "image": "chan-dung.png",
+  "duration": 6,
+  "camera": {"zoom": [1.0, 1.06], "x": 0.006, "y": 0.004},
+  "parts": [
+    {"name": "toc-phai", "polygon": [[0.62, 0.22], [0.80, 0.30], [0.84, 0.66], [0.66, 0.66], [0.60, 0.40]],
+     "root": [0.66, 0.26], "tip": [0.76, 0.64], "amp": 5, "cycle": 3, "soft": 1.6, "delay": 0.25},
+    {"name": "vay", "polygon": [[0.34, 0.62], [0.66, 0.62], [0.82, 0.97], [0.18, 0.97]],
+     "root": [0.50, 0.62], "tip": [0.50, 0.97], "amp": 3, "cycle": 3, "soft": 1.4, "delay": 0.18, "phase": 0.3}
+  ],
+  "breath": {"center": [0.5, 0.5], "size": [0.30, 0.22], "amp": 0.012, "cycle": 3},
+  "particles": {"kind": "petal", "count": 18, "color": "#FFC2D1"}
+}

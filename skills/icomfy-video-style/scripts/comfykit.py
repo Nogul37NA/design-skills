@@ -430,7 +430,7 @@ def cmd_capcut(a):
             dr = make_text(s["T"], t); o = d / f"chu{i}.mov"
 
             def fr():
-                for k in range(round(t["duration"] * fps)): im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dr(im, k / fps); yield im
+                for k in range(round(t["duration"] * fps)): im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dr(im, k / fps); yield im.convert("RGBa")  # CapCut đọc .mov theo màu nhân sẵn alpha
             encode(o, W, H, fps, fr(), "rgba", ["-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", "-alpha_bits", "16", "-vendor", "apl0"]); ov.append({"src": str(o), "start": t["start"], "duration": t["duration"]})
         au = [{"src": str((s["base"] / s[k]).resolve()), "volume": v} for k, v in (("voice", 1), ("music", s.get("music_volume", .14))) if s.get(k)] + [{**x, "src": str((s["base"] / x["src"]).resolve())} for x in s.get("audio", [])]
         out = d / "capcut.json"; out.write_text(json.dumps({"name": s.get("name", Path(a.spec).stem), "size": [W, H], "fps": fps, "scenes": sc, "overlays": ov, "audio": au}, ensure_ascii=False, indent=1), "utf-8"); print(f"Đã xuất {len(ov)} lớp chữ. Tiếp: python capkit.py build \"{out}\"")
