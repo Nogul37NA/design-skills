@@ -1,6 +1,6 @@
 ---
 name: mask-transition
-description: "Nối nhiều clip, ảnh bằng chuyển cảnh mặt nạ theo nhạc: vật chính cảnh sau bay vào đè lên cảnh trước, khe gương xoay sau lưng nhân vật, màn hình chia mảnh, viền trắng quét, bốn góc bật theo phách, xoay về thăng bằng, vệt mực loang. Ra MP4 hoặc dự án CapCut giữ clip gốc. Dùng khi cần chuyển cảnh, transition, hiệu ứng mặt nạ, lồng khung, nối clip theo nhạc."
+description: "Nối nhiều clip, ảnh bằng chuyển cảnh mặt nạ theo nhạc: vật chính cảnh sau bay vào đè lên cảnh trước, khe gương xoay sau lưng nhân vật, màn hình chia mảnh, viền trắng quét, bốn góc bật theo phách, xoay về thăng bằng, vệt mực loang, đồng hồ quả lắc. Ra MP4 hoặc dự án CapCut giữ clip gốc. Dùng khi cần chuyển cảnh, transition, hiệu ứng mặt nạ, lồng khung, nối clip theo nhạc."
 ---
 
 # Chuyển cảnh bằng mặt nạ
@@ -19,9 +19,10 @@ Liên quan: `beat-sync-editing` (cả video nhiều kiểu nhịp, tua ngược,
 | `panels` | chủ thể mới ra trước, nền bật từng mảnh, mỗi mảnh loé xám trắng một khung hình, đường nối đen | 0,45-0,65s | từ 1s |
 | `corners` | bốn góc bật bốn cảnh sau lưng nhân vật đang đứng hình | 2 phách | từ 2s |
 | `settle` | ảnh loá sáng, nghiêng, phóng to rồi về thăng bằng, cuối cảnh tối về đen | 0,27s | 0,6s, ảnh tĩnh |
+| `watch` | đồng hồ quả quýt treo xích đung đưa suốt video, mỗi lần quét qua là đổi cảnh theo đường dây xích, chỗ mới mở loé trắng | 0,55s | 0,9-1s, ảnh chân dung |
 | `ink` | vệt mực loang từ giữa và thấm nhiều mảng cọ cùng lúc, cảnh cũ còn mờ qua vệt, mép có nét cọ tối | 1,6s | từ 2s, nhạc chậm |
 
-Bảy kiểu trên dựng lại theo từng khung hình của clip gốc. `drop` (cả khung có viền bay vào) là kiểu thêm.
+Tám kiểu trên dựng lại theo từng khung hình của clip gốc. `drop` (cả khung có viền bay vào) là kiểu thêm.
 
 ```bash
 python scripts/maskkit.py list
@@ -31,7 +32,7 @@ python scripts/maskkit.py a.mp4 b.mp4 c.mp4 --style panels --cut thoi --hold 1.2
 python scripts/maskkit.py a.mp4 b.mp4 c.mp4 --style mirror --music nhac.mp3 --capcut thu-muc --name "Tên dự án"
 ```
 
-Khoá: `--hold` giây mỗi cảnh khi không có nhạc; `--len` giây chuyển cảnh; `--border`, `--width` màu và độ dày viền (`--width 0` là không viền); `--cut doc|xien|thoi|goc|ngang|xen` và `--parts` cho `panels`; `--turn` cho `mirror`; `--angle` cho `settle`; `--flash 0` tắt chớp; `--dark 0` tắt đoạn tối của `settle`; `--edge` viền sáng ám đỏ lam quanh cả video như clip gốc; `--bpm`, `--offset` khi dò nhịp sai; `--size 1920x1080`.
+Khoá: `--hold` giây mỗi cảnh khi không có nhạc; `--len` giây chuyển cảnh; `--border`, `--width` màu và độ dày viền (`--width 0` là không viền); `--cut doc|xien|thoi|goc|ngang|xen` và `--parts` cho `panels`; `--turn` cho `mirror`; `--swing` độ lệch mỗi bên cho `watch` (bỏ trống tự tính theo khung); `--angle` cho `settle`; `--flash 0` tắt chớp; `--dark 0` tắt đoạn tối của `settle`; `--edge` viền sáng ám đỏ lam quanh cả video như clip gốc; `--bpm`, `--offset` khi dò nhịp sai; `--size 1920x1080`.
 
 ## Quy trình
 

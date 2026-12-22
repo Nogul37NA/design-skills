@@ -25,6 +25,8 @@ Rút từ các bài dạy của kênh TikTok edit.v53, viết lại theo cách t
 
 **`ink`** (7643409056475925768): clip gốc chọn một vệt mực đen trắng trong thư viện của CapCut và dùng làm mặt nạ cho cảnh mới. Cảnh mới hiện ở giữa trước, rồi loang ra cả khung trong khoảng 1,5-3 giây. Mép mực xám rộng nên cảnh cũ còn thấy mờ qua vệt, ở mép có các nét cọ tối xiên.
 
+**`watch`** (7637897853507226898): khung ngang 16:9. Clip gốc đặt một clip phông xanh đồng hồ quả quýt treo xích lên trên cùng, tách phông. Trục treo ở trên khung, đồng hồ đung đưa ở khoảng 4/5 chiều cao. Mỗi lần dây xích quét qua (khoảng nửa giây) là đổi ảnh: phía dây đã đi qua là ảnh mới, lúc vừa mở có loé trắng. Ảnh đổi theo nhịp, khoảng 0,9-1 giây một ảnh, và mỗi lần quét đổi chiều. Script vẽ sẵn đồng hồ nên không cần tải phông xanh.
+
 ## Thêm kiểu mới vào `maskkit.py`
 
 Viết hàm `kieu(st, J)` trả về `fn(t)`, rồi thêm vào `STYLES` cùng độ dài mặc định.

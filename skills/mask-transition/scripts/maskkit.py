@@ -19,7 +19,7 @@ if not (KIT / "layerkit.py").is_file():
 sys.path.insert(0, str(KIT))
 import numpy as np  # noqa: E402
 from layerkit import cv2  # noqa: E402  (báo cách cài nếu thiếu)
-from layerkit import (IMG, Clip, Layer, blank, blur_time, clamp, common, cover, cover_rot, deliver, detect_beats, die, e_expo,  # noqa: E402
+from layerkit import (IMG, Clip, Layer, blank, blur_time, clamp, common, cover, cover_rot, deliver, detect_beats, die, e_expo, from_pil,  # noqa: E402
                       e_io, e_out, load, media_dur, mix, over, place, rgb, seg, show_from)
 
 CUTS = ("doc", "xien", "thoi", "goc")
@@ -288,7 +288,92 @@ def ink(st, J):
     return fn
 
 
-STYLES = {"jump": (jump, 0.27), "wipe": (wipe, 0.27), "mirror": (mirror, 2.4), "panels": (panels, 0.0), "corners": (corners, 1.6), "settle": (settle, 0.27), "ink": (ink, 1.6), "drop": (drop, 0.45)}
+class Pendulum:
+    """Đồng hồ quả quýt treo xích, trục ở trên khung, đung đưa qua lại. a(t): góc độ, dương là lệch phải."""
+
+    def __init__(self, W, H, amp):
+        from PIL import Image, ImageDraw, ImageFont
+        self.W, self.H = W, H
+        u = min(W, H)
+        self.L = 1.15 * H if W >= H else 0.95 * H
+        self.px, self.py = W * 0.5, 0.8 * H - self.L  # trục ở trên khung, đồng hồ nằm ở khoảng 4/5 chiều cao
+        self.amp = amp or min(28.0, math.degrees(math.asin(min(0.9, 0.3 * W / self.L))))  # mỗi bên với tới khoảng 0,3 bề ngang
+        R, k = 0.12 * u, 3
+        lw, top = round(self.L), round(0.06 * u)
+        cw = round(2 * R + 0.1 * u)
+        ch = lw + round(R + 0.05 * u)
+        im = Image.new("RGBA", (cw * k, 2 * ch * k), (0, 0, 0, 0))  # trục ở giữa ảnh: xoay quanh tâm ảnh
+        d = ImageDraw.Draw(im)
+        cx, py = cw * k / 2, ch * k
+        cy = py + lw * k
+        gold, dark, face = (214, 172, 74, 255), (120, 84, 28, 255), (246, 236, 210, 255)
+        n = int(lw / (0.022 * u))
+        for i in range(n):  # mắt xích vàng, xen dọc ngang
+            y = py + (i + 0.5) * (lw - R - top) * k / n
+            a_, b_ = (0.007 * u * k, 0.012 * u * k) if i % 2 else (0.004 * u * k, 0.012 * u * k)
+            d.ellipse((cx - a_, y - b_, cx + a_, y + b_), outline=gold, width=max(2, round(0.003 * u * k)))
+        d.ellipse((cx - 0.035 * u * k, cy - R * k - top * k, cx + 0.035 * u * k, cy - R * k - top * k + 0.07 * u * k), outline=gold, width=round(0.008 * u * k))
+        d.rectangle((cx - 0.016 * u * k, cy - R * k - top * k * 0.45, cx + 0.016 * u * k, cy - R * k + 2), fill=gold, outline=dark)
+        d.ellipse((cx - R * k, cy - R * k, cx + R * k, cy + R * k), fill=dark)
+        d.ellipse((cx - R * k * 0.96, cy - R * k * 0.96, cx + R * k * 0.96, cy + R * k * 0.96), fill=gold)
+        d.ellipse((cx - R * k * 0.84, cy - R * k * 0.84, cx + R * k * 0.84, cy + R * k * 0.84), fill=dark)
+        d.ellipse((cx - R * k * 0.81, cy - R * k * 0.81, cx + R * k * 0.81, cy + R * k * 0.81), fill=face)
+        try:
+            f = ImageFont.truetype("cambriab.ttf", round(R * k * 0.2))
+        except OSError:
+            f = ImageFont.load_default()
+        for h in range(12):
+            th = math.radians(h * 30)
+            r1, r2 = R * k * 0.78, R * k * (0.72 if h % 3 else 0.68)
+            d.line((cx + r1 * math.sin(th), cy - r1 * math.cos(th), cx + r2 * math.sin(th), cy - r2 * math.cos(th)), fill=(40, 30, 20, 255), width=round(R * k * 0.025))
+            rn = ("XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI")[h]
+            r3 = R * k * 0.56
+            d.text((cx + r3 * math.sin(th), cy - r3 * math.cos(th)), rn, font=f, fill=(40, 30, 20, 255), anchor="mm")
+        for ang, ln_, w_ in ((305, 0.36, 0.05), (60, 0.55, 0.035)):  # kim giờ, kim phút
+            th = math.radians(ang)
+            d.line((cx, cy, cx + R * k * ln_ * math.sin(th), cy - R * k * ln_ * math.cos(th)), fill=(25, 20, 15, 255), width=round(R * k * w_))
+        d.ellipse((cx - R * k * 0.05, cy - R * k * 0.05, cx + R * k * 0.05, cy + R * k * 0.05), fill=(25, 20, 15, 255))
+        im = im.resize((cw, 2 * ch), Image.LANCZOS)
+        self.img = from_pil(im)
+        self.img = over(cv2.GaussianBlur(np.dstack([np.zeros((2 * ch, cw, 3), np.uint8), (self.img[..., 3] * 0.45).astype(np.uint8)]), (0, 0), 0.012 * u), self.img)  # bóng mờ
+        self.keys = []  # (bắt đầu, dài, hướng): hướng 1 là từ phải sang trái
+
+    def angle(self, t):
+        A, side = self.amp, 1.0
+        for t0, ln, s in self.keys:
+            if t < t0: break
+            if t < t0 + ln: return A * s * math.cos(math.pi * (t - t0) / ln)
+            side = -s
+        sway = 0.12 * A * (1 - math.cos(2 * math.pi * t / 1.3)) / 2  # rung nhẹ khi đứng ở đầu cung
+        return side * (A - sway)
+
+    def frame(self, t):
+        return place(self.img, self.W, self.H, self.px, self.py, 1.0, -self.angle(t))  # ảnh có trục ở tâm
+
+
+def watch(st, J):
+    """Đồng hồ quả quýt đung đưa: dây xích quét qua khung, phía dây đã đi qua là cảnh mới, chỗ mới mở loé sáng."""
+    W, H, ln, pd = st.W, st.H, J.ln, st.pend
+    s = J.side
+    ph = np.degrees(np.arctan2(st.x - pd.px, st.y - pd.py))  # góc của từng điểm nhìn từ trục, dương là bên phải
+    big = max(abs(float(ph.min())), abs(float(ph.max()))) + 1
+    soft = 0.6
+
+    def fn(t):
+        p = clamp(t / ln)
+        a = s * pd.amp * math.cos(math.pi * p)  # góc dây xích lúc này
+        # mép cảnh mới trùng dây xích; nửa sau giãn dần để kịp phủ góc khung phía dây đi tới
+        w = a * mix(1, big / pd.amp, clamp((p - 0.5) / 0.5) ** 2)
+        d = (ph - w) * s if p < 1 else np.full_like(ph, 99)
+        al = np.clip(d / soft + 0.5, 0, 1)
+        im = J.shot(t)[..., :3].astype(np.float32)
+        g = min(0.9, st.a.flash * 1.6 * (1 - seg(t, 0, ln * 0.35)))  # vừa mở: loé trắng như clip gốc
+        if g > 0: im += (255 - im) * g
+        return np.concatenate([im * al[..., None], al[..., None] * 255], axis=2).round().astype(np.uint8)
+    return fn
+
+
+STYLES = {"jump": (jump, 0.27), "wipe": (wipe, 0.27), "mirror": (mirror, 2.4), "panels": (panels, 0.0), "corners": (corners, 1.6), "settle": (settle, 0.27), "ink": (ink, 1.6), "watch": (watch, 0.55), "drop": (drop, 0.45)}
 CUT = ("jump", "mirror", "panels", "corners")  # kiểu cần tách chủ thể
 
 
@@ -338,6 +423,7 @@ def build(a, sh, files, styles):
         print(f"  nhạc {bpm:.1f} BPM, phách đầu ở {first:.2f}s; mỗi cảnh {a.beats} phách = {beat * a.beats:.2f}s")
     at = [0.0] + [sh.snap(first + beat * a.beats * i if beat else a.hold * i) for i in range(1, n + 1)]
     st = Stage(a, W, H)
+    st.pend = Pendulum(W, H, a.swing) if "watch" in styles else None
 
     ways, lens = [None], [0.0]
     for i in range(1, n):
@@ -382,6 +468,9 @@ def build(a, sh, files, styles):
         others = [lambda t, j=near[q % len(near)]: clips[j].at(t) for q in range(3)]
         j, pre, run = Join(), 0.0 if name == "settle" else ln, at[i] - at[i - 1]
         j.k, j.ln, j.others = i - 1, ln, others
+        if name == "watch":  # mỗi lần quét đổi chiều
+            j.side = 1 if sum(w == "watch" for w in ways[1:i]) % 2 == 0 else -1
+            st.pend.keys.append((at[i] - pre, ln, j.side))
         if name == "jump":  # vật bay vào là khung đầu của cảnh mới, đứng yên tới lúc cắt
             j.shot, j.new = (lambda t, i=i: shot(i, 0)), (lambda t, i=i: sub.at(i, 0))
         else:
@@ -398,6 +487,8 @@ def build(a, sh, files, styles):
         fn = STYLES[name][0](st, j)
         sh.overlays.append(Layer(f"{name}-{i}", at[i] - pre, ln, fn))
         print(f"  chỗ nối {i}: {name:<8} cắt ở {at[i]:.2f}s, lớp chuyển {at[i] - pre:.2f}-{at[i] - pre + ln:.2f}s")
+    if st.pend:  # đồng hồ nằm trên cùng, chạy suốt video
+        sh.overlays.append(Layer("dong-ho", 0, at[-1], st.pend.frame))
     if "settle" in ways and a.dark:  # mỗi cảnh tối dần về đen trước nhịp sau
         k = blank(W, H, "#000000")
         for i in range(n):
@@ -438,6 +529,7 @@ def main():
     p.add_argument("--cut", choices=[*CUTS, "ngang", "xen"], default="xen", help="panels: dọc, xiên, hình thoi, bốn góc, ngang, xen kẽ")
     p.add_argument("--turn", type=float, default=360, help="mirror: khe xoay bao nhiêu độ")
     p.add_argument("--angle", type=float, default=15, help="settle: độ nghiêng lúc đầu")
+    p.add_argument("--swing", type=float, help="watch: đồng hồ lệch mỗi bên bao nhiêu độ; bỏ trống tự tính theo khung")
     p.add_argument("--dark", type=float, default=1, help="settle: cuối cảnh tối về đen, 0 = tắt")
     p.add_argument("--edge", action="store_true", help="viền sáng trắng ám đỏ lam quanh cả video như clip gốc")
     p.add_argument("--model", default="u2net", help="mô hình rembg để tách chủ thể")
@@ -457,6 +549,7 @@ def main():
     if not 2 <= a.parts <= 8: die("--parts từ 2 đến 8")
     if a.beats < 1 or a.hold <= 0.2 or (a.len is not None and a.len <= 0): die("--beats, --hold, --len phải lớn hơn 0 (hold trên 0,2 giây)")
     if not 0 < abs(a.angle) <= 45: die("--angle từ 1 đến 45")
+    if a.swing is not None and not 5 <= a.swing <= 50: die("--swing từ 5 đến 50")
     if not 0 <= a.width <= 0.05 or not 0 <= a.flash <= 1 or not 0 <= a.dark <= 1: die("--width từ 0 đến 0.05; --flash, --dark từ 0 đến 1")
     if a.music and not Path(a.music).is_file(): die(f"không thấy nhạc {a.music}")
     a.angle = abs(a.angle)
