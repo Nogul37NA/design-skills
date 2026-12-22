@@ -1,0 +1,84 @@
+# Mở màn logo: mốc thời gian và cách làm tay
+
+Nguồn: kênh TikTok @edit.v53. Bốn clip dưới đây không có lời giảng; các bước rút từ hình màn hình dựng và từ kết quả xem từng khung. Thông số trong `logokit.py` đo trên các khung đó, tính từ lúc hình đầu tiên hiện ra.
+
+## spin: quạt xoay thành nhãn (7626244590336576776)
+
+| Giây | Chuyện xảy ra |
+|---|---|
+| 0-0,25 | hai vệt sáng dẹt (viên thuốc trắng, quầng lam) chập lại ở tâm |
+| 0,2-0,6 | vòng tròn bật ra, nét dày khoảng 30% bán kính rồi mảnh dần còn 7% |
+| 0,35-1,0 | 8 cánh hình giọt nước mọc từ tâm, xám chuyển trắng, xoay đều khoảng 260 độ/giây |
+| 1,62-1,86 | cả khối bẹp dọc còn 20%, hơi giãn ngang |
+| 1,86-2,1 | còn nửa vòng rỗng (cạnh phẳng trên, cung dưới) rộng dần |
+| 2,1-2,6 | nửa vòng đặc lại thành nhãn trắng chữ đen, lật nghiêng -22 đến -35 độ, thu nhỏ, đậu trên giữa chữ |
+| 2,04 + 0,085 x thứ tự | từng chữ bật lên từ thấp, to 155% về 100% |
+| 3,4-4,0 | quầng hạt sáng quanh chữ, mép chữ lấm tấm; nhãn bay vút lên góc phải |
+| 4,05-4,85 | chữ tan từ phải sang trái, vụn ở mép tan nhảy ngang |
+
+Làm tay: vòng tròn và cánh là hình vẽ, mỗi cánh một keyframe co giãn lệch nhau; bẹp bằng co giãn dọc; nhãn là nửa hình tròn với keyframe vị trí, góc xoay. Chữ: mỗi chữ cái một lớp, hoạt ảnh "bật lên". Tan: hiệu ứng "hạt" hoặc "tan biến" có hướng từ phải.
+
+## flip: logo lắc, kéo vệt, chữ hai bên (7626244590336576776, đoạn sau)
+
+| Giây | Chuyện xảy ra |
+|---|---|
+| 0-0,15 | logo nhỏ bật ra |
+| 0,15-2,05 | logo lắc trái phải khoảng 12 độ, chu kỳ 0,75 giây; 0,6-1,0 lật một vòng quanh trục dọc (mỏng như vạch ở giữa) |
+| 2,05-2,2 | bẹp thành vạch ngang, hai dải gạch nối dài hai bên |
+| 2,2-2,32 | logo bung lại, dải gạch trôi ra ngoài và mờ |
+| 2,3-2,55 | chữ trượt từ logo ra hai bên, giãn chữ khoảng 0,6 em, lệch màu đỏ trái lam phải rồi khớp lại |
+| 2,9-3,25 | chữ nửa phải mờ dần sang xám, cả khối ngả vàng ấm có quầng |
+| 3,2-3,55 | kéo dọc nhoè rồi vỡ hạt |
+| 3,35-4,0 | còn một đốm loé vàng và vạch sáng ngang mảnh, tắt dần |
+
+Làm tay: keyframe xoay cho logo; lật bằng co giãn ngang về 0 rồi âm; vạch là logo co dọc về 5%. Lệch màu: hiệu ứng "RGB" hoặc "glitch" 0,2 giây. Đốm loé: hiệu ứng "lens flare" ngang.
+
+## swoop: vệt cam, chữ lộn vào (7620806147196374290)
+
+| Giây | Chuyện xảy ra |
+|---|---|
+| 0-0,85 | 5-6 vệt cong cam (cung tròn có đuôi mảnh dần) quét qua nền đen |
+| 0,8-1,02 | chữ đầu rơi từ trên, to 320% về 180% |
+| 1,05-1,45 | chữ đầu thu về 100%, dạt sang trái chỗ đứng khi chữ còn giãn rộng |
+| 1,15-2,3 | chấm cam cạnh chữ đầu; 1,6-2,0 kéo thành gạch trượt sang phải; 2,0-2,25 co lại rồi tắt |
+| 2,35 + 0,035 x thứ tự | các chữ còn lại lộn vào: xoay tới 75 độ, to nhỏ 45-180%, lệch 7-8% khung |
+| 2,8-3,15 | khoảng chữ khép từ rộng về 0,1 em |
+| 2,95-3,2 | dấu mũ nhỏ màu nhấn bay lên trên từ cuối rồi tắt |
+| từ 3,2 | chữ màu nhấn chớp sáng lần lượt, mỗi chữ 0,1 giây |
+
+Làm tay: vệt cam là đường cong với hoạt ảnh "vẽ đường" và mặt nạ đuôi mờ; mỗi chữ cái một lớp, keyframe vị trí, xoay, co giãn; khoảng chữ khép bằng keyframe "khoảng cách ký tự".
+
+## badge: sọc màu đẩy khiên lên (7632251613259812104)
+
+| Giây | Chuyện xảy ra |
+|---|---|
+| 0,05-0,35 | nền màu hiện từ đen, mép tối như đèn rọi |
+| 0,2-0,27 | ô đen hiện ra, cao gần nửa khiên |
+| 0,28-1,12 | băng màu trồi từ đáy ô: các sọc cao 42% khiên lần lượt lên, rồi co còn 6% mỗi sọc; thân khiên mang logo trồi theo, ô cao dần đủ khiên |
+| 1,1-3,0 | giữ, phóng chậm 100% lên 105% |
+| 2,85-3,3 | vệt sáng trắng mềm quét từ trái sang phải |
+| 3,2-3,7 | chớp trắng rồi mở lại |
+
+Làm tay: mỗi sọc là một hình chữ nhật trong một clip ghép có mặt nạ hình khiên; keyframe vị trí dọc cho cả khối. Vệt sáng: hình trắng mờ viền, hoà trộn "làm sáng", keyframe từ trái sang phải.
+
+## hourglass: khung đồng hồ cát (7648154786625228039)
+
+Khung nhìn là phần giao của hai mặt nạ hình nơ, đo theo nửa khung (u, v từ -1 đến 1):
+
+- Mặt nạ ngang: |v| ≤ h0 + |u| x A. A = 0 là dải ngang; A lớn dần thì cạnh trên dưới gập thành chữ V quay vào giữa.
+- Mặt nạ dọc: |u| ≤ w0 + |v| x B. Hiện từ 0,4 giây thành hai tam giác đen hai bên, nhọn dần vào giữa rồi thành dải dọc hơi thắt.
+- Mỗi mép có viền trắng dày khoảng 1,4% chiều cao khung.
+
+| Giây | h0, A | w0, B |
+|---|---|---|
+| 0 | 0,64, 0 | ngoài khung |
+| 0,4 | 0,48, 0,45 | 1,2, 0,02 |
+| 0,8 | 0,14, 2,0 | 0,58, 0,42 |
+| 1,04 | 0,06, 3,6 | 0,46, 0,55 |
+| 1,4 | ra khỏi khung | 0,44, 0,42 |
+| 2,0 | | 0,42, 0,12 |
+| 2,75 | | 0,27, 0,02: hẹp nhất, đổi cảnh |
+
+Sau 2,75 giây chạy ngược lại các mốc trên; 5,55-6,2 dải ngang mở rộng ra ngoài khung, viền tắt ở 6,3. Tiêu đề 0-0,7 giây: bốn bóng phóng to mờ nhập lại thành chữ rõ.
+
+Làm tay: hai lớp đen có mặt nạ "đường thẳng" gập ở giữa (hoặc hai mặt nạ "gương" xoay), keyframe góc và vị trí theo bảng; cắt cảnh ở chỗ hẹp nhất.
