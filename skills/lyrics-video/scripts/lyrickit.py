@@ -1,0 +1,653 @@
+"""Video lời bài hát từ một ảnh/ clip + tệp lời có mốc giờ. Ra MP4, hoặc từng lớp + spec.json cho CapCut.
+
+    python lyrickit.py disc   anh.jpg --lyrics loi.srt --music nhac.mp3 --title "Tên bài" --artist "Ca sĩ" --sheet xem.jpg --draft
+    python lyrickit.py card   anh.jpg --lyrics loi.lrc --music nhac.mp3 --music-in 42 --out video.mp4
+    python lyrickit.py scroll anh.jpg --lyrics loi.srt --music nhac.mp3 --tilt 24 --out video.mp4
+    python lyrickit.py card   anh.jpg --lyrics loi.srt --karaoke --out video.mp4     # tô màu từng chữ theo giờ
+    python lyrickit.py disc   anh.jpg --lyrics loi.srt --capcut thu-muc --name "Tên dự án"
+
+Lời: .srt, hoặc .lrc (đọc cả mốc từng chữ <phút:giây>). Mốc giờ tính theo bài gốc; --music-in tự trừ đi.
+"""
+import argparse
+import math
+import random
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parents[2] / "capcut-draft" / "scripts"
+if not (KIT / "layerkit.py").is_file():
+    sys.exit(f"LỖI: cần skill capcut-draft cạnh skill này ({KIT / 'layerkit.py'})")
+sys.path.insert(0, str(KIT))
+import capkit  # noqa: E402
+import numpy as np  # noqa: E402
+from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+from layerkit import cv2  # noqa: E402  (báo cách cài nếu thiếu)
+from layerkit import (FONT, Clip, Layer, blank, clamp, common, deliver, die, e_io, e_out, fade, from_pil, glow,  # noqa: E402
+                      media_dur, mix, over, place, rgb, seg, show_from)
+
+
+# ------------------------------------------------------------------ lời
+def read_lyrics(path, shift):
+    """[(bắt đầu, kết thúc, câu, [giây từng chữ])], đã trừ shift giây."""
+    p = Path(path)
+    if not p.is_file(): die(f"không thấy tệp lời {path}")
+    s = p.read_text("utf-8-sig").replace("\r", "")
+    rows = []
+    if p.suffix.lower() == ".lrc":
+        def sec(m, x): return int(m) * 60 + float(x)
+        for ln in s.split("\n"):
+            tags = re.findall(r"\[(\d+):(\d+(?:\.\d+)?)\]", ln)
+            body = re.sub(r"\[[^\]]*\]", "", ln).strip()
+            for m, x in tags:
+                t, words, at = sec(m, x), [], []
+                parts = re.split(r"<(\d+):(\d+(?:\.\d+)?)>", body)
+                if len(parts) > 1:  # mốc từng chữ
+                    for w in parts[0].split(): words.append(w); at.append(t)
+                    for i in range(1, len(parts), 3):
+                        for w in parts[i + 2].split(): words.append(w); at.append(sec(parts[i], parts[i + 1]))
+                rows.append([t, None, " ".join(words) if len(parts) > 1 else body, at or None])
+        rows.sort(key=lambda r: r[0])
+        for i, r in enumerate(rows):  # hết câu khi câu sau (hoặc dòng trống) bắt đầu
+            r[1] = min(rows[i + 1][0] if i + 1 < len(rows) else r[0] + 5, r[0] + 8)
+    elif p.suffix.lower() == ".srt":
+        t = r"(\d+):(\d+):(\d+)[,.](\d+)"
+        for b in re.split(r"\n\s*\n", s):
+            m = re.search(t + r"\s*-->\s*" + t + r"[^\n]*\n(.+)", b, re.S)
+            if m:
+                v = [int(x) for x in m.groups()[:8]]
+                a, e = (v[k] * 3600 + v[k + 1] * 60 + v[k + 2] + v[k + 3] / 1000 for k in (0, 4))
+                rows.append([a, e, " ".join(m[9].split()), None])
+    else: die("tệp lời phải là .srt hoặc .lrc")
+    out = []
+    for a, e, tx, at in rows:
+        a, e = a - shift, e - shift
+        if not tx or e < 0 or e == 0 < shift: continue
+        n = len(tx.split())
+        at = [x - shift for x in at] if at else [a + (e - a) * 0.88 * i / n for i in range(n)]  # chia đều: mỗi chữ tiếng Việt một âm tiết
+        out.append((max(0.0, a), e, tx, at))
+    if not out: die(f"{path}: không có câu nào sau giây {shift:g} (cần mốc giờ)")
+    out.sort(key=lambda r: r[0])
+    for i, (a, e, tx, at) in enumerate(out[:-1]):
+        nx = out[i + 1][0]
+        if e > nx:  # hai câu không được hiện cùng lúc
+            if e - nx > 0.05: print(f"  cảnh báo: câu '{tx[:24]}' đè giờ câu sau {e - nx:.1f}s, đã cho tắt sớm")
+            out[i] = (a, nx, tx, at)
+    for r in out:
+        if r[1] - r[0] <= 0.02: print(f"  cảnh báo: bỏ câu '{r[2][:24]}' vì trùng giờ với câu sau")
+    out = [r for r in out if r[1] - r[0] > 0.02]
+    for a, e, tx, _ in out:
+        if e - a < 0.7: print(f"  cảnh báo: câu '{tx[:24]}' chỉ hiện {e - a:.1f}s, khó đọc kịp")
+    return out
+
+
+def wrap(tx, font, maxw):
+    lines = [[]]
+    for w in tx.split():
+        if lines[-1] and font.getlength(" ".join(lines[-1] + [w])) > maxw: lines.append([])
+        lines[-1].append(w)
+    if len(lines) == 2 and len(lines[1]) == 1 and len(lines[0]) > 2: lines[1].insert(0, lines[0].pop())  # không để một chữ lẻ dòng
+    return lines
+
+
+def shrink(tx, lines, fits, most=3):
+    """Câu dài hơn `most` dòng, hoặc có chữ rộng quá khung, thì thu nhỏ dần; dưới 60% thì báo tách câu."""
+    k = 1.0
+    while k > 0.6:
+        ls = lines(k)
+        if len(ls) <= most and all(fits(k, ln) for ln in ls): return k
+        k -= 0.05
+    print(f"  cảnh báo: câu '{tx[:24]}...' quá dài, chữ còn 60% cỡ; nên tách thành hai câu trong tệp lời")
+    return 0.6
+
+
+# ------------------------------------------------------------------ hình
+def rounded(w, h, r):
+    m = Image.new("L", (w * 4, h * 4), 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, w * 4 - 1, h * 4 - 1], r * 4, fill=255)
+    return np.array(m.resize((w, h), Image.LANCZOS))
+
+
+def masked(a, m): return cv2.multiply(a, cv2.merge([m] * 4), scale=1 / 255)
+
+
+def paste(W, H, a, x, y):
+    """Đặt ảnh nhỏ (góc trên trái x, y) vào khung trống."""
+    out, x, y = blank(W, H), round(x), round(y)
+    h, w = a.shape[:2]
+    x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + w), min(H, y + h)
+    if x1 > x0 and y1 > y0: out[y0:y1, x0:x1] = a[y0 - y:y1 - y, x0 - x:x1 - x]
+    return out
+
+
+def shadow(m, pad, r, k):
+    """Bóng đổ của mặt nạ m, nới thêm pad px mỗi bên."""
+    m = cv2.GaussianBlur(cv2.copyMakeBorder(m, pad, pad, pad, pad, cv2.BORDER_CONSTANT), (0, 0), r)
+    s = np.zeros((*m.shape, 4), np.uint8)
+    s[..., 3] = (m * k).astype(np.uint8)
+    return s
+
+
+def vinyl(d):
+    """Đĩa than đường kính d px; ảnh tròn đặt đè lên giữa."""
+    S = d * 2
+    y, x = np.mgrid[0:S, 0:S].astype(np.float32)
+    x, y = x - S / 2 + 0.5, y - S / 2 + 0.5
+    r = np.hypot(x, y) / (S / 2)
+    groove = 20 + 7 * np.sin(r * 260) + 70 * np.maximum(0, np.cos(2 * (np.arctan2(y, x) - 0.9))) ** 10  # rãnh + hai vệt bóng đèn
+    a = np.repeat(np.clip(groove, 8, 110).astype(np.uint8)[..., None], 4, 2)
+    a[..., 3] = 255
+    a = masked(a, (np.clip((1 - r) * S / 2, 0, 1) * 255).astype(np.uint8))
+    return cv2.resize(a, (d, d), interpolation=cv2.INTER_AREA)
+
+
+def round_pic(im, rim=0):
+    """Ảnh vuông thành ảnh tròn, viền sáng mảnh rộng rim px."""
+    d = im.shape[0]
+    y, x = np.mgrid[0:d, 0:d].astype(np.float32)
+    k = d / 2 - np.hypot(x - d / 2 + 0.5, y - d / 2 + 0.5)
+    im = im.astype(np.float32)
+    if rim: im += (np.array([205, 214, 226, 255], np.float32) - im) * (np.clip(rim - k + 0.5, 0, 1) * 0.85)[..., None]
+    return masked(im.astype(np.uint8), (np.clip(k, 0, 1) * 255).astype(np.uint8))
+
+
+def dim(a, k):
+    b = cv2.convertScaleAbs(a, alpha=k)
+    b[..., 3] = 255
+    return b
+
+
+def clock(s): return f"{int(s) // 60}:{int(s) % 60:02d}"
+
+
+def one_line(im, x, y, s, size, color, maxw, font, anchor="lm"):
+    while size > 8 and ImageFont.truetype(font, round(size)).getlength(s) > maxw: size *= 0.95
+    ImageDraw.Draw(im).text((x, y), s, font=ImageFont.truetype(font, round(size)), fill=color, anchor=anchor)
+
+
+def pill(d, x0, y0, x1, y1, r, c):
+    if min(x1 - x0, y1 - y0) < 2 * r + 3: d.rectangle([x0, y0, x1, y1], fill=c)  # quá nhỏ để bo góc
+    else: d.rounded_rectangle([x0, y0, x1, y1], r, fill=c)
+
+
+def spectrum(a, sh, n):
+    """Độ cao n cột sóng 0..1 theo từng khung hình, lấy từ nhạc; không có nhạc thì cho nhấp nhô."""
+    f = max(1, round(sh.total * sh.fps)) + 1
+    if not a.music:
+        t, k = np.arange(f)[:, None] / sh.fps, np.arange(n)[None]
+        return np.abs(np.sin(t * (3 + k % 4) + k * 1.7)) * (0.35 + 0.65 * np.abs(np.sin(k * 0.9 + 1)))
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a.music_in), "-t", str(sh.total + 0.2), "-i", a.music, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True).stdout
+    w, out = np.frombuffer(raw, np.int16).astype(np.float32) / 32768, np.zeros((f, n))
+    if len(w) < 1024: return out
+    edges = np.geomspace(3, 300, n + 1)
+    for i in range(f):
+        c = w[int(i / sh.fps * 16000):][:1024]
+        if len(c) < 1024: break
+        m = np.abs(np.fft.rfft(c * np.hanning(1024)))
+        out[i] = [m[int(edges[j]):max(int(edges[j]) + 1, int(edges[j + 1]))].mean() * math.sqrt(edges[j]) for j in range(n)]
+    out = np.sqrt(out / (0.7 * np.percentile(out, 97, axis=0) + 0.3 * np.percentile(out, 97) + 1e-6)).clip(0, 1)
+    for i in range(1, f): out[i] = np.maximum(out[i], out[i - 1] - 0.09)  # rơi chậm
+    return out
+
+
+def players(a, sh, x0, x1, y, color, heart=True, base=0.0):
+    """Trình phát dưới đĩa/ thẻ: sóng nhạc, vạch thời gian mảnh có chấm chạy, dãy nút. y là vị trí vạch."""
+    W, H, total, w = sh.W, sh.H, sh.total, x1 - x0
+    u, c, q = w / 100, (x0 + x1) / 2, 3
+    big = Image.new("RGBA", (round(w * 1.2) * q, round(w * 0.62) * q), (0, 0, 0, 0))  # vẽ to gấp ba rồi thu lại cho nét mịn
+    ox, oy, d = x0 - w * 0.1, y - w * 0.22, ImageDraw.Draw(big)
+    def P(px, py): return ((px - ox) * q, (py - oy) * q)
+    def poly(pts): d.polygon([P(*v) for v in pts], fill=color)
+    def box(ax, ay, bx, by): d.rectangle([*P(ax, ay), *P(bx, by)], fill=color)
+    def pen(k): return max(1, round(u * k * q))
+    box(x0, y - max(0.5, u * 0.35), x1, y + max(0.5, u * 0.35))
+    if heart:
+        hx, hy = x0 + u * 5, y - u * 14
+        pts = [(16 * math.sin(v) ** 3, -(13 * math.cos(v) - 5 * math.cos(2 * v) - 2 * math.cos(3 * v) - math.cos(4 * v))) for v in np.linspace(0, 6.29, 60)]
+        d.line([P(hx + m * u * 0.19, hy + n * u * 0.19) for m, n in pts], fill=color, width=pen(0.7), joint="curve")
+        for k in (-1, 0, 1): d.ellipse([*P(x1 - u * 5 + k * u * 2.2 - u * 0.5, hy - u * 0.5), *P(x1 - u * 5 + k * u * 2.2 + u * 0.5, hy + u * 0.5)], fill=color)
+    yy, s = y + u * 20, u * 3
+    d.ellipse([*P(c - u * 10.5, yy - u * 10.5), *P(c + u * 10.5, yy + u * 10.5)], outline=(*rgb(color), 150), width=pen(1))
+    for k in (-1, 1):
+        box(c + k * u * 2.6 - u * 1.2, yy - u * 5, c + k * u * 2.6 + u * 1.2, yy + u * 5)
+        m = c + k * u * 22
+        poly([(m - k * s, yy - s), (m - k * s, yy + s), (m + k * s * 0.5, yy)])
+        box(m + k * s * 0.75 - u * 0.5, yy - s, m + k * s * 0.75 + u * 0.5, yy + s)
+    e, m = u * 2.4, x0 + u * 9  # trộn bài: hai đường chéo có mũi tên
+    for k in (-1, 1):
+        d.line([P(m - e * 1.2, yy + k * e), P(m - e * 0.4, yy + k * e), P(m + e * 0.4, yy - k * e), P(m + e, yy - k * e)], fill=color, width=pen(0.7), joint="curve")
+        poly([(m + e * 0.9, yy - k * e - e * 0.5), (m + e * 0.9, yy - k * e + e * 0.5), (m + e * 1.7, yy - k * e)])
+    m, g = x1 - u * 9, e * 0.8  # lặp lại: hai nửa khung vuông có mũi tên
+    for k in (-1, 1):
+        d.line([P(m - k * e * 1.4, yy + k * e * 0.1), P(m - k * e * 1.4, yy - k * g), P(m + k * e * 0.8, yy - k * g)], fill=color, width=pen(0.7), joint="curve")
+        poly([(m + k * e * 0.7, yy - k * g - e * 0.5), (m + k * e * 0.7, yy - k * g + e * 0.5), (m + k * e * 1.5, yy - k * g)])
+    one_line(big, P(x1, 0)[0], P(0, y + u * 4.4)[1], clock(total), u * 4 * q, color, w * q, a.font, "rm")
+    still = paste(W, H, cv2.resize(from_pil(big), (big.width // q, big.height // q), interpolation=cv2.INTER_AREA), ox, oy)
+    n = 14 if heart else 44
+    bars, bw = spectrum(a, sh, n), (w * 0.24 if heart else w * 0.94) / n
+    bx, top, hh = (c - n * bw / 2 if heart else x0), y - (u * 2.5 if heart else u * 5), u * (11 if heart else 10)
+
+    def run(t):
+        im = np.zeros((H, W), np.uint8)
+        for i, v in enumerate(bars[min(len(bars) - 1, round(t * sh.fps))]):
+            X = bx + i * bw
+            cv2.rectangle(im, (round(X * 8), round((top - hh * (0.06 + 0.94 * v)) * 8)), (round((X + bw * 0.4) * 8), round(top * 8)), 255, -1, cv2.LINE_AA, 3)
+        X = mix(x0, x1, clamp(t / total))
+        cv2.circle(im, (round(X * 8), round(y * 8)), round(u * 1.5 * 8), 255, -1, cv2.LINE_AA, 3)
+        o = (im[..., None] * (np.array([*rgb(color), 255], np.float32) / 255)).astype(np.uint8)
+        tx = Image.new("RGBA", (round(u * 24), round(u * 7)), (0, 0, 0, 0))
+        one_line(tx, 0, tx.height / 2, clock(t), u * 4, color, w, a.font)
+        return over(o, paste(W, H, from_pil(tx), x0, y + u * 4.4 - tx.height / 2))
+    sh.overlays.append(Layer("trinh-phat", 0, total, lambda t: still, still=True))
+    sh.overlays.append(Layer("thanh-chay", 0, total, run))
+
+
+def rain(W, H, n, seed):
+    rnd = random.Random(seed)
+    drops = [(rnd.random(), rnd.random(), rnd.uniform(0.5, 1)) for _ in range(n)]
+
+    def fn(t):
+        im = np.zeros((H, W), np.uint8)
+        for x, y, z in drops:
+            yy = ((y + t * (1.0 if z > 0.75 else 0.5)) % 1) * H * 1.1 - H * 0.05  # số vòng nguyên mỗi 2 giây: lặp liền mạch
+            L = H * 0.035 * z
+            cv2.line(im, (round((x * W - L * 0.12) * 8), round((yy - L) * 8)), (round(x * W * 8), round(yy * 8)),
+                     int(95 * z), max(1, round(W / 360 * z)), cv2.LINE_AA, 3)
+        return cv2.merge([im] * 4)
+    return fn
+
+
+# ------------------------------------------------------------------ chữ
+def put_lyrics(a, sh, ly, x, y, width, size):
+    """Mặc định là chữ CapCut sửa được. --karaoke: dựng thành hình, tô màu từng chữ theo giờ."""
+    W, H = sh.W, sh.H
+    base = size * (1 if W >= H else min(1, H * 0.5625 / W))  # khung 4:5: chữ theo chiều cao
+    if not a.karaoke:
+        unit = capkit.font_unit(a.font) * W
+        for s, e, tx, _ in ly:
+            if s >= sh.total: break
+            size = shrink(tx, lambda k: capkit.wrap(tx, a.font, base * k, width * W, unit)[0].split("\n"),
+                          lambda k, ln: ImageFont.truetype(a.font, max(8, round(base * k * unit))).getlength(ln) <= W * 0.94) * base
+            sh.texts.append({"text": tx, "start": sh.snap(s), "duration": max(0.1, sh.snap(min(e, sh.total)) - sh.snap(s)), "x": x, "y": y,
+                             "size": size, "width": width, "color": a.color, "stroke": None, "font": a.font})
+        return
+    px, built = W * (0.036 if W >= H else 0.0058 * base), []
+    for s, e, tx, at in ly:
+        def font(k): return ImageFont.truetype(a.font, max(8, round(px * k)))
+        f = font(shrink(tx, lambda k: [" ".join(v) for v in wrap(tx, font(k), W * width)], lambda k, ln: font(k).getlength(ln) <= W * 0.94))
+        lh = f.size * 1.35
+        lines, spans, k = wrap(tx, f, W * width), [], 0
+        lay = [Image.new("RGBA", (W, H), (0, 0, 0, 0)) for _ in range(2)]
+        for i, ws in enumerate(lines):
+            ln = " ".join(ws)
+            x0, yy = W * x - f.getlength(ln) / 2, H * y + (i - (len(lines) - 1) / 2) * lh
+            for im, c in zip(lay, (a.color, a.accent)): ImageDraw.Draw(im).text((x0, yy), ln, font=f, fill=c, anchor="lm")
+            for j, w in enumerate(ws):
+                left = x0 + f.getlength(" ".join(ws[:j]) + (" " if j else ""))
+                spans.append((at[k], round(yy - lh / 2), round(yy + lh / 2), left, left + f.getlength(w)))
+                k += 1
+        built.append((s, e, *(from_pil(im) for im in lay), spans))
+
+    def fn(t):
+        for s, e, plain, lit, spans in built:
+            if s <= t < e:
+                m = np.zeros((H, W), np.uint8)
+                for i, (w0, ya, yb, xa, xb) in enumerate(spans):
+                    w1 = spans[i + 1][0] if i + 1 < len(spans) else e
+                    q = seg(t, w0, max(w0 + 0.08, min(w1, w0 + 0.6)))
+                    if q > 0: m[max(0, ya):yb, max(0, round(xa - 2)):round(mix(xa, xb, q)) + (3 if q >= 1 else 0)] = 255
+                return fade(cv2.add(masked(plain, 255 - m), masked(lit, m)), min(1, seg(t, s, s + 0.12), 1 - seg(t, e - 0.1, e)))
+        return blank(W, H)
+    sh.overlays.append(Layer("loi-karaoke", 0, sh.total, fn))
+
+
+def reveal(a, sh, ly, x, y, width, px):
+    """Lời hiện từ trái sang phải, đầu chữ có đốm sáng chạy theo."""
+    W, H, built = sh.W, sh.H, []
+    for s, e, tx, _ in ly:
+        def font(k): return ImageFont.truetype(a.font_lyric, max(8, round(px * k)))
+        f = font(shrink(tx, lambda k: [" ".join(v) for v in wrap(tx, font(k), W * width)], lambda k, ln: font(k).getlength(ln) <= W * width, 2))
+        lines, im, lh = [" ".join(v) for v in wrap(tx, f, W * width)], Image.new("RGBA", (W, H), (0, 0, 0, 0)), f.size * 1.4
+        spans, run_ = [], 0.0
+        for i, ln in enumerate(lines):
+            n, yy = f.getlength(ln), H * y + (i - (len(lines) - 1) / 2) * lh
+            ImageDraw.Draw(im).text((W * x - n / 2, yy), ln, font=f, fill=a.color, anchor="lm")
+            spans.append((run_, n, W * x - n / 2, yy))
+            run_ += n
+        built.append((s, e, glow(from_pil(im), a.accent, f.size * 0.22, 0.8), spans, run_, lh))
+    xs, ys = np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)
+
+    def fn(t):
+        for s, e, im, spans, full, lh in built:
+            if not s <= t < e: continue
+            head, soft = full * seg(t, s, s + min(1.1, (e - s) * 0.6)), px * 0.7
+            m, spot = np.zeros((H, W), np.float32), None
+            for a0, n, x0, yy in spans:
+                p = head - a0
+                if p <= 0: break
+                row = np.clip((x0 + p - xs) / soft + 0.5, 0, 1) if p < n else np.ones(W, np.float32)
+                m[max(0, round(yy - lh / 2)):round(yy + lh / 2)] = row
+                if p < n: spot = (x0 + p, yy)
+            out = masked(im, (m * 255).astype(np.uint8))
+            if spot:
+                g = np.exp(-((ys - spot[1]) / (px * 0.75)) ** 2)[:, None] * np.exp(-((xs - spot[0]) / (px * 0.6)) ** 2)[None]
+                out = over((g[..., None] * 215 * np.array([0.86, 0.9, 1, 1], np.float32)).astype(np.uint8), out)
+            return fade(out, 1 - seg(t, e - 0.15, e))
+        return blank(W, H)
+    sh.overlays.append(Layer("loi-hien-dan", 0, sh.total, fn))
+
+
+def dust(W, H, n, seed):
+    """Đốm sáng li ti trôi chậm."""
+    rnd = random.Random(seed)
+    ps = [(rnd.random(), rnd.random(), rnd.uniform(0.3, 1) ** 2, rnd.uniform(0, 6.3), rnd.choice((-1, 1))) for _ in range(n)]
+
+    def fn(t):
+        im = np.zeros((H, W), np.uint8)
+        for x, y, z, ph, k in ps:
+            X, Y = (x + k * t * 0.012 * z + 0.01 * math.sin(t + ph)) % 1, (y + t * 0.03 * z) % 1
+            cv2.circle(im, (round(X * W * 8), round(Y * H * 8)), round(min(W, H) * (0.0012 + 0.003 * z) * 8), int(190 * (0.45 + 0.55 * math.sin(t * 1.6 + ph) ** 2)), -1, cv2.LINE_AA, 3)
+        return cv2.merge([cv2.GaussianBlur(im, (0, 0), max(0.6, W / 1500))] * 4)
+    return fn
+
+
+# ------------------------------------------------------------------ bố cục
+def disc(a, sh, ly):
+    """Nền trắng, ảnh lớn bên phải tan sang trái, dải xám ngang, đĩa than có ảnh tròn xoay, cụm chữ lớn, trình phát màu đen."""
+    W, H, T = sh.W, sh.H, sh.total
+    wide = W >= H
+    src = Clip(a.photo, W, H, sh.fps, a.start, T, a.focus)
+    xx, yy = np.arange(W) / W, np.arange(H) / H
+    def ease(v): return v * v * (3 - 2 * v)
+    gx = ease(np.clip((xx - 0.34) / 0.26, 0, 1) if wide else np.clip((xx - 0.2) / 0.42, 0, 1))
+    gy = np.ones(H) if wide else 1 - ease(np.clip((yy - 0.42) / 0.2, 0, 1))
+    g = np.outer(gy, gx).astype(np.float32)[..., None]
+    M = np.float32([[1, 0, round(W * a.shift)], [0, 1, 0]])  # dời chủ thể sang phải, nhường chỗ cho đĩa
+    y0, y1 = (0.335, 0.665) if wide else (0.25, 0.39)
+    base, fog, c = np.full((H, W, 4), (*rgb(a.bg), 255), np.float32), None, None
+    base[round(H * y0):round(H * y1)] = (*rgb(a.band), 255)
+
+    def back(t):
+        im = cv2.warpAffine(src.at(t), M, (W, H), borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+        im = im * g + base * (1 - g)
+        return (im if fog is None else im * (1 - fog) + c * fog).astype(np.uint8)
+    still = back(0)
+    lx, ly_, lw, size = (0.765, 0.82, 0.44, 5.4 * min(1, H * 4 / 3 / W)) if wide else (0.5, 0.6, 0.86, 10)
+    q = still[round(H * (ly_ - 0.025)):round(H * (ly_ + 0.025)), round(W * max(0, lx - lw / 2)):round(W * min(1, lx + lw / 2)), :3].mean(2)
+    if a.color == "auto": a.color = a.ink if q.mean() > 118 else "#FFFFFF"  # chữ đen trên vùng sáng, trắng trên vùng tối
+    if q.std() > 32:  # chỗ đặt lời quá rối: phủ một màng mềm ngược màu chữ
+        fog = np.outer(np.exp(-((yy - ly_) / 0.05) ** 4), np.exp(-((xx - lx) / (lw * 0.52)) ** 6)).astype(np.float32)[..., None] * 0.62
+        c = np.array((*(rgb(a.bg) if sum(rgb(a.color)) < 380 else rgb(a.ink)), 255), np.float32)
+        still = back(0)
+    sh.scenes.append(Layer("nen", 0, T, (lambda t: still) if src.photo else back, still=src.photo))
+    cx, cy, D = (W * 0.32, H * 0.505, round(min(H * 0.465, W * 0.35))) if wide else (W * 0.33, H * 0.32, round(min(W * 0.5, H * 0.28)))
+    dsk, k = vinyl(D), round(D * 0.79)
+    pic = round_pic(Clip(a.cover or a.photo, k, k, sh.fps, a.start, 0.1, a.focus).at(0))
+    plate = paste(W, H, dsk, cx - D / 2, cy - D / 2)
+    sh.overlays.append(Layer("dia", 0, T, lambda t: plate, still=True))
+    sh.overlays.append(Layer("anh-xoay", 0, T, lambda t: place(pic, W, H, cx, cy, 1, t / a.turn * 360)))
+    if a.title or a.artist:
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d, ws = ImageDraw.Draw(im), a.title.upper().split()
+        z, ink, x, top = (H * 0.068, a.ink, W * 0.023, H * 0.058) if wide else (W * 0.085, a.ink, W * 0.06, H * 0.055)
+        room = W * (0.4 if wide else 0.62)
+        cut = min(range(1, len(ws)), key=lambda i: abs(len(" ".join(ws[:i])) - len(" ".join(ws[i:])))) if len(ws) > 1 else len(ws)
+        l1, l2 = " ".join(ws[:cut]), " ".join(ws[cut:])
+        while True:
+            f = ImageFont.truetype(a.font_title, round(z))
+            n1, n2 = f.getlength(l1), f.getlength(l2)
+            if z < 10 or max(n1, n2 + z * 1.2) <= room: break
+            z *= 0.95
+        x2 = x + max(z * 1.2, n1 + z * 1.2 - n2) if l2 else x
+        d.text((x, top), l1, font=f, fill=ink, anchor="lm")
+        right = x + n1
+        if l2:
+            d.text((x2, top + z * 1.12), l2, font=f, fill=ink, anchor="lm")
+            right = max(right, x2 + n2)
+        for i, ln in enumerate(a.note.split("|")[:4] if a.note else []):  # mấy dòng chữ nhỏ cạnh dòng đầu
+            ImageDraw.Draw(im).text((x + n1 + z * 0.15, top + z * (i - 1.4) * 0.25), ln.strip().upper(), font=ImageFont.truetype(a.font_title, max(7, round(z * 0.21))), fill=ink, anchor="lm")
+        if a.artist:
+            f3 = ImageFont.truetype(a.font_title, max(8, round(z * 0.44)))
+            n3, y3 = f3.getlength(a.artist.upper()), top + z * (2.15 if l2 else 1.05)
+            x3 = max(x + z * 0.3, right - n3 - z * 0.25)
+            d.rectangle([x3 - z * 0.3, y3 - z * 0.27, x3 + n3 + z * 0.25, y3 + z * 0.27], fill=ink)
+            d.text((x3, y3), a.artist.upper(), font=f3, fill=a.bg, anchor="lm")
+        tag = from_pil(im)
+        sh.overlays.append(Layer("cum-chu", 0, T, lambda t: tag, still=True))
+    players(a, sh, *((W * 0.17, W * 0.465, H * 0.828) if wide else (W * 0.17, W * 0.83, H * 0.725)), a.ink)
+    put_lyrics(a, sh, ly, lx, ly_, lw, size)
+
+
+def card(a, sh, ly):
+    """Nền là chính ảnh làm tối và đung đưa nhẹ, thẻ ảnh bo góc, ảnh tròn trượt ra sau thẻ và xoay, vạch thời gian lớn chạy ngang đáy."""
+    W, H, T = sh.W, sh.H, sh.total
+    wide = W >= H
+    src = Clip(a.photo, W, H, sh.fps, a.start, T, a.focus)
+
+    def back(t):
+        z = 1 + 2.4 * a.sway
+        sx = W * a.sway * math.sin(t * 2 * math.pi / 5)
+        return dim(cv2.warpAffine(src.at(t), np.float32([[z, 0, (1 - z) * W / 2 + sx], [0, z, (1 - z) * H / 2]]), (W, H), borderMode=cv2.BORDER_REPLICATE), a.dim)
+    quiet = src.photo and not a.sway
+    still = back(0) if quiet else None
+    sh.scenes.append(Layer("nen-toi", 0, T, (lambda t: still) if quiet else back, still=quiet))
+    if a.dust: sh.overlays.append(Layer("dom-sang", 0, T, dust(W, H, a.dust, a.seed)))
+    if a.rain: sh.overlays.append(Layer("mua", 0, T, rain(W, H, a.rain, a.seed)))
+    S = round(min(H * 0.38, W * 0.25) if wide else min(W * 0.5, H * 0.3))
+    x, y = (W * 0.087, H * 0.265) if wide else (W * 0.1, H * 0.17)
+    pic = Clip(a.cover or a.photo, S, S, sh.fps, a.start, T, a.focus)
+    ball = round_pic(pic.at(0), max(1.2, S * 0.012))
+
+    def spin(t):  # nằm sau thẻ, trượt sang phải trong giây đầu; hết video tròn vòng xoay
+        return place(ball, W, H, x + S * mix(0.5, 1.3, e_io(seg(t, 0, 1.2))), y + S / 2, 1, t / a.turn * 360)
+    sh.overlays.append(Layer("anh-xoay", 0, T, spin))
+    m, pad = rounded(S, S, S * 0.09), S // 6
+    sd = paste(W, H, shadow(m, pad, S / 34, 0.85), x - pad, y - pad)
+
+    def face(t): return over(sd, paste(W, H, masked(pic.at(t), m), x, y))
+    one = face(0) if pic.photo else None
+    sh.overlays.append(Layer("the-anh", 0, T, (lambda t: one) if pic.photo else face, still=pic.photo))
+    players(a, sh, x + S * 0.05, x + S * 0.93, y + S * 1.17, a.color, heart=False)
+    if a.title:
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        f = ImageFont.truetype(a.font_lyric, round(S * 0.105))
+        n = min(f.getlength(a.title), W * 0.8)
+        one_line(im, x + S * 0.09, y - S * 0.14, a.title, S * 0.105, a.color, W * 0.8, a.font_lyric)
+        if a.artist: one_line(im, x + S * 0.09, y + S * 1.53, a.artist, S * 0.075, (*rgb(a.color), 190), S * 1.6, a.font_light)
+        tag, xs = from_pil(im), np.arange(W)
+
+        def typed(t):  # tên bài hiện dần từ trái sang
+            k = seg(t, 0.1, 1.1)
+            if k >= 1: return tag
+            row = (np.clip((x + S * 0.09 + n * 1.05 * k - xs) / (S * 0.05), 0, 1) * 255).astype(np.uint8)
+            return masked(tag, np.repeat(row[None], H, 0))
+        sh.overlays.append(Layer("ten-bai", 0, T, typed))
+    if a.karaoke or a.plain: put_lyrics(a, sh, ly, *((0.62, 0.78, 0.5, 9) if wide else (0.5, 0.68, 0.84, 11)))
+    else: reveal(a, sh, ly, *((0.62, 0.78, 0.5, H * 0.056) if wide else (0.5, 0.68, 0.84, W * 0.064)))
+    line, th, R = H * (0.953 if wide else 0.8), max(2, round(min(W, H) * 0.008)), min(W, H) * 0.032
+    bar = blank(W, H)
+    bar[round(line - th / 2):round(line - th / 2) + th] = (*rgb(a.color), 255)
+    sh.overlays.append(Layer("vach-duoi", 0, T, lambda t: bar, still=True))
+    knob = round_pic(np.full((round(R * 2), round(R * 2), 4), (*rgb(a.color), 255), np.uint8))
+    sh.overlays.append(Layer("cham-duoi", 0, T, lambda t: place(knob, W, H, W * clamp(t / T), line)))
+
+
+def scroll(a, sh, ly):
+    """Cột lời nghiêng 3D nằm SAU LƯNG nhân vật ở mép trái: câu đang hát to, đậm, tô màu theo tiếng hát, các câu sau nhỏ và mờ."""
+    W, H, T = sh.W, sh.H, sh.total
+    wide = W >= H
+    src = Clip(a.photo, W, H, sh.fps, a.start, T, a.focus)
+    MX = np.float32([[1, 0, round(W * a.shift)], [0, 1, 0]])  # dời nhân vật sang phải cho lộ cột lời
+    def move(im):
+        if not a.shift: return im
+        if im.ndim == 2: return cv2.warpAffine(im, MX, (W, H))
+        k, o = round(W * a.shift), cv2.warpAffine(im, MX, (W, H), borderMode=cv2.BORDER_REPLICATE)
+        o[:, :k] = cv2.GaussianBlur(o, (0, 0), W / 30)[:, :k]  # phần lộ ra: kéo màu mép ảnh rồi làm mờ
+        return o
+    if a.no_cut: man = None
+    else:
+        f = Path(__file__).resolve().parents[2] / "subject-text-video" / "scripts"
+        if not (f / "subjectkit.py").is_file(): die(f"scroll cần skill subject-text-video để tách nhân vật ({f}); hoặc thêm --no-cut")
+        sys.path.insert(0, str(f))
+        from subjectkit import Matte
+        mt = Matte(argparse.Namespace(**{**vars(a), "clip": a.photo}), src, W, H, 1 if src.photo else T)
+        def man(t): return move(cv2.convertScaleAbs(cv2.subtract(mt.at(t), 45), alpha=255 / 150))
+
+    def back(t):  # chỉ làm tối phần nền sau lưng
+        im = move(src.at(t))
+        d = dim(im, a.dim)
+        return d if man is None else over(d, masked(im, man(t)))
+    m0 = man(0) if man and src.photo else None
+    if m0 is not None and not 0.03 < (m0 > 127).mean() < 0.95: print("  cảnh báo: không tách được nhân vật rõ; lời có thể bị che lạ, thử --no-cut")
+    m1 = man(0) if man else None
+    if m1 is not None and (m1[round(H * 0.18):round(H * 0.45), round(W * 0.03):round(W * 0.3)] > 127).mean() > 0.35:
+        print("  cảnh báo: nhân vật che cột lời bên trái; chọn ảnh có người lệch phải, hoặc --shift 0.12, hoặc --no-cut")
+    still = back(0) if src.photo else None
+    sh.scenes.append(Layer("nen", 0, T, (lambda t: still) if src.photo else back, still=src.photo))
+    px, maxw, x0 = W * (0.03 if wide else 0.05), W * a.column, W * 0.035
+    def font(k, bold): return ImageFont.truetype(a.font if bold else a.font_light, max(8, round(px * k)))
+    items, y = [], 0.0
+    for s, e, tx, at in ly:
+        if s >= T: break
+        z = 1.18 * shrink(tx, lambda k: [" ".join(v) for v in wrap(tx, font(1.18 * k, True), maxw)], lambda k, ln: font(1.18 * k, True).getlength(ln) <= maxw * 1.05, 3)
+        f = font(z, True)
+        lines, lh = wrap(tx, f, maxw), f.size * 1.3
+        hh, ims, spans, k = round(lh * len(lines) + f.size * 0.3), [], [], 0
+        for c, ft in ((a.color, font(z / 1.18, False)), (a.color, f), (a.accent, f)):  # câu chờ, câu đang hát, phần đã hát
+            im = Image.new("RGBA", (round(maxw * 1.12), hh), (0, 0, 0, 0))
+            for i, ws in enumerate(lines): ImageDraw.Draw(im).text((f.size * 0.1, lh * (i + 0.6)), " ".join(ws), font=ft, fill=c, anchor="lm")
+            ims.append(from_pil(im))
+        for i, ws in enumerate(lines):
+            for j, w in enumerate(ws):
+                left = f.size * 0.1 + f.getlength(" ".join(ws[:j]) + (" " if j else ""))
+                spans.append((at[k], round(lh * i), round(lh * (i + 1.1)), left, left + f.getlength(w)))
+                k += 1
+        items.append((s, e, y, hh, ims, spans))
+        y += hh + px * 0.55
+    M = None
+    if a.tilt:  # xoay quanh trục đứng ở mép trái cột chữ: phía phải lùi xa
+        r, far, q = math.radians(a.tilt), W * 1.15, []
+        for qx, qy in ((0, 0), (W, 0), (W, H), (0, H)):
+            X, Y = qx - x0, qy - H * 0.42
+            z = far / (far + X * math.sin(r))
+            q.append((x0 + X * math.cos(r) * z, H * 0.42 + Y * z))
+        M = cv2.getPerspectiveTransform(np.float32([(0, 0), (W, 0), (W, H), (0, H)]), np.float32(q))
+    yy = np.arange(H) / H
+    edge = np.repeat((np.clip((yy - 0.1) / 0.06, 0, 1) * np.clip((0.96 - yy) / 0.2, 0, 1) * 255).astype(np.uint8)[:, None], W, 1)
+    head = None
+    if a.title:
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        one_line(im, x0, H * 0.045, a.title, px * 1.1, a.color, W * 0.9, a.font)
+        if a.artist: one_line(im, x0, H * 0.085, a.artist, px * 0.75, (*rgb(a.color), 190), W * 0.8, a.font_light)
+        head = from_pil(im)
+
+    def pos(t):  # tâm câu đang hát; trượt sang câu mới trong 0,45 giây
+        v = items[0][2] + items[0][3] / 2
+        for it in items[1:]: v = mix(v, it[2] + it[3] / 2, e_out(seg(t, it[0] - 0.12, it[0] + 0.33)))
+        return v
+
+    def fn(t):
+        c, out = pos(t), blank(W, H)
+        for i, (s, e, y1, hh, ims, spans) in enumerate(items):
+            top = H * 0.27 + y1 - c
+            if top > H or top + hh < 0: continue
+            nx = items[i + 1][0] if i + 1 < len(items) else T + 1
+            on, gone = seg(t, s - 0.12, s + 0.18) * (1 - seg(t, nx - 0.12, nx + 0.18)), seg(t, nx - 0.12, nx + 0.4)
+            row = fade(ims[0], mix(0.72, 0.3, gone) * (1 - on))
+            if on > 0:
+                m = np.zeros(ims[0].shape[:2], np.uint8)
+                for j, (w0, ya, yb, xa, xb) in enumerate(spans):
+                    w1 = spans[j + 1][0] if j + 1 < len(spans) else e
+                    k = seg(t, w0, max(w0 + 0.08, min(w1, w0 + 0.6)))
+                    if k > 0: m[ya:yb, round(max(0, xa - 2)):round(mix(xa, xb, k)) + (3 if k >= 1 else 0)] = 255
+                row = cv2.add(row, fade(cv2.add(masked(ims[1], 255 - m), masked(ims[2], m)), on))
+            out = cv2.add(out, paste(W, H, row, x0, top))
+        out = masked(out, edge)
+        if head is not None: out = cv2.add(out, head)
+        out = glow(out, a.glow, W / 110, 0.75)
+        if M is not None: out = cv2.warpPerspective(out, M, (W, H), flags=cv2.INTER_LINEAR)
+        return out if man is None else masked(out, 255 - (m0 if m0 is not None else man(t)))
+    sh.overlays.append(Layer("loi-cuon", 0, T, fn))
+
+
+MODES = {"disc": disc, "card": card, "scroll": scroll}
+SIZE = {"disc": "1440x1080", "card": "1920x1080", "scroll": "1080x1440"}  # khung của clip gốc
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("mode", choices=MODES)
+    p.add_argument("photo", help="ảnh hoặc clip nền")
+    common(p, None)
+    p.add_argument("--lyrics", required=True, help="lời có mốc giờ: .srt hoặc .lrc")
+    p.add_argument("--music", help="bài hát")
+    p.add_argument("--music-in", type=float, default=0, help="lấy nhạc từ giây thứ mấy của bài gốc")
+    p.add_argument("--dur", type=float, help="độ dài video; bỏ trống là hết câu cuối + 1,5 giây")
+    p.add_argument("--title", default="")
+    p.add_argument("--artist", default="")
+    p.add_argument("--cover", help="ảnh trên đĩa, trên thẻ; bỏ trống dùng ảnh nền")
+    p.add_argument("--start", type=float, default=0, help="clip nền: lấy từ giây thứ mấy")
+    p.add_argument("--karaoke", action="store_true", help="disc, card: tô màu từng chữ (thành hình, không sửa chữ trong CapCut được)")
+    p.add_argument("--plain", action="store_true", help="card: lời là chữ CapCut sửa được, bỏ kiểu hiện dần có đốm sáng")
+    p.add_argument("--note", default="", help="disc: tối đa 4 dòng chữ nhỏ cạnh tên bài, cách nhau bằng |")
+    p.add_argument("--color", help="màu lời; bỏ trống: trắng, riêng disc tự chọn đen hoặc trắng theo ảnh")
+    p.add_argument("--accent", help="phần đang hát, quầng sáng của lời")
+    p.add_argument("--glow", default="#8C86E0", help="scroll: quầng sáng quanh chữ")
+    p.add_argument("--ink", default="#141414", help="disc: màu chữ và trình phát")
+    p.add_argument("--bg", default="#FFFFFF", help="disc: màu nền")
+    p.add_argument("--band", default="#808080", help="disc: màu dải ngang sau đĩa")
+    p.add_argument("--shift", type=float, help="disc, scroll: dời ảnh sang phải, phần bề ngang; mặc định disc 0.12, scroll 0")
+    p.add_argument("--font", default=FONT)
+    p.add_argument("--font-light", help="chữ phụ; bỏ trống dùng Segoe UI")
+    p.add_argument("--font-title", default=str(Path(FONT).with_name("pala.ttf")), help="disc: chữ tên bài")
+    p.add_argument("--font-lyric", default=str(Path(FONT).with_name("cambriaz.ttf")), help="card: chữ lời và tên bài")
+    p.add_argument("--focus", type=float, default=0.4, help="0 giữ phần trên của ảnh, 1 giữ phần dưới")
+    p.add_argument("--turn", type=float, help="giây cho một vòng ảnh tròn; bỏ trống: card một vòng cả video (tối đa 12), disc 20")
+    p.add_argument("--dust", type=int, default=34, help="card: số đốm sáng trôi")
+    p.add_argument("--rain", type=int, default=0, help="card: số vệt mưa, 80-160")
+    p.add_argument("--sway", type=float, default=0.008, help="card: nền đung đưa, phần bề ngang; 0 = đứng yên")
+    p.add_argument("--tilt", type=float, default=26, help="scroll: độ nghiêng 3D, 0-40")
+    p.add_argument("--column", type=float, default=0.56, help="scroll: bề rộng cột lời trước khi nghiêng")
+    p.add_argument("--no-cut", action="store_true", help="scroll: không tách nhân vật, lời nằm trước ảnh")
+    p.add_argument("--dim", type=float, help="độ sáng còn lại của nền: card 0.62, scroll 0.5 (chỉ phần sau nhân vật)")
+    p.add_argument("--model", default="u2net", help="scroll: mô hình rembg")
+    p.add_argument("--key", help="scroll: màu phông để tách, ví dụ #00FF00")
+    p.add_argument("--key-range", type=float, default=28)
+    p.add_argument("--seed", type=int, default=7)
+    a = p.parse_args()
+    a.font_light = a.font_light or (FONT.replace("segoeuib", "segoeui") if a.font == FONT else a.font)
+    a.size = a.size or SIZE[a.mode]
+    a.color = a.color or ("auto" if a.mode == "disc" else "#FFFFFF")
+    a.accent = a.accent or {"disc": "#E0803A", "card": "#8FA8FF", "scroll": "#35C9A8"}[a.mode]
+    a.shift = a.shift if a.shift is not None else (0.12 if a.mode == "disc" else 0)
+    a.dim = a.dim if a.dim is not None else {"card": 0.62}.get(a.mode, 0.5)
+    if not 0 <= a.dim <= 1 or not 0 <= a.sway <= 0.05 or not 0.2 <= a.column <= 1 or not 0 <= a.shift <= 0.4: die("--shift từ 0 đến 0.4, --dim từ 0 đến 1, --sway từ 0 đến 0.05, --column từ 0.2 đến 1")
+    if a.turn is not None and a.turn <= 0: die("--turn phải lớn hơn 0")
+    for f in (a.font, a.font_light, a.font_title, a.font_lyric):
+        if not Path(f).is_file(): die(f"không thấy font {f}")
+    if not 0 <= a.tilt <= 40: die("--tilt từ 0 đến 40")
+    if a.karaoke and a.mode == "scroll": die("scroll đã tự tô sáng câu đang hát; --karaoke dùng cho disc, card")
+    if a.music and not Path(a.music).is_file(): die(f"không thấy nhạc {a.music}")
+    ly = read_lyrics(a.lyrics, a.music_in)
+    sh = show_from(a, f"loi {a.mode}")
+    want = a.dur or ly[-1][1] + 1.5
+    if a.music:
+        left = media_dur(a.music) - a.music_in
+        if want > left + 0.05:
+            print(f"  nhạc chỉ còn {left:.1f}s, video cắt theo nhạc")
+            want = left
+    else: print("  chưa có --music: video im lặng")
+    if want <= 0.5: die("video ngắn hơn nửa giây: xem lại --music-in, --dur")
+    sh.total = sh.snap(want)
+    a.turn = a.turn or (min(12, sh.total) if a.mode == "card" else 20)
+    n = sum(r[0] < sh.total for r in ly)
+    if not n: die("không câu nào rơi vào đoạn này: xem lại --music-in, --dur")
+    print(f"{n} câu trong {sh.total:.1f}s" + (f", bỏ {len(ly) - n} câu nằm ngoài" if len(ly) > n else ""))
+    MODES[a.mode](a, sh, ly[:n])
+    if a.music: sh.audio.append({"src": a.music, "in": a.music_in, "duration": sh.total, "volume": 1, "fade_out": min(1.2, sh.total / 4)})
+    deliver(sh, a)
+
+
+if __name__ == "__main__":
+    main()

@@ -2,6 +2,26 @@
 
 Theo [Semantic Versioning](https://semver.org/lang/vi/): `MAJOR.MINOR.PATCH`. Đổi số phiên bản bằng `python tools/bump_version.py <X.Y.Z|minor|patch>`.
 
+## 1.6.0 - 2026-12-22
+
+### Thêm
+11 skill video dựng lại theo từng khung hình của các clip hướng dẫn công khai trên kênh TikTok edit.v53. Skill nào cũng ra MP4 hoặc lớp, dự án CapCut:
+- `subject-text-video`: chữ sau lưng, vòng chữ xoay quanh vật, nét vẽ phát sáng rồi màu loang vào, thẻ kính mờ có logo và số liệu (`subjectkit.py`).
+- `mask-transition`: chuyển cảnh mặt nạ theo nhạc (`maskkit.py`).
+- `lyrics-video`: video lời bài hát từ .srt/ .lrc (`lyrickit.py`).
+- `audio-reactive-video`: hình chạy theo âm thanh thật (`soundkit.py`).
+- `kinetic-text-video`: chữ động mở màn (`textkit.py`).
+- `vlog-intro`: mở đầu vlog 2-4 giây (`vlogkit.py`).
+- `split-screen-video`: chia màn hình, trước sau có thanh kéo (`splitkit.py`).
+- `hand-drawn-video`: nét vẽ, ghi chú viết tay tiếng Việt, chữ ký do vệt sáng viết ra (`penkit.py`).
+- `photo-conveyor-video`: băng ảnh cong, dải phim kèm lời nhạc, hành lang ảnh 3D, màn hình phối cảnh, vòng người quanh mặt đồng hồ (`beltkit.py`).
+- `motion-tracking-video`: bám chuyển động, hình vẽ hiện dần trên giấy, chữ neon trong cảnh, radar khoanh lô đất (`trackkit.py`).
+- `freeze-frame-video`: dừng hình, nhãn dán, phân thân, tàn ảnh (`freezekit.py`).
+- `beat-sync-editing`: kiểu `neg` (cảnh âm bản, năm chiêu), `fx` cho từng cảnh (màn mở trắng, mảng âm bản, đen trắng, loé sáng kết), `word` một chữ to mỗi cảnh.
+
+### Sửa
+- `beat-sync-editing`: tua ngược chỉ tối và nhoè đúng chỗ nối, giữa cảnh gần đứng yên như clip gốc.
+
 ## 1.5.0 - 2026-12-21
 
 ### Thêm

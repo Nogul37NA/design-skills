@@ -16,6 +16,31 @@ Cảnh mở chậm tới hết đoạn dạo, bật màu hoặc chớp trắng m
 
 Tốc độ: đường cong nhanh trước chậm sau, mỗi clip dài đúng hai phách. Khung: đầu phóng to, giữa thu về, cuối phóng nhẹ.
 
+## Tua tới rồi tua ngược (`rewind`)
+
+Mỗi cảnh là một vòng: nửa đầu tua tới, nửa sau tua ngược đúng đoạn đó. Hai nửa cộng lại vừa số phách của cảnh. Dùng clip có động tác rõ (quay đầu, vung tay, hất tóc); 4-8 cảnh liên tiếp là đủ. Nên quay 60 hình/giây.
+
+Làm tay trong CapCut:
+
+1. Cắt clip, *Tốc độ > Đường cong > Tuỳ chỉnh*: nhanh trước, chậm sau. Bật *Bổ sung khung hình* nếu clip 30 hình/giây.
+2. Nhân đôi, *Đảo ngược*, đường cong chậm trước, nhanh sau. Chỉnh bằng điểm trên đường cong, không kéo mép clip.
+3. Keyframe tỉ lệ: 100% ở đầu clip trước và cuối clip sau, 130% ở chỗ hai clip gặp nhau. Clip trước giảm tốc, clip sau tăng tốc. Cảnh kế tiếp làm ngược: 130, 100, 130.
+4. Ảnh đen ở lớp phủ: gần 100% đúng chỗ nối, về 0% trong khoảng 0,13 giây sau chỗ nối và chỉ tối lại 0,1 giây cuối cảnh. Giữa cảnh sáng bình thường.
+   Hai cảnh nối nhau bằng chuyển cảnh vụt nhoè ngang thật ngắn.
+5. Khung âm bản: một khung hình đầu cảnh, *Đảo màu* trong mặt nạ chữ nhật. Không quá 3 lần mỗi giây.
+
+## Cảnh âm bản (`neg`)
+
+Năm chiêu, mỗi cảnh một chiêu, cảnh dài 0,6-0,8 giây:
+
+1. `phong`: hoạt ảnh phóng to nhoè lúc vào; gần cuối có hai ô *Đảo màu* (mặt nạ chữ nhật) rồi một chớp đảo màu cả khung.
+2. `lat`: cắt đoạn cuối thành các mẩu 0,1 giây, mẩu lẻ thì *Phản chiếu* và giảm bão hoà về đen trắng.
+3. `rung`: chuyển động nhoè ngang lúc vào và giữa cảnh, tắt đen 1-2 khung hình ở cuối.
+4. `mat`: ô đảo màu ngang mặt 2 khung hình, rồi phóng tới 125% và vụt nhoè sang cảnh sau.
+5. `nhip`: nửa phách màu, vụt nhoè, nửa phách đen trắng; lặp hai ba lần thì nhìn rõ nhịp nhất.
+
+Kết bằng `end` với `fx: loe`.
+
 ## Chia ba màn hình
 
 Ba dải ảnh trượt vào lệch nhau khoảng 7 khung hình, đường cong ra chậm (mũ 3), nhân vật tách nền nhảy lên trên cùng ở phách kế.

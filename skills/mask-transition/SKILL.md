@@ -1,0 +1,63 @@
+---
+name: mask-transition
+description: "Nối nhiều clip, ảnh bằng chuyển cảnh mặt nạ theo nhạc: vật chính cảnh sau bay vào đè lên cảnh trước, khe gương xoay sau lưng nhân vật, màn hình chia mảnh, viền trắng quét, bốn góc bật theo phách, xoay về thăng bằng. Ra MP4 hoặc dự án CapCut giữ clip gốc. Dùng khi cần chuyển cảnh, transition, hiệu ứng mặt nạ, lồng khung, nối clip theo nhạc."
+---
+
+# Chuyển cảnh bằng mặt nạ
+
+`scripts/maskkit.py` nhận cả chuỗi clip, đặt chỗ cắt đúng phách và dựng chuyển cảnh cho từng chỗ nối. Clip cảnh sau vẫn chạy trong lúc mở, không bị đứng hình.
+
+Liên quan: `beat-sync-editing` (cả video nhiều kiểu nhịp, tua ngược, rung), `video-effects` (`tear`, `slice`, `cube`, `ring`, `blink`: một đoạn lẻ ra MP4), `kinetic-text-video` (`matte`: hoa văn mở màn có chữ), `sound-design`.
+
+## Chọn kiểu
+
+| Kiểu | Trông như | Dài | Nhịp cảnh hợp |
+|---|---|---|---|
+| `jump` | vật chính của cảnh sau được cắt rời, bay từ ngoài vào, đáp đúng chỗ, rồi nền mới hiện ra | 0,27s | 0,4-0,6s, cắt dồn |
+| `wipe` | vạch trắng mảnh xoay quanh góc dưới phải, quét nhanh | 0,27s | 0,4s trở lên |
+| `mirror` | khe gương xoay một vòng sau lưng nhân vật, trong khe nháy các cảnh khác, nhân vật mới trồi lên | 2,4s | từ 2,6s |
+| `panels` | chủ thể mới ra trước, nền bật từng mảnh, mỗi mảnh loé xám trắng một khung hình, đường nối đen | 0,45-0,65s | từ 1s |
+| `corners` | bốn góc bật bốn cảnh sau lưng nhân vật đang đứng hình | 2 phách | từ 2s |
+| `settle` | ảnh loá sáng, nghiêng, phóng to rồi về thăng bằng, cuối cảnh tối về đen | 0,27s | 0,6s, ảnh tĩnh |
+
+Sáu kiểu trên dựng lại theo từng khung hình của clip gốc. `drop` (cả khung có viền bay vào) là kiểu thêm.
+
+```bash
+python scripts/maskkit.py list
+python scripts/maskkit.py a.mp4 b.mp4@2.5 c.jpg --style jump --hold 0.5 --edge --sheet xem.jpg --draft          # @2.5: lấy từ giây 2,5
+python scripts/maskkit.py a.mp4 b.mp4 c.mp4 --style wipe,mirror --music nhac.mp3 --beats 4 --out noi.mp4
+python scripts/maskkit.py a.mp4 b.mp4 c.mp4 --style panels --cut thoi --hold 1.2 --out manh.mp4
+python scripts/maskkit.py a.mp4 b.mp4 c.mp4 --style mirror --music nhac.mp3 --capcut thu-muc --name "Tên dự án"
+```
+
+Khoá: `--hold` giây mỗi cảnh khi không có nhạc; `--len` giây chuyển cảnh; `--border`, `--width` màu và độ dày viền (`--width 0` là không viền); `--cut doc|xien|thoi|goc|ngang|xen` và `--parts` cho `panels`; `--turn` cho `mirror`; `--angle` cho `settle`; `--flash 0` tắt chớp; `--dark 0` tắt đoạn tối của `settle`; `--edge` viền sáng ám đỏ lam quanh cả video như clip gốc; `--bpm`, `--offset` khi dò nhịp sai; `--size 1920x1080`.
+
+## Quy trình
+
+1. Xếp clip theo thứ tự kể. Mỗi clip cần dài hơn một cảnh cộng thời gian chuyển; script báo nếu thiếu.
+2. Chọn **1-2 kiểu cho cả video**. Kiểu mạnh nhất để dành cho chỗ nhạc bùng.
+3. Chạy `--sheet --draft --at` với các mốc quanh chỗ cắt. Script in giờ từng chỗ nối.
+4. `jump`, `mirror`, `panels`, `corners` tự tách chủ thể (cần `rembg` và skill `subject-text-video`). Chọn khung đầu thấy trọn vật, bằng `@giây`. Ảnh tách xấu thì để tệp `ten-tach.png` cùng cỡ cạnh ảnh gốc, script dùng luôn.
+5. Dựng `--out`, hoặc `--capcut` rồi `capkit.py check`, `build --copy`. Đặt tiếng theo bảng: đỉnh tiếng trùng chỗ cắt.
+
+Làm tay trong CapCut và cách thêm kiểu: `references/lam-tay.md`.
+
+## Trong CapCut sửa được gì
+
+- Mỗi cảnh là **tệp gốc**: chỉnh màu, âm lượng được. Clip ngắn hơn cần dùng thì được dựng sẵn.
+- Lớp chuyển cảnh là `.mov` trong suốt, chứa sẵn hình của cảnh mới. Đổi clip, hoặc chỉnh màu một cảnh, thì chạy lại lệnh để hai bên khớp. Chỉnh màu chung cho cả video thì không sao.
+- Tiếng gốc của clip đang tắt; bật lại bằng âm lượng của cảnh.
+
+## Giới hạn
+
+- `corners` cần 4 clip khác nhau trở lên; ít hơn thì có cảnh lặp lại trong các góc.
+- Vật bị cắt cụt ở mép khung hoặc cận mặt quá thì tách kém. Không thấy vật rõ, `jump` tự đổi sang `wipe` và báo.
+- Clip gốc còn có dải cảnh nháy sau một chiếc máy ảnh xoay to dần: chưa có trong script.
+- Claude không nghe được nhạc: nhờ người dùng nghe lại bản cuối.
+
+## Soát trước khi gửi
+
+- [ ] Chỗ cắt trùng phách, chuyển cảnh kết thúc đúng phách chứ không bắt đầu ở đó (trừ `settle`).
+- [ ] Vật bay vào trọn vẹn, trùng khít khi nền mới hiện ra.
+- [ ] Viền cùng một màu trong cả video.
+- [ ] `panels`, `corners` với nhạc nhanh: giảm `--flash` để không chớp quá 3 lần mỗi giây.

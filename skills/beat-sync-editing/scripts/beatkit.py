@@ -21,16 +21,32 @@ sys.path.insert(0, str(KIT))
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 from layerkit import cv2  # noqa: E402  (báo cách cài nếu thiếu)
-from layerkit import (IMG, Clip, Layer, blur_time, clamp, common, cover, damped, deliver, detect_beats, die, e_expo,  # noqa: E402
+from layerkit import (FONT, IMG, Clip, Layer, blur_time, clamp, common, cover, damped, deliver, detect_beats, die, e_expo,  # noqa: E402
                       e_io, e_out, load, media_dur, mix, place, seg, show_from, unmul)
 
+WORD = "C:/Windows/Fonts/seguibli.ttf"  # chữ nghiêng đậm cho "word"
 STYLES = {
     "slow": "chạy chậm, phóng nhẹ: đoạn dẫn trước khi nhạc bùng",
     "hold": "giữ 3-5 phách; nhân vật của cảnh sau trượt vào trước chỗ cắt, xen kẽ phải trái",
     "ramp": "clip nhanh trước chậm sau, khung co rồi giãn: kéo giật",
+    "rewind": "clip tua tới nhanh rồi gần như dừng, tua ngược lại, vụt nhoè và tối hẳn đúng chỗ nối; neg: khung âm bản",
+    "neg": "cảnh âm bản: phóng nhoè, khung âm bản, lật đen trắng, rung ngang; mỗi cảnh một chiêu",
     "hit": "mỗi phách một hình, phóng vào rồi dừng, rung ngắn",
     "end": "cảnh kết đứng yên, phóng rất nhẹ",
 }
+FX = {
+    "trang": "đầu video: màn đen mở ra hai bên, trắng loá rồi tan vào cảnh",
+    "manh": "rewind: mảng âm bản cam nhảy ba chỗ lúc vào cảnh",
+    "dentrang": "rewind: giữa cảnh chuyển đen trắng, chớp trắng rồi về màu",
+    "loe": "end: cuối cảnh loé trắng rồi co thành vệt sáng ngang",
+    "phong": "neg: phóng nhoè vào, hai ô âm bản rồi cả khung âm bản",
+    "lat": "neg: lật gương, lúc màu lúc đen trắng",
+    "rung": "neg: vụt nhoè ngang hai lần, tắt đen chớp nhoáng ở cuối",
+    "mat": "neg: ô âm bản ngang mặt rồi phóng tới",
+    "nhip": "neg: nửa đầu màu, vụt nhoè, nửa sau đen trắng",
+}
+ITEM = {"src", "in", "subject", "focus", "fx", "word"}
+NEG = ["phong", "lat", "rung", "mat", "nhip"]
 KEYS = {"name", "music", "music_in", "bpm", "offset", "size", "fps", "sections", "texts"}
 
 
@@ -55,12 +71,18 @@ def read(path):
         if n <= 0 or not sec.get("items"): die(f"phần {i}: cần beats > 0 và items")
         for it in sec["items"]:
             it = dict(it) if isinstance(it, dict) else {"src": it}
-            if set(it) - {"src", "in", "subject", "focus"}: die(f"phần {i}: khoá lạ {set(it) - {'src', 'in', 'subject', 'focus'}}")
+            if set(it) - ITEM: die(f"phần {i}: khoá lạ {', '.join(sorted(set(it) - ITEM))}")
+            if it.get("fx") and it["fx"] not in FX: die(f"phần {i}: fx phải là {', '.join(FX)}")
+            fit_ = {"manh": "rewind", "dentrang": "rewind", "loe": "end", **{k: "neg" for k in NEG}}.get(it.get("fx"))
+            if fit_ and sec["style"] != fit_: die(f"phần {i}: fx {it['fx']} chỉ dùng với style {fit_}")
             for k in ("src", "subject"):
                 if it.get(k):
                     it[k] = here / it[k]
                     if not it[k].is_file(): die(f"phần {i}: thiếu tệp {it[k]}")
-            cuts.append({**it, "style": sec["style"], "sec": i, "b0": beat, "n": n, "speed": sec.get("speed", 0.5)})
+            if sec["style"] == "neg" and not it.get("fx"): it["fx"] = NEG[sum(x["style"] == "neg" for x in cuts) % len(NEG)]
+            if it.get("fx") == "trang" and cuts: die("fx trang chỉ dùng cho cảnh đầu tiên")
+            cuts.append({**it, "style": sec["style"], "sec": i, "b0": beat, "n": n, "speed": sec.get("speed", 0.5),
+                         "neg": bool(sec.get("neg")), "turn": sum(x["style"] == "rewind" for x in cuts) % 2})
             beat += n
     return s, here, cuts
 
@@ -68,6 +90,95 @@ def read(path):
 def ramp_curve(q):
     """Phần clip đã chạy ở tiến độ q: nhanh gấp khoảng 2,2 lần lúc đầu, 0,4 lần lúc cuối."""
     return 0.4 * q + 0.6 * e_out(q)
+
+
+def there_back(q):
+    """Vị trí trong đoạn clip của kiểu rewind: 0 -> 1 ở giữa cảnh rồi về 0, giữa cảnh gần như đứng yên."""
+    x = 1 - abs(2 * q - 1)
+    return 1 - (1 - x) ** 3
+
+
+def gray(im):
+    g = cv2.cvtColor(im[..., :3], cv2.COLOR_RGB2GRAY)
+    return cv2.merge([g, g, g, im[..., 3]])
+
+
+def negative(im, box=None):
+    """Âm bản đen trắng cả khung, hoặc chỉ trong ô (trái, trên, phải, dưới) 0-1."""
+    H, W = im.shape[:2]
+    x0, y0, x1, y1 = box or (0, 0, 1, 1)
+    out, c = im.copy(), (slice(round(H * y0), round(H * y1)), slice(round(W * x0), round(W * x1)))
+    g = cv2.convertScaleAbs(cv2.cvtColor(im[c][..., :3], cv2.COLOR_RGB2GRAY), alpha=-1.15, beta=0)
+    out[c][..., :3] = np.clip(255 - g.astype(np.int16) + 12, 0, 255).astype(np.uint8)[..., None]
+    return out
+
+
+def smear(im, px):
+    """Vụt nhoè ngang."""
+    n = int(px) | 1
+    return im if n < 3 else cv2.blur(cv2.blur(im, (n, 1)), (max(1, n // 2) | 1, 1))
+
+
+def burst(im, k):
+    """Phóng nhoè từ tâm: k 0..1."""
+    if k < 0.02: return im
+    H, W = im.shape[:2]
+    acc = np.zeros(im.shape, np.float32)
+    for i in range(14): cv2.accumulate(place(im, W, H, W / 2, H / 2, 1 + k * 1.6 * (i / 13) ** 1.3, edge=True), acc)
+    return cv2.convertScaleAbs(acc, alpha=1 / 14)
+
+
+def dimmed(im, k):
+    im = cv2.convertScaleAbs(im, alpha=k)
+    im[..., 3] = 255
+    return im
+
+
+def neg_scene(im, fx, t, d, fps, u):
+    """Một cảnh âm bản. im: khung đã phóng; t giây trong cảnh dài d; u: cạnh ngang khung."""
+    q, one = t / d, 1.4 / fps  # one: độ dài một chớp, 1-2 khung hình
+    if fx == "phong":
+        im = burst(im, (1 - clamp(t / 0.2)) ** 2)
+        if 0 <= t - d * 0.7 < 2 * one: return negative(negative(im, (0.1, 0.42, 0.42, 0.76)), (0.62, 0.2, 0.95, 0.42))
+        if 0 <= t - d * 0.7 - 2 * one < 2 * one: return negative(im)
+        return im
+    if fx == "lat":
+        im = smear(im, u * 0.12 * (1 - clamp(t / 0.09)))
+        k = int(max(0.0, q - 0.4) / 0.15) if q > 0.4 else -1  # từ 0,4 cảnh: lật liên tiếp
+        return gray(im[:, ::-1]) if k in (0, 2) else im
+    if fx == "rung":
+        im = smear(im, u * 0.22 * max(1 - clamp(t / 0.12), 1 - abs(q - 0.55) / 0.09, 1 - (1 - q) / 0.06, 0))
+        return dimmed(im, 0.0) if 0 <= t - d * 0.8 < 1.5 * one else im
+    if fx == "mat":
+        im = burst(im, (1 - clamp(t / 0.16)) ** 2 * 0.6)
+        if 0 <= t - d * 0.55 < 2 * one: return negative(im, (0.13, 0.25, 0.87, 0.54))
+        return smear(im, u * 0.2 * clamp((q - 0.88) / 0.12))
+    im = smear(im, u * 0.14 * max(1 - clamp(t / 0.09), 1 - abs(t - d / 2) / 0.09, 0))  # nhip
+    return gray(im) if q >= 0.5 else im
+
+
+def flare(im, k):
+    """Kết: loé trắng rồi co thành vệt sáng ngang trên nền đen. k 0..1."""
+    H, W = im.shape[:2]
+    if k < 0.12: return cv2.addWeighted(im, 1 - k / 0.12, np.full_like(im, 255), k / 0.12, 0)
+    p = e_out((k - 0.12) / 0.88)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    x, y, z = np.abs(xx - W / 2) / W, np.abs(yy - H / 2) / W, 1 - p
+    v = 1.6 * np.exp(-(np.hypot(x * 0.7, y) / (0.004 + 0.42 * z ** 2.2)) ** 1.2) + 0.9 * z * np.exp(-(y / (0.0025 + 0.05 * z ** 3)) - x / (0.03 + 0.5 * z))
+    v = np.clip(v * clamp(z / 0.08), 0, 1)[..., None]
+    return np.concatenate([v * np.array([[[225, 240, 255]]], np.float32) + v ** 3 * np.array([[[30, 15, 0]]], np.float32), np.full((H, W, 1), 255, np.float32)], 2).astype(np.uint8)
+
+
+def curtain(im, t):
+    """Mở đầu: màn đen mở ra hai bên trong 0,35 giây, trắng loá rồi tan."""
+    H, W = im.shape[:2]
+    im = cv2.addWeighted(im, 1 - 0.97 * (1 - e_io(clamp((t - 0.25) / 0.9))), np.full_like(im, 255), 0.97 * (1 - e_io(clamp((t - 0.25) / 0.9))), 0)
+    half = e_out(clamp(t / 0.35)) * W / 2
+    xx = np.abs(np.arange(W) + 0.5 - W / 2)
+    k = np.clip((half - xx) / (W * 0.04) + (1 if t > 0.35 else 0), 0, 1).astype(np.float32)
+    im = (im * k[None, :, None]).astype(np.uint8)
+    im[..., 3] = 255
+    return im
 
 
 def punch(style, q, t):
@@ -91,25 +202,49 @@ def build(a, s, here, cuts):
         t0, t1 = at(c["b0"]), at(c["b0"] + c["n"])
         d, st, src = t1 - t0, c["style"], Path(c["src"])
         video = src.suffix.lower() not in IMG
-        need = {"slow": d * c["speed"], "ramp": d}.get(st, d)
+        need = {"slow": d * c["speed"], "ramp": d, "rewind": d * 0.7}.get(st, d)
         left = media_dur(src) - c.get("in", 0) if video else 0
         if video and left < need - 1 / sh.fps:
             print(f"  cảnh báo: {src.name} chỉ còn {left:.1f}s, cảnh {i + 1} cần {need:.1f}s - sẽ đứng hình ở cuối")
         shot = Clip(src, W, H, sh.fps, c.get("in", 0), need, c.get("focus", 0.4))
         dirs = (rnd.choice((-1, 1)), rnd.choice((-1, 1)))
 
-        def fn(t, shot=shot, d=d, st=st, dirs=dirs, sp=c["speed"]):
+        def fn(t, shot=shot, d=d, st=st, dirs=dirs, sp=c["speed"], neg=c["neg"], turn=c["turn"], fx=c.get("fx")):
             def one(u):
                 u = max(0.0, u)
                 q = clamp(u / d)
+                if st == "rewind":
+                    x = there_back(q)
+                    return place(shot.at(d * 0.7 * x), W, H, W / 2, H / 2, 1 + 0.3 * (1 - x if turn else x), edge=True)
                 tt = u * sp if st == "slow" else d * ramp_curve(q) if st == "ramp" else u
                 k = damped(u, 7.5, 13) * W * 0.011 if st == "hit" else 0  # rung tắt dần ngay sau chỗ cắt
                 z = punch(st, q, u) + (0.025 if st == "hit" else 0)      # phóng dư để rung không hở mép
                 return place(shot.at(tt), W, H, W / 2 + k * dirs[0], H / 2 + k * dirs[1], z, edge=True)
+            if st == "rewind":
+                q = clamp(t / d)
+                cut = max(1 - t / 0.13, 1 - (d - t) / 0.1, 0)  # chỉ sát chỗ cắt mới tối và nhoè
+                im = blur_time(one, t, 0.8 / sh.fps, sub if cut else 1)
+                if neg and t < 1.5 / sh.fps: return negative(im, (0.13, 0.52, 0.87, 0.81) if turn else (0.13, 0.25, 0.87, 0.54))
+                if fx == "dentrang" and 0.3 <= q < 0.7:
+                    im = smear(gray(im), W * 0.14 * (1 - clamp((q - 0.3) * d / 0.1)))
+                    if (0.7 - q) * d < 2 / sh.fps: im = np.full_like(im, 250); im[..., 3] = 255
+                if fx == "manh":
+                    k = int((t - 0.12) / 0.08) if t >= 0.12 else 9
+                    for x, y, w, h in {0: [(0.78, 0.26, 0.1, 0.2), (0.92, 0.84, 0.08, 0.05)], 1: [(0.57, 0.44, 0.07, 0.24)], 2: [(0.72, 0.24, 0.13, 0.16)]}.get(k, []):
+                        c = (slice(round(H * y), round(H * (y + h))), slice(round(W * x), round(W * (x + w))))
+                        g = 255 - cv2.cvtColor(im[c][..., :3], cv2.COLOR_RGB2GRAY).astype(np.float32)
+                        im[c][..., :3] = (g[..., None] / 255 * 0.55 + 0.45) * np.array([250, 140, 25], np.float32)
+                return dimmed(smear(im, W * 0.16 * cut ** 1.5), 1 - 0.9 * min(1, cut * 1.15) ** 1.6)
+            if st == "neg":
+                z = {"mat": mix(1.0, 1.25, e_io(seg(t, d * 0.65, d))), "phong": mix(1.12, 1.0, e_out(clamp(t / 0.25)))}.get(fx, 1.0 + 0.04 * t / d)
+                return neg_scene(place(shot.at(t), W, H, W / 2, H / 2, z, edge=True), fx, t, d, sh.fps, W)
             fast = st in ("hit", "ramp") and t < 0.14
-            return blur_time(one, t, 0.8 / sh.fps, sub if fast else 1)
+            im = blur_time(one, t, 0.8 / sh.fps, sub if fast else 1)
+            if fx == "trang": im = curtain(im, t)
+            if fx == "loe" and t > d - 0.75: im = flare(im, (t - d + 0.75) / 0.75)
+            return im
         # cảnh không phải nướng hiệu ứng thì đưa tệp gốc vào CapCut để đổi đoạn, chỉnh màu được
-        raw = st in ("hold", "end") and (not video or left >= d)
+        raw = st in ("hold", "end") and not c.get("fx") and (not video or left >= d)
         sh.scenes.append(Layer(st, 0, d, fn, src=src if raw and a.capcut else None,
                                zoom=[1.0, round(punch(st, 1, 0), 3)], src_in=c.get("in", 0)))
         if c.get("subject"):
@@ -123,6 +258,10 @@ def build(a, s, here, cuts):
                 f = lambda u: place(im, W, H, W / 2 + side * W * 1.05 * (1 - e_out(clamp(u / ln))), H / 2)  # noqa: E731
                 return blur_time(f, t, 0.9 / sh.fps, sub)
             sh.overlays.append(Layer("truot-" + src.stem, sh.snap(t0 - ln), ln, move))
+        if c.get("word"):  # một chữ to giữa khung mỗi cảnh, chỉ hiện khi cảnh đã sáng
+            a0 = sh.snap(min(0.12, d * 0.15)) if st in ("rewind", "neg") else 0
+            sh.texts.append({"text": c["word"], "start": t0 + a0, "duration": max(0.2, d - a0 * 2), "x": 0.5, "y": 0.5, "size": 18,
+                             "font": WORD if Path(WORD).is_file() else FONT, "color": "#FF4A1C", "stroke": None})
     for tx in s.get("texts", []):
         tx = dict(tx)
         k = tx.pop("section", None)
@@ -142,6 +281,11 @@ def build(a, s, here, cuts):
     hits = [at(c["b0"]) for c in cuts if c["style"] == "hit"]
     sh.notes += ["nhạc là một đoạn riêng, đổi bài thì phải dựng lại vì nhịp đổi",
                  "thêm ánh sáng/ hạt nhiễu trong kho hiệu ứng cho cả video nếu muốn"]
+    if any(c["neg"] and c["n"] * step < 1 / 3 for c in cuts): print("  cảnh báo: khung âm bản chớp quá 3 lần/giây; tăng beats hoặc bỏ neg")
+    fast = [c for c in cuts if c["style"] == "neg"]
+    if fast: print("  lưu ý: cảnh neg chớp âm bản, đen trắng và tắt đen liên tục; ghi cảnh báo nhấp nháy khi đăng, đừng dùng cho màn hình lớn")
+    if any(c["n"] * step < 0.45 for c in fast): print("  cảnh báo: cảnh neg ngắn dưới 0,45 giây nhìn không kịp; tăng beats")
+    if any(c["style"] == "rewind" and Path(c["src"]).suffix.lower() in IMG for c in cuts): print("  cảnh báo: rewind cần clip; ảnh tĩnh chỉ thấy phóng ra vào")
     if len(hits) > 1 and step < 1 / 3: print("  cảnh báo: nhạc trên 180 BPM, style hit đổi hình quá 3 lần/giây; dùng beats 2")
     return sh
 

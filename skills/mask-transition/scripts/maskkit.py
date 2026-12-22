@@ -1,0 +1,421 @@
+"""Nối nhiều clip/ ảnh bằng chuyển cảnh mặt nạ. Ra MP4, hoặc dự án CapCut (clip gốc + lớp chuyển cảnh trong suốt).
+
+    python maskkit.py list
+    python maskkit.py a.mp4 b.mp4@2.5 c.jpg --style jump --sheet xem.jpg --draft     # @2.5 = lấy từ giây 2,5
+    python maskkit.py *.mp4 --style jump,wipe,panels --music nhac.mp3 --beats 4 --out noi.mp4
+    python maskkit.py *.mp4 --style corners --music nhac.mp3 --beats 8 --capcut thu-muc --name "Tên"
+
+Nhiều kiểu cách nhau bằng dấu phẩy: dùng lần lượt cho từng chỗ nối, hết thì quay lại từ đầu.
+"""
+import argparse
+import math
+import re
+import sys
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parents[2] / "capcut-draft" / "scripts"
+if not (KIT / "layerkit.py").is_file():
+    sys.exit(f"LỖI: cần skill capcut-draft cạnh skill này ({KIT / 'layerkit.py'})")
+sys.path.insert(0, str(KIT))
+import numpy as np  # noqa: E402
+from layerkit import cv2  # noqa: E402  (báo cách cài nếu thiếu)
+from layerkit import (IMG, Clip, Layer, blank, blur_time, clamp, common, cover, cover_rot, deliver, detect_beats, die, e_expo,  # noqa: E402
+                      e_io, e_out, load, media_dur, mix, over, place, rgb, seg, show_from)
+
+CUTS = ("doc", "xien", "thoi", "goc")
+
+
+class Stage:
+    """Lưới toạ độ và cách biến khoảng cách có dấu (px, dương là bên trong) thành ảnh có viền."""
+
+    def __init__(self, a, W, H):
+        self.a, self.W, self.H = a, W, H
+        self.bw = a.width * min(W, H)
+        self.col = np.array(rgb(a.border), np.float32)
+        self.y, self.x = np.mgrid[0:H, 0:W].astype(np.float32) + 0.5
+
+    def cut(self, im, d, white=0.0):
+        """im đục, d dương thì hiện; viền nằm ngay ngoài mép; white: pha trắng vào hình."""
+        bw = self.bw
+        inside = np.clip(d + 0.5, 0, 1)[..., None]
+        al = np.clip(d + bw + 0.5, 0, 1)[..., None] if bw >= 0.5 else inside
+        c = im[..., :3].astype(np.float32)
+        if white > 0: c += (255 - c) * white
+        c = (self.col + (c - self.col) * inside) if bw >= 0.5 else c
+        return np.concatenate([c * al, al * 255], axis=2).round().astype(np.uint8)
+
+
+def pick(m, W, H):
+    """Giữ chủ thể chính: mép dứt khoát, lấp lỗ thủng nhỏ, bỏ mảng rời nhỏ."""
+    m = cv2.convertScaleAbs(cv2.subtract(m, 60), alpha=255 / 110)
+    k = cv2.resize(m, (max(8, W // 4), max(8, H // 4)), interpolation=cv2.INTER_AREA)
+    n, lab, stt, _ = cv2.connectedComponentsWithStats((k > 90).astype(np.uint8))
+    if n < 2: return np.zeros_like(m)
+    ar = stt[1:, cv2.CC_STAT_AREA]
+    ok = cv2.dilate(np.isin(lab, 1 + np.nonzero(ar >= ar.max() * 0.3)[0]).astype(np.uint8) * 255, np.ones((5, 5)))
+    n, lab, stt, _ = cv2.connectedComponentsWithStats((k <= 90).astype(np.uint8), connectivity=4)
+    hole = [i for i in range(1, n) if stt[i, cv2.CC_STAT_AREA] < k.size * 0.01 and stt[i, 0] > 0 and stt[i, 1] > 0
+            and stt[i, 0] + stt[i, 2] < k.shape[1] and stt[i, 1] + stt[i, 3] < k.shape[0]]
+    m = cv2.multiply(m, cv2.resize(ok, (W, H)), scale=1 / 255)
+    if hole: m = np.maximum(m, cv2.resize(cv2.dilate(np.isin(lab, hole).astype(np.uint8) * 255, np.ones((3, 3))), (W, H)))
+    return m
+
+
+def cutout(im, m):
+    o = cv2.multiply(im, cv2.merge([m] * 4), scale=1 / 255)
+    o[..., 3] = m
+    return o
+
+
+def flat(shape, k, color):
+    """Một màu theo mặt nạ k 0..1."""
+    return (k[..., None] * np.array([*color, 255], np.float32)).round().astype(np.uint8).reshape(*shape, 4)
+
+
+# Mỗi kiểu: hàm(st, J) -> fn(t). t chạy 0..J.ln và KẾT THÚC đúng chỗ cắt, lúc đó cảnh mới phải kín khung (trừ settle).
+# J.k số thứ tự chỗ nối; J.shot(t) cảnh mới; J.prev(t) cảnh cũ; J.new(t), J.old(t) mặt nạ chủ thể 0..255; J.pool(i) khung của clip bất kỳ.
+SIDES = ((0, 1), (1, 0), (-1, 0), (0, 1), (0, -1), (-1, 0), (1, 0), (1, -1))
+
+
+def jump(st, J):
+    """Vật chính của cảnh sau được cắt rời, bay từ ngoài vào đè lên cảnh trước, đáp đúng chỗ rồi nền mới hiện ra."""
+    W, H, ln = st.W, st.H, J.ln
+    im, m = J.shot(ln), J.new(ln)
+    ys, xs = np.nonzero(m > 127)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    ob, cx, cy = cutout(im, m), (x0 + x1) / 2, (y0 + y1) / 2
+    sx, sy = SIDES[J.k % len(SIDES)]
+    s0 = 0.4
+    # chỗ bắt đầu: vật nhỏ, ló một phần ở mép khung
+    bx = cx if not sx else (W - (x1 - x0) * s0 * 0.3 if sx > 0 else (x1 - x0) * s0 * 0.3)
+    by = cy if not sy else (H - (y1 - y0) * s0 * 0.3 if sy > 0 else (y1 - y0) * s0 * 0.3)
+    fly = max(ln * 0.74, 2 / st.a.fps)
+
+    def one(t):
+        p = e_out(clamp(t / fly))
+        z = mix(s0, 1, p)
+        X, Y = mix(bx, cx, p), mix(by, cy, p)
+        return place(ob, W, H, X + (W / 2 - 0.5 - cx) * z, Y + (H / 2 - 0.5 - cy) * z, z)
+    return lambda t: blur_time(one, t, 0.5 / st.a.fps, st.a.blur if t < fly else 1)
+
+
+def wipe(st, J):
+    """Đường viền mảnh xoay quanh góc dưới phải như kim đồng hồ, quét nhanh trong một phần tư giây."""
+    W, H, m, ln = st.W, st.H, st.bw + 2, J.ln
+    X, Y = W - st.x + m, H - st.y + m
+
+    def fn(t):
+        if J.k % 2 == 0:  # cảnh mới lên từ góc dưới trái, vạch dựng dần sang phải
+            th = math.pi / 2 * e_out(clamp(t / ln))
+            return st.cut(J.shot(t), math.sin(th) * X - math.cos(th) * Y)
+        th = math.pi / 2 * clamp(t / ln) ** 1.6  # cảnh mới vào từ mép phải, vạch ngả dần xuống
+        return st.cut(J.shot(t), math.sin(th) * Y - math.cos(th) * X)
+    return fn
+
+
+def mirror(st, J):
+    """Khe gương xoay một vòng SAU LƯNG nhân vật, trong khe nháy nhanh các cảnh khác, rồi nhân vật mới trồi lên thay."""
+    W, H, ln, fps = st.W, st.H, J.ln, st.a.fps
+    x, y = st.x - W / 2, st.y - H / 2
+    turn = math.radians(st.a.turn) * (-1 if J.k % 2 == 0 else 1)
+    t1, rise = ln * 0.72, min(0.27, ln * 0.14)  # hết vòng xoay; thời gian trồi lên
+    band = H * 0.36
+    ref, mr = J.shot(ln), J.new(ln)
+
+    def fn(t):
+        p = clamp(t / t1)
+        w = turn * (1 - p) if t < t1 else 0
+        h = mix(-st.bw - 1, min(W, H) * 0.045, e_out(seg(t, 0, 0.15))) + (band - min(W, H) * 0.045) * p ** 2.2
+        h += (H / 2 + st.bw + 2 - h) * e_io(seg(t, ln - 0.2, ln - 0.5 / fps))
+        d = h - np.abs(x * math.sin(w) + y * math.cos(w))
+        inner = J.pool(int(t * fps / 3 + 1e-6)) if t < t1 - 0.1 else J.shot(t)  # đổi cảnh mỗi 3 khung hình
+        out = st.cut(inner, d)
+        keep = 1 - seg(t, t1 + rise, ln - 0.12)
+        if keep > 0:
+            o = cutout(J.prev(t), J.old(t))
+            out = over(out, cv2.convertScaleAbs(o, alpha=keep))
+        if t >= t1 - 1e-6 and mr.any():
+            q = e_out(seg(t, t1, t1 + rise))
+            o, z = cutout(J.shot(t), J.new(t)), mix(0.35, 1, q)
+            out = over(out, place(o, W, H, W / 2 - 0.5, mix(H * 1.05, H / 2 - 0.5, q), z) if q < 1 else o)
+        return out
+    return fn
+
+
+def panels(st, J):
+    """Chủ thể mới đứng ra trước, nền mới bật lên từng mảnh: mỗi mảnh loé xám trắng một khung hình, đường nối đen mảnh."""
+    W, H, ln, k, fps = st.W, st.H, J.ln, J.k, st.a.fps
+    kind, n = st.a.cut if st.a.cut != "xen" else CUTS[k % len(CUTS)], st.a.parts
+    big, ds = np.full((H, W), 1e4, np.float32), []
+    if kind in ("doc", "ngang", "xien"):
+        v, size = {"doc": (st.x, W), "ngang": (st.y, H), "xien": (st.x + (st.y - H / 2) * min(0.36, 0.42 * W / H) * (1 if k % 2 else -1), W)}[kind]
+        for i in range(n): ds.append(np.minimum(v - i * size / n if i else big, (i + 1) * size / n - v if i < n - 1 else big))
+    elif kind == "goc":
+        for qx, qy in ((1, 1), (1, 0), (0, 0), (0, 1)):
+            ds.append(np.minimum(st.x - W / 2 if qx else W / 2 - st.x, st.y - H / 2 if qy else H / 2 - st.y))
+    else:  # thoi: bốn tam giác ghép hình thoi, rồi bốn góc
+        dm = (1 - np.abs(st.x - W / 2) / (W / 2) - np.abs(st.y - H / 2) / (H / 2)) * (W * H / 2 / math.hypot(W, H))
+        q = [np.minimum(W / 2 - st.x if i in (0, 3) else st.x - W / 2, H / 2 - st.y if i < 2 else st.y - H / 2) for i in range(4)]
+        ds = [np.minimum(v, dm) for v in q] + [np.maximum(-dm, -1e4)]
+    if k % 2 and kind != "thoi": ds = ds[::-1]
+    step, seam = (ln - 0.1) / len(ds), max(1.0, min(W, H) * 0.0014)
+
+    def fn(t):
+        if t > ln - 0.9 / fps: return J.shot(t)
+        im, out = J.shot(t), blank(W, H)
+        for j, d in enumerate(ds):
+            u = t - j * step - 0.05
+            if u < -1e-6: break
+            a = np.clip(d + 0.5, 0, 1)
+            if u < 0.9 / fps and st.a.flash > 0:
+                out = over(out, flat((H, W), a * min(1, st.a.flash * 1.4), (205, 208, 212)))
+                continue
+            f = cutout(im, (a * 255).astype(np.uint8))
+            out = over(out, over(f, flat((H, W), a * np.clip(seam - d + 0.5, 0, 1) * 0.9, (8, 8, 10))))
+        m = J.new(t)
+        if m.any(): out = over(out, cutout(im, m))
+        return out
+    return fn
+
+
+def drop(st, J):
+    """Cả cảnh mới là khung nhỏ có viền bay từ góc vào rồi lớn lên kín màn hình (không có trong clip gốc)."""
+    W, H, ln = st.W, st.H, J.ln
+    sx, sy = ((-1, -1), (1, 1), (1, -1), (-1, 1))[J.k % 4]
+
+    def one(t):
+        p = e_out(clamp(t / ln))
+        s, r = mix(0.22, 1, p), 16 * sx * (1 - p)
+        cx, cy = W / 2 + sx * W * 0.72 * (1 - p), H / 2 + sy * H * 0.66 * (1 - p)
+        a = math.radians(r)
+        x, y = st.x - cx, st.y - cy
+        u, v = x * math.cos(a) + y * math.sin(a), -x * math.sin(a) + y * math.cos(a)
+        d = np.minimum(W * s / 2 - np.abs(u), H * s / 2 - np.abs(v))
+        return st.cut(place(J.shot(t), W, H, cx, cy, s, r, edge=True), d)
+    return lambda t: blur_time(one, t, 0.7 / st.a.fps, st.a.blur)
+
+
+def corners(st, J):
+    """Bốn góc bật bốn cảnh theo phách sau lưng nhân vật đang đứng hình, đủ bốn thì phóng vào góc của cảnh kế."""
+    W, H, ln, fps = st.W, st.H, J.ln, st.a.fps
+    slots = [(J.k + i) % 4 for i in (1, 2, 3, 0)]
+    shows, step = [*J.others, J.shot], ln / 4
+    man = cutout(J.prev(0), J.old(0))
+
+    def fn(t):
+        out = blank(W, H)
+        z = 1 + e_io(seg(t, ln - min(step * 0.6, 0.3), ln - 0.5 / fps))
+        tx, ty = slots[3] % 2, slots[3] // 2
+        for j, (q, f) in enumerate(zip(slots, shows)):
+            u = t - j * step
+            if u < -1e-6: break
+            cx, cy = W / 2 + (q % 2 - 0.5) * W / 2 * z - (tx - 0.5) * W * (z - 1), H / 2 + (q // 2 - 0.5) * H / 2 * z - (ty - 0.5) * H * (z - 1)
+            d = np.minimum(W / 4 * z - np.abs(st.x - cx), H / 4 * z - np.abs(st.y - cy))
+            im = place(f(t), W, H, cx, cy, 0.5 * z, edge=True)
+            w = st.a.flash * (1 - seg(u, 0.02, 0.12))
+            if w > 0: im[..., :3] = cv2.addWeighted(im[..., :3], 1 - w, np.full_like(im[..., :3], 255), w, 0)
+            out = over(out, cutout(im, (np.clip(d + 0.5, 0, 1) * 255).astype(np.uint8)))
+        return over(out, cv2.convertScaleAbs(place(man, W, H, W / 2 - 0.5, H / 2 - 0.5, z) if z > 1 else man, alpha=1 - (z - 1)))
+    return fn
+
+
+def settle(st, J):
+    """Cắt thẳng đúng phách: ảnh loá sáng, nghiêng, phóng to rồi về thăng bằng; cuối cảnh tối dần về đen. Chạy SAU chỗ cắt."""
+    W, H, ln, side = st.W, st.H, J.ln, -1 if J.k % 2 else 1
+
+    def one(t):
+        p = e_expo(clamp(t / ln)) if t < ln - 1e-6 else 1
+        r = st.a.angle * side * (1 - p)
+        im = place(J.shot(t), W, H, W / 2, H / 2, cover_rot(W, H, r) * mix(1.3, 1, p), r, edge=True)
+        g = 1 - seg(t, 0, ln * 0.85)
+        if g > 0:  # sáng, tương phản, phơi sáng cùng tăng: vùng sáng cháy trắng, màu gắt
+            c = im[..., :3].astype(np.float32) / 255
+            c = (c - 0.5) * (1 + 0.35 * g) + 0.5 + 0.2 * g
+            gray = c.mean(2, keepdims=True)
+            c = (gray + (c - gray) * (1 + 0.45 * g)) * (1 + 0.45 * g)
+            im = np.dstack([(np.clip(c, 0, 1) * 255).astype(np.uint8), im[..., 3]])
+        im[..., 3] = 255
+        return im
+    return lambda t: blur_time(one, t, 1 / st.a.fps, st.a.blur * 2 if t < ln * 0.5 and st.a.blur > 1 else 1)
+
+
+STYLES = {"jump": (jump, 0.27), "wipe": (wipe, 0.27), "mirror": (mirror, 2.4), "panels": (panels, 0.0), "corners": (corners, 1.6), "settle": (settle, 0.27), "drop": (drop, 0.45)}
+CUT = ("jump", "mirror", "panels", "corners")  # kiểu cần tách chủ thể
+
+
+class Join:
+    pass
+
+
+class Subjects:
+    """Mặt nạ chủ thể của từng clip, mượn bộ tách của subject-text-video."""
+
+    def __init__(self, a, files, clips, W, H):
+        self.a, self.files, self.clips, self.W, self.H, self.mt, self.mem = a, files, clips, W, H, {}, {}
+
+    def at(self, i, t):
+        c = self.clips[i]
+        k = (i, 0 if c.photo else round(max(0, t) * self.a.fps))
+        if k not in self.mem and c.photo and (own := self.files[i][0].with_name(self.files[i][0].stem + "-tach.png")).is_file():
+            self.mem[k] = cover(load(own, keep=True), self.W, self.H, self.a.focus)[..., 3].copy()  # ảnh tách sẵn của người dùng
+        if k not in self.mem:
+            if i not in self.mt:
+                f = Path(__file__).resolve().parents[2] / "subject-text-video" / "scripts"
+                if not (f / "subjectkit.py").is_file(): die(f"kiểu này cần tách chủ thể, thiếu skill subject-text-video ({f})")
+                if str(f) not in sys.path: sys.path.insert(0, str(f))
+                from subjectkit import Matte
+                ns = argparse.Namespace(**{**vars(self.a), "clip": str(self.files[i][0]), "start": self.files[i][1]})
+                self.mt[i] = Matte(ns, c, self.W, self.H, 1 if c.photo else len(c.files) / self.a.fps)
+            if len(self.mem) > 24: self.mem.pop(next(iter(self.mem)))
+            self.mem[k] = pick(self.mt[i].at(k[1] / self.a.fps), self.W, self.H)
+        return self.mem[k]
+
+
+def parse(s):
+    m = re.fullmatch(r"(.+?)(?:@(\d+(?:\.\d+)?))?", s)
+    p, t = Path(m[1]), float(m[2] or 0)
+    if not p.is_file(): p, t = Path(s), 0.0  # tên tệp có sẵn dấu @
+    if not p.is_file(): die(f"không thấy tệp {s}")
+    return p, t
+
+
+def build(a, sh, files, styles):
+    W, H, n = sh.W, sh.H, len(files)
+    beat = first = None
+    if a.music:
+        bpm, b, _, _ = detect_beats(a.music, a.music_in)
+        if a.bpm: bpm = a.bpm
+        beat, first = 60 / bpm, a.offset if a.offset is not None else b[0]
+        print(f"  nhạc {bpm:.1f} BPM, phách đầu ở {first:.2f}s; mỗi cảnh {a.beats} phách = {beat * a.beats:.2f}s")
+    at = [0.0] + [sh.snap(first + beat * a.beats * i if beat else a.hold * i) for i in range(1, n + 1)]
+    st = Stage(a, W, H)
+
+    ways, lens = [None], [0.0]
+    for i in range(1, n):
+        name = styles[(i - 1) % len(styles)]
+        want = a.len or (0.15 + 0.1 * (len(CUTS) + 1 if a.cut in ("xen", "thoi", "goc") else a.parts) if name == "panels" else 2 * beat if name == "corners" and beat else STYLES[name][1])
+        room = (at[i + 1] - at[i]) if name == "settle" else at[i] - at[i - 1]
+        ln = sh.snap(min(want, room * (0.95 if name in ("mirror", "corners") else 0.8)))
+        if ln < want * 0.75: print(f"  cảnh báo: chỗ nối {i} ({name}) cần {want:.1f}s nhưng cảnh chỉ dài {room:.1f}s, đã rút còn {ln:.1f}s")
+        ways.append(name)
+        lens.append(ln)
+
+    lead = [0.0 if w in (None, "settle", "jump") else v for w, v in zip(ways, lens)]  # phần cảnh mới đã chạy trước chỗ cắt
+    clips = []
+    for i, (p, t) in enumerate(files):
+        need = at[i + 1] - at[i] + lead[i]
+        if p.suffix.lower() not in IMG and media_dur(p) - t < need - 1 / sh.fps:
+            print(f"  cảnh báo: {p.name} chỉ còn {max(0, media_dur(p) - t):.1f}s, cần {need:.1f}s - sẽ đứng hình ở cuối")
+        clips.append(Clip(p, W, H, sh.fps, t, need, a.focus))
+
+    def shot(i, u):
+        """Cảnh i ở u giây sau chỗ cắt vào nó (u âm: đang chuyển cảnh). Ảnh tĩnh phóng nhẹ sau chỗ cắt."""
+        im = clips[i].at(u + lead[i])
+        z = 1 + 0.05 * clamp(u / (at[i + 1] - at[i])) if clips[i].photo else 1
+        return place(im, W, H, W / 2, H / 2, z, edge=True) if z > 1 else im
+
+    sub = Subjects(a, files, clips, W, H)
+
+    def flick(i, q):
+        """Khung thứ q của dải nháy: lần lượt các clip khác, mỗi lần một thời điểm khác."""
+        o = [j for j in range(n) if j not in (i, i - 1)] or [i]
+        c = clips[o[q % len(o)]]
+        return c.at(0 if c.photo else (q * 0.37) % max(0.1, len(c.files) / a.fps))
+
+    for i in range(n):
+        d = at[i + 1] - at[i]
+        raw = clips[i].photo or media_dur(files[i][0]) - files[i][1] >= d + lead[i] - 1 / sh.fps
+        sh.scenes.append(Layer(files[i][0].stem, 0, d, lambda t, i=i: shot(i, t), src=files[i][0] if raw and a.capcut else None,
+                               zoom=[1.0, 1.05] if clips[i].photo else None, src_in=0.0 if clips[i].photo else files[i][1] + lead[i]))
+        if i == 0: continue
+        ln, name = lens[i], ways[i]
+        near = [j % n for j in range(i + 1, i + n) if j % n != i][:3] or [i]
+        others = [lambda t, j=near[q % len(near)]: clips[j].at(t) for q in range(3)]
+        j, pre, run = Join(), 0.0 if name == "settle" else ln, at[i] - at[i - 1]
+        j.k, j.ln, j.others = i - 1, ln, others
+        if name == "jump":  # vật bay vào là khung đầu của cảnh mới, đứng yên tới lúc cắt
+            j.shot, j.new = (lambda t, i=i: shot(i, 0)), (lambda t, i=i: sub.at(i, 0))
+        else:
+            j.shot, j.new = (lambda t, i=i: shot(i, t - lead[i])), (lambda t, i=i: sub.at(i, t))
+        j.prev = lambda t, i=i, r=run - pre: shot(i - 1, r + t)
+        j.old = lambda t, i=i, r=run - pre: sub.at(i - 1, r + t + lead[i - 1])
+        j.pool = lambda q, i=i: flick(i, q)
+        if name == "jump":
+            cover_ = (sub.at(i, 0) > 127).mean()
+            if not 0.01 <= cover_ <= 0.8:
+                print(f"  cảnh báo: khung đầu của {files[i][0].name} không có vật nổi bật rõ, chỗ nối {i} đổi sang wipe. Muốn có vật bay vào thì chọn giây khác bằng @")
+                name = "wipe"
+                j.shot = lambda t, i=i: shot(i, 0)
+        fn = STYLES[name][0](st, j)
+        sh.overlays.append(Layer(f"{name}-{i}", at[i] - pre, ln, fn))
+        print(f"  chỗ nối {i}: {name:<8} cắt ở {at[i]:.2f}s, lớp chuyển {at[i] - pre:.2f}-{at[i] - pre + ln:.2f}s")
+    if "settle" in ways and a.dark:  # mỗi cảnh tối dần về đen trước nhịp sau
+        k = blank(W, H, "#000000")
+        for i in range(n):
+            if "settle" not in (ways[i], ways[i + 1] if i + 1 < n else ""): continue
+            d = at[i + 1] - at[i]
+            f = sh.snap(min(0.35, d * 0.6))
+            sh.overlays.append(Layer(f"toi-{i + 1}", at[i + 1] - f, f, lambda t, f=f: cv2.convertScaleAbs(k, alpha=e_out(clamp(t / (f * 0.85))) * a.dark)))
+    if a.edge:
+        g = np.minimum(np.minimum(st.x, W - st.x), np.minimum(st.y, H - st.y)) / min(W, H)
+        w = np.clip(1.25 * np.exp(-(g / 0.009) ** 1.4), 0, 1)
+        halo = np.clip(0.5 * np.exp(-(np.minimum(st.x, W - st.x) / min(W, H) / 0.03) ** 1.3), 0, 1)
+        im = over(flat((H, W), np.where(st.x > W / 2, halo, 0), (255, 60, 40)), flat((H, W), np.where(st.x <= W / 2, halo, 0), (60, 190, 255)))
+        im = over(im, flat((H, W), w, (255, 255, 255)))
+        sh.overlays.append(Layer("vien-sang", 0, at[-1], lambda t: im, still=True))
+    if a.music:
+        have = media_dur(a.music) - a.music_in
+        if have < at[-1] - 0.05: print(f"  cảnh báo: nhạc còn {have:.1f}s, video dài {at[-1]:.1f}s")
+        sh.audio.append({"src": a.music, "start": 0, "in": a.music_in, "duration": min(at[-1], have), "fade_out": 0.6})
+    sh.notes.append("đổi clip của một cảnh thì chạy lại lệnh: lớp chuyển cảnh chứa sẵn hình của cảnh đó")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("files", nargs="+", help="clip/ ảnh theo thứ tự; hoặc: list")
+    common(p)
+    p.add_argument("--style", default="jump", help=", ".join(STYLES))
+    p.add_argument("--hold", type=float, default=2.0, help="giây mỗi cảnh khi không có nhạc")
+    p.add_argument("--music")
+    p.add_argument("--music-in", type=float, default=0)
+    p.add_argument("--beats", type=int, default=4, help="số phách mỗi cảnh")
+    p.add_argument("--bpm", type=float, help="ghi tay khi dò sai")
+    p.add_argument("--offset", type=float, help="giây của phách đầu, ghi tay khi dò sai")
+    p.add_argument("--len", type=float, help="giây chuyển cảnh; bỏ trống theo từng kiểu")
+    p.add_argument("--border", default="#FFFFFF", help="màu viền")
+    p.add_argument("--width", type=float, default=0.006, help="độ dày viền theo cạnh ngắn, 0 = không viền")
+    p.add_argument("--flash", type=float, default=0.45, help="độ chớp trắng của panels, corners; 0 = tắt")
+    p.add_argument("--parts", type=int, default=3, help="panels: số mảnh của doc, ngang, xien, 2-8")
+    p.add_argument("--cut", choices=[*CUTS, "ngang", "xen"], default="xen", help="panels: dọc, xiên, hình thoi, bốn góc, ngang, xen kẽ")
+    p.add_argument("--turn", type=float, default=360, help="mirror: khe xoay bao nhiêu độ")
+    p.add_argument("--angle", type=float, default=15, help="settle: độ nghiêng lúc đầu")
+    p.add_argument("--dark", type=float, default=1, help="settle: cuối cảnh tối về đen, 0 = tắt")
+    p.add_argument("--edge", action="store_true", help="viền sáng trắng ám đỏ lam quanh cả video như clip gốc")
+    p.add_argument("--model", default="u2net", help="mô hình rembg để tách chủ thể")
+    p.add_argument("--key", help="màu phông để tách, ví dụ #00FF00 (không dùng rembg)")
+    p.add_argument("--key-range", type=float, default=28)
+    p.add_argument("--focus", type=float, default=0.4, help="cắt khung: 0 giữ phần trên, 1 giữ phần dưới")
+    p.add_argument("--blur", type=int, default=4, help="số khung con nhoè chuyển động, 1 = tắt")
+    a = p.parse_args()
+    if a.files == ["list"]:
+        for k, (f, _) in STYLES.items(): print(f"{k:<9}{f.__doc__.splitlines()[0]}")
+        return
+    styles = [s.strip() for s in a.style.split(",") if s.strip()]
+    bad = set(styles) - set(STYLES)
+    if bad or not styles: die(f"không có kiểu {', '.join(sorted(bad)) or '(trống)'}; chọn: {', '.join(STYLES)}")
+    files = [parse(s) for s in a.files]
+    if len(files) < 2: die("cần ít nhất 2 clip/ ảnh")
+    if not 2 <= a.parts <= 8: die("--parts từ 2 đến 8")
+    if a.beats < 1 or a.hold <= 0.2 or (a.len is not None and a.len <= 0): die("--beats, --hold, --len phải lớn hơn 0 (hold trên 0,2 giây)")
+    if not 0 < abs(a.angle) <= 45: die("--angle từ 1 đến 45")
+    if not 0 <= a.width <= 0.05 or not 0 <= a.flash <= 1 or not 0 <= a.dark <= 1: die("--width từ 0 đến 0.05; --flash, --dark từ 0 đến 1")
+    if a.music and not Path(a.music).is_file(): die(f"không thấy nhạc {a.music}")
+    a.angle = abs(a.angle)
+    sh = show_from(a, "chuyen canh")
+    if a.draft: a.blur = 1
+    build(a, sh, files, styles)
+    deliver(sh, a)
+
+
+if __name__ == "__main__":
+    main()

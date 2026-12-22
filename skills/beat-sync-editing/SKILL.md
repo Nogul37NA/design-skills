@@ -1,6 +1,6 @@
 ---
 name: beat-sync-editing
-description: Dựng cả video theo nhịp nhạc từ một spec (beatkit.py) - dò BPM và chỗ nhạc bùng, slow rồi bắt beat, nhân vật tách nền trượt vào xen kẽ, kéo giật nhanh chậm, mỗi phách một hình có rung. Ra MP4 hoặc dự án CapCut giữ clip gốc. Luôn dùng khi cần dựng video bắt beat, giật giật, dựt dựt, slow bắt beat, edit theo nhạc, montage nhiều clip theo nhạc.
+description: Dựng cả video theo nhịp nhạc (beatkit.py) - dò BPM và chỗ nhạc bùng, slow rồi bắt beat, nhân vật tách nền trượt vào xen kẽ, kéo giật, tua tới tua ngược theo phách, cảnh âm bản đen trắng, mỗi phách một hình. Ra MP4 hoặc dự án CapCut giữ clip gốc. Luôn dùng khi cần dựng video bắt beat, giật giật, slow bắt beat, tua ngược theo nhạc, đảo ngược slow, edit theo nhạc, montage nhiều clip theo nhạc.
 ---
 
 # Dựng video theo nhịp nhạc
@@ -16,6 +16,8 @@ Liên quan: `video-effects` (`beatcut`, `speedramp`: một đoạn lẻ ra MP4),
 | Dạo đầu | `slow` | 8 | một clip chạy nửa tốc độ, phóng nhẹ, tạo chờ đợi |
 | Nhạc bùng | `hold` | 3-5 mỗi cảnh | nhân vật cảnh sau trượt vào trước chỗ cắt 0,33 giây, đổi bên trái phải |
 | Giữa | `ramp` | 2 mỗi cảnh | clip nhanh trước chậm sau, khung co rồi giãn |
+| Giữa, nhân vật | `rewind` | 2 mỗi cảnh | tua tới nhanh rồi gần đứng yên, tua ngược về; vụt nhoè và tối hẳn đúng chỗ nối; `"word"`: một chữ to mỗi cảnh |
+| Giữa, sân khấu | `neg` | 1-2 mỗi cảnh, 0,6-0,8 giây | âm bản, lật đen trắng, rung ngang; năm chiêu tự thay phiên |
 | Cao trào | `hit` | 1 mỗi hình | phóng vào rồi dừng, rung ngắn; 4-12 hình |
 | Kết | `end` | 4 | một cảnh đứng yên, có chữ |
 
@@ -38,12 +40,24 @@ Sau đoạn `hit` luôn có `hold` hoặc `end`: mắt cần nghỉ.
  "texts": [{"text": "Đà Lạt 2026", "section": 1, "y": 0.2, "size": 16}]}
 ```
 
-Khoá chung: `music_in` (giây bắt đầu trong bài), `bpm` + `offset` (khi dò sai), `size`, `fps`. Mỗi mục: `src`, `in`, `subject`, `focus`. Cách dùng từng kiểu và cách làm tay: `references/patterns.md`.
+`fx` theo từng mục:
+
+| `fx` | Dùng với | Việc |
+|---|---|---|
+| `trang` | cảnh đầu tiên | màn đen mở ra hai bên, trắng loá rồi tan |
+| `manh` | `rewind` | mảng âm bản cam nhảy ba chỗ lúc vào cảnh |
+| `dentrang` | `rewind` | giữa cảnh chuyển đen trắng, chớp trắng, về màu |
+| `phong`, `lat`, `rung`, `mat`, `nhip` | `neg` | chọn chiêu cho cảnh; bỏ trống thì lần lượt theo thứ tự này |
+| `loe` | `end` | loé trắng rồi co thành vệt sáng ngang |
+
+Cảnh `neg` và `dentrang` chớp nhanh: người nhạy cảm ánh sáng có thể khó chịu, ghi cảnh báo khi đăng.
+
+Khoá chung: `music_in` (giây bắt đầu trong bài), `bpm` + `offset` (khi dò sai), `size`, `fps`. Mỗi mục: `src`, `in`, `subject`, `focus`, `word` (chữ to giữa cảnh), `fx`. Cách dùng từng kiểu và cách làm tay: `references/patterns.md`.
 
 ## Trong CapCut sửa được gì
 
 - `hold`, `end`: là **tệp gốc**, đổi đoạn, chỉnh màu, thay clip được.
-- `slow`, `ramp`, `hit`: là clip dựng sẵn vì CapCut chưa nhận đường cong tốc độ từ ngoài. Thay bằng *Thay thế* thì mất rung và kéo giật.
+- `slow`, `ramp`, `rewind`, `neg`, `hit` và cảnh có `fx`: là clip dựng sẵn vì CapCut chưa nhận đường cong tốc độ từ ngoài. Thay bằng *Thay thế* thì mất rung và kéo giật.
 - Chữ là chữ CapCut. Nhân vật trượt là lớp `.mov` riêng.
 
 ## Giới hạn
