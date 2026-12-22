@@ -23,6 +23,8 @@ Rút từ các bài dạy của kênh TikTok edit.v53, viết lại theo cách t
 
 **`settle`** (7656063533079137543): ảnh 0,6-0,7 giây. Đầu: nghiêng 15 độ, phóng tràn khung, tăng sáng, tương phản, phơi sáng; về bình thường sau khoảng 0,2 giây. Nửa sau độ mờ giảm về 0 (đen).
 
+**`ink`** (7643409056475925768): clip gốc chọn một vệt mực đen trắng trong thư viện của CapCut và dùng làm mặt nạ cho cảnh mới. Cảnh mới hiện ở giữa trước, rồi loang ra cả khung trong khoảng 1,5-3 giây. Mép mực xám rộng nên cảnh cũ còn thấy mờ qua vệt, ở mép có các nét cọ tối xiên.
+
 ## Thêm kiểu mới vào `maskkit.py`
 
 Viết hàm `kieu(st, J)` trả về `fn(t)`, rồi thêm vào `STYLES` cùng độ dài mặc định.

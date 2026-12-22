@@ -239,7 +239,56 @@ def settle(st, J):
     return lambda t: blur_time(one, t, 1 / st.a.fps, st.a.blur * 2 if t < ln * 0.5 and st.a.blur > 1 else 1)
 
 
-STYLES = {"jump": (jump, 0.27), "wipe": (wipe, 0.27), "mirror": (mirror, 2.4), "panels": (panels, 0.0), "corners": (corners, 1.6), "settle": (settle, 0.27), "drop": (drop, 0.45)}
+def ink(st, J):
+    """Vệt mực loang từ giữa ra: cảnh mới hiện trong vết mực có ngón tua, mép có nét cọ tối, loang chậm dần tới kín khung."""
+    W, H, ln = st.W, st.H, J.ln
+    rng = np.random.default_rng(7 + J.k)
+    cx, cy = W * (0.5 + rng.uniform(-0.04, 0.04)), H * (0.46 + rng.uniform(-0.03, 0.03))
+    dx, dy = st.x - cx, st.y - cy
+    r = np.hypot(dx, dy)
+    th = (np.arctan2(dy, dx) + math.pi) / (2 * math.pi)
+
+    def tex(na, nr, oct_):  # nhiễu trong toạ độ cực: dày theo góc, thưa theo bán kính -> tua mực toả ra
+        t = np.zeros((nr, na), np.float32)
+        for k, (fa, fr, w) in enumerate(oct_):
+            g = rng.random((fr, fa + 1)).astype(np.float32)
+            g[:, -1] = g[:, 0]  # nối liền chỗ góc 0 và 360 độ
+            t += w * cv2.resize(g, (na + na // fa, nr), interpolation=cv2.INTER_CUBIC)[:, :na]
+        return (t - t.min()) / max(1e-6, t.max() - t.min())
+    rmax = math.hypot(max(cx, W - cx), max(cy, H - cy))
+    fing = tex(720, 64, [(9, 3, 1.0), (31, 5, 0.7), (97, 7, 0.45)])
+    fine = tex(720, 160, [(55, 16, 1.0), (110, 26, 0.6)])
+    mx = (th * 719).astype(np.float32)
+    my = np.clip(r / rmax * 63, 0, 63).astype(np.float32)
+    nf = cv2.remap(fing, mx, my, cv2.INTER_LINEAR)
+    nn = cv2.remap(fine, mx, np.clip(r / rmax * 159, 0, 159).astype(np.float32), cv2.INTER_LINEAR)
+    # mảng cọ xiên rải khắp: mực thấm nhiều chỗ cùng lúc chứ không chỉ một mép tròn
+    q = np.zeros((H, W), np.float32)
+    for n_, w_ in ((5, 1.0), (11, 0.6), (23, 0.35)):
+        g = cv2.resize(rng.random((n_, n_)).astype(np.float32), (W * 2, H * 2), interpolation=cv2.INTER_CUBIC)
+        M = cv2.getRotationMatrix2D((W, H), -35, 1)
+        M[0, 1] *= 2.6; M[1, 1] *= 2.6  # kéo dài theo một hướng như nét cọ
+        q += w_ * cv2.warpAffine(g, M, (W * 2, H * 2))[H // 2:H // 2 + H, W // 2:W // 2 + W]
+    q = (q - q.min()) / max(1e-6, q.max() - q.min())
+    shape = r * (0.62 + 0.4 * (nf - 0.5) + 0.14 * (nn - 0.5)) + rmax * 0.55 * q  # khoảng cách "méo" tới tâm vết mực
+    soft, band = 0.18 * min(W, H), 0.2 * min(W, H)  # mép mực xám rộng: cảnh mới hiện mờ dần qua vệt
+    end = shape.max() + soft
+
+    def fn(t):
+        p = clamp(t / ln)
+        R = end * (0.14 + 0.86 * p) if p < 1 else end * 2  # loang nhanh lúc đầu, chậm dần
+        d = R - shape
+        al = np.clip(d / soft, 0, 1) ** 1.4
+        im = J.shot(t)[..., :3].astype(np.float32)
+        e = np.clip(d / soft * 4, 0, 1) * np.clip(1 - (d - soft * 0.4) / band, 0, 1)  # dải mép mực
+        dark = np.clip((nn - 0.55) * 4, 0, 1) * e * (1 - p) ** 0.6
+        im *= (1 - 0.85 * dark)[..., None]
+        al = np.maximum(al, dark * 0.9)  # nét cọ tối nằm đè lên cảnh cũ
+        return np.concatenate([im * al[..., None], al[..., None] * 255], axis=2).round().astype(np.uint8)
+    return fn
+
+
+STYLES = {"jump": (jump, 0.27), "wipe": (wipe, 0.27), "mirror": (mirror, 2.4), "panels": (panels, 0.0), "corners": (corners, 1.6), "settle": (settle, 0.27), "ink": (ink, 1.6), "drop": (drop, 0.45)}
 CUT = ("jump", "mirror", "panels", "corners")  # kiểu cần tách chủ thể
 
 
