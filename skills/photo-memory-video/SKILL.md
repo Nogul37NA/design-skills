@@ -1,6 +1,6 @@
 ---
 name: photo-memory-video
-description: Video ảnh kỷ niệm từ ảnh tĩnh (memkit.py) - bức tường ảnh thu nhỏ dần, vòng xoay ký ức theo phách, lưới 9 ô bậc thang, dải phim trôi kèm lời bài hát, khe nghiêng mở màn. Ra MP4 hoặc dự án CapCut nhiều lớp. Luôn dùng khi cần ghép nhiều ảnh thành video kỷ niệm, sinh nhật, đám cưới, kỷ yếu, nhìn lại năm, slideshow ảnh đẹp.
+description: Video ảnh kỷ niệm từ ảnh tĩnh (memkit.py) - bức tường ảnh thu nhỏ dần, vòng xoay ký ức theo phách, lưới 9 ô bậc thang, dải phim trôi kèm lời bài hát, thẻ ảnh giật vào xếp hàng, khe nghiêng mở màn. Ra MP4 hoặc dự án CapCut nhiều lớp. Luôn dùng khi cần ghép nhiều ảnh thành video kỷ niệm, sinh nhật, đám cưới, kỷ yếu, nhìn lại năm, slideshow ảnh đẹp.
 ---
 
 # Video ảnh kỷ niệm
@@ -17,6 +17,7 @@ Liên quan: `beat-sync-editing` (có clip quay, dựng cả bài theo nhạc), `
 | Hồi tưởng nhanh, mơ màng | `spin` | 6-20 | hai phách mỗi ảnh, lệch nhau một phách |
 | Mở đầu mạnh, giới thiệu 4-6 cảnh | `grid` | 4-6 | 15 khung hình mỗi ảnh, hoặc theo phách |
 | Bài hát có lời, chậm | `reel` + `--lyrics` | 5-10 | 2 giây mỗi ảnh |
+| Giới thiệu nhân vật, nhóm bạn, rồi vào nhịp nhanh | `stack` | 4 thẻ + 3-10 ảnh sau | thẻ cách nhau 0,47 giây, ảnh sau 0,4 giây hoặc theo phách |
 | Mở màn cho kiểu bất kỳ | thêm `--cover bia.jpg` | 1 ảnh bìa | khe mở xong ở giây 3 (`--open`) |
 
 ```bash
@@ -24,6 +25,7 @@ python scripts/memkit.py wall anh/*.jpg --subject nguoi.png --cover bia.jpg --sh
 python scripts/memkit.py spin anh/*.jpg --music nhac.mp3 --out ky-niem.mp4
 python scripts/memkit.py grid anh/*.jpg --bpm 120 --out mo-dau.mp4
 python scripts/memkit.py reel anh/*.jpg --lyrics loi.srt --music nhac.mp3 --out reel.mp4
+python scripts/memkit.py stack anh/*.jpg --size 1920x1080 --music nhac.mp3 --out the-anh.mp4
 python scripts/memkit.py wall anh/*.jpg --capcut du-an --name "Kỷ niệm v1"
 ```
 

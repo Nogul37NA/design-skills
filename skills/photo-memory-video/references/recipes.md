@@ -31,3 +31,13 @@ Làm tay: nền đen, 5 clip lớp phủ, mỗi clip bắt đầu sau clip trư�
 Khoá: `--lyrics` tệp .srt theo giờ của đoạn nhạc đang dùng, `--each` giây mỗi ảnh.
 
 Lời là chữ CapCut thật khi xuất dự án. Mỗi câu dưới 35 ký tự để cột chữ bên trái không quá 4 dòng.
+
+## Thẻ ảnh giật vào xếp hàng (`stack`)
+
+Đo theo clip 7660034929497033992 của kênh edit.v53, khung ngang 16:9.
+
+- Nền giấy xám: trên sáng, dưới tối, tối bốn góc, có hạt bụi.
+- Thẻ dọc tỉ lệ 3:5, viền trắng mảnh, bóng mờ, nghiêng khoảng 4-6 độ, xen trái phải. Thẻ đầu đứng sẵn ở bên phải. Các thẻ sau cách nhau 0,47 giây, giật vào trong 0,14 giây, mờ khi đang bay, xen kẽ từ dưới lên và từ trên xuống, xếp thành hàng sang trái.
+- Thẻ cuối đứng khoảng 0,3 giây thì tắt hết, nền tối hẳn trong 0,4 giây.
+- Ảnh đầu của phần sau vuốt vào từ trái trên nền trắng, mép mờ rộng khoảng 1/3 khung, trong 0,3 giây. Các ảnh sau vuốt đè lên ảnh trước, mỗi ảnh 0,27-0,4 giây, phóng chậm 5%.
+- Làm tay trong CapCut: mỗi thẻ là một lớp, keyframe vị trí từ ngoài khung vào trong 4 khung hình, độ mờ từ 35% lên 100%. Phần sau dùng chuyển cảnh trượt mờ (mặt nạ tuyến tính, độ mờ mép lớn).
