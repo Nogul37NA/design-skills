@@ -494,13 +494,169 @@ def eye(st, J):
     return one
 
 
+def noise(rng, W, H, nx, ny, octaves=4):
+    """Nhiễu mềm 0..1; nx, ny: số gợn theo bề ngang, bề cao ở lớp to nhất."""
+    o = np.zeros((H, W), np.float32)
+    for k in range(octaves):
+        o += cv2.resize(rng.random((ny * 2 ** k + 2, nx * 2 ** k + 2)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC) * 0.55 ** k
+    return (o - o.min()) / max(1e-6, float(o.max() - o.min()))
+
+
+def comic(rng, W, H):
+    """Một trang truyện đen trắng vẽ bằng máy: khung lệch, vạch tốc độ, mảng mực, bong bóng có cột chữ. Chỉ để làm nền nhoè."""
+    im = np.full((H, W), 236, np.uint8)
+    xs = [0, *sorted(rng.uniform(0.2, 0.8, int(rng.integers(1, 4))) * W), W]
+    for a, b in zip(xs[:-1], xs[1:]):
+        ys = [0, rng.uniform(0.35, 0.65) * H, H] if rng.random() < 0.55 else [0, H]
+        for c, d in zip(ys[:-1], ys[1:]):
+            g, sk = 0.008 * W, rng.uniform(-0.03, 0.03) * W
+            box = np.int32([[a + g + sk, c + g], [b - g + sk, c + g], [b - g - sk, d - g], [a + g - sk, d - g]])
+            pane = np.full((H, W), int(rng.choice([18, 90, 170, 225], p=[0.3, 0.2, 0.2, 0.3])), np.uint8)
+            ink_ = 245 if pane[0, 0] < 100 else 15
+            if rng.random() < 0.6:  # vạch tốc độ toả từ một điểm
+                px, py = rng.uniform(a, b), rng.uniform(c, d)
+                for q in rng.uniform(0, 2 * math.pi, 60):
+                    r0 = rng.uniform(0.12, 0.3) * W
+                    cv2.line(pane, (int(px + r0 * math.cos(q)), int(py + r0 * math.sin(q))), (int(px + W * math.cos(q)), int(py + W * math.sin(q))), ink_, int(rng.integers(1, max(2, W // 160) + 1)))
+            n_ = noise(rng, W, H, 5, 4, 5)
+            pane[n_ > rng.uniform(0.58, 0.7)] = ink_
+            m = np.zeros((H, W), np.uint8)
+            cv2.fillConvexPoly(m, box, 1)
+            im[m > 0] = pane[m > 0]
+            cv2.polylines(im, [box], True, 0, max(2, W // 240))
+    for _ in range(int(rng.integers(1, 4))):  # bong bóng thoại
+        x, y, w, h = rng.uniform(0.02, 0.86) * W, rng.uniform(0.05, 0.4) * H, rng.uniform(0.09, 0.15) * W, rng.uniform(0.4, 0.62) * H
+        if rng.random() < 0.6: cv2.rectangle(im, (int(x), int(y)), (int(x + w), int(y + h)), 250, -1)
+        else: cv2.ellipse(im, (int(x + w / 2), int(y + h / 2)), (int(w * 0.75), int(h / 2)), 0, 0, 360, 250, -1)
+        k = w / 5
+        for cx in (x + w * 0.3, x + w * 0.62):
+            yy = y + h * 0.12
+            while yy < y + h * rng.uniform(0.7, 0.9):  # nét giả chữ, không phải chữ thật
+                for _ in range(4):
+                    p0 = (int(cx + rng.uniform(-0.5, 0.5) * k), int(yy + rng.uniform(0, 0.8) * k))
+                    cv2.line(im, p0, (int(p0[0] + rng.uniform(-0.6, 0.6) * k), int(p0[1] + rng.uniform(-0.1, 0.5) * k)), 20, max(1, W // 320))
+                yy += k * 1.25
+    return im
+
+
+def ember(st, J):
+    """Bóng người một màu trồi lên trên nền đen, lửa cháy từ trên xuống lộ nhân vật đỏ sẫm, loé sáng, nền trang truyện đen trắng nháy sau lưng. Chạy CẢ cảnh."""
+    import colorsys
+    W, H, T, a = st.W, st.H, J.ln, st.a
+    rng = np.random.default_rng(11 + J.k)
+    hue, sat, _ = colorsys.rgb_to_hsv(*(c / 255 for c in rgb(a.tint)))
+
+    turn = -1 if 0.42 < hue < 0.8 else 1  # màu lạnh: vùng tối ngả tím chứ không ngả lục
+
+    def ton(dh, s_, v):
+        return np.float32([c * 255 for c in colorsys.hsv_to_rgb((hue + turn * dh / 360) % 1, min(1, sat * s_), v)])
+    yy = np.linspace(0, 1, H, dtype=np.float32)
+    keys = np.stack([ton(-6, 0.9, 0.95), ton(1, 1, 0.98), ton(5, 0.73, 0.99)])
+    grad = np.stack([np.interp(yy, (0, 0.55, 1), keys[:, c]) for c in range(3)], axis=1)[:, None].astype(np.float32)  # sẫm trên, nhạt dưới
+    ramp_d = np.stack([ton(-20, 1, 0), ton(-30, 1.05, 0.42), ton(-22, 1.05, 0.8), ton(-8, 0.98, 0.98)])  # đỏ sẫm lúc vừa cháy xong
+    ramp_b = np.stack([ton(-20, 1, 0), ton(-20, 1, 0.66), ton(-5, 0.97, 1.0), ton(12, 0.6, 1.0)])  # cam rực lúc sau
+    pal = {k: np.stack([np.interp(np.arange(256) / 255, (0, 0.3, 0.7, 1), v[:, c]) for c in range(3)], axis=1).astype(np.float32) for k, v in (("d", ramp_d), ("b", ramp_b))}
+    lick = noise(rng, W, H, 7, 2, 5)  # lưỡi lửa: gợn dọc
+    grain = cv2.resize(rng.random((max(2, H * 540 // min(W, H)), max(2, W * 540 // min(W, H)))).astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+    smoke = noise(rng, W, H * 2, 6, 5, 6)
+    f = st.y / H + (lick - 0.5) * 0.34
+    wx, wy = noise(rng, W, H, 14, 9, 3) - 0.5, noise(rng, W, H, 14, 9, 3) - 0.5
+    ex = np.maximum(np.abs(st.x - W / 2) / (W / 2), np.abs(st.y - H / 2) / (H / 2))
+    vig = np.clip(1.32 - 1.15 * ex ** 3.2, 0.05, 1)[..., None]
+    edge = np.clip((ex - 0.35) / 0.6, 0, 1)[..., None]
+    memo = {}
+
+    def page(i):  # trang nền: xám, giữa còn nét, ra mép thì nhoè và tối
+        i %= len(J.pages) if J.pages else 24
+        if i not in memo:
+            if len(memo) > 30: memo.pop(next(iter(memo)))
+            if J.pages:
+                g = cv2.cvtColor(cover(load(J.pages[i]), W, H, a.focus)[..., :3], cv2.COLOR_RGB2GRAY)
+            else:
+                g = cv2.resize(comic(np.random.default_rng(100 + i), W // 2, H // 2), (W, H), interpolation=cv2.INTER_LINEAR)
+            g = np.dstack([g] * 3)
+            lo, hi = cv2.GaussianBlur(g, (0, 0), min(W, H) * 0.009), cv2.GaussianBlur(zoom_blur(g, 0.12), (0, 0), min(W, H) * 0.016)
+            memo[i] = np.clip((18 + (lo * (1 - edge) + hi * edge) * 0.82) * vig * (0.72 + 0.5 * smoke[i % 7 * H // 8:i % 7 * H // 8 + H, :, None]), 0, 255).astype(np.uint8)
+        return memo[i]
+
+    def tone(im, k, m):
+        g = cv2.cvtColor(im, cv2.COLOR_RGB2GRAY).astype(np.float32)
+        lo, hi = J.tone
+        g = np.clip((g / 255 - lo) / (hi - lo), 0, 1) ** 1.1
+        return pal[k][(g * 255).astype(np.uint8)]
+
+    def one(t):
+        u = t if T >= 2.8 else t * 2.8 / T
+        im, m = J.raw(t)[..., :3], J.new(t)
+        if u < 1.8:
+            p = clamp((u + 0.08) / 1.36)
+            dy = round(H * (1 - p))
+            fm = m.astype(np.float32) / 255
+            inner = np.clip(cv2.GaussianBlur(fm, (0, 0), min(W, H) * 0.006) * 2 - 1, 0, 1)[..., None]  # viền trong sẫm
+            flat_ = (0.35 + 0.65 * inner) * fm[..., None]  # dải màu đứng yên theo khung, bóng người trồi qua
+            if dy > 0:
+                out = np.zeros((H, W, 3), np.float32)
+                out[dy:] = flat_[:H - dy] * grad[dy:]
+                return pack(out)
+            flat_ = flat_ * grad
+            q = seg(u, 1.24, 1.76)
+            if q <= 0: return pack(flat_)
+            d = mix(-0.2, 1.42, q) - f  # dương: đã cháy qua
+            dark = tone(im, "d", m) * fm[..., None]
+            keep = np.clip((0.02 - d + (grain - 0.5) * 0.1) * 40, 0, 1)[..., None]  # mép dưới lởm chởm như tro
+            out = dark * (1 - keep) + flat_ * keep
+            z = np.clip(np.where(d > 0.12, 1 - (d - 0.12) / 0.42, 1 - (0.12 - d) / 0.26), 0, 1)  # vùng đang cháy
+            cx = J.cx
+            bx = cx + (st.x - cx) / (1 + 0.75 * z)  # bóng bị kéo xoè sang hai bên
+            sw = cv2.remap(fm, bx + wx * 0.05 * W * z, st.y + wy * 0.08 * H * z, cv2.INTER_LINEAR)
+            sw = cv2.GaussianBlur(sw, (0, 0), min(W, H) * 0.006)
+            oy = int((q * 0.8) * H)
+            s_ = smoke[oy:oy + H]
+            side = np.clip((st.x - cx) / (0.3 * W) * 0.5 + 0.5, 0, 1)
+            heat = np.clip(0.92 - side * 0.85 + (s_ - 0.5) * 1.5, 0, 1)[..., None]  # trái vàng cam, phải đỏ
+            fire = np.where(heat > 0.5, mix(ton(-20, 1.05, 0.98), ton(-1, 1, 1), (heat - 0.5) * 2), mix(ton(-38, 1.1, 0.38), ton(-20, 1.05, 0.98), heat * 2))
+            fa = np.clip(sw * z ** 0.7 * (0.45 + 0.9 * s_) * 1.35, 0, 1)[..., None] * (1 - 0.85 * keep) * min(1, q * 8)
+            out = out * (1 - fa) + fire * fa
+            sm = cv2.resize(fire * fa, (W // 8, H // 8), interpolation=cv2.INTER_AREA)
+            out += cv2.resize(cv2.GaussianBlur(sm, (0, 0), H / 8 * 0.05), (W, H)) * 0.28  # hơi nóng quanh mép
+            return pack(out)
+        w = 1 - seg(u, 1.8, 1.99)
+        sway = 1 + 0.012 * math.sin((u - 1.9) * 2.1)
+        c = np.dstack([mix(np.clip((im.astype(np.float32) - 128) * 1.12 + 132, 0, 255), tone(im, "b", m), a.tone), m.astype(np.float32)])
+        fm = c[..., 3] / 255
+        rim = np.clip(fm - cv2.GaussianBlur(fm, (0, 0), min(W, H) * 0.007), 0, 1)
+        c[..., :3] += rim[..., None] * ton(6, 0.7, 1) * 0.9  # mép người sáng rực
+        c[..., :3] *= fm[..., None] * (1 + 0.9 * w * a.flash)
+        c = np.minimum(c, 255)
+        if w > 0.02:  # hình bị sóng nhiệt bẻ méo rồi lành lại
+            k = 0.13 * w ** 1.6 * min(W, H)
+            c = cv2.remap(c, st.x + wx * k, st.y + wy * k, cv2.INTER_LINEAR)
+        elif sway != 1:
+            c = cv2.warpAffine(c, np.float32([[sway, 0, J.cx * (1 - sway)], [0, sway, H * (1 - sway)]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
+        v = max(0.0, u - 1.8) / a.page_time
+        i, x = int(v), v - int(v)
+        bg = page(i).astype(np.float32)
+        if x < 0.35 and i: bg = mix(page(i - 1).astype(np.float32), bg, 0.5 + x / 0.7)  # trang cũ còn vương một khung
+        bg *= mix(0.22, 1, seg(u, 1.84, 1.88))
+        al = c[..., 3:] / 255
+        sh_ = cv2.GaussianBlur(al[..., 0], (0, 0), min(W, H) * 0.018)[..., None]
+        out = bg * (1 - 0.75 * sh_) * (1 - al) + c[..., :3]
+        return pack(out)
+
+    def pack(o):
+        return np.dstack([np.clip(o, 0, 255).astype(np.uint8), np.full((H, W), 255, np.uint8)])
+    return one
+
+
 def curve_lut(g, mid, top):
     """Xám 0..1 -> một kênh màu: khoảng giữa ngả màu, vùng sáng về trắng."""
     return g * (mid + (top - mid) * g * g)
 
 
-STYLES = {"jump": (jump, 0.27), "wipe": (wipe, 0.27), "mirror": (mirror, 2.4), "panels": (panels, 0.0), "corners": (corners, 1.6), "settle": (settle, 0.27), "ink": (ink, 1.6), "watch": (watch, 0.55), "eye": (eye, 2.0), "drop": (drop, 0.45)}
-CUT = ("jump", "mirror", "panels", "corners", "eye")  # kiểu cần tách chủ thể
+STYLES = {"jump": (jump, 0.27), "wipe": (wipe, 0.27), "mirror": (mirror, 2.4), "panels": (panels, 0.0), "corners": (corners, 1.6), "settle": (settle, 0.27), "ink": (ink, 1.6), "watch": (watch, 0.55), "eye": (eye, 2.0), "ember": (ember, 5.3), "drop": (drop, 0.45)}
+CUT = ("jump", "mirror", "panels", "corners", "eye", "ember")  # kiểu cần tách chủ thể
+
+FULL = ("eye", "ember")  # kiểu chiếm trọn cảnh, cảnh đầu cũng có
 
 
 class Join:
@@ -551,20 +707,18 @@ def build(a, sh, files, styles):
     st = Stage(a, W, H)
     st.pend = Pendulum(W, H, a.swing) if "watch" in styles else None
 
-    ways, lens = ["eye" if styles[0] == "eye" else None], [sh.snap(at[1])]
+    ways, lens = [styles[0] if styles[0] in FULL else None], [sh.snap(at[1])]
     for i in range(1, n):
         name = styles[(i - 1) % len(styles)]
         want = a.len or (0.15 + 0.1 * (len(CUTS) + 1 if a.cut in ("xen", "thoi", "goc") else a.parts) if name == "panels" else 2 * beat if name == "corners" and beat else STYLES[name][1])
         room = (at[i + 1] - at[i]) if name == "settle" else at[i] - at[i - 1]
         ln = sh.snap(min(want, room * (0.95 if name in ("mirror", "corners") else 0.8)))
-        if ln < want * 0.75 and name != "eye": print(f"  cảnh báo: chỗ nối {i} ({name}) cần {want:.1f}s nhưng cảnh chỉ dài {room:.1f}s, đã rút còn {ln:.1f}s")
-        if name == "eye":  # chớp mắt chiếm trọn cảnh
-            ln = at[i + 1] - at[i]
-            if ln < 1.2: print(f"  cảnh báo: cảnh {i + 1} chỉ dài {ln:.1f}s, chớp mắt nên từ 1,5s")
+        if ln < want * 0.75 and name not in FULL: print(f"  cảnh báo: chỗ nối {i} ({name}) cần {want:.1f}s nhưng cảnh chỉ dài {room:.1f}s, đã rút còn {ln:.1f}s")
+        if name in FULL: ln = at[i + 1] - at[i]
         ways.append(name)
         lens.append(ln)
 
-    lead = [0.0 if w in (None, "settle", "jump", "eye") else v for w, v in zip(ways, lens)]  # phần cảnh mới đã chạy trước chỗ cắt
+    lead = [0.0 if w in (None, "settle", "jump", *FULL) else v for w, v in zip(ways, lens)]  # phần cảnh mới đã chạy trước chỗ cắt
     clips = []
     for i, (p, t) in enumerate(files):
         need = at[i + 1] - at[i] + lead[i]
@@ -578,6 +732,10 @@ def build(a, sh, files, styles):
         z = 1 + 0.05 * clamp(u / (at[i + 1] - at[i])) if clips[i].photo else 1
         return place(im, W, H, W / 2, H / 2, z, edge=True) if z > 1 else im
 
+    pages = []
+    for q in (x.strip() for x in (a.pages or "").split(",") if x.strip()):
+        q = Path(q)
+        pages += sorted(z for z in q.iterdir() if z.suffix.lower() in IMG) if q.is_dir() else [q]
     sub = Subjects(a, files, clips, W, H)
 
     def flick(i, q):
@@ -595,7 +753,7 @@ def build(a, sh, files, styles):
         ln, name = lens[i], ways[i]
         near = [j % n for j in range(i + 1, i + n) if j % n != i][:3] or [i]
         others = [lambda t, j=near[q % len(near)]: clips[j].at(t) for q in range(3)]
-        j, pre, run = Join(), 0.0 if name in ("settle", "eye") else ln, at[i] - at[i - 1] if i else 0.0
+        j, pre, run = Join(), 0.0 if name in ("settle", *FULL) else ln, at[i] - at[i - 1] if i else 0.0
         j.k, j.ln, j.others = i - 1, ln, others
         if name == "watch":  # mỗi lần quét đổi chiều
             j.side = 1 if sum(w == "watch" for w in ways[1:i]) % 2 == 0 else -1
@@ -607,13 +765,21 @@ def build(a, sh, files, styles):
         j.prev = lambda t, i=i, r=run - pre: shot(i - 1, r + t)
         j.old = lambda t, i=i, r=run - pre: sub.at(i - 1, r + t + lead[i - 1])
         j.pool = lambda q, i=i: flick(i, q)
-        if name == "eye":
+        if name in FULL:
+            least = 1.5 if name == "eye" else 2.8
+            if ln < least - 0.01: print(f"  cảnh báo: cảnh {i + 1} chỉ dài {ln:.1f}s, kiểu {name} nên từ {least}s")
+            j.pages = pages
             c0 = clips[i]
             j.k, j.raw, j.last = i, c0.at, i == n - 1 or ways[i + 1] != "eye"
             j.lit = i > 0 and ways[i - 1] == "eye"  # vệt sáng của cảnh trước còn vương lại
             g = cv2.cvtColor(c0.at(min(0.5, ln / 2))[..., :3], cv2.COLOR_RGB2GRAY) / 255
             j.tone = (float(np.percentile(g, 8)), max(float(np.percentile(g, 90)), float(np.percentile(g, 8)) + 0.5))
-            if (sub.at(i, ln / 2) > 127).mean() < 0.01: print(f"  cảnh báo: {files[i][0].name} không tách được nhân vật, cảnh {i + 1} chỉ có mí mắt đóng mở")
+            mk = sub.at(i, 0 if name == "ember" else ln / 2) > 127
+            j.cx = float(np.nonzero(mk)[1].mean()) if mk.any() else W / 2
+            if name == "ember" and mk.mean() >= 0.01:  # đo sáng trên người, không tính nền
+                g = cv2.cvtColor(c0.at(0)[..., :3], cv2.COLOR_RGB2GRAY)[mk] / 255
+                j.tone = (float(np.percentile(g, 3)), max(float(np.percentile(g, 99)), float(np.percentile(g, 3)) + 0.35))
+            if mk.mean() < 0.01: print(f"  cảnh báo: {files[i][0].name} không tách được nhân vật, cảnh {i + 1} sẽ không có người")
         if name == "jump":
             cover_ = (sub.at(i, 0) > 127).mean()
             if not 0.01 <= cover_ <= 0.8:
@@ -651,7 +817,7 @@ def main():
     p.add_argument("files", nargs="+", help="clip/ ảnh theo thứ tự; hoặc: list")
     common(p)
     p.add_argument("--style", default="jump", help=", ".join(STYLES))
-    p.add_argument("--hold", type=float, default=2.0, help="giây mỗi cảnh khi không có nhạc")
+    p.add_argument("--hold", type=float, help="giây mỗi cảnh khi không có nhạc; mặc định 2, riêng ember 5,3")
     p.add_argument("--music")
     p.add_argument("--music-in", type=float, default=0)
     p.add_argument("--beats", type=int, default=4, help="số phách mỗi cảnh")
@@ -666,6 +832,10 @@ def main():
     p.add_argument("--turn", type=float, default=360, help="mirror: khe xoay bao nhiêu độ")
     p.add_argument("--angle", type=float, default=15, help="settle: độ nghiêng lúc đầu")
     p.add_argument("--swing", type=float, help="watch: đồng hồ lệch mỗi bên bao nhiêu độ; bỏ trống tự tính theo khung")
+    p.add_argument("--tint", default="#FA9912", help="ember: màu bóng người và lửa")
+    p.add_argument("--tone", type=float, default=0.6, help="ember: nhuộm nhân vật theo màu lửa, 0 = giữ màu ảnh, 1 = nhuộm hết")
+    p.add_argument("--pages", help="ember: thư mục hoặc các ảnh nền nháy sau lưng, cách nhau dấu phẩy; bỏ trống thì vẽ trang truyện")
+    p.add_argument("--page-time", type=float, default=0.1, help="ember: giây mỗi ảnh nền")
     p.add_argument("--dark", type=float, default=1, help="settle: cuối cảnh tối về đen, 0 = tắt")
     p.add_argument("--edge", action="store_true", help="viền sáng trắng ám đỏ lam quanh cả video như clip gốc")
     p.add_argument("--model", default="u2net", help="mô hình rembg để tách chủ thể")
@@ -680,8 +850,13 @@ def main():
     styles = [s.strip() for s in a.style.split(",") if s.strip()]
     bad = set(styles) - set(STYLES)
     if bad or not styles: die(f"không có kiểu {', '.join(sorted(bad)) or '(trống)'}; chọn: {', '.join(STYLES)}")
+    if a.hold is None: a.hold = 5.3 if set(styles) == {"ember"} else 2.0
     files = [parse(s) for s in a.files]
-    if len(files) < 2: die("cần ít nhất 2 clip/ ảnh")
+    if len(files) < 2 and not set(styles) <= set(FULL): die("cần ít nhất 2 clip/ ảnh")
+    for q in (x.strip() for x in (a.pages or "").split(",") if x.strip()):
+        if not Path(q).exists() or (Path(q).is_file() and Path(q).suffix.lower() not in IMG): die(f"--pages: không thấy ảnh {q}")
+        if Path(q).is_dir() and not any(z.suffix.lower() in IMG for z in Path(q).iterdir()): die(f"--pages: thư mục {q} không có ảnh")
+    if not re.fullmatch(r"#[0-9A-Fa-f]{6}", a.tint) or not 0 <= a.tone <= 1 or a.page_time < 0.03: die("--tint dạng #RRGGBB, --tone từ 0 đến 1, --page-time từ 0.03")
     if not 2 <= a.parts <= 8: die("--parts từ 2 đến 8")
     if a.beats < 1 or a.hold <= 0.2 or (a.len is not None and a.len <= 0): die("--beats, --hold, --len phải lớn hơn 0 (hold trên 0,2 giây)")
     if not 0 < abs(a.angle) <= 45: die("--angle từ 1 đến 45")

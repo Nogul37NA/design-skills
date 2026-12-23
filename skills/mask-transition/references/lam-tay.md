@@ -40,6 +40,16 @@ Rút từ các bài dạy của kênh TikTok edit.v53, viết lại theo cách t
 
 Vệt sáng trong script là hình vẽ, gốc dùng clip quay thật nên có vân mịn hơn.
 
+**`ember`** (7625359122602511624): khung ngang, một cảnh 5,3 giây. Trong clip gốc: ảnh nhân vật tách nền; một bản tô kín bằng dải màu cam (nhân vật tách nền làm mặt nạ cho ảnh màu); hai bản nối nhau bằng chuyển cảnh lửa có sẵn trong CapCut; dưới cùng là các trang truyện, mỗi trang 0,1 giây, hoà vào nhau và nhoè mép; trên cùng thêm hiệu ứng méo sóng và viền sáng.
+
+| Giây | Hình |
+|---|---|
+| 0-1,28 | bóng người màu cam trồi thẳng từ mép dưới lên, đều tốc độ, nền đen |
+| 1,28-1,75 | lửa đỏ cam cháy từ đỉnh đầu xuống, mép dưới lởm chởm như tro, bóng bị kéo xoè hai bên; phần đã cháy lộ nhân vật đỏ sẫm |
+| 1,75-1,8 | nhân vật đỏ sẫm, nền đen |
+| 1,8-1,97 | loé sáng, hình méo như sóng nhiệt rồi lành; nền trang truyện hiện mờ rồi rõ |
+| 1,97-5,3 | nhân vật cam rực viền sáng, lắc nhẹ; nền đen trắng nhoè đổi mỗi 0,1 giây |
+
 ## Thêm kiểu mới vào `maskkit.py`
 
 Viết hàm `kieu(st, J)` trả về `fn(t)`, rồi thêm vào `STYLES` cùng độ dài mặc định.
@@ -47,6 +57,6 @@ Viết hàm `kieu(st, J)` trả về `fn(t)`, rồi thêm vào `STYLES` cùng đ
 - `J.shot(t)`, `J.prev(t)` là cảnh mới, cảnh cũ; `J.new(t)`, `J.old(t)` là mặt nạ chủ thể; `J.pool(i)` là khung của các clip khác.
 - `t` chạy từ 0 tới `J.ln`; tại đó cảnh mới phải kín khung, không còn viền.
 - `st.cut(ảnh, d)` nhận **khoảng cách có dấu** tính bằng px: dương là bên trong. Hình phức tạp ghép bằng `np.minimum` (giao) và `np.maximum` (hợp).
-- Kiểu chiếm trọn cảnh như `eye`: `J.raw(t)` là hình cảnh chưa phóng nhẹ, `J.ln` là cả cảnh, cảnh đầu cũng có lớp này.
+- Kiểu chiếm trọn cảnh như `eye`, `ember` (thêm tên vào `FULL`): `J.raw(t)` là hình cảnh chưa phóng nhẹ, `J.ln` là cả cảnh, cảnh đầu cũng có lớp này.
 - `J.k` là số thứ tự chỗ nối, dùng để đổi hướng.
 - Kiểm: so khung ngay trước và ngay sau chỗ cắt, gần như trùng nhau là đúng.
