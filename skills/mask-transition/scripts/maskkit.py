@@ -648,15 +648,97 @@ def ember(st, J):
     return one
 
 
+def skyline(im):
+    """Đoán đường chân trời: hàng có bước nhảy sáng, màu rõ nhất trải suốt bề ngang. Trả về 0..1."""
+    k = cv2.GaussianBlur(cv2.resize(im[..., :3], (96, 160), interpolation=cv2.INTER_AREA), (0, 0), 1.5).astype(np.float32)
+    n, best = 6, (0.0, 0.5)
+    for y in range(40, 121):  # chỉ tìm trong khoảng 1/4 tới 3/4 chiều cao
+        d = k[y:y + n].mean(0) - k[y - n:y].mean(0)
+        v = float(np.abs(np.median(d, axis=0)).sum()) * (1 - 0.6 * abs(y / 160 - 0.52))
+        if v > best[0]: best = (v, y / 160)
+    return best[1] if best[0] > 12 else 0.5
+
+
+def scan(st, J):
+    """Ảnh đen trắng lên màu: bầu trời loé sáng trước, rồi dải chấm vuông phát sáng quét từ đường chân trời xuống đáy khung. Chạy CẢ cảnh."""
+    W, H, T, a = st.W, st.H, J.ln, st.a
+    rng = np.random.default_rng(23 + J.k)
+    first = J.shot(0)[..., :3]
+    hz = a.horizon if a.horizon is not None else skyline(first)
+    y = st.y / H
+    g0 = cv2.GaussianBlur(cv2.cvtColor(first, cv2.COLOR_RGB2GRAY), (0, 0), min(W, H) * 0.004).astype(np.float32) / 255
+    up = np.clip((hz - y) / 0.02 + 0.5, 0, 1)  # 1 là bầu trời
+    sky_l = float(np.median(g0[y < hz])) if hz > 0.02 else 1.0
+    thing = np.clip((sky_l * 0.62 - g0) / 0.08, 0, 1) * np.clip(1 - (hz - y) / max(0.05, hz * 0.62), 0, 1)  # cây, nhà sẫm sát chân trời: sáng cùng mặt đất
+    fr = np.clip((y - hz) / max(0.02, 1 - hz), 0, 1)
+    ground = np.interp(fr, (0, 0.1, 0.3, 0.5, 0.8, 1), (0.6, 0.95, 1.18, 1.33, 1.53, 1.7)).astype(np.float32)
+    wave = noise(rng, W, H, 3, 2, 3)
+    sky_o = 0.16 + 0.22 * st.x / W + 0.14 * (wave - 0.5)
+    o = sky_o * up + ground * (1 - up)
+    o = o * (1 - thing * up) + 0.66 * thing * up + (wave - 0.5) * 0.12 * (1 - up)
+    # chấm: mỗi ô một ngưỡng riêng nên chấm tắt dần lẻ tẻ
+    c = max(4, round(max(W, H) / 112))
+    f = max(3, round(max(W, H) / 260))
+
+    def cells(p_, lo):
+        n = rng.random((H // p_ + 1, W // p_ + 1)).astype(np.float32)
+        t_ = cv2.resize(n, ((W // p_ + 1) * p_, (H // p_ + 1) * p_), interpolation=cv2.INTER_NEAREST)[:H, :W]
+        dx, dy = np.abs((st.x % p_) / p_ - 0.5), np.abs((st.y % p_) / p_ - 0.5)
+        return t_, np.clip((lo - np.maximum(dx, dy)) * p_ + 0.5, 0, 1)
+    tc, dot = cells(c, 0.32)
+    tj, _ = cells(c, 0.32)
+    tf, mesh = cells(f, 0.3)
+
+    def ss(x, lo, hi):
+        x = np.clip((x - lo) / (hi - lo), 0, 1)
+        return x * x * (3 - 2 * x)
+
+    def one(t):
+        u = t if T >= 2.4 else t * 2.4 / T
+        im = J.shot(t)[..., :3]
+        if u >= 2.4: return np.dstack([vivid(im, 1.0), np.full((H, W), 255, np.uint8)])
+        x = im.astype(np.float32)
+        g = cv2.cvtColor(im, cv2.COLOR_RGB2GRAY).astype(np.float32)[..., None]
+        bw = g * np.float32((0.86, 0.85, 0.9))
+        s_ = u - o
+        sat = ss(s_, -0.05, 0.25) * (0.45 + 0.55 * ss(s_, 0.2, 1.1))
+        sat = np.maximum(sat, 0.28 * ss(np.float32(u), 0.5, 1.2))[..., None]  # phần chưa quét cũng hơi ửng màu
+        out = bw * (1 - sat) + vivid(im, 1.0).astype(np.float32) * sat
+        body = ss(s_, -0.12, 0.05) * (1 - ss(s_, 0.05, 0.48 - 0.1 * up))
+        hue = x / np.maximum(x.max(2, keepdims=True), 30)
+        gray = hue.mean(2, keepdims=True)
+        hue = np.clip(gray + (hue - gray) * 2.1, 0, 1.15)  # màu tại chỗ, đẩy rực lên
+        lum = (g[..., 0] / 255)
+        near = up * (1 - thing)
+        amp = body * np.clip(1.75 * lum ** 1.7 + 0.04, 0, 1.25)
+        fine = near * body * (0.45 + 0.55 * tf) * mesh
+        # chấm to: sáng dày lúc quét qua rồi thưa dần
+        live = ss(s_, -0.16, 0.0) * (1 - ss(s_, 0.0, 0.62))
+        big = dot * np.clip((live * 0.85 - tc) * 6, 0, 1) * (1 - 0.72 * near)
+        add = hue * (amp * (0.95 * near + 0.7 * (1 - near)) + 0.5 * fine + 0.85 * big * np.clip(0.45 + lum * 1.6, 0, 1))[..., None] * 255 * a.flash / 0.45
+        add += (big * np.clip((tj - 0.45) * 1.6, 0, 1))[..., None] * 150 * a.flash / 0.45  # một số chấm sáng trắng
+        sm = cv2.resize(add, (max(1, W // 4), max(1, H // 4)), interpolation=cv2.INTER_AREA)
+        add += cv2.resize(cv2.GaussianBlur(sm, (0, 0), min(W, H) / 4 * 0.012), (W, H)) * 0.45
+        if u < 0.16:  # đốm hồng lấm tấm báo trước
+            add += (dot * (tc > 0.93) * near * (1 - u / 0.16))[..., None] * np.float32((255, 170, 180)) * 0.8
+        return np.dstack([np.clip(out + add, 0, 255).astype(np.uint8), np.full((H, W), 255, np.uint8)])
+
+    def vivid(im, k):
+        x = im.astype(np.float32)
+        g = x.mean(2, keepdims=True)
+        return np.clip(g + (x - g) * (1 + 0.18 * k), 0, 255).astype(np.uint8)
+    return one
+
+
 def curve_lut(g, mid, top):
     """Xám 0..1 -> một kênh màu: khoảng giữa ngả màu, vùng sáng về trắng."""
     return g * (mid + (top - mid) * g * g)
 
 
-STYLES = {"jump": (jump, 0.27), "wipe": (wipe, 0.27), "mirror": (mirror, 2.4), "panels": (panels, 0.0), "corners": (corners, 1.6), "settle": (settle, 0.27), "ink": (ink, 1.6), "watch": (watch, 0.55), "eye": (eye, 2.0), "ember": (ember, 5.3), "drop": (drop, 0.45)}
+STYLES = {"jump": (jump, 0.27), "wipe": (wipe, 0.27), "mirror": (mirror, 2.4), "panels": (panels, 0.0), "corners": (corners, 1.6), "settle": (settle, 0.27), "ink": (ink, 1.6), "watch": (watch, 0.55), "eye": (eye, 2.0), "ember": (ember, 5.3), "scan": (scan, 3.0), "drop": (drop, 0.45)}
 CUT = ("jump", "mirror", "panels", "corners", "eye", "ember")  # kiểu cần tách chủ thể
 
-FULL = ("eye", "ember")  # kiểu chiếm trọn cảnh, cảnh đầu cũng có
+FULL = ("eye", "ember", "scan")  # kiểu chiếm trọn cảnh, cảnh đầu cũng có
 
 
 class Join:
@@ -766,7 +848,7 @@ def build(a, sh, files, styles):
         j.old = lambda t, i=i, r=run - pre: sub.at(i - 1, r + t + lead[i - 1])
         j.pool = lambda q, i=i: flick(i, q)
         if name in FULL:
-            least = 1.5 if name == "eye" else 2.8
+            least = {"eye": 1.5, "ember": 2.8, "scan": 1.8}[name]
             if ln < least - 0.01: print(f"  cảnh báo: cảnh {i + 1} chỉ dài {ln:.1f}s, kiểu {name} nên từ {least}s")
             j.pages = pages
             c0 = clips[i]
@@ -774,7 +856,7 @@ def build(a, sh, files, styles):
             j.lit = i > 0 and ways[i - 1] == "eye"  # vệt sáng của cảnh trước còn vương lại
             g = cv2.cvtColor(c0.at(min(0.5, ln / 2))[..., :3], cv2.COLOR_RGB2GRAY) / 255
             j.tone = (float(np.percentile(g, 8)), max(float(np.percentile(g, 90)), float(np.percentile(g, 8)) + 0.5))
-            mk = sub.at(i, 0 if name == "ember" else ln / 2) > 127
+            mk = np.ones((1, 1), bool) if name == "scan" else sub.at(i, 0 if name == "ember" else ln / 2) > 127
             j.cx = float(np.nonzero(mk)[1].mean()) if mk.any() else W / 2
             if name == "ember" and mk.mean() >= 0.01:  # đo sáng trên người, không tính nền
                 g = cv2.cvtColor(c0.at(0)[..., :3], cv2.COLOR_RGB2GRAY)[mk] / 255
@@ -817,7 +899,7 @@ def main():
     p.add_argument("files", nargs="+", help="clip/ ảnh theo thứ tự; hoặc: list")
     common(p)
     p.add_argument("--style", default="jump", help=", ".join(STYLES))
-    p.add_argument("--hold", type=float, help="giây mỗi cảnh khi không có nhạc; mặc định 2, riêng ember 5,3")
+    p.add_argument("--hold", type=float, help="giây mỗi cảnh khi không có nhạc; mặc định 2, riêng ember 5,3, scan 3")
     p.add_argument("--music")
     p.add_argument("--music-in", type=float, default=0)
     p.add_argument("--beats", type=int, default=4, help="số phách mỗi cảnh")
@@ -836,6 +918,7 @@ def main():
     p.add_argument("--tone", type=float, default=0.6, help="ember: nhuộm nhân vật theo màu lửa, 0 = giữ màu ảnh, 1 = nhuộm hết")
     p.add_argument("--pages", help="ember: thư mục hoặc các ảnh nền nháy sau lưng, cách nhau dấu phẩy; bỏ trống thì vẽ trang truyện")
     p.add_argument("--page-time", type=float, default=0.1, help="ember: giây mỗi ảnh nền")
+    p.add_argument("--horizon", type=float, help="scan: đường chân trời ở đâu, 0 trên cùng, 1 dưới cùng; bỏ trống tự đoán")
     p.add_argument("--dark", type=float, default=1, help="settle: cuối cảnh tối về đen, 0 = tắt")
     p.add_argument("--edge", action="store_true", help="viền sáng trắng ám đỏ lam quanh cả video như clip gốc")
     p.add_argument("--model", default="u2net", help="mô hình rembg để tách chủ thể")
@@ -850,7 +933,7 @@ def main():
     styles = [s.strip() for s in a.style.split(",") if s.strip()]
     bad = set(styles) - set(STYLES)
     if bad or not styles: die(f"không có kiểu {', '.join(sorted(bad)) or '(trống)'}; chọn: {', '.join(STYLES)}")
-    if a.hold is None: a.hold = 5.3 if set(styles) == {"ember"} else 2.0
+    if a.hold is None: a.hold = 5.3 if set(styles) == {"ember"} else 3.0 if set(styles) == {"scan"} else 2.0
     files = [parse(s) for s in a.files]
     if len(files) < 2 and not set(styles) <= set(FULL): die("cần ít nhất 2 clip/ ảnh")
     for q in (x.strip() for x in (a.pages or "").split(",") if x.strip()):
@@ -863,6 +946,7 @@ def main():
     if a.swing is not None and not 5 <= a.swing <= 50: die("--swing từ 5 đến 50")
     if not 0 <= a.width <= 0.05 or not 0 <= a.flash <= 1 or not 0 <= a.dark <= 1: die("--width từ 0 đến 0.05; --flash, --dark từ 0 đến 1")
     if a.music and not Path(a.music).is_file(): die(f"không thấy nhạc {a.music}")
+    if a.horizon is not None and not 0 <= a.horizon <= 0.95: die("--horizon từ 0 đến 0.95")
     a.angle = abs(a.angle)
     sh = show_from(a, "chuyen canh")
     if a.draft: a.blur = 1

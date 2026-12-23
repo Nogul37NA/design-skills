@@ -50,6 +50,17 @@ Vệt sáng trong script là hình vẽ, gốc dùng clip quay thật nên có v
 | 1,8-1,97 | loé sáng, hình méo như sóng nhiệt rồi lành; nền trang truyện hiện mờ rồi rõ |
 | 1,97-5,3 | nhân vật cam rực viền sáng, lắc nhẹ; nền đen trắng nhoè đổi mỗi 0,1 giây |
 
+**`scan`** (7668753675329817863): khung ngang, mỗi cảnh 2,3-3 giây. Clip gốc chỉ dùng một ảnh, đặt chồng hiệu ứng quét 3D có sẵn của CapCut (đi theo độ xa gần của ảnh) và bộ lọc màu tăng dần.
+
+| Giây trong cảnh | Hình |
+|---|---|
+| 0-0,1 | ảnh đen trắng, vài đốm hồng nhấp nháy trên trời |
+| 0,1-0,5 | bầu trời cháy trắng từ trái sang phải, vùng mây sẫm hiện lưới chấm nhỏ xanh tím |
+| 0,5-0,9 | trời dịu lại, màu còn nhạt; cây, nhà ở chân trời loé chấm; vệt chấm đầu tiên nằm ngay chân trời |
+| 0,9-1,7 | dải chấm vuông rộng dần, quét xuống đáy; màu chấm là màu tại chỗ đẩy rực lên, vùng sáng cháy hẳn |
+| 1,7-2,2 | chấm thưa dần rồi tắt, màu đậm dần tới đủ |
+| 2,2-3 | đứng yên đủ màu, cắt thẳng sang cảnh sau |
+
 ## Thêm kiểu mới vào `maskkit.py`
 
 Viết hàm `kieu(st, J)` trả về `fn(t)`, rồi thêm vào `STYLES` cùng độ dài mặc định.
@@ -57,6 +68,6 @@ Viết hàm `kieu(st, J)` trả về `fn(t)`, rồi thêm vào `STYLES` cùng đ
 - `J.shot(t)`, `J.prev(t)` là cảnh mới, cảnh cũ; `J.new(t)`, `J.old(t)` là mặt nạ chủ thể; `J.pool(i)` là khung của các clip khác.
 - `t` chạy từ 0 tới `J.ln`; tại đó cảnh mới phải kín khung, không còn viền.
 - `st.cut(ảnh, d)` nhận **khoảng cách có dấu** tính bằng px: dương là bên trong. Hình phức tạp ghép bằng `np.minimum` (giao) và `np.maximum` (hợp).
-- Kiểu chiếm trọn cảnh như `eye`, `ember` (thêm tên vào `FULL`): `J.raw(t)` là hình cảnh chưa phóng nhẹ, `J.ln` là cả cảnh, cảnh đầu cũng có lớp này.
+- Kiểu chiếm trọn cảnh như `eye`, `ember`, `scan` (thêm tên vào `FULL`): `J.raw(t)` là hình cảnh chưa phóng nhẹ, `J.ln` là cả cảnh, cảnh đầu cũng có lớp này.
 - `J.k` là số thứ tự chỗ nối, dùng để đổi hướng.
 - Kiểm: so khung ngay trước và ngay sau chỗ cắt, gần như trùng nhau là đúng.
