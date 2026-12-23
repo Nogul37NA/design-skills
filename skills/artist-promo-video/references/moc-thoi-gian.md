@@ -16,8 +16,9 @@ Nguồn cách làm: kênh TikTok @edit.v53, clip 7654818590293593362 (46 giây, 
 | 14,7-24,9 | Thẻ kính trôi đều sang trái, 0,285 bề ngang khung mỗi giây |
 | 25,3-26,9 | Tiêu đề lịch trình vào từ trái, dời lên; khung kính nở từ một vạch, chữ hiện dần từ trái |
 | 27,7-29,5 | Ảnh 2 hoà sang ảnh 3 |
-| 30,8-31,2 | Tiêu đề hoá nét vàng lỏng cuộn vào đĩa giữa, giọt vàng rơi thành tiêu đề mới |
+| 30,72-31,2 | Tiêu đề tan thành bụi vàng, chảy theo dòng xoáy vào đĩa giữa; giọt vàng rơi trước, tiêu đề mới lao xuống theo |
 | 31,2-32,3 | Khung lịch bong từng mảng; hai thẻ ảnh treo dây rơi xuống, đung đưa |
+| 39,1-39,4 | Tiêu đề dự án tan thành bụi vàng vào đĩa giữa |
 | 38,85-39,95 | Hai thẻ văng ra hai bên, đoạn văn tan từ hai mép vào |
 | 39,45-41,2 | Tiêu đề lời kết, logo, khung kính nở, chữ hiện dần |
 | 41,2-46,2 | Đứng yên, đĩa vẫn xoay |
@@ -28,5 +29,5 @@ Nguồn cách làm: kênh TikTok @edit.v53, clip 7654818590293593362 (46 giây, 
 
 - Khung dọc không có trong gốc: cụm giữa phóng to, vòng đĩa thấy ba đĩa rưỡi, khung lịch và lời kết xếp hai hàng.
 - Gốc dùng logo nền tảng thật trên thẻ; bản này dùng chữ cái đầu.
-- Vòng lửa và nét vàng lỏng vẽ bằng máy, gọn hơn hiệu ứng có sẵn trong CapCut của gốc.
+- Bụi vàng của gốc còn quẩn một vòng trên mặt đĩa trước khi mất; bản này hút thẳng vào.
 - Mặt nước là bóng gợn ngang, không có phối cảnh.

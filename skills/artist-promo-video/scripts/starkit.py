@@ -228,9 +228,10 @@ class Star:
         self.cuts.sort()
         r = np.random.default_rng(5)
         n = 900
-        self.fl = dict(th=r.uniform(0, 2 * math.pi, n), b=1.25 + 0.7 * r.random(n), v=r.uniform(0.25, 1.35, n), z=r.random(n) ** 3, k=r.integers(0, 4, n), rot=r.uniform(-120, 120, n), kk=r.uniform(0.35, 1, n), x=r.random(n), y=r.random(n))
+        self.fl = dict(th=r.uniform(0, 2 * math.pi, n), b=1.25 + 0.7 * r.random(n), v=r.uniform(0.04, 1.35, n), z=r.random(n) ** 3, k=r.integers(0, 4, n), rot=r.uniform(-120, 120, n), kk=r.uniform(0.35, 1, n), x=r.random(n), y=r.random(n))
         self.logo_parts()
         self.noise = noise(W, H, self.U * 0.05, 8)
+        self.haze = noise(W, H, self.U * 0.3, 9)
         g = np.random.default_rng(3).random((H, W)).astype(np.float32)
         lum = cv2.resize(self.photos[0][..., :3].max(2), (W, H)).astype(np.float32) / 255
         self.thr = np.clip(lum * 0.78 + noise(W, H, self.U * 0.09, 4) * 0.2 + cv2.GaussianBlur(g, (0, 0), 0.8) * 0.12, 0, 1)
@@ -266,8 +267,8 @@ class Star:
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
         q = (yy / H)
         k = (1 - 0.62 * np.clip((q - 0.5) / 0.45, 0, 1)) * (1 - 0.28 * np.clip(np.hypot(xx / W - 0.5, q - 0.45) / 0.65, 0, 1) ** 2)
-        c = 255 * (im[..., :3] / 255) ** 1.3
-        c *= clamp(70 / max(8.0, float(c.mean())), 0.42, 1.15)      # ảnh sáng cũng về cùng độ tối
+        c = 255 * (im[..., :3] / 255) ** 1.5
+        c *= clamp(56 / max(8.0, float(c.mean())), 0.42, 1.15)      # ảnh sáng cũng về cùng độ tối
         im[..., :3] = np.clip(c * k[..., None], 0, 255)
         im[..., 3] = 255
         return im.astype(np.uint8)
@@ -328,10 +329,10 @@ class Star:
         w1, w2, w3 = (split(a.badge) + ["", "", ""])[:3]
 
         def big(d, im, P):
-            z = 0.44
+            z = 0.42
             f = ImageFont.truetype(BLACK, round(z * U * S))
             while f.getlength(w1) > 0.58 * U * S: f = ImageFont.truetype(BLACK, round(f.size * 0.94))
-            d.text((P(0), P(-0.155)), w1, font=f, fill=self.cy, anchor="mm")
+            d.text((P(0), P(-0.135)), w1, font=f, fill=self.cy, anchor="mm")
             for r, x0, x1 in ((0.315, 146, 206), (0.29, 140, 190), (0.315, -26, 34), (0.29, -10, 40)):      # hai vai cong ôm quanh
                 d.arc([P(-r), P(-r), P(r), P(r)], x0, x1, fill=self.cy, width=round(0.017 * U * S))
 
@@ -364,8 +365,10 @@ class Star:
         im = Image.new("RGBA", (z, z), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         d.ellipse([2, 2, z - 3, z - 3], fill="#EFE63A")
-        for p, q in (((-0.5, 0.5), 25), ((-0.12, 0.62), 40), ((0.3, 0.6), 55)): d.arc([z * (p[0] - 0.1), z * (0.1), z * (p[0] + 1.0), z * 1.3], 190 + q, 290 + q, fill="#17170A", width=max(2, z // 34))
-        d.line([(z * 0.2, z * 0.84), (z * 0.82, z * 0.2)], fill="#17170A", width=max(2, z // 34))
+        for q in (-48, 0, 48):                                       # ba cánh lá chụm gốc
+            o = [(z * (0.5 + 0.46 * u * math.cos(math.radians(q - 45)) - f * 0.13 * math.sin(math.pi * u) * math.sin(math.radians(q - 45))), z * (0.5 + 0.46 * u * math.sin(math.radians(q - 45)) + f * 0.13 * math.sin(math.pi * u) * math.cos(math.radians(q - 45))))
+                 for f, us in ((1, np.linspace(-0.75, 1, 24)), (-1, np.linspace(1, -0.75, 24))) for u in us]
+            d.line(o, fill="#17170A", width=max(2, z // 30), joint="curve")
         self.ball = from_pil(im.resize((z // 2, z // 2), Image.LANCZOS))
         im = Image.new("RGBA", (z, round(z * 1.7)), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
@@ -374,7 +377,7 @@ class Star:
         self.note = from_pil(im.resize((z // 2, round(z * 0.85)), Image.LANCZOS))
         flat = put(blank(n, n), self.big, n / 2, n / 2)
         for q in (self.core, self.band): flat = over(flat, q)
-        if not a.logo: flat = over(self.big, over(flat, fade(self.big, 0.4)))
+        if not a.logo: flat = over(over(over(self.big, self.core), self.veil()), self.band)
         self.flat = flat
         # hoa tuyết trắng để nhuộm màu
         self.flakes = []
@@ -387,12 +390,20 @@ class Star:
                 for i in range(6):
                     q = math.radians(60 * i)
                     p = lambda r, o=0.0: (z / 2 + r * math.cos(q + o), z / 2 + r * math.sin(q + o))
-                    d.line([p(0), p(36)], fill=255, width=6 if kind == 1 else 4)
+                    d.line([p(0), p(36)], fill=255, width=11 if kind == 1 else 6)
                     for r in ((26,) if kind == 1 else (18, 28)):
-                        d.line([p(r), p(r + 11, 0.32)], fill=255, width=4)
-                        d.line([p(r), p(r + 11, -0.32)], fill=255, width=4)
+                        d.line([p(r), p(r + 11, 0.32)], fill=255, width=6)
+                        d.line([p(r), p(r + 11, -0.32)], fill=255, width=6)
             m = np.array(im).astype(np.float32)
-            self.flakes.append(np.clip(m + cv2.GaussianBlur(m, (0, 0), 7) * 0.9, 0, 255))
+            self.flakes.append(np.clip(m + cv2.GaussianBlur(m, (0, 0), 8) * 1.2, 0, 255))
+
+    def veil(self):
+        """Phần chữ tắt nằm trên đĩa hồng, chừa nhãn trắng giữa."""
+        n = self.core.shape[0]
+        yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+        q = np.hypot(xx - n / 2, yy - n / 2) / self.U
+        m = self.big[..., 3].astype(np.float32) / 255 * np.clip((0.215 - q) * self.U, 0, 1) * np.clip((q - 0.082) * self.U, 0, 1) * 0.72
+        return np.dstack([m * v for v in (*rgb(blend(self.cy, "#FFC4DC", 0.85)), 255)]).astype(np.uint8)
 
     def flake(self, kind, z, color):
         z = max(3, round(z / 2) * 2)
@@ -408,26 +419,28 @@ class Star:
         out = blank(W, H, "#020303")
         cx, cy = W / 2, H / 2
         P = lambda x, y: (cx + (x - 0.5) * 1.7778 * U, cy + (y - 0.5) * U)
-        heat = blend(blend("#FFAA14", "#36E6B4", seg(t, 1.62, 1.82)), "#3FC8FF", seg(t, 1.82, 2.05))
+        heat = blend(blend("#F4D93A", "#36E6B4", seg(t, 1.62, 1.82)), "#32B0F5", seg(t, 1.82, 2.05))
         q = seg(t, 2.55, 3.0)                                       # nền đĩa than xanh thẫm
         if q:
             d = round(0.94 * U)
             put(out, self.memo("dia", lambda: self.under(d)), cx, cy, 1, q * 0.9)
         s = keys(t, [(0.62, 0.35), (0.8, 0.52), (0.95, 0.72), (1.1, 0.93), (1.25, 1.0)])
         k = seg(t, 0.66, 1.0) ** 1.5
-        spin = -150 * (1 - e_out(seg(t, 0.75, 1.5)))
+        spin = keys(t, [(0.66, -200), (1.0, -120), (1.15, -84), (1.25, -44), (1.35, -12), (1.42, 0)])
         put(out, self.groove, cx, cy, mix(0.8, 1, s), k, spin)
         lk = seg(t, 1.3, 1.5)
         if lk:                                                       # chữ tắt lộ ra trong vòng lửa rồi nguội dần
             m = self.memo("bm", lambda: self.big[..., 3:4].astype(np.float32) / 255)
             c = np.dstack([m * v for v in (*rgb(blend(heat, self.cy, seg(t, 1.9, 2.2))), 255)]).astype(np.uint8)
-            put(out, c, cx, cy, 1, lk)
+            put(out, c, cx, cy, 1, lk * mix(0.62, 1, seg(t, 1.7, 2.0)))
         put(out, self.core, cx, cy, s, k)
-        if lk and not self.a.logo: put(out, self.big, cx, cy, 1, 0.4 * lk)
-        put(out, self.band, cx, cy, mix(0.92, 1, e_out(seg(t, 1.72, 2.0))), seg(t, 1.72, 1.98))
-        self.balls(out, t, P, U)
         if 1.12 < t < 2.0: self.fire(out, t, cx, cy, heat)
+        if lk and not self.a.logo:                                   # chữ tắt trong veo đè lên đĩa hồng
+            put(out, self.memo("veil", lambda: self.veil()), cx, cy, 1, lk)
+            if t < 2.0: put(out, np.dstack([m * v for v in (*rgb(heat), 255)]).astype(np.uint8), cx, cy, 1, 0.5 * lk * (1 - seg(t, 1.8, 2.0)))
+        put(out, self.band, cx, cy, mix(0.92, 1, e_out(seg(t, 1.72, 2.0))), seg(t, 1.72, 1.98))
         if 1.28 < t < 2.8: self.snow(out, t, cx, cy, heat)
+        self.balls(out, t, P, U)
         lev = keys(t, [(0.3, 0.38), (0.8, 0.45), (0.95, 0.47), (1.1, 0.5), (1.25, 0.525), (1.4, 0.55), (1.55, 0.57), (1.8, 0.65), (2.1, 0.7), (2.45, 0.735), (2.8, 0.8), (3.3, 0.885), (3.6, 0.95), (3.85, 1.03)])
         self.water(out, t, round(cy + (lev - 0.5) * mix(U, max(U, H), seg(t, 2.6, 3.85))))
         return out
@@ -446,51 +459,64 @@ class Star:
             x, y = keys(t, [(p[0], p[1]) for p in pts]), keys(t, [(p[0], p[2]) for p in pts])
             x1, y1 = keys(t + 0.02, [(p[0], p[1]) for p in pts]), keys(t + 0.02, [(p[0], p[2]) for p in pts])
             (a, b), (c, d) = P(x, y), P(x1, y1)
-            put(out, smear(self.ball, (c - a) * 1.7, (d - b) * 1.7), a, b, 1, k)
+            put(out, smear(self.ball, (c - a) * (1.6 if t < 1.0 else 0.5), (d - b) * (1.6 if t < 1.0 else 0.5)), a, b, 1, k)
         for f in (1, -1):
             m = lambda x: 0.5 + f * (x - 0.5)
             drop([(0.2, m(0.215), -0.12), (0.4, m(0.235), 0.0), (0.66, m(0.36), 0.03), (0.8, m(0.41), 0.125), (0.95, m(0.455), 0.235), (1.1, m(0.488), 0.35), (1.25, 0.5, 0.42), (1.42, 0.5, 0.47)], 1 - seg(t, 1.2, 1.44))
             drop([(0.62, m(0.2), -0.1), (0.8, m(0.255), 0.0), (0.95, m(0.38), 0.09), (1.1, m(0.47), 0.26), (1.25, 0.5, 0.38), (1.42, 0.5, 0.45)], 1 - seg(t, 1.2, 1.44))
-        drop([(0.8, 0.45, 0.33), (0.95, 0.65, 0.47), (1.1, 0.56, 0.18), (1.25, 0.3, 0.52), (1.42, 0.308, 0.31), (1.6, 0.308, 0.29)], seg(t, 0.82, 1.0))
-        drop([(1.15, 0.63, 0.25), (1.25, 0.7, 0.45), (1.6, 0.7, 0.62), (2.0, 0.685, 0.71)], seg(t, 1.12, 1.25))
+        drop([(1.14, 0.33, 0.68), (1.2, 0.305, 0.6), (1.25, 0.298, 0.515), (1.3, 0.293, 0.42), (1.35, 0.298, 0.36), (1.4, 0.308, 0.31), (1.5, 0.315, 0.285)], seg(t, 1.15, 1.22))
+        drop([(0.94, 0.45, 0.2), (1.05, 0.52, 0.17), (1.15, 0.615, 0.225), (1.2, 0.69, 0.37), (1.25, 0.706, 0.45), (1.3, 0.704, 0.54), (1.5, 0.695, 0.64), (2.0, 0.685, 0.71)], seg(t, 0.95, 1.08))
         sw = 3 * math.sin(self.r * 2.2)
-        for x, y, x0, y0, rot in ((0.672, 0.45, 0.6, 0.3, 0), (0.3, 0.6, 0.42, 0.72, -24)):
-            p = e_out(seg(t, 0.95, 1.5))
-            a, b = P(mix(x0, x, p), mix(y0, y, p))
-            put(out, self.note, a, b, 1, seg(t, 0.95, 1.2), rot + sw - 60 * (1 - p))
+        def note(pts, rot, k):
+            a, b = P(keys(t, [(q[0], q[1]) for q in pts]), keys(t, [(q[0], q[2]) for q in pts]))
+            put(out, self.note, a, b, 1, k, rot + sw)
+        note([(1.0, 0.44, 0.2), (1.15, 0.488, 0.185), (1.2, 0.565, 0.21), (1.25, 0.605, 0.25), (1.3, 0.645, 0.32), (1.35, 0.658, 0.37), (1.42, 0.668, 0.43)], keys(t, [(1.0, -80), (1.2, -50), (1.4, 0)]), seg(t, 0.98, 1.12))
+        note([(1.0, 0.55, 0.78), (1.2, 0.4, 0.75), (1.42, 0.3, 0.6)], -24, seg(t, 1.1, 1.3))
 
     def fire(self, out, t, cx, cy, heat):
-        """Vòng lửa vẽ từ mép phải vòng quanh logo rồi tan thành hoa tuyết."""
+        """Vòng lửa: đốm sáng bật ở mép phải, chạy vòng quanh logo; lõi vàng mảnh, quầng cam rộng, bụi sao bám mép trong."""
         U, S = self.U, 0.5
-        z = round(0.92 * U * S)
-        im = np.zeros((z, z), np.float32)
-        sweep = 180 * e_io(seg(t, 1.13, 1.42))
-        k = seg(t, 1.12, 1.24) * (1 - seg(t, 1.55, 1.98))
-        rng = np.random.default_rng(int(t * 60))
-        for j in range(3):
-            rx, ry = (0.255 + 0.013 * j) * U * S, (0.305 + 0.011 * j) * U * S
-            th = np.radians(np.linspace(-sweep, sweep, 90))
-            w = 1 + 0.018 * np.sin(th * (5 + 2 * j) + t * 9 + j) + 0.008 * rng.normal(size=90)
-            p = np.stack([z / 2 + rx * w * np.cos(th), z / 2 + ry * w * np.sin(th)], 1)
-            cv2.polylines(im, [np.round(p * 8).astype(np.int32)], False, 1.0, max(1, round((0.02 - 0.005 * j) * U * S)), cv2.LINE_AA, 3)
-        g = cv2.GaussianBlur(im, (0, 0), 0.012 * U * S) * 1.1 + cv2.GaussianBlur(im, (0, 0), 0.045 * U * S) * 0.9
-        g = cv2.resize(g, (round(z / S), round(z / S)), interpolation=cv2.INTER_LINEAR)[..., None] * k
-        c = np.float32(rgb(heat))
-        add(out, np.dstack([np.clip(g * c + np.clip(g - 0.75, 0, 1) * 120, 0, 255), g * 0]).astype(np.uint8), cx, cy)
+        z = round(1.3 * U * S)
+        core, halo = np.zeros((z, z), np.float32), np.zeros((z, z), np.float32)
+        up, dn = 200 * e_io(seg(t, 1.16, 1.37)), 160 * e_io(seg(t, 1.18, 1.4))
+        k = seg(t, 1.15, 1.22) * (1 - seg(t, 1.62, 1.98))
+        R0 = 0.256 * U * S
+        th = np.radians(np.linspace(-up - 2, dn + 2, 140))
+        for j in range(4):
+            w = 1 + 0.012 * j + 0.02 * np.sin(th * (3 + j) + t * (7 + 2 * j) + j * 1.7) * (0.35 + 0.65 * seg(t, 1.35, 1.7)) + 0.006 * np.sin(th * 23 - t * 31 + j)
+            q = np.round(np.stack([z / 2 + R0 * w * np.cos(th), z / 2 + R0 * w * np.sin(th)], 1) * 8).astype(np.int32)
+            cv2.polylines(core, [q], False, 1.0 - 0.18 * j, max(1, round((0.005 - 0.001 * j) * U * S)), cv2.LINE_AA, 3)
+        for a in (th[0], th[-1]):                                    # hai đầu chạy cháy sáng hơn
+            if up < 185: cv2.circle(halo, (round(z / 2 + R0 * math.cos(a)), round(z / 2 + R0 * math.sin(a))), max(2, round(0.028 * U * S)), 1.0, -1, cv2.LINE_AA)
+        f = self.fl
+        m = f["th"] - math.pi
+        on = np.where((m > -math.radians(up)) & (m < math.radians(dn)))[0]
+        for i in on[(on % 5 == 0) | ((np.cos(m[on]) > 0.2) & (np.sin(m[on]) < 0.1) & (on % 2 == 0))]:
+            r = R0 * (0.86 + 0.17 * f["x"][i])
+            cv2.circle(core, (round(z / 2 + r * math.cos(m[i])), round(z / 2 + r * math.sin(m[i]))), max(1, round((0.0016 + 0.005 * f["z"][i]) * U * S)), 0.45 + 0.55 * abs(math.sin(t * 13 + i)), -1, cv2.LINE_AA)
+        a = cv2.GaussianBlur(core, (0, 0), max(0.6, 0.0035 * U * S)) * 1.1
+        b = cv2.GaussianBlur(core + halo * 0.7, (0, 0), 0.014 * U * S) * 0.8
+        c = cv2.GaussianBlur(core + halo, (0, 0), 0.055 * U * S) * 3.2
+        up_ = lambda v: cv2.resize(v, (round(z / S), round(z / S)), interpolation=cv2.INTER_LINEAR)[..., None]
+        warm = np.float32(rgb(blend("#FF8A10", heat, seg(t, 1.62, 1.8))))
+        hot = np.float32(rgb(blend("#FFE63C", heat, seg(t, 1.62, 1.8))))
+        g = (up_(np.clip(core * 0.55 + a, 0, 1.2)) * hot + up_(np.clip(b, 0, 0.6)) * (hot * 0.45 + warm * 0.55) + up_(np.clip(c, 0, 0.62)) * warm) * k
+        add(out, np.dstack([np.clip(g, 0, 255), g[..., :1] * 0]).astype(np.uint8), cx, cy)
 
     def snow(self, out, t, cx, cy, heat):
         f, U, W, H = self.fl, self.U, self.W, self.H
         age = t - f["b"]
+        early = 1 - seg(t, 1.6, 1.85)
         for i in np.where(age > 0)[0]:
-            p = 1 - math.exp(-age[i] * 2.6)
-            r = 0.3 + f["v"][i] * p * 0.95
-            th = f["th"][i] + 0.5 * age[i]
-            if t < 1.75 and math.cos(th) < -0.2 and i % 4: continue    # lúc đầu hạt bắn sang phải trước
-            x, y = cx + r * 1.12 * U * math.cos(th), cy + r * U * math.sin(th) - 0.03 * U * age[i]
+            p = 1 - math.exp(-age[i] * 2.4)
+            r = 0.25 + f["v"][i] * p * 1.05
+            th = f["th"][i] + 0.35 * age[i]
+            if early > 0 and (math.cos(th) < -0.35 or math.sin(th) > 0.35) and f["y"][i] < early: continue    # lúc đầu hạt bắn lên và sang phải
+            x, y = cx + r * 1.15 * U * math.cos(th), cy + r * U * math.sin(th) - 0.05 * U * age[i]
             if not (-20 < x < W + 20 and -20 < y < H + 20): continue
-            z = (0.012 + 0.075 * f["z"][i]) * U
+            z = (0.013 + 0.085 * f["z"][i]) * U
             k = f["kk"][i] * seg(age[i], 0, 0.1) * (1 - seg(t, 2.4 + 0.25 * f["x"][i], 2.6 + 0.2 * f["x"][i]))
-            add(out, self.flake(int(f["k"][i]) if z > 0.022 * U and (t > 1.7 or i % 3 == 0) else 0, z, heat), x, y, 1, k * (0.75 + 0.25 * math.sin(self.r * 9 + i)))
+            add(out, self.flake(int(f["k"][i]) if z > 0.022 * U and (t > 1.7 or i % 3 == 0) else 0, z, heat), x, y, 1, min(1, k * 1.25) * (0.75 + 0.25 * math.sin(self.r * 9 + i)))
 
     def water(self, out, t, lev):
         """Dưới mực nước là bóng lộn ngược, gợn ngang, đứt khúc gần mặt nước."""
@@ -498,15 +524,30 @@ class Star:
         if lev >= H - 2: return
         y = np.arange(lev, H, dtype=np.float32)
         d = (y - lev) / self.U
-        u = d * 60
-        src = 2 * lev - y + self.U * (0.006 + 0.012 * np.clip(d * 4, 0, 1)) * (np.sin(u * 2.1 / (1 + d * 2) + t * 7) + 0.6 * np.sin(u * 5.3 - t * 11))
-        shx = self.U * (0.003 + 0.011 * d) * (np.sin(u * 3.7 + t * 8) + 0.7 * np.sin(u * 7.9 - t * 5))
-        mx = np.arange(W, dtype=np.float32)[None, :] + shx[:, None]
-        my = np.repeat(np.minimum(src, lev - 1)[:, None], W, 1).astype(np.float32)
-        ref = cv2.remap(out, mx.astype(np.float32), my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 255))
-        k = (1.0 - 0.5 * d) * (0.9 + 0.1 * np.sin(u * 4.4 + t * 10))
-        ref[..., :3] = np.clip(ref[..., :3] * np.clip(k, 0, 1)[:, None, None] + np.float32([0, 1.5, 2.5]), 0, 255).astype(np.uint8)
+        n0 = self.memo("wav", lambda: self.waves())
+        q = n0.shape[0]
+        rows = np.arange(len(y))
+        a, b = n0[(rows + round(t * 0.32 * self.U)) % q], n0[(rows * 2 // 3 + q // 2 - round(t * 0.2 * self.U)) % q][:, ::-1]
+        n1 = (a + b) * (0.35 + 0.65 * np.clip(d * 9, 0, 1))[:, None]
+        amp = self.U * (0.006 + 0.022 * np.clip(d * 1.6, 0, 1))[:, None]
+        mx = np.arange(W, dtype=np.float32)[None, :] + n1 * amp * 0.7
+        my = np.clip((2 * lev - y)[:, None] + n1 * amp * 1.1, 0, lev - 1)
+        my[(2 * lev - y) < 0] = -9
+        ref = cv2.remap(out, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 255))
+        k = np.clip((1.02 - 0.42 * d)[:, None] * (0.93 + 0.13 * n1), 0, 1.1)[..., None]
+        ref[..., :3] = np.clip(ref[..., :3] * k + np.float32([0, 1.5, 2.5]), 0, 255).astype(np.uint8)
         out[lev:H] = ref
+
+    def waves(self):
+        """Nhiễu gợn dẹt ngang: vệt dài, mỏng, xếp hai cỡ. Giá trị quanh 0."""
+        W, U = self.W, self.U
+        q = max(self.H, round(U))
+        r = np.random.default_rng(11)
+        o = np.zeros((q, W), np.float32)
+        for k, cx, cy in ((0.5, 0.3, 0.012), (0.5, 0.11, 0.005)):
+            n = r.normal(size=(math.ceil(q / (cy * U)) + 2, math.ceil(W / (cx * U)) + 2)).astype(np.float32)
+            o += k * cv2.resize(n, (W, q), interpolation=cv2.INTER_CUBIC)
+        return o * 0.7
 
     # ---- cảnh 2: tên phát sáng ----
     def title_im(self):
@@ -573,18 +614,18 @@ class Star:
         yy, xx = self.memo("grid", lambda: np.mgrid[0:H, 0:W].astype(np.float32))
         q = self.memo("rad", lambda: np.hypot(xx - W / 2, yy - H / 2))
         if r < far * U * 1.25:
-            w = clamp((t - 3.9) / 0.3) * 0.13 * U + 2
-            g = np.exp(-np.clip(r - q, 0, None) / w) * (q < r) * (0.72 + 0.5 * (self.noise - 0.5)) * 0.62 * (1 - seg(t, 4.38, 4.7))
-            inn[..., :3] = np.clip(inn[..., :3] + g[..., None] * np.float32([92, 142, 176]), 0, 255).astype(np.uint8)
+            w = seg(t, 4.02, 4.3) * 0.2 * U + 0.012 * U
+            g = np.exp(-np.clip(r - q, 0, None) / w) * (q < r) * (0.62 + 0.9 * (self.haze - 0.4)) * 1.3 * seg(t, 4.02, 4.2) * (1 - seg(t, 4.38, 4.7))
+            inn[..., :3] = np.clip(inn[..., :3] + g[..., None] * np.float32([104, 140, 170]), 0, 255).astype(np.uint8)
             f = self.fl
             for i in range(0, 420, 2):
                 th = f["th"][i]
-                rr = r * (1 - 0.22 * f["y"][i])
+                rr = r * (1 - 0.34 * f["y"][i] ** 1.4) - 0.03 * U
                 x, y = W / 2 + rr * math.cos(th), H / 2 + rr * math.sin(th)
-                if -30 < x < W + 30 and -30 < y < H + 30: add(inn, self.flake(int(f["k"][i]), (0.012 + 0.07 * f["z"][i]) * U * (0.6 + r / U), "#8FC4EE"), x, y, 1, 0.8 * f["kk"][i] * (1 - seg(t, 4.35, 4.75)) * seg(r / U, 0.18, 0.45))
+                if -30 < x < W + 30 and -30 < y < H + 30: add(inn, self.flake(int(f["k"][i]), (0.01 + 0.11 * f["z"][i]) * U * (0.5 + r / U), "#8FB4E6"), x, y, 1, 0.5 * f["kk"][i] * (1 - seg(t, 4.35, 4.75)) * seg(t, 4.06, 4.2))
         if t > 4.45: return inn
         base = self.intro(t)
-        m = np.clip(r - q, 0, 1)[..., None]
+        m = np.clip((r - q) / (0.055 * U * seg(t, 3.9, 4.1) + 1), 0, 1)[..., None]
         return (base * (1 - m) + inn * m).astype(np.uint8)
 
     def dust(self, out, t, k=1.0):
@@ -768,7 +809,6 @@ class Star:
         if not 25.3 < t < 31.65: return
         U, a = self.U, self.a
         s, b = parts(a.event_title, 2)
-        burst = seg(t, 30.78, 30.98)
         x, cy, w, full, p = self.frame_bar(t, 25.98, 26.85)
         kb = seg(t, 25.95, 26.2)
         gone = seg(t, 31.2, 31.6)
@@ -823,39 +863,51 @@ class Star:
         tx = keys(t, [(25.35, -0.62), (25.55, -0.2), (25.75, -0.045), (26.0, 0.0)])
         ty = keys(t, [(25.35, 0.43), (25.85, 0.43), (26.25, 0.3), (26.65, 0.175), (27.2, 0.135)])
         sc = keys(t, [(25.35, 1.35), (25.75, 1.05), (26.1, 1.0)])
-        if burst < 1:
-            keep = im if not burst else (im * (np.linspace(0, 1, im.shape[1])[None, :, None] > burst * 1.1)).astype(np.uint8)
-            put(out, keep, self.L - n + im.shape[1] / 2 + tx * 1.4 * U, self.Y(ty, 0.135), sc)
-        g = self.g(b, BLACK, 0.082, self.W * 0.45)
-        self.ribbon(out, t, 30.8, self.L, self.L + g.shape[1] - 2 * n, self.Y(0.16, 0.135), 1)
+        put_x, put_y = self.L - n + im.shape[1] / 2 + tx * 1.4 * U, self.Y(ty, 0.135)
+        if t < 30.72: put(out, im, put_x, put_y, sc)
+        else: self.pour(out, im, put_x, put_y, t, 30.72, 1)
 
-    def ribbon(self, out, t, t0, xa, xb, y, seed):
-        """Chữ vàng hoá thành các nét lỏng cuộn xuống đĩa giữa."""
-        p = (t - t0) / 0.42
-        if not 0 < p < 1.05: return
-        U, S = self.U, 0.5
-        w, h = round(self.W * S), round(self.H * S)
-        im = np.zeros((h, w), np.float32)
-        r = np.random.default_rng(seed)
-        ex, ey = self.W / 2, self.Y(0.64)
-        for i in range(15):
-            a = np.array([mix(xa, xb, r.random()), y + r.normal() * 0.02 * U])
-            side = 1 if i % 2 else -1
-            c1 = a + np.array([side * r.uniform(-0.1, 0.42), r.uniform(-0.22, 0.4)]) * U
-            c2 = np.array([ex + side * r.uniform(-0.25, 0.5) * U, ey - r.uniform(-0.12, 0.34) * U])
-            e = np.array([ex + r.normal() * 0.02 * U, ey + r.normal() * 0.02 * U])
-            hd = clamp(p * 1.5 - 0.5 * r.random())
-            tl = clamp(hd - 0.62 * (1 - p) - 0.08)
-            if hd <= tl: continue
-            u = np.linspace(tl, hd, 26)[:, None]
-            q = (1 - u) ** 3 * a + 3 * (1 - u) ** 2 * u * c1 + 3 * (1 - u) * u * u * c2 + u ** 3 * e
-            q = np.round(q * S * 8).astype(np.int32)
-            wd = r.uniform(0.002, 0.013) * U * S
-            for j in range(0, 25, 5): cv2.polylines(im, [q[j:j + 6]], False, 1.0, max(1, round(wd * math.sin(math.pi * (j + 3) / 28) + 0.4)), cv2.LINE_AA, 3)
-        g = cv2.GaussianBlur(im, (0, 0), max(0.5, 0.012 * U * S)) * 0.55
-        m = np.clip(cv2.resize(np.clip(im + g, 0, 1), (self.W, self.H), interpolation=cv2.INTER_LINEAR), 0, 1)[..., None]
-        lay = np.dstack([m * v for v in (*rgb(self.gold), 255)]).astype(np.uint8)
-        out[:] = over(out, lay)
+    def pour(self, out, im, cx, cy, t, t0, seed):
+        """Chữ tan thành bụi vàng, chảy theo một dòng xoáy rồi hút vào đĩa giữa."""
+        U = self.U
+        p = t - t0
+        if p < 0: return put(out, im, cx, cy)
+        if p > 0.3: return out
+        h, w = im.shape[:2]
+        def mk():
+            fld = noise(w, h, 0.075 * U, seed) * 0.8 + 0.2 * np.linspace(1, 0, w, dtype=np.float32)[None, :]
+            fld = (fld - fld.min()) / (fld.max() - fld.min()) * 0.1               # giây chờ của từng điểm chữ
+            ys, xs = np.where(im[..., 3] > 235)
+            r = np.random.default_rng(seed)
+            i = r.permutation(len(ys))[:2400]
+            return fld, xs[i], ys[i], r.normal(size=(len(i), 4)), r.random(len(i))
+        fld, xs, ys, jit, u0 = self.memo(("pour", seed, w, h), mk)
+        keep = np.clip((fld - p) / 0.012, 0, 1)[..., None]
+        put(out, (im * keep).astype(np.uint8), cx, cy)
+        ex, ey = self.W / 2, self.Y(0.66) - 0.06 * U
+        a = np.stack([cx - w / 2 + xs, cy - h / 2 + ys], 1).astype(np.float32)
+        far = np.clip((ex - a[:, :1]) / U, -0.25, 0.6)               # càng xa bên trái, móc càng rộng
+        lane = jit[:, :2] * np.float32([0.01, 0.008]) * U
+        c1 = np.stack([a[:, 0] * 0.55 + (ex - 0.3 * U) * 0.45 + jit[:, 2] * 0.01 * U, a[:, 1] + 0.2 * U], 1)
+        c2 = np.concatenate([ex - (0.34 + 0.1 * far) * U, np.full_like(far, ey + 0.075 * U)], 1) + lane
+        e = np.float32([ex, ey]) + jit[:, 2:] * np.float32([0.012, 0.01]) * U
+        m = np.zeros((self.H, self.W), np.float32)
+        wait = fld[ys, xs]
+        big = max(1, round(U / 700))
+        for j in range(6):                                           # vệt nhoè theo đường bay
+            q = (p - 0.003 * j - wait) / (0.125 + 0.05 * u0)
+            on = (q > 0) & (q < 1)
+            if not on.any(): continue
+            v = (q[on] ** 1.35)[:, None]
+            b = (1 - v) ** 3 * a[on] + 3 * (1 - v) ** 2 * v * c1[on] + 3 * (1 - v) * v * v * c2[on] + v ** 3 * e[on]
+            X, Y = np.round(b[:, 0]).astype(int), np.round(b[:, 1]).astype(int)
+            for dx in range(big):
+                for dy in range(big):
+                    ok = (X + dx >= 0) & (X + dx < self.W) & (Y + dy >= 0) & (Y + dy < self.H)
+                    np.maximum.at(m, (Y[ok] + dy, X[ok] + dx), 0.9 - 0.14 * j)
+        g = np.clip(cv2.GaussianBlur(m, (0, 0), 0.6) * 1.25 + cv2.GaussianBlur(m, (0, 0), 0.006 * U) * 0.22, 0, 1)[..., None]
+        out[:] = over(out, np.dstack([g * v for v in (*rgb(blend(self.gold, "#FFC800", 0.35)), 255)]).astype(np.uint8))
+        return out
 
     # ---- cảnh 5: dự án ----
     def hang(self, i):
@@ -899,15 +951,17 @@ class Star:
                 im = (im * np.clip((1.25 - z * 1.45 - x) / 0.25, 0, 1)[None, :, None]).astype(np.uint8)
             put(out, wipe(im, k, 0.6), self.W / 2, self.Y(0.345), 1, 1)
         g = self.g(a.project_title, BLACK, 0.125, self.W * 0.86)
-        p = seg(t, 31.0, 31.2)
-        if t < 31.2:                                                 # giọt vàng rơi, nở thành chữ
-            put(out, g, self.W / 2, mix(-0.03 * U, self.Y(0.17), e_out(p)), max(0.04, e_in(p) * 1.05), 1)
-        elif t < 39.32:
-            y = keys(t, [(31.2, 0.17), (31.35, 0.185), (31.7, 0.12)])
-            q = seg(t, 39.08, 39.3)
-            im = g if not q else (g * (np.linspace(1, 0, g.shape[1])[None, :, None] > q)).astype(np.uint8)
-            put(out, im, self.W / 2, self.Y(y, 0.14), 1.05 if t < 31.3 else 1)
-        self.ribbon(out, t, 39.08, self.W / 2 - g.shape[1] * 0.35, self.W / 2 + g.shape[1] * 0.35, self.Y(0.14), 4)
+        if t < 31.08:                                                # giọt vàng rơi trước, chữ lao xuống theo
+            d = self.memo("drop", lambda: self.flake(0, 0.05 * U, self.gold))
+            z = max(3, round(0.012 * U))
+            cv2.circle(out, (round(self.W / 2 - 0.12 * U), round(mix(-0.02, 0.035, seg(t, 31.0, 31.08)) * U)), z, (*rgb(self.gold), 255), -1, cv2.LINE_AA)
+            add(out, d, self.W / 2 - 0.12 * U, mix(-0.02, 0.035, seg(t, 31.0, 31.08)) * U, 1, 0.5)
+        elif t < 39.1:
+            y = keys(t, [(31.07, -0.06), (31.1, 0.04), (31.15, 0.13), (31.2, 0.18), (31.35, 0.19), (31.7, 0.12)])
+            z = keys(t, [(31.07, 1.45), (31.1, 1.36), (31.15, 1.17), (31.25, 1.0)])
+            top = self.Y(y, 0.14) if t > 31.2 else mix(-0.05 * U, self.Y(0.18, 0.14), clamp((y + 0.06) / 0.24))
+            put(out, g, self.W / 2, top, min(z, self.W * 0.98 / g.shape[1] if self.tall else 9))
+        else: self.pour(out, g, self.W / 2, self.Y(0.12, 0.14), t, 39.1, 4)
 
     # ---- cảnh 6: lời kết ----
     def love(self, out, t):
@@ -941,7 +995,7 @@ class Star:
             put(out, wipe(tx, q(j)), bx, by)
         g = self.g(a.love_title, BLACK, 0.088, self.W * 0.9)
         y = keys(t, [(39.5, 0.1), (39.6, 0.15), (39.8, 0.215), (40.1, 0.15), (40.4, 0.115)])
-        put(out, g, self.W / 2, self.Y(y, 0.14), keys(t, [(39.48, 1.35), (39.62, 1.22), (39.8, 1.0)]), seg(t, 39.47, 39.56))
+        put(out, g, self.W / 2, self.Y(y, 0.14), keys(t, [(39.48, 1.35), (39.62, 1.22), (39.8, 1.0)]), seg(t, 39.5, 39.58))
         m = self.sh(a.motto, BOLD, 0.026 if not self.tall else 0.034, "#FFFFFF", self.W * 0.86)
         put(out, wipe(m, q(1)), self.W / 2, self.Y(0.197, 0.14))
 
