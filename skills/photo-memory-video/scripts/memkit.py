@@ -4,7 +4,7 @@
     python memkit.py spin  anh/*.jpg --music nhac.mp3 --out v.mp4 # vòng xoay ký ức theo phách
     python memkit.py grid  anh/*.jpg --out v.mp4                  # lưới 9 ô bậc thang
     python memkit.py reel  anh/*.jpg --lyrics loi.srt --out v.mp4 # dải ảnh trôi lên, lời bên cạnh
-    python memkit.py stack anh/*.jpg --size 1920x1080 --out v.mp4 # thẻ ảnh giật vào xếp hàng, rồi ảnh vuốt theo nhịp
+    python memkit.py stack anh/*.jpg --size 1920x1080 --out v.mp4 # thẻ ảnh xếp hàng, ảnh nửa khung, nhân vật trồi lên
     thêm --cover bia.jpg vào lệnh bất kỳ: mở màn bằng khe nghiêng
     thêm --capcut thu-muc --name "Tên dự án": xuất cho capkit.py
 """
@@ -229,88 +229,151 @@ def slit(a, sh, t_open):
 
 
 def paper(W, H, seed):
-    """Nền giấy xám: trên sáng dưới tối, tối bốn góc, lấm tấm hạt bụi."""
-    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
-    v = 222 - 70 * (y / H) ** 1.3
-    v -= 38 * (((x / W - 0.5) * 1.6) ** 2 + ((y / H - 0.45) * 1.4) ** 2)
-    rng = np.random.default_rng(seed)
-    v += rng.normal(0, 2.2, (H, W))
-    for _ in range(int(W * H / 9000)):  # hạt bụi, sợi giấy
-        cx, cy, r = rng.uniform(0, W), rng.uniform(0, H), rng.uniform(0.6, 2.2) * max(1, W / 1280)
-        cv2.circle(v, (int(cx), int(cy)), max(1, int(r)), float(rng.uniform(40, 110)), -1, cv2.LINE_AA)
-    v = cv2.GaussianBlur(np.clip(v, 0, 255), (0, 0), 0.6)
-    out = np.dstack([v, v, v * 0.985, np.full_like(v, 255)])
-    return out.round().astype(np.uint8)
+    """Giấy xám trên sáng dưới tối và 8 tờ bụi thay nhau: fn(độ sáng 0..1, giây)."""
+    y = np.mgrid[0:H, 0:W][0].astype(np.float32) / H
+    s = np.clip((y - 0.25) / 0.8, 0, 1)
+    base = 255 * (1 - 0.68 * s * s * (3 - 2 * s))
+    rng, dust = np.random.default_rng(seed), []
+    u = min(W, H) / 1080
+    for _ in range(8):
+        m = np.zeros((H, W), np.uint8)
+        for _ in range(int(rng.integers(5, 10))):  # hạt bụi
+            c = (int(rng.uniform(0, W)), int(rng.uniform(0, H * 0.85)))
+            cv2.ellipse(m, c, (max(1, round(rng.uniform(2, 7) * u)), max(1, round(rng.uniform(1, 4) * u))), float(rng.uniform(0, 180)), 0, 360, int(rng.uniform(110, 230)), -1, cv2.LINE_AA)
+        for _ in range(int(rng.integers(1, 3))):  # sợi xước cong
+            p, th, pts = np.array([rng.uniform(0, W), rng.uniform(0, H * 0.6)]), rng.uniform(0, 6.3), []
+            bend = 0.0
+            for _ in range(26):
+                bend = 0.8 * bend + rng.normal(0, 0.09)
+                pts.append(p.copy())
+                th += bend
+                p = p + np.array([math.cos(th), math.sin(th)]) * 9 * u
+            cv2.polylines(m, [np.int32(pts)], False, 45, max(1, round(1.5 * u)), cv2.LINE_AA)
+        dust.append(1 - cv2.GaussianBlur(m, (0, 0), max(0.5, 0.9 * u)).astype(np.float32) / 255 * 0.8)
+
+    def fn(light, t):
+        v = np.clip(base * light * dust[int(t * 12) % 8], 0, 255).astype(np.uint8)
+        return np.dstack([v, v, v, np.full_like(v, 255)])
+    return fn
+
+
+def cut_subject(a, path, W, H, fps):
+    """Mặt nạ nhân vật của một ảnh, khớp đúng khung đã cắt. Có sẵn <tên>-tach.png (cùng cỡ ảnh gốc) thì dùng; không tách được thì None."""
+    own = Path(path).with_name(Path(path).stem + "-tach.png")
+    if own.is_file(): return cover(load(own, keep=True), W, H, a.focus)[..., 3].copy()
+    f = Path(__file__).resolve().parents[2] / "subject-text-video" / "scripts"
+    try:
+        if not (f / "subjectkit.py").is_file(): raise RuntimeError("thiếu skill subject-text-video")
+        sys.path.insert(0, str(f))
+        from subjectkit import Matte
+        ns = argparse.Namespace(**{**vars(a), "clip": str(path), "start": 0.0, "model": "u2net", "key": None, "key_range": 28})
+        m = Matte(ns, Clip(path, W, H, fps, focus=a.focus), W, H, 1).at(0)
+    except (Exception, SystemExit) as e:  # noqa: BLE001
+        print(f"  cảnh báo: không tách được nhân vật trong {Path(path).name} ({e}); bỏ đoạn trồi lên. Có thể tự đặt {own.name} cạnh ảnh")
+        return None
+    if not 0.03 < (m > 127).mean() < 0.85:
+        print(f"  cảnh báo: {Path(path).name} không có nhân vật rõ, bỏ đoạn trồi lên; đổi ảnh bằng --pop")
+        return None
+    return m
 
 
 def stack(a, sh, t0):
-    """Nền giấy xám, thẻ ảnh viền trắng giật vào lần lượt, xen kẽ từ dưới lên và từ trên xuống, xếp thành hàng từ phải sang trái;
-    tắt thẻ, nền tối hẳn; rồi các ảnh vuốt vào từ trái, mép mờ rộng, đổi theo nhịp."""
-    W, H, n = sh.W, sh.H, len(a.photos)
-    rnd = random.Random(a.seed)
+    """Thẻ ảnh trượt vào xếp hàng trên giấy xám; tối đen; ảnh vào xen kẽ nửa trái, nửa phải; nhân vật tách nền trồi lên trên giấy;
+    nền hiện ra rồi cắt theo nhịp. Mọi mốc tính theo g, giây một nhịp (clip gốc 0,47)."""
+    W, H, n, fps = sh.W, sh.H, len(a.photos), sh.fps
+    b = beats(a, 8)
+    g, t1 = a.gap, t0 - 0.07  # clip gốc: thẻ đầu đã trượt được một đoạn ở khung đầu
+    if b:
+        g, t1 = b[1] - b[0], t0 + b[0]
+        while g > 0.75: g /= 2
+        while g < 0.35: g *= 2
     k = min(n, a.cards or (4 if W >= H else 3))
-    ch = min(0.8 * H, 0.86 * W / (0.6 * (1 + 0.86 * (k - 1))))  # cao thẻ: hàng k thẻ vừa khung
-    cw = 0.6 * ch
-    gap, move = a.gap if a.gap != 0.45 else 0.47, 0.14  # giây giữa hai thẻ; giây một thẻ giật vào
-    xs = [W - 0.06 * W - cw / 2 - i * cw * 0.86 for i in range(k)]
-    off = (W - (xs[0] + cw / 2 + xs[-1] - cw / 2)) / 2
-    xs = [x + off for x in xs]
-    starts = [t0 + i * gap for i in range(k)]
-    stop = sh.snap(starts[-1] + move + 0.33)  # thẻ cuối đứng một chút rồi tắt
-    dark = 0.4
-    bg = paper(W, H, a.seed)
-    sh.scenes.append(Layer("nen-giay", 0, sh.snap(stop + dark + 0.07), lambda t, im=bg: im, still=True))
-    bw = max(2, round(ch * 0.018))
+    cw = min(0.91 * W / (1 + 1.29 * (k - 1)), 0.45 * 0.76 * H)
+    ch, step = cw / 0.45, 0.91 * W / (1 + 1.29 * (k - 1)) * 1.29
+    xs = [W * 0.51 + step * ((k - 1) / 2 - i) for i in range(k)]  # xếp từ phải sang trái
+    off = sh.snap(t1 + k * g)  # tắt thẻ, đúng khung hình để nền tối cùng lúc
+    t2 = off + g          # ảnh nửa khung bắt đầu
+    more = [a.photos[(k + i) % n] for i in range(max(n, 8) + 4)]
+    m = max(4, min(8, n // 2 * 2)) if a.panels is None else a.panels
+    pan = more[:m]
+    each = 0.3 * g
+    t3 = t2 + (math.ceil((m + 1) * 0.3) * g if b else (m + 1) * each)  # có nhạc: ảnh cuối giữ tới phách kế
+    tail = [p for p in a.photos[k + m:]]
+    i = m
+    while len(tail) < 3 and i < len(more):
+        if more[i] not in tail: tail.append(more[i])
+        i += 1
+    if a.pop: tail = [a.pop] + [p for p in tail if Path(p) != Path(a.pop)]
+    mask = None if a.no_pop else cut_subject(a, tail[0], W, H, fps)
+    t4 = sh.snap(t3 + g if mask is not None else t3)
+    pap = paper(W, H, a.seed)
+
+    def light(t):
+        if t < off - 1e-4:
+            j = max(0, math.floor((t - t1) / g))
+            if j == 0: return float(np.interp(t - t1, [0, 0.14, 0.22, 0.3, 0.47], [0.62, 0.65, 0.78, 0.68, 0.72]))
+            return float(np.interp((t - t1) / g - j, [0, 0.12, 0.28, 0.55, 0.8, 1], [0.74, 1, 0.95, 0.72, 0.66, 0.72]))
+        if t < off + 0.9 * g: return float(np.interp((t - off) / g, [0, 0.22, 0.43, 0.6, 0.76, 0.82, 0.9], [0.2, 0.7, 0.92, 0.7, 0.25, 0, 0]))
+        return 1.0
+    sh.scenes.append(Layer("nen-giay", 0, t4, lambda t: pap(light(t), t)))
+
+    slide, dx, dy = 0.36, round(-0.016 * W), round(0.04 * min(H, ch / 0.76))
     for i in range(k):
-        im = cover(load(a.photos[i]), round(cw) - 2 * bw, round(ch) - 2 * bw, a.focus)
+        im = cover(load(a.photos[i]), round(cw), round(ch), a.focus)
         im[..., 3] = 255
-        im = cv2.copyMakeBorder(im, bw, bw, bw, bw, cv2.BORDER_CONSTANT, value=(250, 250, 248, 255))
-        pad = round(ch * 0.08)
-        im = cv2.copyMakeBorder(im, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
-        sha = np.zeros_like(im)
-        sha[..., 3] = cv2.GaussianBlur(im[..., 3], (0, 0), ch * 0.02)
-        sha = np.roll(np.roll((sha * 0.55).astype(np.uint8), round(ch * 0.012), 0), round(ch * 0.008), 1)
-        card = over(sha, im)
-        rot = (5 if i % 2 == 0 else -4) + rnd.uniform(-1.5, 1.5)
-        frm = 1 if i % 2 else -1  # thẻ lẻ từ dưới lên, thẻ chẵn (trừ thẻ đầu) từ trên xuống
-        x, y = xs[i], H * 0.52
+        s0 = max(0.0, t1 + i * g)
+        lag, frm = s0 - (t1 + i * g) + (0.08 if i == 0 and not b and t0 == 0 else 0), 1 if i % 2 else -1  # thẻ 2, 4 từ dưới; 1, 3 từ trên
 
-        def fn(t, card=card, x=x, y=y, rot=rot, frm=frm, first=i == 0):
+        def fn(t, im=im, x=xs[i], lag=lag, frm=frm):
             def one(u):
-                q = 1.0 if first and t0 == 0 else e_out(clamp(u / move))
-                yy = mix(y + frm * H * 0.75, y, q)
-                return fade(place(card, W, H, x, yy, 1.0, rot * mix(1.6, 1, q)), mix(0.35, 1, q))
-            return blur_time(one, t, 0.7 / sh.fps, a.blur if t < move else 1)
-        sh.overlays.append(Layer(f"the-{i + 1}", sh.snap(starts[i]), sh.snap(stop - starts[i]), fn))
-    blk = blank(W, H, "#000000")
-    sh.overlays.append(Layer("toi-dan", stop, sh.snap(dark + 0.07), lambda t: fade(blk, e_io(clamp(t / dark)))))
-    # phần sau: ảnh vuốt vào từ trái, mép mờ rộng, mỗi ảnh một nhịp
-    t1 = sh.snap(stop + dark + 0.07)
-    rest = a.photos[k:] or a.photos
-    b = beats(a, len(rest) + 1)
-    each = (b[1] - b[0]) if b else a.each
-    wipe = min(0.3, each * 0.75)
-    X = np.arange(W, dtype=np.float32)[None, :]
-    fe = 0.35 * W
-    total = sh.snap(t1 + each * (len(rest) - 1) + each + 1.0)
-    sh.scenes.append(Layer("nen-den", 0, total - sh.scenes[-1].dur, lambda t, im=blank(W, H, "#000000"): im, still=True))
-    white = blank(W, H, "#FFFFFF")
-    for j, p in enumerate(rest):
-        im = Clip(p, W, H, sh.fps, focus=a.focus).at(0)
-        last = j == len(rest) - 1
-        d = sh.snap(each + wipe if not last else each + 1.0)
+                u += lag
+                y = H * 0.52 + frm * 0.5 * H * (1 - clamp(u / slide)) ** 1.6
+                card = place(im, W, H, x, y, 1.0, -6.7)
+                sha = np.zeros_like(card)
+                sha[..., 3] = cv2.warpAffine(card[..., 3], np.float32([[1, 0, dx], [0, 1, dy]]), (W, H)) * 0.36  # bóng cứng lệch trái, xuống dưới
+                return fade(over(sha, card), clamp(0.3 + u / 0.09))
+            return blur_time(one, t, 0.5 / fps, a.blur if t < slide else 1)
+        sh.overlays.append(Layer(f"the-{i + 1}", sh.snap(s0), sh.snap(off) - sh.snap(s0), fn))
 
-        def fn(t, im=im, d=d, first=j == 0):
-            q = e_out(clamp(t / wipe))
-            edge = mix(-fe, W + fe, q)
-            al = np.clip((edge - X) / fe + 0.5, 0, 1) if q < 1 else None
-            z = 1 + 0.05 * clamp(t / d) + 0.25 * (1 - q)  # trượt sang phải nên phóng thêm cho kín khung
-            out = place(im, W, H, W / 2 - (1 - q) * W * 0.12, H / 2, z, edge=True)
-            if al is not None:
-                out = (out.astype(np.float32) * np.repeat(al[..., None], H, 0)).astype(np.uint8)
-                if first: out = over(white, out)  # ảnh đầu vuốt vào trên nền trắng
-            return out
-        sh.overlays.append(Layer(f"anh-{j + 1}", sh.snap(t1 + j * each), d, fn))
+    pw, fe, X = 0.62 * W, 0.2 * W, np.arange(W, dtype=np.float32)
+    for j, p in enumerate(pan):
+        last, sd = j == m - 1, 1 if j % 2 else -1  # chẵn: nửa trái, lẻ: nửa phải
+        full = Clip(p, W, H, fps, focus=a.focus).at(0)
+        s0 = sh.snap(t2 + j * each)
+        d = sh.snap(t3) - s0 if j >= m - 2 else sh.snap(t2 + (j + 2) * each + 0.14) - s0  # còn tới khi ảnh cùng nửa đè kín
+
+        def fn(t, full=full, sd=sd, last=last, d=d):
+            q = e_out(clamp(t / 0.14))
+            wide = e_io(seg(t, 0.09, 0.2)) if last else 0  # ảnh cuối tràn ra cả khung
+            z = 1 + 0.04 * t / d
+            x = W / 2 + sd * W * (0.25 * (1 - wide) + 0.18 * (1 - q))
+            im = place(full, W, H, x, H / 2, z * mix(1.0, 1.04, wide), edge=False)
+            reach = mix(0.12 * W, pw, q) + wide * (W + fe - pw)
+            pos = X if sd < 0 else W - 1 - X
+            al = np.clip((reach + fe / 2 - pos) / fe, 0, 1)
+            side = np.clip(((x + W * z / 2) - X if sd < 0 else X - (x - W * z / 2)) / fe, 0, 1)  # mép trong của ảnh luôn mờ, không lộ cạnh
+            al = np.minimum(al, np.maximum(side, seg(wide, 0.85, 1)))
+            al = al * al * (3 - 2 * al) * clamp(0.45 + t / 0.08)
+            return (im.astype(np.float32) * al[None, :, None]).astype(np.uint8)
+        sh.overlays.append(Layer(f"nua-{j + 1}", s0, d, fn))
+
+    if mask is not None:
+        full = Clip(tail[0], W, H, fps, focus=a.focus).at(0)
+        sub = cv2.multiply(full, cv2.merge([mask] * 4), scale=1 / 255)
+        sub[..., 3] = mask
+
+        def rise(t):
+            def one(u):
+                y = np.interp(u / g, [0, 0.13, 0.28, 0.43, 0.6, 0.75, 0.9, 1], [1, 0.6, 0.15, 0.115, 0.075, 0.04, 0.015, 0])
+                return place(sub, W, H, W / 2, H / 2 + float(y) * H)
+            return blur_time(one, t, 0.5 / fps, a.blur if t < 0.3 * g else 1)
+        sh.overlays.append(Layer("troi-len", sh.snap(t3), t4 - sh.snap(t3), rise))
+    at = [sh.snap(t4 + i * g) for i in range(len(tail))]
+    at.append(at[-1] + sh.snap(g + 0.8))
+    for i, p in enumerate(tail):
+        c, d = Clip(p, W, H, fps, focus=a.focus), at[i + 1] - at[i]
+        sh.scenes.append(Layer(Path(p).stem, 0, d, lambda t, im=c.at(0), d=d: place(im, W, H, W / 2, H / 2, 1 + 0.04 * t / d, edge=True),
+                               src=p if a.capcut else None, zoom=[1.0, 1.04]))
 
 
 MODES = {"wall": wall, "spin": spin, "grid": grid, "reel": reel, "stack": stack}
@@ -331,7 +394,7 @@ def main():
     p.add_argument("--accent", default="#FFD9A0", help="màu quầng sáng quanh ảnh (wall)")
     p.add_argument("--focus", type=float, default=0.4, help="0 giữ phần trên của ảnh, 1 phần dưới")
     p.add_argument("--blur", type=int, default=4, help="số khung con nhoè chuyển động, 1 = tắt")
-    p.add_argument("--gap", type=float, default=0.45, help="wall: giây giữa hai ảnh")
+    p.add_argument("--gap", type=float, help="wall: giây giữa hai ảnh (0.45); stack: giây một nhịp (0.47)")
     p.add_argument("--life", type=float, default=2.6, help="wall: giây một ảnh thu nhỏ tới hết")
     p.add_argument("--subject", help="wall: PNG tách nền đứng trước tường ảnh")
     p.add_argument("--subject-alpha", type=float, default=1.0)
@@ -341,10 +404,17 @@ def main():
     p.add_argument("--step", type=int, default=15, help="grid: số khung hình giữa hai ảnh")
     p.add_argument("--lyrics", help="reel: lời .srt")
     p.add_argument("--cards", type=int, help="stack: số thẻ xếp hàng ở đầu (mặc định 4 khung ngang, 3 khung dọc)")
+    p.add_argument("--panels", type=int, help="stack: số ảnh vào xen kẽ nửa khung (mặc định theo số ảnh, 4-8)")
+    p.add_argument("--pop", help="stack: ảnh có nhân vật trồi lên trên giấy")
+    p.add_argument("--no-pop", action="store_true", help="stack: bỏ đoạn nhân vật trồi lên")
     a = p.parse_args()
     a.photos = [f for x in a.photos for f in (sorted(glob.glob(x)) if any(c in x for c in "*?") else [x])]
     if len(a.photos) < 2: die("cần ít nhất 2 ảnh")
-    a.each = a.each or {"reel": 2.0, "stack": 0.4}.get(a.mode, 0.8)
+    a.each = a.each or {"reel": 2.0}.get(a.mode, 0.8)
+    if a.gap is not None and a.gap < 0.2: die("--gap từ 0.2 trở lên")
+    a.gap = a.gap or (0.47 if a.mode == "stack" else 0.45)
+    if a.panels is not None and not 2 <= a.panels <= 10: die("--panels từ 2 đến 10")
+    if a.pop and not Path(a.pop).is_file(): die(f"không thấy ảnh {a.pop}")
     if a.cards is not None and not 2 <= a.cards <= 6: die("--cards từ 2 đến 6")
     a.blur = 1 if a.draft else max(1, a.blur)
     sh = show_from(a, f"ky niem {a.mode}")

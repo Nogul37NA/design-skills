@@ -32,12 +32,17 @@ Khoá: `--lyrics` tệp .srt theo giờ của đoạn nhạc đang dùng, `--eac
 
 Lời là chữ CapCut thật khi xuất dự án. Mỗi câu dưới 35 ký tự để cột chữ bên trái không quá 4 dòng.
 
-## Thẻ ảnh giật vào xếp hàng (`stack`)
+## Thẻ ảnh trượt vào xếp hàng (`stack`)
 
-Đo theo clip 7660034929497033992 của kênh edit.v53, khung ngang 16:9.
+Đo theo clip 7660034929497033992 của kênh edit.v53, giây 0-5, khung ngang 16:9. Một nhịp là 0,47 giây (`--gap`; có `--music`/ `--bpm` thì theo phách).
 
-- Nền giấy xám: trên sáng, dưới tối, tối bốn góc, có hạt bụi.
-- Thẻ dọc tỉ lệ 3:5, viền trắng mảnh, bóng mờ, nghiêng khoảng 4-6 độ, xen trái phải. Thẻ đầu đứng sẵn ở bên phải. Các thẻ sau cách nhau 0,47 giây, giật vào trong 0,14 giây, mờ khi đang bay, xen kẽ từ dưới lên và từ trên xuống, xếp thành hàng sang trái.
-- Thẻ cuối đứng khoảng 0,3 giây thì tắt hết, nền tối hẳn trong 0,4 giây.
-- Ảnh đầu của phần sau vuốt vào từ trái trên nền trắng, mép mờ rộng khoảng 1/3 khung, trong 0,3 giây. Các ảnh sau vuốt đè lên ảnh trước, mỗi ảnh 0,27-0,4 giây, phóng chậm 5%.
-- Làm tay trong CapCut: mỗi thẻ là một lớp, keyframe vị trí từ ngoài khung vào trong 4 khung hình, độ mờ từ 35% lên 100%. Phần sau dùng chuyển cảnh trượt mờ (mặt nạ tuyến tính, độ mờ mép lớn).
+- **Giấy xám:** trên sáng, dưới tối. Mỗi thẻ mới vào thì nền loé sáng rồi dịu xuống. Bụi và sợi xước đổi khoảng 12 lần mỗi giây.
+- **Bốn thẻ:** tỉ lệ khoảng 9:20, cao 3/4 khung, không viền, cùng nghiêng 6,7 độ ngược chiều kim đồng hồ, cách nhau rõ. Bóng cứng màu xám lệch trái và xuống dưới. Thẻ trượt nửa chiều cao khung trong 0,36 giây, nhanh trước chậm sau, hiện dần trong 0,1 giây đầu. Thẻ 1, 3 từ trên xuống; thẻ 2, 4 từ dưới lên. Xếp từ phải sang trái, mỗi nhịp một thẻ.
+- **Nghỉ một nhịp:** tắt thẻ, nền tối, sáng lên, tối đen, loé trắng.
+- **Ảnh nửa khung (`--panels`):** tám ảnh, cách nhau 0,14 giây, lần lượt nửa trái rồi nửa phải, trượt vào từ mép, chỗ giáp nhau mờ rộng khoảng 1/5 khung. Ảnh cuối tràn ra cả khung.
+- **Nhân vật trồi lên (`--pop`):** nhân vật tách nền vọt lên từ mép dưới trên giấy trắng, chậm dần trong một nhịp, rồi nền thật hiện ra đúng chỗ.
+- **Phần còn lại:** cắt thẳng, mỗi nhịp một ảnh.
+
+Tách nhân vật cần `rembg`. Không có thì đặt `<tên ảnh>-tach.png` (cùng cỡ ảnh gốc) cạnh ảnh, hoặc `--no-pop`. Ít ảnh thì script dùng lại ảnh cũ; đẹp nhất là từ 12 ảnh trở lên.
+
+Làm tay trong CapCut: mỗi thẻ là một lớp có mặt nạ chữ nhật, keyframe vị trí. Ảnh nửa khung dùng mặt nạ tuyến tính dọc, tăng độ mờ mép. Nhân vật dùng *Xoá nền*.

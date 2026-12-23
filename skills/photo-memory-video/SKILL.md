@@ -1,6 +1,6 @@
 ---
 name: photo-memory-video
-description: Video ảnh kỷ niệm từ ảnh tĩnh (memkit.py) - bức tường ảnh thu nhỏ dần, vòng xoay ký ức theo phách, lưới 9 ô bậc thang, dải phim trôi kèm lời bài hát, thẻ ảnh giật vào xếp hàng, khe nghiêng mở màn. Ra MP4 hoặc dự án CapCut nhiều lớp. Luôn dùng khi cần ghép nhiều ảnh thành video kỷ niệm, sinh nhật, đám cưới, kỷ yếu, nhìn lại năm, slideshow ảnh đẹp.
+description: Video ảnh kỷ niệm từ ảnh tĩnh (memkit.py) - bức tường ảnh thu nhỏ dần, vòng xoay ký ức theo phách, lưới 9 ô bậc thang, dải phim trôi kèm lời bài hát, thẻ ảnh trượt vào xếp hàng, khe nghiêng mở màn. Ra MP4 hoặc dự án CapCut nhiều lớp. Luôn dùng khi cần ghép nhiều ảnh thành video kỷ niệm, sinh nhật, đám cưới, kỷ yếu, nhìn lại năm, slideshow ảnh đẹp.
 ---
 
 # Video ảnh kỷ niệm
@@ -17,7 +17,7 @@ Liên quan: `beat-sync-editing` (có clip quay, dựng cả bài theo nhạc), `
 | Hồi tưởng nhanh, mơ màng | `spin` | 6-20 | hai phách mỗi ảnh, lệch nhau một phách |
 | Mở đầu mạnh, giới thiệu 4-6 cảnh | `grid` | 4-6 | 15 khung hình mỗi ảnh, hoặc theo phách |
 | Bài hát có lời, chậm | `reel` + `--lyrics` | 5-10 | 2 giây mỗi ảnh |
-| Giới thiệu nhân vật, nhóm bạn, rồi vào nhịp nhanh | `stack` | 4 thẻ + 3-10 ảnh sau | thẻ cách nhau 0,47 giây, ảnh sau 0,4 giây hoặc theo phách |
+| Giới thiệu nhân vật, nhóm bạn, rồi vào nhịp nhanh | `stack` + `--pop nguoi.jpg` | 12-16 (4 thẻ, 8 ảnh nửa khung, còn lại cắt theo nhịp) | 0,47 giây mỗi nhịp (`--gap`) hoặc theo phách |
 | Mở màn cho kiểu bất kỳ | thêm `--cover bia.jpg` | 1 ảnh bìa | khe mở xong ở giây 3 (`--open`) |
 
 ```bash
