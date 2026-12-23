@@ -1,6 +1,6 @@
 ---
 name: mask-transition
-description: "Nối nhiều clip, ảnh bằng chuyển cảnh mặt nạ theo nhạc: vật chính cảnh sau bay vào đè lên cảnh trước, khe gương xoay sau lưng nhân vật, màn hình chia mảnh, viền trắng quét, bốn góc bật, xoay thăng bằng, vệt mực loang, đồng hồ quả lắc, chớp mắt, bóng người cháy, quét chấm sáng lên màu. Ra MP4 hoặc dự án CapCut giữ clip gốc. Dùng khi cần chuyển cảnh, transition, hiệu ứng mặt nạ, lồng khung, nối clip."
+description: "Nối nhiều clip, ảnh bằng chuyển cảnh mặt nạ theo nhạc: vật chính cảnh sau bay vào đè lên cảnh trước, khe gương xoay sau lưng nhân vật, màn hình chia mảnh, viền trắng quét, bốn góc bật, xoay, vệt mực loang, đồng hồ quả lắc, chớp mắt, bóng người cháy, quét chấm sáng lên màu, rèm sọc. Ra MP4 hoặc dự án CapCut giữ clip gốc. Dùng khi cần chuyển cảnh, transition, hiệu ứng mặt nạ, lồng khung, nối clip."
 ---
 
 # Chuyển cảnh bằng mặt nạ
@@ -24,8 +24,9 @@ Liên quan: `beat-sync-editing` (cả video nhiều kiểu nhịp, tua ngược,
 | `eye` | khe mắt mở ra ảnh đen trắng ánh tím, loé sang màu, nhân vật đứng hẳn ra ngoài mí mắt, nền khép thành một vạch, vệt sáng ống kính phủ qua | cả cảnh | 1,6-2,5s, ảnh nhân vật rõ, nền sáng |
 | `ember` | bóng người màu cam trồi lên trên nền đen, lửa cháy từ trên xuống lộ mặt, loé sáng, nền trang truyện đen trắng nháy sau lưng | cả cảnh | 3-6s, một ảnh nhân vật là đủ |
 | `scan` | ảnh đen trắng, bầu trời loé sáng trước, rồi dải chấm vuông phát sáng quét từ chân trời xuống, tới đâu lên màu tới đó | cả cảnh | 2,3-3s, ảnh phong cảnh có trời và đất |
+| `blinds` | cảnh mới hiện từ các vạch ngang mảnh, dày dần như kéo rèm tới kín, giữa chừng hai cảnh xen sọc | 1,2s | 1,6-2s, hai ảnh cùng dáng khác áo, khác nền |
 
-Mười một kiểu trên dựng lại theo từng khung hình của clip gốc. `drop` (cả khung có viền bay vào) là kiểu thêm.
+Mười hai kiểu trên dựng lại theo từng khung hình của clip gốc. `drop` (cả khung có viền bay vào) là kiểu thêm.
 
 ```bash
 python scripts/maskkit.py list
@@ -35,10 +36,11 @@ python scripts/maskkit.py a.mp4 b.mp4 c.mp4 --style panels --cut thoi --hold 1.2
 python scripts/maskkit.py a.png b.png c.png --style eye --hold 2 --size 1920x1080 --out chop-mat.mp4
 python scripts/maskkit.py nhan-vat.png --style ember --pages trang-truyen/ --size 1920x1080 --out lua.mp4
 python scripts/maskkit.py bien.jpg dong-co.jpg --style scan --size 1920x1080 --out len-mau.mp4
+python scripts/maskkit.py ao-1.png ao-2.png ao-1.png --style blinds --rail --hold 1.65 --size 1080x1440 --out rem.mp4
 python scripts/maskkit.py a.mp4 b.mp4 c.mp4 --style mirror --music nhac.mp3 --capcut thu-muc --name "Tên dự án"
 ```
 
-Khoá: `--hold` giây mỗi cảnh khi không có nhạc; `--len` giây chuyển cảnh; `--border`, `--width` màu và độ dày viền (`--width 0` là không viền); `--cut doc|xien|thoi|goc|ngang|xen` và `--parts` cho `panels`; `--turn` cho `mirror`; `--swing` độ lệch mỗi bên cho `watch` (bỏ trống tự tính theo khung); `--angle` cho `settle`; `--flash 0` tắt chớp (`eye`: bớt loé lúc đổi màu); `--dark 0` tắt đoạn tối của `settle`; `--tint` màu bóng và lửa, `--tone` độ nhuộm nhân vật, `--pages` ảnh nền nháy, `--page-time` cho `ember`; `--horizon` chân trời cho `scan`; `--edge` viền sáng ám đỏ lam quanh cả video như clip gốc; `--bpm`, `--offset` khi dò nhịp sai; `--size 1920x1080`.
+Khoá: `--hold` giây mỗi cảnh khi không có nhạc; `--len` giây chuyển cảnh; `--border`, `--width` màu và độ dày viền (`--width 0` là không viền); `--cut doc|xien|thoi|goc|ngang|xen` và `--parts` cho `panels`; `--turn` cho `mirror`; `--swing` độ lệch mỗi bên cho `watch` (bỏ trống tự tính theo khung); `--angle` cho `settle`; `--flash 0` tắt chớp (`eye`: bớt loé lúc đổi màu); `--dark 0` tắt đoạn tối của `settle`; `--tint` màu bóng và lửa, `--tone` độ nhuộm nhân vật, `--pages` ảnh nền nháy, `--page-time` cho `ember`; `--horizon` chân trời cho `scan`; `--slats` số sọc cho `blinds`; `--rail` hai hàng gạch đứt ở hai mép, tự đổi đen trắng; `--edge` viền sáng ám đỏ lam quanh cả video như clip gốc; `--bpm`, `--offset` khi dò nhịp sai; `--size 1920x1080`.
 
 ## Quy trình
 
@@ -61,6 +63,7 @@ Làm tay trong CapCut và cách thêm kiểu: `references/lam-tay.md`.
 - `corners` cần 4 clip khác nhau trở lên; ít hơn thì có cảnh lặp lại trong các góc.
 - Vật bị cắt cụt ở mép khung hoặc cận mặt quá thì tách kém. Không thấy vật rõ, `jump` tự đổi sang `wipe` và báo.
 - `ember` hợp ảnh ngực trở lên, đầu gần chạm mép trên. Bỏ trống `--pages` thì nền là trang truyện máy vẽ, chữ giả; có trang truyện riêng (đúng quyền sử dụng) thì đẹp hơn. Nền đổi 10 lần mỗi giây, có thể khó chịu cho người nhạy cảm với ánh sáng nháy: tăng `--page-time 0.35` khi chiếu nơi đông người.
+- `blinds` đẹp nhất khi hai ảnh chụp cùng góc, cùng dáng, người trùng vị trí, một nền sáng một nền tối; lệch dáng thì mặt bị cắt sọc trông rối. Có kiểu này thì ảnh tĩnh không tự phóng nhẹ nữa.
 - `scan` tự đoán đường chân trời; đoán sai (dải sáng bắt đầu lệch) thì ghi `--horizon 0.4` (0 trên cùng, 1 dưới cùng). Ảnh không có trời thì để `--horizon 0`: quét từ trên xuống cả ảnh. Script không đo được xa gần, nên người đứng giữa cảnh sáng dần từ đầu xuống chân chứ không sáng cả người một lúc.
 - `eye`, `ember`, `scan` che kín cả cảnh nên dùng cho cả video, đừng xen với kiểu khác. Trong CapCut, cảnh nằm dưới lớp này: muốn chỉnh màu thì chỉnh ảnh gốc rồi chạy lại. Nền tối đen thì khe mắt gần như không thấy.
 - Clip gốc còn có dải cảnh nháy sau một chiếc máy ảnh xoay to dần: chưa có trong script.

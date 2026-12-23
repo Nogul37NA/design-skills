@@ -373,6 +373,34 @@ def watch(st, J):
     return fn
 
 
+def blinds(st, J):
+    """Rèm sọc ngang: cảnh mới hiện từ các vạch mảnh cách đều, mép dưới đứng yên, mép trên dâng đều tới khi kín khung."""
+    W, H, ln = st.W, st.H, J.ln
+    n = st.a.slats or round(H / (min(W, H) / 12))
+    pitch = H / n
+    low = pitch - (st.y[:, :1] - 0.5) % pitch  # khoảng cách tới mép dưới của sọc, px
+
+    def fn(t):
+        p = clamp(t / ln)
+        h = pitch * p + (1 - p)  # vạch đầu tiên dày ít nhất 1 điểm ảnh
+        al = np.clip(h - low + 1, 0, 1) if p < 1 else np.ones_like(low)
+        im = J.shot(t)[..., :3].astype(np.float32)
+        return np.dstack([im * al[..., None], np.broadcast_to(al * 255, (H, W))]).round().astype(np.uint8)
+    return fn
+
+
+def rail(im, W, H):
+    """Hai hàng gạch đứt dọc hai mép, đen trên cảnh sáng, trắng trên cảnh tối."""
+    u = min(W, H)
+    x0, w, step = round(0.035 * u), max(2, round(0.013 * u)), 0.075 * u
+    o = np.zeros((H, W, 4), np.uint8)
+    on = ((np.arange(H) + 0.3 * step) % step) < 0.76 * step
+    for x in (x0, W - x0 - w):
+        v = 0 if cv2.cvtColor(im[:, x:x + w, :3], cv2.COLOR_RGB2GRAY).mean() > 120 else 245
+        o[on, x:x + w] = (v, v, v, 255)
+    return o
+
+
 def zoom_blur(im, k):
     """Nhoè toả từ tâm; k: phần phóng to lớn nhất."""
     H, W = im.shape[:2]
@@ -735,7 +763,7 @@ def curve_lut(g, mid, top):
     return g * (mid + (top - mid) * g * g)
 
 
-STYLES = {"jump": (jump, 0.27), "wipe": (wipe, 0.27), "mirror": (mirror, 2.4), "panels": (panels, 0.0), "corners": (corners, 1.6), "settle": (settle, 0.27), "ink": (ink, 1.6), "watch": (watch, 0.55), "eye": (eye, 2.0), "ember": (ember, 5.3), "scan": (scan, 3.0), "drop": (drop, 0.45)}
+STYLES = {"jump": (jump, 0.27), "wipe": (wipe, 0.27), "mirror": (mirror, 2.4), "panels": (panels, 0.0), "corners": (corners, 1.6), "settle": (settle, 0.27), "ink": (ink, 1.6), "watch": (watch, 0.55), "eye": (eye, 2.0), "ember": (ember, 5.3), "scan": (scan, 3.0), "blinds": (blinds, 1.2), "drop": (drop, 0.45)}
 CUT = ("jump", "mirror", "panels", "corners", "eye", "ember")  # kiểu cần tách chủ thể
 
 FULL = ("eye", "ember", "scan")  # kiểu chiếm trọn cảnh, cảnh đầu cũng có
@@ -811,13 +839,14 @@ def build(a, sh, files, styles):
     def shot(i, u):
         """Cảnh i ở u giây sau chỗ cắt vào nó (u âm: đang chuyển cảnh). Ảnh tĩnh phóng nhẹ sau chỗ cắt."""
         im = clips[i].at(u + lead[i])
-        z = 1 + 0.05 * clamp(u / (at[i + 1] - at[i])) if clips[i].photo else 1
+        z = 1 + 0.05 * clamp(u / (at[i + 1] - at[i])) if clips[i].photo and "blinds" not in styles else 1  # rèm sọc: hai ảnh phải trùng khít
         return place(im, W, H, W / 2, H / 2, z, edge=True) if z > 1 else im
 
     pages = []
     for q in (x.strip() for x in (a.pages or "").split(",") if x.strip()):
         q = Path(q)
         pages += sorted(z for z in q.iterdir() if z.suffix.lower() in IMG) if q.is_dir() else [q]
+    rails = {}
     sub = Subjects(a, files, clips, W, H)
 
     def flick(i, q):
@@ -830,7 +859,10 @@ def build(a, sh, files, styles):
         d = at[i + 1] - at[i]
         raw = clips[i].photo or media_dur(files[i][0]) - files[i][1] >= d + lead[i] - 1 / sh.fps
         sh.scenes.append(Layer(files[i][0].stem, 0, d, lambda t, i=i: shot(i, t), src=files[i][0] if raw and a.capcut else None,
-                               zoom=[1.0, 1.05] if clips[i].photo else None, src_in=0.0 if clips[i].photo else files[i][1] + lead[i]))
+                               zoom=[1.0, 1.05] if clips[i].photo and "blinds" not in styles else None, src_in=0.0 if clips[i].photo else files[i][1] + lead[i]))
+        if a.rail and ways[i] not in FULL:
+            rails[i] = rail(shot(i, 0), W, H)
+            sh.overlays.append(Layer(f"gach-{i + 1}", at[i], d, lambda t, i=i: rails[i], still=True))
         if ways[i] is None: continue
         ln, name = lens[i], ways[i]
         near = [j % n for j in range(i + 1, i + n) if j % n != i][:3] or [i]
@@ -844,6 +876,7 @@ def build(a, sh, files, styles):
             j.shot, j.new = (lambda t, i=i: shot(i, 0)), (lambda t, i=i: sub.at(i, 0))
         else:
             j.shot, j.new = (lambda t, i=i: shot(i, t - lead[i])), (lambda t, i=i: sub.at(i, t))
+        if i in rails: j.shot = lambda t, f=j.shot, i=i: over(f(t), rails[i])
         j.prev = lambda t, i=i, r=run - pre: shot(i - 1, r + t)
         j.old = lambda t, i=i, r=run - pre: sub.at(i - 1, r + t + lead[i - 1])
         j.pool = lambda q, i=i: flick(i, q)
@@ -911,6 +944,8 @@ def main():
     p.add_argument("--flash", type=float, default=0.45, help="độ chớp trắng của panels, corners; 0 = tắt")
     p.add_argument("--parts", type=int, default=3, help="panels: số mảnh của doc, ngang, xien, 2-8")
     p.add_argument("--cut", choices=[*CUTS, "ngang", "xen"], default="xen", help="panels: dọc, xiên, hình thoi, bốn góc, ngang, xen kẽ")
+    p.add_argument("--slats", type=int, help="blinds: số sọc theo chiều cao, 4-60; bỏ trống tự tính")
+    p.add_argument("--rail", action="store_true", help="hai hàng gạch đứt dọc hai mép, tự đổi đen trắng theo cảnh")
     p.add_argument("--turn", type=float, default=360, help="mirror: khe xoay bao nhiêu độ")
     p.add_argument("--angle", type=float, default=15, help="settle: độ nghiêng lúc đầu")
     p.add_argument("--swing", type=float, help="watch: đồng hồ lệch mỗi bên bao nhiêu độ; bỏ trống tự tính theo khung")
@@ -947,6 +982,7 @@ def main():
     if not 0 <= a.width <= 0.05 or not 0 <= a.flash <= 1 or not 0 <= a.dark <= 1: die("--width từ 0 đến 0.05; --flash, --dark từ 0 đến 1")
     if a.music and not Path(a.music).is_file(): die(f"không thấy nhạc {a.music}")
     if a.horizon is not None and not 0 <= a.horizon <= 0.95: die("--horizon từ 0 đến 0.95")
+    if a.slats is not None and not 4 <= a.slats <= 60: die("--slats từ 4 đến 60")
     a.angle = abs(a.angle)
     sh = show_from(a, "chuyen canh")
     if a.draft: a.blur = 1

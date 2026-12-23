@@ -61,6 +61,8 @@ Vệt sáng trong script là hình vẽ, gốc dùng clip quay thật nên có v
 | 1,7-2,2 | chấm thưa dần rồi tắt, màu đậm dần tới đủ |
 | 2,2-3 | đứng yên đủ màu, cắt thẳng sang cảnh sau |
 
+**`blinds`** (7653463317591215368): khung 3:4 (1080x1440). Clip gốc làm một dải phông xanh cao 90 px dày dần từ 0, nhân thành 16 dải xếp kín khung, xuất ra rồi đặt đè lên ảnh cũ và tách màu xanh để lộ ảnh mới. Mép dưới mỗi sọc đứng yên, mép trên dâng đều tốc độ trong 1,2 giây (bản chậm 1,95 giây), không nhoè, không viền. Ảnh giữ nguyên khoảng 0,45 giây rồi sang lượt kế, đi về giữa hai ảnh. Hai mép có hàng gạch đứt dọc, đen trên nền sáng, trắng trên nền tối.
+
 ## Thêm kiểu mới vào `maskkit.py`
 
 Viết hàm `kieu(st, J)` trả về `fn(t)`, rồi thêm vào `STYLES` cùng độ dài mặc định.
