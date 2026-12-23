@@ -5,7 +5,7 @@
         --prices "29.000|35.000|22.000|39.000" --offers "GIẢM 20%|TẶNG TOPPING|GIAO NHANH" --music nhac.mp3 --out app.mp4
     python appkit.py --brand "PHỐ NHỎ" --capcut du-an/ --name "Gioi thieu app"
 
---items nhận ảnh (PNG tách nền đẹp nhất) hoặc biểu tượng cảm xúc. Mốc từng cảnh: references/moc-thoi-gian.md
+--items nhận ảnh (PNG tách nền đẹp nhất), hình vẽ sẵn (tai-nghe, sach, so-tay, micro) hoặc biểu tượng cảm xúc. Mốc từng cảnh: references/moc-thoi-gian.md
 """
 import argparse
 import math
@@ -127,6 +127,70 @@ def shadow(im, blur, dx, dy, k):
 def center(base, im, dx=0.0, dy=0.0, k=1.0): return put(base, im, base.shape[1] / 2 + dx, base.shape[0] / 2 + dy, 1, k)
 
 
+ICONS = ("tai-nghe", "sach", "so-tay", "micro")
+
+
+def icon(name, z):
+    """Hình món vẽ sẵn kiểu kim loại, dùng khi chưa có ảnh thật."""
+    n = 800
+    out = blank(n, n)
+    STEEL = [(0, "#5A5F66"), (0.18, "#D9DDE1"), (0.38, "#8D939A"), (0.6, "#F4F6F7"), (0.8, "#9BA0A6"), (1, "#4E5359")]
+
+    def fill(fn, stops, ang=0, blur=0, k=1.0):
+        """Tô hình (fn vẽ mặt nạ) bằng dải màu dọc theo góc ang trong khung bao của hình."""
+        m = Image.new("L", (n, n), 0)
+        fn(ImageDraw.Draw(m))
+        b = m.getbbox()
+        m = np.array(m)
+        if blur: m = cv2.GaussianBlur(m, (0, 0), blur)
+        yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+        u = ((xx - b[0]) / max(1, b[2] - b[0])) * math.cos(math.radians(ang)) + ((yy - b[1]) / max(1, b[3] - b[1])) * math.sin(math.radians(ang))
+        cols = np.array([rgb(c) for _, c in stops], np.float32)
+        c = np.dstack([np.interp(u, [q for q, _ in stops], cols[:, i]) for i in range(3)])
+        a = m.astype(np.float32)[..., None] / 255 * k
+        return over(out, np.dstack([c * a, a * 255]).astype(np.uint8))
+
+    DARK, PAPER = [(0, "#3A3D42"), (0.5, "#17181B"), (1, "#050506")], [(0, "#CFC9BB"), (0.12, "#F7F4EA"), (0.8, "#EDE8DA"), (1, "#C6BFAE")]
+    if name == "tai-nghe":
+        out = fill(lambda d: d.arc([175, 70, 625, 640], 180, 360, fill=255, width=62), STEEL)
+        out = fill(lambda d: d.arc([214, 112, 586, 640], 184, 356, fill=255, width=20), DARK)
+        for x, f in ((150, 1), (508, -1)):
+            out = fill(lambda d, x=x: d.rounded_rectangle([x, 350, x + 142, 640], 66, fill=255), STEEL if f > 0 else [(1 - q, c) for q, c in reversed(STEEL)])
+            y = x + 92 if f > 0 else x - 14
+            out = fill(lambda d, y=y: d.rounded_rectangle([y, 372, y + 64, 618], 30, fill=255), DARK)
+        for i in range(3):
+            r = 60 + 46 * i
+            for c, a in ((118, 122), (682, -58)):
+                out = fill(lambda d, c=c, a=a, r=r: d.arc([c - r, 495 - r * 1.5, c + r, 495 + r * 1.5], a, a + 116, fill=255, width=19), [(0, "#7CD3FA"), (1, "#1C8FD6")], 90, 0, 1 - 0.2 * i)
+    elif name == "sach":
+        out = fill(lambda d: d.rounded_rectangle([60, 250, 740, 700], 26, fill=255), DARK, 90)
+        for a, b in ((84, 398), (402, 716)):
+            out = fill(lambda d, a=a, b=b: d.polygon([(a, 235), ((a + b) / 2, 205), (b, 235), (b, 628), ((a + b) / 2, 600), (a, 628)], fill=255), PAPER)
+            for y in range(280, 580, 36): out = fill(lambda d, a=a, b=b, y=y: d.line([(a + 34, y), (b - 34, y)], fill=255, width=7), [(0, "#A79F8C"), (1, "#A79F8C")], 0, 0, 0.75)
+        out = fill(lambda d: d.line([(555, 470), (742, 662)], fill=255, width=62), STEEL, 45)
+        out = fill(lambda d: d.ellipse([190, 90, 620, 520], fill=255), [(0, "#FFFFFF"), (1, "#CFE6F2")], 60, 0, 0.72)
+        out = fill(lambda d: d.ellipse([172, 72, 638, 538], outline=255, width=46), STEEL, 45)
+        out = fill(lambda d: d.arc([245, 145, 565, 465], 195, 265, fill=255, width=20), [(0, "#FFFFFF"), (1, "#FFFFFF")], 0, 5, 0.9)
+    elif name == "so-tay":
+        out = fill(lambda d: d.rounded_rectangle([140, 300, 670, 745], 28, fill=255), STEEL, 35)
+        for a, b in ((165, 402), (408, 645)):
+            out = fill(lambda d, a=a, b=b: d.polygon([(a, 90), ((a + b) / 2, 62), (b, 90), (b, 470), ((a + b) / 2, 445), (a, 470)], fill=255), PAPER)
+        for i in range(5): out = fill(lambda d, i=i: d.line([(200, 160 + 52 * i), (368, 160 + 52 * i)], fill=255, width=9), [(0, "#8F8A7E"), (1, "#8F8A7E")])
+        for i in range(4): out = fill(lambda d, i=i: d.line([(440, 175 + 58 * i), (610 - 34 * (i % 2), 175 + 58 * i)], fill=255, width=9), [(0, "#8F8A7E"), (1, "#8F8A7E")])
+        out = fill(lambda d: d.polygon([(70, 330), (112, 290), (470, 575), (434, 622)], fill=255), [(0, "#6E4312"), (0.4, "#F4C987"), (0.7, "#C98A3C"), (1, "#5E3A10")], 90)
+        out = fill(lambda d: d.polygon([(470, 575), (434, 622), (530, 662)], fill=255), DARK)
+    else:
+        out = fill(lambda d: d.rounded_rectangle([352, 560, 448, 720], 10, fill=255), STEEL)
+        out = fill(lambda d: d.ellipse([225, 672, 575, 768], fill=255), STEEL)
+        out = fill(lambda d: d.arc([188, 180, 612, 610], 0, 180, fill=255, width=44), STEEL)
+        out = fill(lambda d: d.rounded_rectangle([244, 30, 556, 552], 154, fill=255), STEEL)
+        for y in range(150, 440, 62):
+            for a, b in ((274, 386), (414, 526)): out = fill(lambda d, a=a, b=b, y=y: d.rounded_rectangle([a, y, b, y + 32], 16, fill=255), DARK)
+    x, y, w, h = cv2.boundingRect(out[..., 3])
+    k = z / h
+    return cv2.resize(out[y:y + h, x:x + w], (round(w * k), round(z)), interpolation=cv2.INTER_AREA)
+
+
 class App:
     def __init__(self, a, W, H):
         self.a, self.W, self.H, self.c = a, W, H, {}
@@ -135,9 +199,9 @@ class App:
         tall = H > W
         self.v = clamp(H / self.SH * 0.7, 1, 1.75) if tall else 1.0   # khung dọc: giãn các hàng theo chiều đứng
         self.b = 1.35 if tall else 1.0                 # và phóng các khối hẹp
-        self.navy, self.main, self.sky, self.deep = a.navy, a.main, a.sky, blend(a.navy, a.main, 0.45)
         r, g, u = rgb(a.main)
         self.blue = u > 1.25 * max(r, g)
+        self.navy, self.main, self.sky, self.deep = a.navy, a.main, a.sky, hexof([v * k for v, k in zip(rgb(a.main), (0.3, 0.54, 0.6) if self.blue else (0.53,) * 3)])
         self.cats = split(a.cats)
         self.n = len(self.cats)
         self.dx = STEP * (self.n - 4)                  # trang món dài ngắn theo số món
@@ -220,6 +284,7 @@ class App:
                 g = g[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
                 k = min(z / g.shape[0], z * 1.35 / g.shape[1])
                 g = cv2.resize(g, (max(1, round(g.shape[1] * k)), max(1, round(g.shape[0] * k))), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC)
+        elif s in ICONS: g = icon(s, z)
         else:
             im = Image.new("RGBA", (z * 2, z * 2), (0, 0, 0, 0))
             ImageDraw.Draw(im).text((z, z), s, font=ImageFont.truetype(EMOJI, round(z * 0.86)), embedded_color=True, anchor="mm")
@@ -234,7 +299,7 @@ class App:
     # ---- cảnh 1: hạt tụ thành logo
     def dots(self):
         rng = np.random.default_rng(4)
-        N = 5200
+        N = 6800
         D = 200
         g = cv2.resize(self.logo, (D, D), interpolation=cv2.INTER_AREA).astype(np.float32)
         al = g[..., 3] / 255
@@ -246,23 +311,23 @@ class App:
         c = g.reshape(-1, 4)[idx]
         c = c[:, :3] / np.maximum(c[:, 3:] / 255, 0.05)
         navy = np.array(rgb(self.navy))
-        self.col = np.where(rng.random(N)[:, None] < 0.35, np.clip(navy * 0.6 + 22, 0, 255), np.clip(c * 0.75 + navy * 0.25, 0, 235))
+        self.col = np.where(rng.random(N)[:, None] < 0.35, np.clip(navy * 0.6 + 30, 0, 255), np.clip(c * 0.75 + navy * 0.25 + np.array(rgb(self.main)) * 0.18, 0, 235))
         self.cl = rng.normal(0, 1, (N, 3)) * np.array([0.62, 0.52, 1.0])
         self.sz = np.minimum(rng.pareto(2.3, N) + 0.55, 16)
-        self.born = rng.random(N) ** 0.6
+        self.born = rng.random(N) ** 0.9
         self.spin = rng.uniform(-1, 1, N)
 
     def where(self, t):
         """Vị trí hạt: mây 3 chiều, rồi dải ruy băng xoắn, rồi mặt logo."""
         R = 0.133 * self.SH
-        tw = keys(t, [(0.55, 3.6), (0.85, 2.45), (0.94, 2.12), (1.02, 1.92), (1.10, 1.62), (1.19, 1.3), (1.27, 0.8), (1.35, 0.42), (1.43, 0)])
-        L = keys(t, [(0.55, 8.5), (0.85, 6.9), (0.94, 6.1), (1.02, 5.0), (1.10, 3.1), (1.19, 2.2), (1.27, 1.55), (1.35, 1.2), (1.43, 1)])
-        Q = keys(t, [(0.55, 5.0), (0.85, 4.6), (0.94, 4.2), (1.02, 3.4), (1.10, 2.45), (1.19, 1.85), (1.27, 1.45), (1.35, 1.15), (1.43, 1)])
-        rot = math.radians(keys(t, [(0.55, -24), (0.85, -16), (1.02, -10), (1.19, -6), (1.35, 0)]))
-        ph = tw * (1 - self.tu) / 2
-        x, y, z = self.tu * L, self.tv * Q * np.cos(ph), self.tv * Q * np.sin(ph)
+        tw = keys(t, [(0.55, 3.05), (0.77, 2.9), (0.94, 2.78), (1.02, 2.5), (1.10, 1.72), (1.19, 1.5), (1.27, 1.15), (1.35, 0.7), (1.43, 0)])
+        L = keys(t, [(0.55, 8.0), (0.77, 7.2), (0.94, 6.2), (1.02, 5.3), (1.10, 3.9), (1.19, 2.8), (1.27, 1.95), (1.35, 1.42), (1.43, 1)])
+        Q = keys(t, [(0.55, 7.0), (0.77, 5.8), (0.94, 4.3), (1.02, 3.4), (1.10, 2.3), (1.19, 1.9), (1.27, 1.5), (1.35, 1.25), (1.43, 1)])
+        rot = math.radians(keys(t, [(0.55, -6), (0.77, -8), (0.94, -11), (1.10, -13), (1.19, -9), (1.27, -4), (1.35, 0)]))
+        ph = tw * (1 - self.tu) / 2                                  # góc xoắn: mép phải 0, tăng dần về trái
+        x, y = self.tu * L, self.tv * Q * np.cos(ph)
         x, y = x * math.cos(rot) - y * math.sin(rot), x * math.sin(rot) + y * math.cos(rot)
-        g = keys(t, [(0.2, 1.0), (0.5, 1.0), (0.6, 0.6), (0.69, 0.22), (0.77, 0.085), (0.85, 0.042), (0.94, 0.022), (1.02, 0.014), (1.1, 0.01), (1.27, 0.0)])
+        g = keys(t, [(0.2, 1.0), (0.48, 1.0), (0.6, 0.34), (0.69, 0.14), (0.77, 0.06), (0.85, 0.032), (0.94, 0.018), (1.02, 0.01), (1.1, 0.008), (1.27, 0.0)])
         g = np.clip(g * (0.35 + 0.65 * np.minimum(self.sz, 3)), 0, 1)                      # hạt to về chậm hơn
         z0 = 1.9 + self.cl[:, 2] * 0.62 - 0.5 * seg(t, 0.2, 0.7)
         p = 1 / np.maximum(0.28, z0)
@@ -270,7 +335,8 @@ class App:
         X = x * (1 - g) + self.cl[:, 0] * p * f * 1.7 * g
         Y = y * (1 - g) + self.cl[:, 1] * p * f * 1.5 * g
         gg = np.minimum(1, g * 1.6)
-        near = p * gg * 1.25 + (1 - gg) * np.clip(1 - (0.42 * z + 0.5 * self.tu) * seg(-t, -1.12, -0.8), 0.45, 2.4)   # đầu trái dải gần máy hơn
+        side = np.clip(1.05 - 1.15 * self.tv, 0.32, 2.3)             # một mép dải gần máy (hạt to), mép kia xa
+        near = p * gg * 1.25 + (1 - gg) * (1 + (side - 1) * seg(-t, -1.2, -0.9))
         return self.W / 2 + X * R, self.H / 2 + Y * R, near, g
 
     def intro(self, t):
@@ -280,13 +346,14 @@ class App:
             x, y, near, g = self.where(t)
             x0, y0, *_ = self.where(t - 0.012)
             u = self.SH / 1080
-            r = self.sz * near * u * mix(3.4, 1.45, seg(t, 0.6, 0.95)) * mix(0.6, 1.0, seg(t, 0.2, 0.5))
+            r = self.sz * near * u * mix(3.2, 1.3, seg(t, 0.6, 0.95)) * mix(0.75, 1.0, seg(t, 0.2, 0.5))
+            r = np.maximum(r, 1.25 * u)
             r = np.minimum(r, mix(95, 13, seg(t, 0.72, 0.95)) * u) if t < 1.02 else np.minimum(r, mix(9, 3.4, seg(t, 1.02, 1.2)) * u)
             dx, dy = x0 - x, y0 - y                                   # vệt nhoè dài tối đa gấp rưỡi hạt
             m = np.minimum(1, 1.6 * r / np.maximum(np.hypot(dx, dy), 1e-3))
             x0, y0 = x + dx * m, y + dy * m
-            show = np.where(self.born < seg(t, 0.17, 0.62) * 1.05)[0]
-            k = np.clip(1.15 - r / (120 * u), 0.35, 1) * mix(0.35, 1.0, seg(t, 0.25, 0.58))
+            show = np.where(self.born < 0.12 + 0.93 * seg(t, 0.17, 0.62))[0] if t > 0.2 else np.zeros(0, int)
+            k = np.clip(1.15 - r / (120 * u), 0.35, 1) * mix(0.16, 1.0, seg(t, 0.21, 0.56))
             c = 255 + (self.col - 255) * k[:, None]
             S, F = 4, 2 ** 3
             p = np.stack([x, y, x0, y0], 1)
@@ -301,6 +368,14 @@ class App:
                 can = cv2.resize(soft, (W, H), interpolation=cv2.INTER_LINEAR)
                 ok = ok[r[ok] <= 17 * u]
             q = np.clip(p * F, -30000 * F, 30000 * F).astype(int)
+            for a, b, gx, gy, gr, gk in ((0.47, 0.57, 0.86, 0.2, 0.17, 0.72), (0.38, 0.5, 0.52, 0.74, 0.05, 0.6), (0.56, 0.66, 0.71, 0.14, 0.048, 0.95), (0.55, 0.66, 0.55, 0.77, 0.055, 0.9),
+                                         (0.64, 0.74, 0.62, 0.93, 0.08, 0.68), (0.65, 0.74, 0.92, 0.9, 0.085, 0.62), (0.8, 0.89, 0.7, 0.82, 0.03, 0.4)):   # vài hạt vụt sát ống kính
+                if a < t < b:
+                    q0 = (t - (a + b) / 2) / (b - a)
+                    ov = can.copy()
+                    cv2.circle(ov, (round(W * (gx + (gx - 0.5) * 0.25 * q0)), round(H * (gy + (gy - 0.5) * 0.25 * q0))), round(gr * self.SH * (1 + 0.5 * q0)), tuple(float(v) for v in rgb(self.navy)), -1, cv2.LINE_AA)
+                    n = max(3, round(9 * u)) | 1
+                    can = cv2.addWeighted(cv2.GaussianBlur(ov, (n, n), 0), gk, can, 1 - gk, 0)
             for i in ok:
                 col = tuple(float(v) for v in c[i])
                 rr = r[i]
@@ -319,7 +394,7 @@ class App:
         if t >= 1.36: put(out, self.logo, W / 2, H / 2, s * self.r(0.1), seg(t, 1.36, 1.46) * (1 - seg(t, 2.5, 2.68) * 0.7))
         if 1.47 < t < 2.6:
             im = self.memo("nm", lambda: shadow(self.t(self.a.brand, BLACK, 0.05, "#FFFFFF", 0.62, 0.02), 0.004 * self.SW, 0, 0.003 * self.SW, 0.35))
-            p = e_out(seg(t, 1.47, 1.62))
+            p = e_io(seg(t, 1.45, 1.6))
             n = max(1, round(im.shape[0] * p))
             y = self.Yb(0.5 + 0.235 * s) + im.shape[0] / 2
             put(out, im[:n], W / 2, y - (im.shape[0] - n / 2) * s + im.shape[0] * (1 - p) * s, s, 1 - seg(t, 2.3, 2.5))
@@ -346,10 +421,10 @@ class App:
     def ground(self, t):
         """Nền trắng, mảng xanh trên và hai lớp sóng dưới."""
         W, H = self.W, self.H
-        X = 6.12 + self.dx
-        a = keys(t, [(2.3, -0.36), (2.35, -0.29), (2.52, -0.25), (2.69, -0.12), (2.94, -0.05), (3.3, 0.0)]) - 0.36 * e_in(seg(t, X, X + 0.36))
-        b = keys(t, [(2.3, 0.44), (2.35, 0.36), (2.52, 0.3), (2.69, 0.22), (2.94, 0.12), (3.19, 0.05), (3.5, 0.0)]) + 0.46 * e_in(seg(t, X, X + 0.36))
-        im = Image.new("RGBA", (W * 2, H * 2), blend(self.tint[3], "#FFFFFF", seg(t, 2.6, 3.35)))
+        X = 6.1 + self.dx
+        a = keys(t, [(2.3, -0.36), (2.35, -0.29), (2.52, -0.25), (2.69, -0.12), (2.94, -0.05), (3.3, 0.0)]) - 0.36 * e_in(seg(t, X, X + 0.43))
+        b = keys(t, [(2.3, 0.44), (2.35, 0.36), (2.52, 0.3), (2.69, 0.22), (2.94, 0.12), (3.19, 0.05), (3.5, 0.0)]) + 0.46 * e_in(seg(t, X, X + 0.43))
+        im = Image.new("RGBA", (W * 2, H * 2), blend(self.tint[3], "#FFFFFF", 0.8 * seg(t, 2.6, 2.96) + 0.2 * seg(t, 2.96, 3.6)))
         d = ImageDraw.Draw(im)
         top = self.wave([(0, 0.27), (0.07, 0.292), (0.16, 0.285), (0.3, 0.245), (0.94, 0.065), (0.98, 0.05), (1, 0.03)], a)
         d.polygon([(0, -4)] + top + [(W * 2, -4)], fill=self.main)
@@ -358,7 +433,7 @@ class App:
         lo = self.wave([(0, 0.9), (0.03, 0.87), (0.08, 0.855), (0.86, 0.675), (0.93, 0.665), (1, 0.685)], b * 1.12)
         d.polygon([(0, H * 2)] + lo + [(W * 2, H * 2)], fill=self.sky)
         out = from_pil(im.resize((W, H), Image.BOX))
-        k = 0.8 * seg(t, X + 0.05, X + 0.34)
+        k = 0.9 * seg(t, X + 0.03, X + 0.42)
         return cv2.addWeighted(out, 1 - k, blank(W, H, "#FFFFFF"), k, 0) if k else out
 
     def pill(self, s, w, h, bg, fg, font=BOLD, z=0.6, line=None):
@@ -369,11 +444,11 @@ class App:
 
     def store(self, t):
         W, H, SW = self.W, self.H, self.SW
-        X = 6.12 + self.dx
-        q = seg(t, X, X + 0.36)
+        X = 6.1 + self.dx
+        q = seg(t, X, X + 0.43)
         out = self.ground(t)
         if t < 2.72: out = self.edge(self.intro(t), t)
-        up, hide = -0.3 * e_in(q) * self.SH, 1 - seg(t, X + 0.08, X + 0.33)
+        up, hide = -0.3 * e_in(q) * self.SH, 1 - seg(t, X + 0.08, X + 0.37)
         # tiêu đề trượt từ trái
         hx = -0.3 * SW * (1 - e_out(seg(t, 3.3, 3.85)))
         x0, ty = max(self.X(0.045), 0.045 * W), 0.065 if self.b == 1 else 0.0
@@ -400,7 +475,7 @@ class App:
                 if o > 0: x, k = keys(o, [(0, 0.5), (0.08, 0.41), (0.17, 0.2), (0.25, 0.0), (0.34, -0.25)]), 1 - 0.8 * seg(o, 0.08, 0.22)
             if t < e - 0.1 or not -0.24 < x < 1.13: continue
             x = 0.5 + (x - 0.5) * (W / SW if W > SW else 1)
-            put(out, self.items[i], self.X(x), self.Y(0.585) + down, 1, k * (1 - seg(t, X + 0.12, X + 0.34)))
+            put(out, self.items[i], self.X(x), self.Y(0.585) + down, 1, k * (1 - seg(t, X + 0.14, X + 0.42)))
         self.price(out, t, down * 0.5, hide)
         p = e_out(seg(t, 2.8, 3.5))
         put(out, self.logo, self.X(mix(0.72, 0.845, p)), self.Y(mix(1.16, 0.85, p)) + down * 0.6, self.r(0.074) * mix(0.75, 1, p), hide)
@@ -442,8 +517,8 @@ class App:
         w, h = min(0.18, gap * 0.86), 0.05 * (1.2 if self.b > 1 else 1)
         y0 = keys(t, [(2.6, 0.66), (2.69, 0.63), (2.94, 0.53), (3.1, 0.45), (3.27, 0.39), (3.35, 0.375), (3.6, 0.365)])
         tilt = keys(t, [(2.6, 0.17), (2.94, 0.15), (3.1, 0.11), (3.27, 0.07), (3.35, 0.055), (3.52, 0.03), (3.7, 0)])
-        pos = 0.0
-        for i in range(1, n): pos += keys(t - FIRST - STEP * i, [(-0.06, 0), (0.06, 0.35), (0.15, 0.7), (0.25, 0.9), (0.5, 1)])
+        pos = -1.1 * (1 - e_io(seg(t, 2.84, 3.3)))                  # mảng xám trượt vào từ trái
+        for i in range(1, n): pos += keys(t - FIRST - STEP * i, [(-0.06, 0), (0.0, 0.18), (0.08, 0.52), (0.17, 0.75), (0.25, 0.92), (0.36, 1)])
         xs = [0.5 + (i - (n - 1) / 2) * gap for i in range(n)]
         hx = self.X(xs[0] + pos * gap)
         for i, s in enumerate(self.cats):
@@ -454,25 +529,28 @@ class App:
             x0 = cx - im.shape[1] / 2
             lo, hi = clamp((hx - w * SW / 2 - x0) / im.shape[1]), clamp((hx + w * SW / 2 - x0) / im.shape[1])
             if hi > lo:
-                im = im.copy()
-                c, d = round(lo * im.shape[1]), round(hi * im.shape[1])
-                im[:, c:d] = self.pill(s, w, h, "#A6ABB8", blend(self.main, "#1030FF", 0.3) if self.blue else self.deep)[:, c:d]
+                gr = self.pill(s, w, h, "#A6ABB8", blend(self.main, "#1030FF", 0.3) if self.blue else self.deep)
+                m = np.zeros(im.shape[:2], np.float32)                 # mảng xám bo tròn, cắt trong lòng nhãn
+                sh = round(hx - cx)
+                a0, a1 = max(0, sh), min(im.shape[1], im.shape[1] + sh)
+                m[:, a0:a1] = gr[:, a0 - sh:a1 - sh, 3] / 255
+                im = (im * (1 - m[..., None]) + gr * m[..., None]).astype(np.uint8)
             put(out, im, cx, cy, 1, a)
 
     def price(self, out, t, down, hide):
         SW, b = self.SW, self.b
-        s0 = e_out(seg(t, 3.02, 3.5))
+        s0 = keys(t, [(2.76, 0.0), (2.8, 0.05), (3.0, 0.07), (3.1, 0.12), (3.27, 0.28), (3.36, 0.5), (3.44, 0.72), (3.6, 1.0)])
         if s0 <= 0: return
-        i = max(0, min(self.n - 1, int((t - FIRST - 0.13) / STEP)))
+        i = max(0, min(self.n - 1, int((t - FIRST) / STEP)))
         o = t - FIRST - STEP * i                                   # đã qua lúc món i vào bao lâu
         names, prices = split(self.a.item_names) or self.cats, split(self.a.prices)
         # tên món: nhãn sáng quét ngang khi đổi
         w, h = 0.19 * b, 0.026 * b
         chip = self.pill(names[i % len(names)], w, h, blend(self.sky, "#FFFFFF", 0.55), self.deep, BOLD, 0.68)
-        p = 1.0 if i == 0 else e_out(seg(o, 0.13, 0.42))
+        p = 1.0 if i == 0 else e_out(seg(o, 0.04, 0.3))
         n = max(1, round(chip.shape[1] * p))
         y1 = self.Y(0.83)
-        put(out, chip[:, :n], self.X(0.5) - (chip.shape[1] - n) / 2, y1 + down, 1, hide * s0)
+        put(out, chip[:, :n], self.X(0.5) - (chip.shape[1] - n) / 2, y1 + down, s0, hide)
         # khung giá
         y2 = max(self.Y(0.93), y1 + 0.052 * SW * b)
         w, h = 0.295 * b, 0.056 * b
@@ -488,7 +566,7 @@ class App:
         win = blank(round(room), box.shape[0])
         for j, dy in ((i - 1, -1), (i, 0)):                        # số cũ trôi lên, số mới từ dưới lên
             if j < 0: continue
-            q = e_io(seg(o, 0.14, 0.36)) if i else 1
+            q = e_io(seg(o, 0.0, 0.2)) if i else 1
             nm = self.memo(("num", j), lambda j=j: text(prices[j % len(prices)], BOLD, h * SW * 0.74, "#10131E", room - 12))
             if 0.02 < q < 0.98: nm = cv2.blur(nm, (1, max(1, round(h * SW * 0.16))))
             put(win, nm, nm.shape[1] / 2, h * SW / 2 + (dy + 1 - q) * h * SW)
@@ -496,7 +574,7 @@ class App:
         if sg is not None and self.a.unit_after:
             nw = text(prices[i % len(prices)], BOLD, h * SW * 0.74, "#10131E", room - 12).shape[1]
             put(box, sg, x + nw + sg.shape[1] / 2, h * SW / 2)
-        put(out, box, self.X(0.507), y2 + down, mix(0.35, 1, s0), s0 * hide)
+        put(out, box, self.X(0.507), y2 + down, s0, hide)
 
     # ---- cảnh 3: chữ từng cụm
     def say(self, t):
@@ -560,12 +638,12 @@ class App:
             im = self.t(self.words[-1], BLACK, 0.07, blend(self.deep, "#102A50", 0.4), 0.6) if len(self.words) > 1 else None
             return out if im is None else put(out, im, cx, H / 2, 0.9)
         rl = keys(t, [(8.31, 0.12), (8.35, 0.175), (8.42, 0.115), (8.55, 0.108), (8.7, 0.1), (8.9, 0.086), (9.1, 0.077), (9.3, 0.074)])
-        q = seg(t, 8.38, 8.5) * (1 - seg(t, 8.95, 9.15))
+        q = seg(t, 8.34, 8.42) * (1 - seg(t, 8.95, 9.15))
         if q > 0:  # ba quỹ đạo và ba ngôi sao
             S = 2
             lay = np.zeros((H, W, 4), np.uint8)
             st = self.memo("st", lambda: self.star(0.046 * SW * b))
-            A, B = rl * 1.42 * SW * b, rl * 1.05 * SW * b
+            A, B = rl * 1.55 * SW * b, rl * 1.02 * SW * b
             for j in range(3):
                 an = 60 * j + (t - 8.4) * 95
                 cv2.ellipse(lay, (round(cx * 8), round(cy * 8)), (round(A * 8), round(B * 8)), an, 0, 360, (190, 190, 190, 190), max(1, round(0.0016 * SW * b)), cv2.LINE_AA, 3)
@@ -575,7 +653,7 @@ class App:
             out = over(out, fade(lay, q))
         put(out, self.logo, cx, cy, self.r(rl), 1 - end)
         nm = self.t(self.a.brand, BLACK, 0.044, self.deep, 0.66)
-        p = e_out(seg(t, 8.56, 8.72))
+        p = e_out(seg(t, 8.59, 8.75))
         if p > 0:
             n = max(1, round(nm.shape[0] * p))
             y = self.Yb(keys(t, [(8.56, 0.69), (8.7, 0.665), (9.0, 0.64), (9.2, 0.628)]))
@@ -609,7 +687,7 @@ class App:
         y = keys(t, [(9.85, 0.255), (10.15, 0.3), (10.4, 0.345), (10.65, 0.385), (10.95, 0.4)])
         half = ti.shape[1] / 2
         lx = keys(t, [(9.95, 0.27), (10.15, 0.29), (10.35, 0.265), (10.6, 0.31), (10.95, 0.36)])
-        x = max(self.X(x), self.X(lx) + 0.1 * SW * b + half) if t > 10.2 else self.X(x)
+        x = mix(self.X(x), self.X(lx) + 0.092 * SW * b + half, e_io(seg(t, 10.2, 10.75)))   # về nằm sát logo
         put(out, ti, x, self.Yb(y), 1, seg(t, 9.86, 10.06))
         y = keys(t, [(9.72, -0.13), (9.95, -0.04), (10.09, 0.0), (10.15, 0.045), (10.22, 0.085), (10.29, 0.14), (10.35, 0.2), (10.42, 0.25), (10.55, 0.31), (10.7, 0.355), (10.95, 0.372)])
         put(out, self.logo, self.X(lx), self.Yb(y), self.r(keys(t, [(9.9, 0.1), (10.5, 0.09), (11, 0.083)])), 1)
@@ -682,7 +760,7 @@ def main():
     p.add_argument("--sub", default="bạn thích nhất", help="dòng nhỏ dưới tiêu đề")
     p.add_argument("--search", default="Tìm kiếm", help="chữ trong ô tìm kiếm")
     p.add_argument("--cats", default="Âm nhạc|Đọc sách|Viết lách|Trò chuyện", help="2-5 nhóm, cách nhau dấu |")
-    p.add_argument("--items", default="🎧|📖|📝|🎤", help="mỗi nhóm một ảnh PNG hoặc một biểu tượng cảm xúc")
+    p.add_argument("--items", default="|".join(ICONS), help="mỗi nhóm một ảnh PNG, một hình vẽ sẵn (" + ", ".join(ICONS) + ") hoặc một biểu tượng cảm xúc")
     p.add_argument("--item-names", default="", help="tên món dưới ảnh (mặc định lấy tên nhóm)")
     p.add_argument("--prices", default="0|99|149|249", help="giá từng món")
     p.add_argument("--unit", default="K", help="đơn vị tiền; '' để bỏ")

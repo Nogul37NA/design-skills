@@ -25,7 +25,7 @@ Gần giống: `product-ad-video` (một sản phẩm, ảnh lớn), `logo-intro
 
 1. **Hỏi đủ:** tên, logo, 2-5 nhóm kèm ảnh và giá, 1-4 ưu đãi, địa chỉ web. Giá, ưu đãi và địa chỉ phải lấy từ người dùng, không tự bịa. Chữ mặc định chỉ để thử.
 2. **Logo:** PNG tách nền hoặc ảnh vuông. Máy đặt lên đĩa trắng viền đậm để đọc được trên cả nền trắng lẫn xanh; `--bare` để giữ nguyên dạng. Hạt lấy màu và hình từ nét đậm của logo, nên logo ít chi tiết cho hình rõ nhất.
-3. **Ảnh món:** PNG tách nền đẹp nhất (`photo-retouching`). Ảnh kín nền thành thẻ bo góc. Chưa có ảnh thì dùng biểu tượng cảm xúc: `--items "☕|🍵|🍰|🥤"`.
+3. **Ảnh món:** PNG tách nền đẹp nhất (`photo-retouching`). Ảnh kín nền thành thẻ bo góc. Chưa có ảnh: bốn hình kim loại vẽ sẵn `tai-nghe`, `sach`, `so-tay`, `micro` (mặc định), hoặc biểu tượng cảm xúc `--items "☕|🍵|🍰|🥤"`.
 4. **Xem trước** `--sheet --draft`, soát chữ rồi mới xuất.
 5. **CapCut:** mỗi cảnh một clip, kéo nhịp theo nhạc dễ.
 
@@ -50,6 +50,6 @@ Màu: `--main` (chính), `--navy` (đậm), `--sky` (sóng dưới). Đổi cả
 
 - Màn kết không vẽ sẵn logo của Google Play, App Store hay Chrome; muốn dùng thì lấy huy hiệu chính thức và theo quy định của họ, đặt đè trong CapCut.
 - Chữ `--desc` và nút cạnh giá nhỏ như clip gốc: thông tin quan trọng đặt ở `--offers` và `--badges`.
-- Biểu tượng cảm xúc là hình của Windows, chỉ nên dùng để thử.
+- Biểu tượng cảm xúc là hình của Windows, viền dày, chỉ nên dùng để thử.
 
 Mốc giây từng cảnh và chỗ khác gốc: [references/moc-thoi-gian.md](references/moc-thoi-gian.md).
