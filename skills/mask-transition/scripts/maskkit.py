@@ -373,8 +373,134 @@ def watch(st, J):
     return fn
 
 
-STYLES = {"jump": (jump, 0.27), "wipe": (wipe, 0.27), "mirror": (mirror, 2.4), "panels": (panels, 0.0), "corners": (corners, 1.6), "settle": (settle, 0.27), "ink": (ink, 1.6), "watch": (watch, 0.55), "drop": (drop, 0.45)}
-CUT = ("jump", "mirror", "panels", "corners")  # kiểu cần tách chủ thể
+def zoom_blur(im, k):
+    """Nhoè toả từ tâm; k: phần phóng to lớn nhất."""
+    H, W = im.shape[:2]
+    for q in (1, 2, 4, 8):
+        z = 1 + k * q / 15
+        M = np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H / 2 * (1 - z)]])
+        im = cv2.addWeighted(im, 0.5, cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), 0.5, 0)
+    return im
+
+
+def curve(u, pts):
+    return float(np.interp(u, [p[0] for p in pts], [p[1] for p in pts]))
+
+
+EYE_OPEN = ((0, 0.003), (0.13, 0.008), (0.22, 0.035), (0.35, 0.09), (0.48, 0.16), (0.55, 0.26), (0.68, 0.43), (0.75, 0.6), (0.82, 0.77), (0.9, 0.88),
+            (0.95, 0.8), (1.02, 0.66), (1.15, 0.38), (1.28, 0.22), (1.35, 0.15), (1.48, 0.06), (1.55, 0.034), (1.65, 0.014), (1.75, 0.004), (2, 0.003))
+
+
+def eye(st, J):
+    """Chớp mắt: khe mắt mở ra ảnh đen trắng, loé sang màu, nhân vật đứng hẳn ra ngoài mí, nền khép thành một vạch, vệt sáng ống kính. Chạy CẢ cảnh."""
+    W, H, T = st.W, st.H, J.ln
+    q = 4  # vệt sáng mờ sẵn nên vẽ nhỏ rồi phóng
+    gy, gx = np.mgrid[0:H // q, 0:W // q].astype(np.float32)
+    gx, gy = gx * q / W, gy * q / H
+    asp = W / H
+    tall = min(H, W)  # khung dọc: mắt không cao quá bề ngang
+    X = (st.x - W / 2) / (0.53 * W)
+    Y = st.y - H / 2 if H <= W else st.y - H * 0.45
+
+    def warp(t):  # giờ của cảnh -> giờ trong nhịp gốc 2 giây; cảnh dài thì chỉ kéo đoạn mí khép
+        if T <= 2: return t * 2 / T
+        return t if t < 0.95 else 2 - (T - t) if t > T - 0.4 else 0.95 + (t - 0.95) * 0.65 / (T - 1.35)
+
+    def blob(o, cx, cy, rx, ry, col, k, ang=0.0, soft=1.0):
+        if k <= 0.004: return
+        dx, dy = (gx - cx) * (asp if asp > 1 else 1), (gy - cy) * (1 if asp > 1 else 1 / asp)
+        c, s = math.cos(ang), math.sin(ang)
+        r = np.sqrt(((dx * c + dy * s) / rx) ** 2 + ((dy * c - dx * s) / ry) ** 2)
+        o += (np.clip((1 - r) / soft, 0, 1) ** 1.3 * k)[..., None] * np.float32(col)
+
+    def big(o):
+        return cv2.resize(cv2.GaussianBlur(o, (0, 0), H / q * 0.012), (W, H), interpolation=cv2.INTER_LINEAR)
+
+    def leak(u, lit):  # vệt sáng phủ cả khung quanh lúc đổi cảnh; u tính từ đầu cảnh cũ
+        o = np.full((H // q, W // q, 3), (15, 14, 17), np.float32)
+        g = seg(u, 1.72, 2.1)
+        if lit % 2 == 0:
+            blob(o, 0.05 + 0.03 * g, 0.42, 0.44, 0.66, (46, 45, 84), 1.0, 0.2, 0.7)
+            blob(o, 0.2, 0.5, 0.19, 0.32, (30, 30, 62), 0.8, 0.3, 0.6)
+            blob(o, 0.98, 0.9, 0.56, 0.44, (44, 54, 74), 1.0, -0.5, 0.7)
+            blob(o, 0.82, 0.62, 0.1, 0.16, (34, 34, 66), 1 - g, 0.4, 0.8)
+            a = 1 - seg(u, 1.8, 1.9)
+            blob(o, 0.13, 0.67, 0.08, 0.035, (190, 200, 130), a, 0.25)
+            blob(o, 0.11, 0.7, 0.06, 0.04, (90, 160, 210), a, 0.25)
+            b = seg(u, 1.8, 1.96)
+            blob(o, 0.2 + 0.01 * g, 0.55, 0.14, 0.21, (80, 120, 200), b, -0.5)
+            blob(o, 0.19 + 0.01 * g, 0.53, 0.095, 0.15, (195, 235, 215), b * 1.3, -0.5)
+            blob(o, 0.175, 0.46, 0.13, 0.07, (200, 185, 70), b * 1.2, 0.4)
+        else:
+            b = seg(u, 1.86, 2.0)
+            blob(o, 0.86, 0.55, 0.16, 0.3, (22, 44, 72), b, 0.5, 0.7)
+            blob(o, 0.8, 0.5, 0.05, 0.17, (30, 62, 66), b, 0.25, 0.8)
+            blob(o, 0.89, 0.57, 0.035, 0.035, (90, 130, 110), b, 0)
+            blob(o, 0.99, 0.3, 0.1, 0.4, (16, 20, 48), b, 0.2, 0.8)
+        return big(o)
+
+    def glint(u):  # đốm sáng trôi trên nền trong mắt
+        o = np.zeros((H // q, W // q, 3), np.float32)
+        a = curve(u, ((0.78, 0), (0.88, 0.7), (0.95, 1), (1.05, 1), (1.2, 0.35), (1.3, 0)))
+        if a > 0:
+            m = seg(u, 0.85, 1.25)
+            cx, cy = mix(0.76, 0.83, m), mix(0.53, 0.42, m)
+            blob(o, cx, cy, 0.14, 0.2, (90, 140, 235), a, -0.5)
+            blob(o, cx, cy, 0.11, 0.15, (215, 245, 235), a * 1.1, -0.5)
+        blob(o, 0.93, 0.5, 0.3, 0.4, (60, 62, 120), curve(u, ((0.2, 0), (0.5, 0.8), (1.0, 0.8), (1.4, 0.3))), 0, 0.9)
+        b = curve(u, ((0.95, 0), (1.1, 0.7), (1.35, 0.7), (1.5, 0)))
+        blob(o, mix(0.16, 0.3, seg(u, 0.95, 1.5)), 0.5, 0.09, 0.2, (110, 170, 190), b, 0.4)
+        return big(o)
+
+    def one(t):
+        u = clamp(warp(t), 0, 2)
+        src = J.raw(t)[..., :3]
+        out = np.zeros((H, W, 3), np.float32)
+        B = curve(u, EYE_OPEN) * tall / 2
+        color = u >= 0.9
+        r = np.sqrt(X * X + (Y / max(B, 0.9)) ** 2)
+        al = np.clip((1.04 - r) / 0.42, 0, 1)
+        al = al * al * (3 - 2 * al) * np.clip(1.25 - np.abs(X) ** 2.2, 0, 1)  # hai khoé mắt tối dần
+        al = np.maximum(al, 0.12 * np.clip(1.35 - r, 0, 1) * min(1, B / (0.05 * H)))  # quầng mờ quanh mí
+        if u < 1.76 or u < 0.2:
+            if color:
+                bg = src.astype(np.float32)
+            else:  # đen trắng gắt, ánh tím lạnh
+                g = cv2.cvtColor(src, cv2.COLOR_RGB2GRAY).astype(np.float32) / 255
+                lo, hi = J.tone
+                g = np.clip((g - lo) / (hi - lo), 0, 1)
+                g = g * g * (3 - 2 * g)
+                bg = np.stack([curve_lut(g, 160, 246), curve_lut(g, 150, 234), curve_lut(g, 232, 255)], axis=2)
+            f = 1 - seg(u, 0.9, 1.03)
+            if color and f > 0:
+                bg = zoom_blur(bg, 0.16 * f) * (1 + 1.1 * f * st.a.flash)
+            gl = glint(u)
+            bg = bg + (255 - np.minimum(bg, 255)) * gl / 255
+            out = np.minimum(bg, 255) * al[..., None]
+        if color:  # nhân vật đủ màu, đứng ngoài mí mắt
+            fade = 1 if J.last else 1 - seg(u, 1.79, 1.94)
+            if fade > 0:
+                m = J.new(t)
+                c = np.dstack([src, m]).astype(np.float32)
+                c[..., :3] *= (c[..., 3:] / 255)
+                k = 0.22 * (1 - seg(u, 0.9, 1.03)) + 0.35 * (1 - fade)
+                if k > 0.004: c = zoom_blur(c, k)
+                c[..., :3] *= 1 + 0.7 * (1 - seg(u, 0.9, 1.0)) * st.a.flash
+                a = c[..., 3:] / 255 * fade
+                out = out * (1 - a) + np.minimum(c[..., :3], 255) * fade
+        lk = leak(u, J.k) if u >= 1.72 and not J.last else leak(2 + u, J.k - 1) if u < 0.1 and J.lit else None
+        if lk is not None: out = out + (255 - np.minimum(out, 255)) * lk / 255
+        return np.dstack([np.clip(out, 0, 255).astype(np.uint8), np.full((H, W), 255, np.uint8)])
+    return one
+
+
+def curve_lut(g, mid, top):
+    """Xám 0..1 -> một kênh màu: khoảng giữa ngả màu, vùng sáng về trắng."""
+    return g * (mid + (top - mid) * g * g)
+
+
+STYLES = {"jump": (jump, 0.27), "wipe": (wipe, 0.27), "mirror": (mirror, 2.4), "panels": (panels, 0.0), "corners": (corners, 1.6), "settle": (settle, 0.27), "ink": (ink, 1.6), "watch": (watch, 0.55), "eye": (eye, 2.0), "drop": (drop, 0.45)}
+CUT = ("jump", "mirror", "panels", "corners", "eye")  # kiểu cần tách chủ thể
 
 
 class Join:
@@ -425,17 +551,20 @@ def build(a, sh, files, styles):
     st = Stage(a, W, H)
     st.pend = Pendulum(W, H, a.swing) if "watch" in styles else None
 
-    ways, lens = [None], [0.0]
+    ways, lens = ["eye" if styles[0] == "eye" else None], [sh.snap(at[1])]
     for i in range(1, n):
         name = styles[(i - 1) % len(styles)]
         want = a.len or (0.15 + 0.1 * (len(CUTS) + 1 if a.cut in ("xen", "thoi", "goc") else a.parts) if name == "panels" else 2 * beat if name == "corners" and beat else STYLES[name][1])
         room = (at[i + 1] - at[i]) if name == "settle" else at[i] - at[i - 1]
         ln = sh.snap(min(want, room * (0.95 if name in ("mirror", "corners") else 0.8)))
-        if ln < want * 0.75: print(f"  cảnh báo: chỗ nối {i} ({name}) cần {want:.1f}s nhưng cảnh chỉ dài {room:.1f}s, đã rút còn {ln:.1f}s")
+        if ln < want * 0.75 and name != "eye": print(f"  cảnh báo: chỗ nối {i} ({name}) cần {want:.1f}s nhưng cảnh chỉ dài {room:.1f}s, đã rút còn {ln:.1f}s")
+        if name == "eye":  # chớp mắt chiếm trọn cảnh
+            ln = at[i + 1] - at[i]
+            if ln < 1.2: print(f"  cảnh báo: cảnh {i + 1} chỉ dài {ln:.1f}s, chớp mắt nên từ 1,5s")
         ways.append(name)
         lens.append(ln)
 
-    lead = [0.0 if w in (None, "settle", "jump") else v for w, v in zip(ways, lens)]  # phần cảnh mới đã chạy trước chỗ cắt
+    lead = [0.0 if w in (None, "settle", "jump", "eye") else v for w, v in zip(ways, lens)]  # phần cảnh mới đã chạy trước chỗ cắt
     clips = []
     for i, (p, t) in enumerate(files):
         need = at[i + 1] - at[i] + lead[i]
@@ -462,11 +591,11 @@ def build(a, sh, files, styles):
         raw = clips[i].photo or media_dur(files[i][0]) - files[i][1] >= d + lead[i] - 1 / sh.fps
         sh.scenes.append(Layer(files[i][0].stem, 0, d, lambda t, i=i: shot(i, t), src=files[i][0] if raw and a.capcut else None,
                                zoom=[1.0, 1.05] if clips[i].photo else None, src_in=0.0 if clips[i].photo else files[i][1] + lead[i]))
-        if i == 0: continue
+        if ways[i] is None: continue
         ln, name = lens[i], ways[i]
         near = [j % n for j in range(i + 1, i + n) if j % n != i][:3] or [i]
         others = [lambda t, j=near[q % len(near)]: clips[j].at(t) for q in range(3)]
-        j, pre, run = Join(), 0.0 if name == "settle" else ln, at[i] - at[i - 1]
+        j, pre, run = Join(), 0.0 if name in ("settle", "eye") else ln, at[i] - at[i - 1] if i else 0.0
         j.k, j.ln, j.others = i - 1, ln, others
         if name == "watch":  # mỗi lần quét đổi chiều
             j.side = 1 if sum(w == "watch" for w in ways[1:i]) % 2 == 0 else -1
@@ -478,6 +607,13 @@ def build(a, sh, files, styles):
         j.prev = lambda t, i=i, r=run - pre: shot(i - 1, r + t)
         j.old = lambda t, i=i, r=run - pre: sub.at(i - 1, r + t + lead[i - 1])
         j.pool = lambda q, i=i: flick(i, q)
+        if name == "eye":
+            c0 = clips[i]
+            j.k, j.raw, j.last = i, c0.at, i == n - 1 or ways[i + 1] != "eye"
+            j.lit = i > 0 and ways[i - 1] == "eye"  # vệt sáng của cảnh trước còn vương lại
+            g = cv2.cvtColor(c0.at(min(0.5, ln / 2))[..., :3], cv2.COLOR_RGB2GRAY) / 255
+            j.tone = (float(np.percentile(g, 8)), max(float(np.percentile(g, 90)), float(np.percentile(g, 8)) + 0.5))
+            if (sub.at(i, ln / 2) > 127).mean() < 0.01: print(f"  cảnh báo: {files[i][0].name} không tách được nhân vật, cảnh {i + 1} chỉ có mí mắt đóng mở")
         if name == "jump":
             cover_ = (sub.at(i, 0) > 127).mean()
             if not 0.01 <= cover_ <= 0.8:
@@ -486,7 +622,7 @@ def build(a, sh, files, styles):
                 j.shot = lambda t, i=i: shot(i, 0)
         fn = STYLES[name][0](st, j)
         sh.overlays.append(Layer(f"{name}-{i}", at[i] - pre, ln, fn))
-        print(f"  chỗ nối {i}: {name:<8} cắt ở {at[i]:.2f}s, lớp chuyển {at[i] - pre:.2f}-{at[i] - pre + ln:.2f}s")
+        if i: print(f"  chỗ nối {i}: {name:<8} cắt ở {at[i]:.2f}s, lớp chuyển {at[i] - pre:.2f}-{at[i] - pre + ln:.2f}s")
     if st.pend:  # đồng hồ nằm trên cùng, chạy suốt video
         sh.overlays.append(Layer("dong-ho", 0, at[-1], st.pend.frame))
     if "settle" in ways and a.dark:  # mỗi cảnh tối dần về đen trước nhịp sau

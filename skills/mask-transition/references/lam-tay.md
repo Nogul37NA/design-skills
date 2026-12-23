@@ -27,6 +27,19 @@ Rút từ các bài dạy của kênh TikTok edit.v53, viết lại theo cách t
 
 **`watch`** (7637897853507226898): khung ngang 16:9. Clip gốc đặt một clip phông xanh đồng hồ quả quýt treo xích lên trên cùng, tách phông. Trục treo ở trên khung, đồng hồ đung đưa ở khoảng 4/5 chiều cao. Mỗi lần dây xích quét qua (khoảng nửa giây) là đổi ảnh: phía dây đã đi qua là ảnh mới, lúc vừa mở có loé trắng. Ảnh đổi theo nhịp, khoảng 0,9-1 giây một ảnh, và mỗi lần quét đổi chiều. Script vẽ sẵn đồng hồ nên không cần tải phông xanh.
 
+**`eye`** (7634067567874821394): khung ngang, mỗi cảnh 2 giây. Ba lớp: nền đen, ảnh gốc mang *mặt nạ hình tròn* kéo rộng hết khung, làm mờ mép, và nhân vật tách nền ở trên cùng.
+
+| Giây trong cảnh | Hình |
+|---|---|
+| 0-0,5 | khe mắt từ một vạch mở tới 1/6 chiều cao, ảnh đen trắng gắt, ánh tím lạnh |
+| 0,5-0,9 | mở nhanh tới gần 9/10 chiều cao, đốm sáng xanh hiện bên phải |
+| 0,9 | loé sang màu, nhoè toả từ tâm; nhân vật đủ màu hiện trọn, không bị mí mắt cắt |
+| 0,95-1,7 | mí khép dần còn một vạch, nhân vật đứng yên |
+| 1,72-2,1 | vệt sáng ống kính phủ cả khung, lan sang 0,1 giây đầu cảnh sau; hai kiểu vệt thay phiên |
+| 1,8-1,95 | nhân vật nhoè to rồi tan; cảnh cuối thì giữ lại |
+
+Vệt sáng trong script là hình vẽ, gốc dùng clip quay thật nên có vân mịn hơn.
+
 ## Thêm kiểu mới vào `maskkit.py`
 
 Viết hàm `kieu(st, J)` trả về `fn(t)`, rồi thêm vào `STYLES` cùng độ dài mặc định.
@@ -34,5 +47,6 @@ Viết hàm `kieu(st, J)` trả về `fn(t)`, rồi thêm vào `STYLES` cùng đ
 - `J.shot(t)`, `J.prev(t)` là cảnh mới, cảnh cũ; `J.new(t)`, `J.old(t)` là mặt nạ chủ thể; `J.pool(i)` là khung của các clip khác.
 - `t` chạy từ 0 tới `J.ln`; tại đó cảnh mới phải kín khung, không còn viền.
 - `st.cut(ảnh, d)` nhận **khoảng cách có dấu** tính bằng px: dương là bên trong. Hình phức tạp ghép bằng `np.minimum` (giao) và `np.maximum` (hợp).
+- Kiểu chiếm trọn cảnh như `eye`: `J.raw(t)` là hình cảnh chưa phóng nhẹ, `J.ln` là cả cảnh, cảnh đầu cũng có lớp này.
 - `J.k` là số thứ tự chỗ nối, dùng để đổi hướng.
 - Kiểm: so khung ngay trước và ngay sau chỗ cắt, gần như trùng nhau là đúng.
