@@ -1,6 +1,6 @@
 ---
 name: lyrics-video
-description: Video lời bài hát từ một ảnh/ clip và tệp lời .srt/ .lrc (lyrickit.py) - nền trắng có đĩa than và ảnh tròn xoay, thẻ ảnh có trình phát nhạc, lời nghiêng 3D sau lưng nhân vật, karaoke tô màu từng chữ. Ra MP4 hoặc dự án CapCut. Luôn dùng khi cần video lyrics, video lời nhạc, layout video nhạc, karaoke, trình phát nhạc, đĩa nhạc xoay, video cover bài hát.
+description: Video lời bài hát từ một ảnh/ clip và tệp lời .srt/ .lrc (lyrickit.py) - nền trắng có đĩa than và ảnh tròn xoay, thẻ ảnh có trình phát nhạc, lời nghiêng 3D sau lưng nhân vật, đĩa CD mở màn loé sáng vào trang nhạc, karaoke tô màu từng chữ. Ra MP4 hoặc dự án CapCut. Luôn dùng khi cần video lyrics, video lời nhạc, layout video nhạc, karaoke, trình phát nhạc, đĩa nhạc xoay, video cover bài hát.
 ---
 
 # Video lời bài hát
@@ -16,6 +16,7 @@ Liên quan: `subtitle-captioning` (làm và căn giờ tệp `.srt`), `sound-des
 | Chân dung sáng, nền thoáng | `disc` | nền trắng, ảnh tan từ phải sang, dải xám ngang, đĩa than có ảnh tròn xoay, cụm chữ lớn, trình phát đen, lời nhỏ dưới phải | 1440x1080 |
 | Ảnh tối, có không khí | `card` | nền là ảnh làm tối đung đưa nhẹ, thẻ bo góc, ảnh tròn trượt ra sau thẻ rồi xoay, đốm sáng, lời hiện dần có đốm sáng, vạch thời gian lớn ở đáy | 1920x1080 |
 | Người đứng lệch phải, nền tối | `scroll` | cột lời nghiêng 3D nằm sau lưng nhân vật, câu đang hát to và tô màu | 1080x1440 |
+| Chân dung bất kỳ, muốn có màn mở ấn tượng | `cd` | đĩa CD bay lên trên nền đen, xoay qua lại giữa hai chữ, loé trắng ở giây 2,1 rồi hiện trang nhạc: tên bài chuyển màu xanh, cột lời nhỏ, đĩa than có ảnh xoay, trình phát, ảnh lớn bên phải | 1920x1080 |
 
 Bố cục đo theo khung hình của clip gốc. Bỏ trống `--size` là đúng khung gốc; đăng TikTok kín màn hình thì `--size 1080x1920`, script tự xếp lại.
 
@@ -24,10 +25,11 @@ python scripts/lyrickit.py disc anh.jpg --lyrics loi.srt --music nhac.mp3 --titl
 python scripts/lyrickit.py card anh.jpg --lyrics loi.lrc --music nhac.mp3 --music-in 42 --dur 30 --title "Tên bài" --out video.mp4
 python scripts/lyrickit.py card anh.jpg --lyrics loi.lrc --music nhac.mp3 --karaoke --out karaoke.mp4
 python scripts/lyrickit.py scroll anh.jpg --lyrics loi.srt --music nhac.mp3 --title "Tên bài" --out video.mp4
+python scripts/lyrickit.py cd anh.jpg --lyrics loi.srt --music nhac.mp3 --title "Tên bài" --artist "Ca sĩ" --words "NHỚ|QUÊN" --out video.mp4
 python scripts/lyrickit.py disc anh.jpg --lyrics loi.srt --music nhac.mp3 --capcut du-an --name "Tên dự án"
 ```
 
-Khoá khác: `--cover` ảnh trên đĩa và thẻ, `--accent` màu chữ đang hát, `--focus 0..1` giữ phần trên hay dưới ảnh, `--shift` dời ảnh sang phải, `--turn` giây mỗi vòng, `--dim` độ sáng nền, `--rain 110` thêm mưa cho `card`, `--no-cut` để lời nằm trước ảnh.
+Khoá khác: `--cover` ảnh trên đĩa và thẻ, `--accent` màu chữ đang hát, `--focus 0..1` giữ phần trên hay dưới ảnh, `--shift` dời ảnh sang phải, `--turn` giây mỗi vòng, `--dim` độ sáng nền, `--words` hai chữ giữa đĩa và `--no-opening` bỏ màn mở cho `cd`, `--rain 110` thêm mưa cho `card`, `--no-cut` để lời nằm trước ảnh.
 
 ## Quy trình
 
@@ -42,7 +44,8 @@ Khoá khác: `--cover` ảnh trên đĩa và thẻ, `--accent` màu chữ đang 
 
 ## Giới hạn
 
-- Lời trong `scroll`, `card` mặc định và `--karaoke` là hình, muốn sửa thì chạy lại lệnh. `disc` và `card --plain` để lời là chữ CapCut.
+- `cd`: lời là cột chữ nhỏ, hợp màn ngang; xem trên điện thoại khung dọc khó đọc hết, cần lời to thì dùng `card`. Hai chữ giữa đĩa nên dưới 6 chữ cái. Màn mở có loé trắng cả khung. Nhạc và lời vẫn chạy từ giây 0, nên chọn đoạn nhạc có dạo đầu ít nhất 2 giây.
+- Lời trong `scroll`, `cd`, `card` mặc định và `--karaoke` là hình, muốn sửa thì chạy lại lệnh. `disc` và `card --plain` để lời là chữ CapCut.
 - `scroll` tách nhân vật bằng `rembg` và skill `subject-text-video`; một phần lời bị người che là chủ ý của bố cục, script báo khi che quá nhiều.
 - Câu quá 3 dòng (`card`: 2) tự thu nhỏ, thấp nhất 60%; máy báo "quá dài" thì tách câu trong tệp lời. Câu đè giờ câu sau tự tắt sớm.
 - Không có mốc từng chữ thì `--karaoke` chia đều thời gian câu cho số chữ; tiếng ngân dài sẽ lệch. Muốn đúng thì dùng `.lrc` có mốc từng chữ.

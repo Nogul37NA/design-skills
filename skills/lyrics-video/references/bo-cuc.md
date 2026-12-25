@@ -28,6 +28,18 @@ Dòng chỉ có mốc giờ, không có chữ, là chỗ nghỉ: câu trước t
 
 Khung dọc: script xếp lại từ trên xuống: chữ lớn hoặc thẻ, đĩa, lời, trình phát; từ y 0,85 trở xuống để trống cho nút của TikTok.
 
+**`cd`** (7674460465438706952), khung 16:9, tỉ lệ theo khung:
+
+| Giây | Hình |
+|---|---|
+| 0,2-1,0 | đĩa CD bạc (0,34 chiều cao) trồi từ đáy lên giữa nền đen, nhanh rồi chậm dần, quầng trắng mờ |
+| 0,86-1,28 | chữ thứ nhất hiện ở lõi đĩa, mũi tên cong chạy theo chiều kim đồng hồ, đĩa xoay khoảng 60 độ |
+| 1,46-1,88 | chữ thứ hai, mũi tên và đĩa xoay ngược lại |
+| 1,85-2,1 | ánh sáng xanh đậm bừng từ đáy, loé trắng kín khung |
+| 2,1-2,55 | trắng tan ra trang nhạc |
+
+Trang nhạc: tên bài x 0,036-0,374, y 0,088, chữ có chân giãn cách, nhạt sang xanh; dòng hai y 0,178; nhãn đen y 0,241. Cột lời tâm x 0,129, tám dòng từ y 0,33, cách nhau 0,0415, câu đang hát in đậm ở dòng ba, đổi câu thì cả cột trượt lên trong 0,4 giây. Đĩa than tâm (0,348; 0,498), 0,45 chiều cao, ảnh tròn 52% đĩa, 10 giây một vòng. Trình phát x 0,231-0,466, vạch y 0,846, nút y 0,94. Nền xám nhạt tan sang ảnh từ x 0,27 tới 0,56.
+
 ## Làm tay trong CapCut
 
 **Đĩa than**
@@ -35,6 +47,12 @@ Khung dọc: script xếp lại từ trên xuống: chữ lớn hoặc thẻ, đ
 2. Lớp phủ nền xám: mặt nạ chữ nhật kéo thành dải ngang, đẩy sát mép trái.
 3. Lớp phủ cùng ảnh đó: mặt nạ tròn, thu nhỏ. Keyframe đầu video; cuối video xoay một vòng.
 4. Nhãn dán đĩa nhạc đặt dưới ảnh tròn; nhãn dán trình phát nhạc ở dưới đĩa; hai nhãn dán chữ tiếng Anh ở trên trái và dưới phải.
+
+**Đĩa CD mở màn**
+1. Clip đĩa CD nền đen đặt đầu, cắt tới lúc loé trắng; ảnh chính nối ngay sau.
+2. Lớp phủ nền sáng tan sang phải đặt trên ảnh; dời ảnh chính sang phải cho mặt người khỏi bị che.
+3. Nhãn dán đĩa than; lớp phủ cùng ảnh đó, mặt nạ tròn, đặt đúng tâm đĩa, thêm keyframe xoay đầu - cuối.
+4. Mẫu chữ có sẵn cho tên bài và trình phát; hiệu ứng "mờ trắng" ngay điểm nối.
 
 **Thẻ và trình phát**
 1. Hai lớp cùng một ảnh: lớp dưới giảm độ mờ làm nền; lớp trên cắt 1:1, mặt nạ chữ nhật bo góc.
