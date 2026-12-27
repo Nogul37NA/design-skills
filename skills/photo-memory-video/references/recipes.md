@@ -46,3 +46,18 @@ Lời là chữ CapCut thật khi xuất dự án. Mỗi câu dưới 35 ký t�
 Tách nhân vật cần `rembg`. Không có thì đặt `<tên ảnh>-tach.png` (cùng cỡ ảnh gốc) cạnh ảnh, hoặc `--no-pop`. Ít ảnh thì script dùng lại ảnh cũ; đẹp nhất là từ 12 ảnh trở lên.
 
 Làm tay trong CapCut: mỗi thẻ là một lớp có mặt nạ chữ nhật, keyframe vị trí. Ảnh nửa khung dùng mặt nạ tuyến tính dọc, tăng độ mờ mép. Nhân vật dùng *Xoá nền*.
+
+## Đường hầm ảnh (`tunnel`)
+
+Đo theo clip 7587010375304924423 của kênh edit.v53 (giây 0-5 và 77-85), khung ngang 16:9.
+
+- **Ống:** ảnh dán kín thành ống, không viền, không khe hở, đầu ảnh ở mép gần người xem. 25 ảnh một vòng. Máy quay nằm thấp, gần đáy ống, nên các vòng dồn sát nhau ở dưới và mở rộng ở trên. Điểm tụ ở giữa khung, 83% chiều cao tính từ trên xuống (khung dọc 78%).
+- **Chuyển động:** trôi đều về phía người xem, 0,95 vòng ảnh mỗi giây, không xoay. Có `--music` hoặc `--bpm` thì mỗi vòng khớp một phách hay hai phách. Nhanh chậm: `--rush`.
+- **Sáng tối:** nửa trên đủ sáng, đáy ống tối và ngả xám. Cuối ống là vầng trắng nhỏ, rộng khoảng 1/7 chiều ngang khung, nằm sau chân người.
+- **Người (`--subject`):** quay lưng, đi vào vầng sáng. Lúc đầu cao 2/3 khung, chân khuất mép dưới; cuối đoạn còn chưa tới 1/3. Clip nền trong suốt thì bước chân thật; PNG thì người chỉ nhún nhẹ theo bước.
+
+Khoá: `--sec` độ dài (8), `--around` số ảnh một vòng (25; bớt đi thì ảnh to hơn), `--rush` (1), `--seed` đổi cách xáo ảnh, `--focus` khi mặt người bị cắt (mỗi ô tỉ lệ 3:4).
+
+Clip gốc dùng clip quay trong từng ô; script dùng ảnh tĩnh.
+
+Làm tay trong CapCut: kéo 4 đường tham chiếu ngang và 4 đường dọc, xếp 25 clip thành lưới 5x5 trên nền đen. Đặt hiệu ứng đường hầm ghép hình lên trên cùng; ở keyframe đầu kéo tốc độ về 0, độ giãn 40, sau đó chỉ chỉnh thông số xoay. Gộp thành clip ghép. Thêm clip người quay từ sau lưng, tách nền, chỉnh màu cho hợp. Lót một nền trắng ở lớp dưới cùng để lộ vầng sáng cuối ống.

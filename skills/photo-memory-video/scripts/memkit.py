@@ -5,6 +5,7 @@
     python memkit.py grid  anh/*.jpg --out v.mp4                  # lưới 9 ô bậc thang
     python memkit.py reel  anh/*.jpg --lyrics loi.srt --out v.mp4 # dải ảnh trôi lên, lời bên cạnh
     python memkit.py stack anh/*.jpg --size 1920x1080 --out v.mp4 # thẻ ảnh xếp hàng, ảnh nửa khung, nhân vật trồi lên
+    python memkit.py tunnel anh/*.jpg --subject nguoi.mov --out v.mp4 # đường hầm ảnh, một người đi vào giữa
     thêm --cover bia.jpg vào lệnh bất kỳ: mở màn bằng khe nghiêng
     thêm --capcut thu-muc --name "Tên dự án": xuất cho capkit.py
 """
@@ -14,6 +15,7 @@ import math
 import random
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[2] / "capcut-draft" / "scripts"
@@ -22,8 +24,8 @@ if not (KIT / "layerkit.py").is_file():
 sys.path.insert(0, str(KIT))
 import numpy as np  # noqa: E402
 from layerkit import cv2  # noqa: E402  (báo cách cài nếu thiếu)
-from layerkit import (Clip, Layer, blank, blur_time, clamp, common, cover, cover_rot, deliver, detect_beats, die, e_expo,  # noqa: E402
-                      e_io, e_out, fade, glow, load, media_dur, mix, over, place, rgb, seg, show_from)
+from layerkit import (IMG, Clip, Layer, blank, blur_time, clamp, common, cover, cover_rot, deliver, detect_beats, die, e_expo,  # noqa: E402
+                      e_io, e_out, fade, glow, load, media_dur, mix, over, place, rgb, run, seg, show_from)
 
 
 def framed(path, side, border, color):
@@ -376,7 +378,147 @@ def stack(a, sh, t0):
                                src=p if a.capcut else None, zoom=[1.0, 1.04]))
 
 
-MODES = {"wall": wall, "spin": spin, "grid": grid, "reel": reel, "stack": stack}
+class Walker:
+    """Người đi vào đường hầm: PNG tách nền (tự nhún theo bước) hoặc clip có nền trong suốt (.mov, .webm)."""
+
+    def __init__(self, path, top, fps, dur):
+        self.fps, self.still, self.tmp = fps, Path(path).suffix.lower() in IMG, None
+        if self.still: ims = [load(path, keep=True)]
+        else:
+            self.tmp = tempfile.TemporaryDirectory()
+            dec = ["-c:v", "libvpx-vp9"] if Path(path).suffix.lower() == ".webm" else []
+            run(["ffmpeg", "-v", "error", "-t", dur + 0.1, *dec, "-i", path, "-vf", f"fps={fps},scale=-2:'min(ih,{round(top * 1.3)})',format=rgba",
+                 "-compression_level", "1", Path(self.tmp.name) / "%05d.png"])
+            self.files = sorted(Path(self.tmp.name).iterdir())
+            if not self.files: die(f"{Path(path).name}: không đọc được khung hình nào")
+            if len(self.files) < dur * fps - 2: print(f"  cảnh báo: {Path(path).name} chỉ dài {len(self.files) / fps:.1f}s, đoạn sau đứng ở khung cuối")
+            ims = [load(f, keep=True) for f in self.files[::max(1, len(self.files) // 12)]]
+        if all(im[..., 3].min() > 250 for im in ims): die(f"{Path(path).name} chưa tách nền: cần PNG hoặc .mov/.webm có nền trong suốt")
+        m = np.max([im[..., 3] for im in ims], axis=0) > 20     # khung chung cho cả clip, người không giật
+        ys, xs = np.nonzero(m)
+        if not len(ys): die(f"{Path(path).name} trống")
+        pad = 0 if self.still else 6
+        self.box = max(0, ys.min() - pad), min(m.shape[0], ys.max() + 1 + pad), max(0, xs.min() - pad), min(m.shape[1], xs.max() + 1 + pad)
+        self.im = self.cut(ims[0])
+
+    def cut(self, im): return im[self.box[0]:self.box[1], self.box[2]:self.box[3]]
+
+    def at(self, t):
+        if self.still: return self.im
+        return self.cut(load(self.files[min(round(t * self.fps), len(self.files) - 1)], keep=True))
+
+
+def tunnel(a, sh, t0):
+    """Đường hầm ảnh: ảnh dán kín thành ống, lao về phía người xem; một người đi vào vầng sáng cuối ống."""
+    W, H, P = sh.W, sh.H, len(a.photos)
+    N, L, LEAN = a.around, 0.86, 0.75      # số ảnh một vòng, bề dài một vòng, máy quay thấp hơn trục ống 0,75 bán kính
+    if a.bpm or a.music:
+        b = beats(a, 8)
+        rate, first = (len(b) - 1) / (b[-1] - b[0]), b[0]
+        while rate > 1.4: rate /= 2
+        while rate < 0.7: rate *= 2
+        print(f"  {rate:.2f} vòng ảnh mỗi giây, khớp phách")
+    else: rate, first = 0.95, 0.0
+    rate *= a.rush
+    dur = sh.snap(a.sec)
+    U = float(W) if W >= H else H * 1.15                    # đơn vị phối cảnh
+    vx, vy = W / 2, H * (0.83 if W >= H else 0.78)          # điểm tụ
+    # --- mỗi điểm ảnh nằm ở đâu trên thành ống
+    X, Y = np.meshgrid((np.arange(W, dtype=np.float32) + .5 - vx) / U, (np.arange(H, dtype=np.float32) + .5 - vy) / U)
+    q = 1 - LEAN * LEAN
+    D = -LEAN * Y                                            # tâm vòng gần dời lên trên
+    s = np.maximum((-D + np.sqrt(D * D + q * (X * X + Y * Y))) / q, 1e-3)
+    ang = np.arctan2(X, -(Y + LEAN * s)) / (2 * math.pi)     # 0 ở đỉnh ống
+    # --- tập ảnh, nhiều cỡ để phần xa không răng cưa
+    tw, th = (240, 320) if a.draft else (384, 512)
+    cols = max(1, min(P, 32000 // tw))
+    rows = math.ceil(P / cols)
+    base = np.zeros((rows * th, cols * tw, 3), np.uint8)
+    for i, f in enumerate(a.photos):
+        y, x = i // cols * th, i % cols * tw
+        base[y:y + th, x:x + tw] = cover(load(f), tw, th, a.focus, Path(f).name)[..., :3]
+    lod = [(base, tw, th)]
+    while lod[-1][1] > 6:
+        w, h = lod[-1][1] // 2, lod[-1][2] // 2
+        lod.append((np.concatenate([np.concatenate([cv2.resize(lod[-1][0][r * lod[-1][2]:(r + 1) * lod[-1][2], c * lod[-1][1]:(c + 1) * lod[-1][1]], (w, h), interpolation=cv2.INTER_AREA)
+                                                    for c in range(cols)], 1) for r in range(rows)], 0), w, h))
+    wide, long = s * U * 2 * math.pi / N, np.hypot(X, Y) * s * U * L * tw / th   # cỡ một ô trên khung, tính bằng điểm ảnh
+    size = np.minimum(np.minimum(wide, long) * 1.8, np.sqrt(wide * long))        # ô bị ép dẹt ở đáy ống: giữ nét chiều dài
+    want = np.clip(np.log2(tw / np.maximum(size, 1)), 0, len(lod) - 1.001)
+    pick = np.floor(want + 0.35).astype(np.int32)
+    bands = []
+    for k, (img, w, h) in enumerate(lod):
+        px = np.flatnonzero(pick == k)
+        if not len(px): continue
+        px = np.concatenate([px, np.repeat(px[-1:], -len(px) % 1024)]).reshape(-1, 1024)   # xếp thành bảng cho cv2.remap
+        bands.append((img, w, h, px))
+    # --- sáng tối: đáy ống tối và xám, cuối ống có vầng sáng
+    low = np.clip((-np.cos(ang * 2 * math.pi) + 0.12) / 0.95, 0, 1) ** 0.8 * np.clip((s - 0.17) / 0.25, 0, 1)
+    shade = ((1 - 0.68 * low) * (0.90 + 0.10 * np.clip((s - .05) / .3, 0, 1)))[..., None]
+    grey = (low * 0.45)[..., None]
+    gy = (Y + 0.02) / 1.25
+    far = np.hypot(X, gy)
+    halo = np.exp(-(far / 0.072) ** 4)[..., None] * 0.92 + np.exp(-(far / 0.12) ** 2)[..., None] * 0.14
+    halo = np.clip(halo, 0, 1).astype(np.float32)
+    mul = (shade * (1 - halo)).astype(np.float32)
+    white = (halo * np.array([250, 250, 255], np.float32) + 4 * grey * mul).astype(np.float32)
+    keep, pale = (np.repeat(x, 3, 2).astype(np.float32) for x in (mul * (1 - grey), mul * grey * 0.3))
+    # --- phần không đổi theo giờ: cột ảnh và chỗ trong ảnh theo chiều ngang
+    u = ang * N + 0.5
+    col = np.floor(u).astype(np.int32)
+    u, col, deep = (u - col).astype(np.float32), col % N, (1 / (s * L)).astype(np.float32)
+    bands = [(img, w, h, px, deep.take(px), col.take(px), np.clip(u.take(px) * w, .5, w - .5) - .5) for img, w, h, px in bands]
+
+    def ring(n):
+        """Ảnh của vòng thứ n: xáo cả bộ, hai ô cạnh nhau không trùng."""
+        r = np.random.default_rng([a.seed, n & 0xFFFFFFFF])
+        out = np.concatenate([r.permutation(P) for _ in range(math.ceil(N / P))])[:N]
+        for i in range(N):
+            if out[i] == out[i - 1] and P > 2: out[i] = next(v for v in r.permutation(P) if v not in (out[i - 1], out[(i + 1) % N]))
+        return out.astype(np.int32)
+    memo = {}
+
+    def room(t):
+        go = (t - first) * rate + 40
+        out = np.empty((H * W, 3), np.uint8)
+        for img, w, h, px, z, c, ux in bands:
+            v = z + np.float32(go)
+            n = v.astype(np.int32)                           # vòng thứ mấy
+            v -= n                                           # 0 ở mép gần (đầu ảnh), 1 ở mép xa (chân ảnh)
+            lo, hi = int(n.min()), int(n.max())
+            for i in range(lo, hi + 1):
+                if i not in memo: memo[i] = ring(i)
+            tab = np.concatenate([memo[i] for i in range(lo, hi + 1)])
+            at = (n - lo) * N + c
+            mx = (tab % cols * w).astype(np.float32).take(at) + ux
+            my = (tab // cols * h - 0.5).astype(np.float32).take(at) + cv2.min(cv2.max(v * h, 0.5), h - 0.5)
+            out[px] = cv2.remap(img, mx, my, cv2.INTER_LINEAR)
+        f = out.reshape(H, W, 3).astype(np.float32)
+        ash = cv2.transform(f, np.ones((3, 3), np.float32))  # tổng ba màu, để phần đáy ngả xám
+        f = cv2.add(cv2.add(cv2.multiply(f, keep), cv2.multiply(ash, pale)), white)
+        return cv2.cvtColor(cv2.convertScaleAbs(f), cv2.COLOR_RGB2RGBA)
+
+    sh.scenes.append(Layer("duong-ham", 0, t0 + dur, room))
+    if a.subject:
+        who = Walker(a.subject, H * 0.75, sh.fps, t0 + dur)
+
+        def walk(t):
+            k = clamp(t / max(dur, 0.1))
+            h = H / mix(1.5, 3.3, k ** 0.8) * (1 if W >= H else 0.82)    # đi xa dần: chiều cao giảm theo 1/khoảng cách
+            foot = vy + 0.38 * h
+            im = who.at(t)
+            x, rot = vx, 0.0
+            if who.still:
+                w = t * 2 * math.pi * 0.95
+                foot += -abs(math.sin(w)) * h * 0.014
+                x, rot = vx + math.sin(w) * h * 0.010, math.sin(w) * 0.7
+            z = h / im.shape[0]
+            if z < 0.5: im, z = cv2.resize(im, None, fx=z * 1.5, fy=z * 1.5, interpolation=cv2.INTER_AREA), 1 / 1.5
+            return place(im, W, H, x, foot - h / 2, z, rot)
+        sh.overlays.append(Layer("nguoi", 0, t0 + dur, walk))
+
+
+MODES = {"wall": wall, "spin": spin, "grid": grid, "reel": reel, "stack": stack, "tunnel": tunnel}
 
 
 def main():
@@ -396,7 +538,7 @@ def main():
     p.add_argument("--blur", type=int, default=4, help="số khung con nhoè chuyển động, 1 = tắt")
     p.add_argument("--gap", type=float, help="wall: giây giữa hai ảnh (0.45); stack: giây một nhịp (0.47)")
     p.add_argument("--life", type=float, default=2.6, help="wall: giây một ảnh thu nhỏ tới hết")
-    p.add_argument("--subject", help="wall: PNG tách nền đứng trước tường ảnh")
+    p.add_argument("--subject", help="wall: PNG tách nền đứng trước tường ảnh; tunnel: PNG, .mov hoặc .webm nền trong suốt, người quay lưng")
     p.add_argument("--subject-alpha", type=float, default=1.0)
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--each", type=float, help="spin: giây mỗi ảnh (0.8); reel: giây mỗi ảnh (2)")
@@ -407,6 +549,9 @@ def main():
     p.add_argument("--panels", type=int, help="stack: số ảnh vào xen kẽ nửa khung (mặc định theo số ảnh, 4-8)")
     p.add_argument("--pop", help="stack: ảnh có nhân vật trồi lên trên giấy")
     p.add_argument("--no-pop", action="store_true", help="stack: bỏ đoạn nhân vật trồi lên")
+    p.add_argument("--sec", type=float, default=8.0, help="tunnel: độ dài đoạn đường hầm")
+    p.add_argument("--around", type=int, default=25, help="tunnel: số ảnh một vòng ống")
+    p.add_argument("--rush", type=float, default=1.0, help="tunnel: nhanh chậm, 1 là như clip gốc")
     a = p.parse_args()
     a.photos = [f for x in a.photos for f in (sorted(glob.glob(x)) if any(c in x for c in "*?") else [x])]
     if len(a.photos) < 2: die("cần ít nhất 2 ảnh")
@@ -416,6 +561,10 @@ def main():
     if a.panels is not None and not 2 <= a.panels <= 10: die("--panels từ 2 đến 10")
     if a.pop and not Path(a.pop).is_file(): die(f"không thấy ảnh {a.pop}")
     if a.cards is not None and not 2 <= a.cards <= 6: die("--cards từ 2 đến 6")
+    if not 1 <= a.sec <= 120: die("--sec từ 1 đến 120")
+    if not 8 <= a.around <= 80: die("--around từ 8 đến 80")
+    if not 0.2 <= a.rush <= 3: die("--rush từ 0.2 đến 3")
+    if a.subject and not Path(a.subject).is_file(): die(f"không thấy tệp {a.subject}")
     a.blur = 1 if a.draft else max(1, a.blur)
     sh = show_from(a, f"ky niem {a.mode}")
     # phần chính chạy sẵn phía sau khe; lưới 9 ô thì chờ khe mở xong mới bung
