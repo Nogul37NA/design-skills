@@ -24,6 +24,8 @@ from layerkit import cv2  # noqa: E402  (báo cách cài nếu thiếu)
 from layerkit import (FONT, IMG, Clip, Layer, blank, blur_time, clamp, common, cover, damped, deliver, detect_beats, die, e_expo, e_in,  # noqa: E402
                       e_io, e_out, fade, from_pil, load, media_dur, mix, over, place, seg, show_from, unmul)
 
+import beatlook as look  # noqa: E402
+
 WORD = "C:/Windows/Fonts/seguibli.ttf"  # chữ nghiêng đậm cho "word"
 SERIF = "C:/Windows/Fonts/times.ttf"  # chữ có chân của slide, swing
 HEAVY = "C:/Windows/Fonts/impact.ttf"  # chữ đóng dấu của grid
@@ -40,6 +42,11 @@ STYLES = {
     "dissolve": "mỗi ảnh vụt nhoè hoà từ ảnh trước rồi nét lại",
     "hole": "nắp tròn (mâm xe, ống kính) trượt ra lộ cảnh sau trong lỗ, rồi máy chui qua; exit slide: khung quanh lỗ trượt đi",
     "end": "cảnh kết đứng yên, phóng rất nhẹ",
+    "columns": "cả phần là một cảnh: máy quay lia qua dãy cột nhân vật, mỗi mục bung ra một cột, cuối cùng lùi ra thấy cả dãy",
+    "halves": "cả phần là một cảnh: nửa khung là ảnh chính, máy quay nhảy tới từng chi tiết; nửa kia mỗi mục một ảnh",
+    "mono": "cảnh ngả đỏ, ô âm bản xanh kèm con trỏ chuột nhảy chỗ mỗi phách",
+    "trio": "một chữ xếp ba lần, mỗi phần ba cảnh sáng một chữ; ảnh màu, đen trắng, màu gắt",
+    "bands": "cả phần là một cảnh: ba dải phim lặp hình, mỗi mục một clip, cuối cùng tiến vào đầy khung",
 }
 FX = {
     "trang": "đầu video: màn đen mở ra hai bên, trắng loá rồi tan vào cảnh",
@@ -55,7 +62,9 @@ FX = {
     "song": "end: cuối cảnh cả khung lượn sóng rồi tắt",
     "nhip": "neg: nửa đầu màu, vụt nhoè, nửa sau đen trắng",
 }
-ITEM = {"src", "in", "subject", "focus", "fx", "word", "hole", "exit"}
+ITEM = {"src", "in", "subject", "focus", "fx", "word", "hole", "exit", "at", "tag", "boxes"}
+WHOLE = {"grid", "columns", "halves", "bands"}  # cả phần dựng thành một cảnh
+SECTION = {"style", "beats", "items", "speed", "neg", "dust", "word", "stamp", "hero", "rise", "bg", "bg_in", "wide", "lead", "main", "focus", "tail"}
 NEG = ["phong", "lat", "rung", "mat", "nhip"]
 KEYS = {"name", "music", "music_in", "bpm", "offset", "size", "fps", "sections", "texts", "word_font", "word_y"}
 
@@ -79,7 +88,10 @@ def read(path):
         if sec.get("style") not in STYLES: die(f"phần {i}: style phải là {', '.join(STYLES)}")
         n = sec.get("beats", 0)
         if n <= 0 or not sec.get("items"): die(f"phần {i}: cần beats > 0 và items")
+        if set(sec) - SECTION: die(f"phần {i}: khoá lạ {', '.join(sorted(set(sec) - SECTION))}")
         grid = {}
+        if sec["style"] in ("columns", "halves", "bands"):
+            grid, n = whole(sec, i, n, here)
         if sec["style"] == "grid":  # cả phần là một cảnh: bốn ảnh nền, hero và rise là ảnh tách nền
             cells = [here / (v["src"] if isinstance(v, dict) else v) for v in sec["items"]]
             if len(cells) != 4: die(f"phần {i}: grid cần đúng 4 items (trên trái, trên phải, dưới trái, dưới phải)")
@@ -91,6 +103,7 @@ def read(path):
                 if not f.is_file(): die(f"phần {i}: thiếu tệp {f}")
         for it in sec["items"][:1] if grid else sec["items"]:
             it = dict(it) if isinstance(it, dict) else {"src": it}
+            if sec["style"] in ("columns", "halves", "bands"): it = {"src": it["src"], **({"fx": it["fx"]} if it.get("fx") else {})}
             if set(it) - ITEM: die(f"phần {i}: khoá lạ {', '.join(sorted(set(it) - ITEM))}")
             if it.get("fx") and it["fx"] not in FX: die(f"phần {i}: fx phải là {', '.join(FX)}")
             fit_ = {"manh": "rewind", "dentrang": "rewind", "loe": "end", "song": "end", **{k: "neg" for k in NEG}}.get(it.get("fx"))
@@ -101,7 +114,9 @@ def read(path):
                     if not it[k].is_file(): die(f"phần {i}: thiếu tệp {it[k]}")
             if sec["style"] == "neg" and not it.get("fx"): it["fx"] = NEG[sum(x["style"] == "neg" for x in cuts) % len(NEG)]
             if it.get("fx") == "trang" and cuts: die("fx trang chỉ dùng cho cảnh đầu tiên")
-            if sec["style"] in ("slide", "swing"): it.setdefault("word", sec.get("word", ""))
+            if it.get("boxes") and not (sec["style"] == "mono" and all(isinstance(b, list) and len(b) == 3 for b in it["boxes"])):
+                die(f"phần {i}: boxes chỉ dùng với mono, dạng [[trái, trên, cạnh], ...] tính theo 0-1")
+            if sec["style"] in ("slide", "swing", "trio"): it.setdefault("word", sec.get("word", ""))
             if sec["style"] == "hole":
                 h = it.get("hole")
                 if not (isinstance(h, list) and len(h) == 3 and all(isinstance(v, (int, float)) for v in h) and 0.03 <= h[2] <= 0.6):
@@ -111,6 +126,38 @@ def read(path):
                          "neg": bool(sec.get("neg")), "turn": sum(x["style"] == "rewind" for x in cuts) % 2})
             beat += n
     return s, here, cuts
+
+
+def whole(sec, i, n, here):
+    """Đọc phần columns, halves, bands. Trả (dữ liệu cảnh, tổng số phách)."""
+    st, items = sec["style"], [v if isinstance(v, dict) else {"src": v} for v in sec["items"]]
+    few, many = {"columns": (2, 8), "halves": (1, 40), "bands": (1, 20)}[st]
+    if not few <= len(items) <= many: die(f"phần {i}: {st} cần {few}-{many} items")
+    legal = {"src", "fx", *{"halves": ("in", "focus", "at", "tag", "word"), "bands": ("in", "focus")}.get(st, ())}
+    for v in items:
+        if "src" not in v or set(v) - legal: die(f"phần {i}: mỗi mục của {st} cần src, chỉ nhận thêm {', '.join(sorted(legal - {'src'}))}")
+
+    def file(p):
+        if not (here / p).is_file(): die(f"phần {i}: thiếu tệp {here / p}")
+        return here / p
+    extra = {"columns": sec.get("wide", max(1, 0.75 * n)), "halves": sec.get("lead", 2), "bands": sec.get("tail", 1)}[st]
+    if not isinstance(extra, (int, float)) or extra <= 0: die(f"phần {i}: wide, lead, tail là số phách lớn hơn 0")
+    if st == "columns":
+        out = {"cells": [file(v["src"]) for v in items], "bg_in": sec.get("bg_in", 0)}
+        if sec.get("bg"): out["bg"] = file(sec["bg"])
+        return {**out, "ticks": [k * n for k in range(len(items) + 1)]}, n * len(items) + extra
+    cells = [(file(v["src"]), v.get("in", 0), v.get("focus", 0.4)) for v in items]
+    if st == "bands": return {"cells": cells, "ticks": [k * n for k in range(len(items))], "full": n * len(items)}, n * len(items) + extra
+    if not sec.get("main"): die(f"phần {i}: halves cần main (ảnh chính)")
+    if Path(sec["main"]).suffix.lower() not in IMG: die(f"phần {i}: main của halves phải là ảnh")
+    for v in items:
+        at, tag = v.get("at"), v.get("tag")
+        if at is not None and not (isinstance(at, list) and len(at) == 3 and all(isinstance(q, (int, float)) for q in at) and 1 <= at[2] <= 12):
+            die(f"phần {i}: at là [x, y, phóng], x và y 0-1 trên ảnh chính, phóng 1-12")
+        if tag is not None and not (isinstance(tag, list) and len(tag) == 2 and all(isinstance(q, (int, float)) for q in tag)): die(f"phần {i}: tag là [x, y] 0-1 trong nửa khung")
+    if not items[0].get("at"): die(f"phần {i}: mục đầu của halves cần at: [x, y, phóng], chỗ máy quay nhảy tới")
+    return {"main": file(sec["main"]), "cells": cells, "spots": [(v.get("at"), v.get("word"), v.get("tag")) for v in items], "main_focus": sec.get("focus", 0.3),
+            "ticks": [0] + [extra + k * n for k in range(len(items))]}, extra + n * len(items)
 
 
 def ramp_curve(q):
@@ -405,7 +452,7 @@ def wavy(im, p):
 
 
 def punch(style, q, t):
-    if style in ("slide", "swing", "grid"): return 1.0
+    if style in ("slide", "swing", "mono", "trio") or style in WHOLE: return 1.0
     if style == "hole": return 1.0
     if style == "dissolve": return 1.0 + 0.04 * q
     if style == "hit": return 1.16 - 0.16 * e_expo(clamp(q * 1.8))
@@ -434,12 +481,13 @@ def build(a, s, here, cuts):
     for i, c in enumerate(cuts):
         t0, t1 = at(c["b0"]), at(c["b0"] + c["n"])
         d, st, src = t1 - t0, c["style"], Path(c["src"])
-        video = src.suffix.lower() not in IMG
+        own_clips = st in ("columns", "halves", "bands")  # các kiểu này tự mở từng tệp
+        video = src.suffix.lower() not in IMG and not own_clips
         need = {"slow": d * c["speed"], "ramp": d, "rewind": d * 0.7}.get(st, d)
         left = media_dur(src) - c.get("in", 0) if video else 0
         if video and left < need - 1 / sh.fps:
             print(f"  cảnh báo: {src.name} chỉ còn {left:.1f}s, cảnh {i + 1} cần {need:.1f}s - sẽ đứng hình ở cuối")
-        shot = Clip(src, W, H, sh.fps, c.get("in", 0), need, c.get("focus", 0.4))
+        shot = None if own_clips else Clip(src, W, H, sh.fps, c.get("in", 0), need, c.get("focus", 0.4))
         word = None
         if st in ("slide", "swing") and c["word"].strip():
             word = words[c["word"]] = words[c["word"]] if c["word"] in words else big_word(W, H, c["word"].strip(), font)
@@ -448,7 +496,7 @@ def build(a, s, here, cuts):
         if st == "hole" and i + 1 == len(cuts): die("hole cần một cảnh nữa ở sau để chui sang")
         nxt = cuts[i + 1] if i + 1 < len(cuts) else {}
         peek = None
-        if st == "hole" and nxt["style"] != "grid":  # cảnh sau chạy sẵn trong lỗ, tới chỗ cắt thì đúng khung đầu của nó
+        if st == "hole" and nxt["style"] not in WHOLE:  # cảnh sau chạy sẵn trong lỗ, tới chỗ cắt thì đúng khung đầu của nó
             lead = min(nxt.get("in", 0), d)
             clip = Clip(nxt["src"], W, H, sh.fps, nxt.get("in", 0) - lead, lead + 0.1, nxt.get("focus", 0.4))
             peek = lambda t, clip=clip, d=d, lead=lead: clip.at(max(0.0, lead - (d - t)))  # noqa: E731
@@ -463,6 +511,17 @@ def build(a, s, here, cuts):
             toy = toy[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
         dawn = bool(i) and cuts[i - 1].get("fx") == "bat"
         lattice = grid_scene(c, W, H, sh.fps, d, heavy) if st == "grid" else None
+        if st in ("columns", "halves", "bands", "mono", "trio"):
+            ticks = c.get("ticks") or ([k for k in range(math.ceil(c["n"]))] if st == "mono" else [c["n"] * k / 3 for k in range(3)])
+            c["marks"] = [at(c["b0"] + k) - t0 for k in ticks]
+            if c["marks"][0]: c["marks"][0] = 0.0
+            if st == "halves": c["focus"] = c["main_focus"]
+            if st == "bands": c["full"] = at(c["b0"] + c["full"]) - t0
+            if st in ("halves", "bands"):
+                for (f, f0, _), m, e in zip(c["cells"], c["marks"][st == "halves":], [*c["marks"][1 + (st == "halves"):], d]):
+                    if f.suffix.lower() not in IMG and media_dur(f) - f0 < e - m - 1 / sh.fps: print(f"  cảnh báo: {f.name} chỉ còn {media_dur(f) - f0:.1f}s, cần {e - m:.1f}s - sẽ đứng hình ở cuối")
+            fat = str(here / s["word_font"]) if s.get("word_font") else WORD if Path(WORD).is_file() else FONT
+            lattice = getattr(look, st)(c, W, H, sh.fps, d, *([shot] if st in ("mono", "trio") else []), *([fat] if st != "mono" else []))
         came = before if st == "dissolve" and i and cuts[i - 1]["style"] != "hole" else None
         dirs = (rnd.choice((-1, 1)), rnd.choice((-1, 1)))
 
@@ -478,7 +537,9 @@ def build(a, s, here, cuts):
                 k = damped(u, 7.5, 13) * W * 0.011 if st == "hit" else 0  # rung tắt dần ngay sau chỗ cắt
                 z = punch(st, q, u) + (0.025 if st == "hit" else 0)      # phóng dư để rung không hở mép
                 return place(shot.at(tt), W, H, W / 2 + k * dirs[0], H / 2 + k * dirs[1], z, edge=True)
-            if lattice: return lattice(t)
+            if lattice:
+                im = lattice(t)
+                return curtain(im, t) if fx == "trang" else flare(im, (t - d + 0.75) / 0.75) if fx == "loe" and t > d - 0.75 else im
             if st == "hole":
                 im = one(t)
                 return through(im, peek(t), hole, t / d, -1 if side % 2 else 1, leave) if peek is not None else im
@@ -567,7 +628,7 @@ def build(a, s, here, cuts):
                 f = lambda u: place(im, W, H, W / 2 + side * W * 1.05 * (1 - e_out(clamp(u / ln))), H / 2)  # noqa: E731
                 return blur_time(f, t, 0.9 / sh.fps, sub)
             sh.overlays.append(Layer("truot-" + src.stem, sh.snap(t0 - ln), ln, move))
-        if c.get("word") and st not in ("slide", "swing"):  # một chữ to giữa khung mỗi cảnh, chỉ hiện khi cảnh đã sáng
+        if c.get("word") and st not in ("slide", "swing", "trio"):  # một chữ to giữa khung mỗi cảnh, chỉ hiện khi cảnh đã sáng
             a0 = sh.snap(min(0.12, d * 0.15)) if st in ("rewind", "neg") else 0
             sh.texts.append({"text": c["word"], "start": t0 + a0, "duration": max(0.2, d - a0 * 2), "x": 0.5, "y": 0.5, "size": 18,
                              "font": WORD if Path(WORD).is_file() else FONT, "color": "#FF4A1C", "stroke": None})

@@ -89,6 +89,51 @@ Số phách đã dựng khớp: `grid` 14, `dissolve` 1 x 4, `hole` 2, `hold` + 
 
 Làm tay trong CapCut: bốn ảnh thu 50% ở bốn góc, *Mặt nạ* chữ nhật đặt khung hình chính bề ngang 50% rồi 100%; bóng trắng là ảnh tách nền kéo độ sáng tối đa, nhân ba lớp cắt bằng *Mặt nạ* tách; tới phách bùng thì ghép nền thành clip ghép, *Bão hoà* về 0, tăng *Tương phản*, khung hình chính *Độ sáng* giảm dần; vật thứ hai dùng *Nét viền* trắng.
 
+## Dãy cột nhân vật (`columns`)
+
+Theo clip gốc 7566504951267069202 (ngang, mỗi người khoảng 2 giây, 5 người, kết 1,6 giây):
+
+| Giây trong lượt | Thấy gì |
+|---|---|
+| lượt đầu 0-0,2 | hai vạch dọc mảnh bên trái: tấm nền và người, cao 0,61 khung |
+| 0,2-0,6 | hai vạch bung ngang thành tấm nền trắng xám có bóng đen to phía sau và người màu phía trước |
+| 0,3-1,3 | máy quay tiến tới: cột cao 1,11 khung, trăng phóng gấp đôi và dạt sang phải |
+| cuối lượt, 0,17 giây | vài sợi sáng ngang rỉ ra, hình còn nguyên |
+| đúng mốc | cả khung thành sợi ngang một khung hình |
+| 0-0,13 sau mốc | hình còn xé răng cưa rồi liền; cột mới bung từ hai vạch trong 0,4 giây |
+| 0-0,5 sau mốc | máy quay lia sang cột mới, chậm dần rồi trôi nhẹ |
+| đoạn kết | xé một lần nữa, lùi trong 1 giây tới khi thấy cả dãy, đứng yên |
+
+Tấm nền rộng 0,545 chiều cao, cột cách cột 0,633 chiều cao. Bóng to hơn người 1,2 lần, lệch về bên kia, viền màu mờ: tím, xanh dương, hồng tím, xanh ngọc, cam thay phiên. Người bị cắt thẳng ở đáy tấm nền.
+
+Làm tay trong CapCut: tấm nền là ảnh trắng tối góc; bóng là bản tách nền kéo *Độ sáng* về 0, phóng 120%; người tách nền ở trên cùng, cả ba dùng hoạt ảnh vào *Kéo giãn ngang* 0,4 giây. Ghép mỗi người thành clip ghép, đặt cách đều nhau, keyframe vị trí của cả nhóm theo phách; chỗ nối thêm hiệu ứng *Nhiễu ngang* 0,3 giây.
+
+## Chia đôi so chi tiết (`halves`)
+
+Theo clip gốc 7658976027338657042 (gần vuông, mỗi ảnh 0,464 giây):
+
+| Giây | Thấy gì |
+|---|---|
+| 0-0,55 | ảnh chính ở nửa trái, nửa phải đen |
+| 0,55-0,78 | ảnh chính phóng tới khuôn mặt, mép phải lấn dần hết khung |
+| 0,786 | cắt: nửa phải hiện ảnh thứ nhất, nhãn "FACE" chữ có chân nghiêng 45 độ kèm mũi tên |
+| mỗi 0,464 | nửa phải đổi ảnh, nửa trái đứng yên |
+| 0,24 giây cuối của nhóm | nhãn biến mất, ảnh chính lia nhanh tới chỗ kế tiếp, dừng đúng lúc cắt |
+
+Mỗi nhóm 4 ảnh. Bốn góc cả khung tối dần. Làm tay: ảnh chính đặt keyframe vị trí và tỉ lệ ở hai đầu đoạn lia, ảnh phụ dùng *Mặt nạ* chữ nhật nửa khung.
+
+## Ngả đỏ, ba chữ, ba dải phim (`mono`, `trio`, `bands`)
+
+Theo clip gốc 7632879688913816840 (ngang, 0,4 giây một phách):
+
+| Đoạn | Thấy gì |
+|---|---|
+| `mono`, 5 phách | chỗ tối xanh than, chỗ sáng đỏ cam; ô vuông cạnh 0,14-0,2 bề ngang là âm bản trắng ngà và xanh, hai góc có chấm vuông, con trỏ chuột ở góc dưới phải; ô nhảy phải trên, trái trên, giữa, trái dưới, phải dưới; phách 3-4 nét phấn trắng toả ra mép, phách khác có quầng sáng cong |
+| `trio`, 3 phách | "BOW" ba lần ngang khung, chữ đặc chạy trái, giữa, phải; hai chữ kia chỉ có viền; ảnh màu, đen trắng, vàng và xanh ngọc gắt; mỗi lần đổi rung nhoè 0,1 giây |
+| `bands`, 1,4 phách mỗi clip | 0,2 giây đầu khung đầy lùi thành ô rộng 0,52; ba hàng lặp hình, hàng trên và hàng dưới trôi ngược nhau; đổi clip bằng hoà loang 0,17 giây; cuối cùng tiến vào đầy khung trong 0,3 giây rồi nhoè tâm và loá |
+
+Trong clip gốc `mono` và `trio` dùng cùng một clip nối tiếp nhau, lặp ba lượt rồi tới `bands`. Làm tay: `mono` là *Bộ lọc* đơn sắc đỏ, ô vuông là bản sao clip đặt đúng chỗ, *Đảo màu*, *Mặt nạ* chữ nhật nhảy theo keyframe; `bands` là clip ghép ba hàng, mỗi hàng ba bản sao, keyframe tỉ lệ 190% về 100%.
+
 ## Chia ba màn hình
 
 Ba dải ảnh trượt vào lệch nhau khoảng 7 khung hình, đường cong ra chậm (mũ 3), nhân vật tách nền nhảy lên trên cùng ở phách kế.
