@@ -58,6 +58,28 @@ Kết bằng `end` với `fx: loe`.
 
 Làm tay trong CapCut: ảnh gốc ở dưới, chữ ở giữa, bản tách nền ở trên. Nửa đầu dùng hoạt ảnh vào *Trượt lên/ trái/ phải* 0,3 giây cho chữ và nhân vật. Nửa sau dùng hoạt ảnh vào *Rung dọc* 0,13 giây cho ảnh và nhân vật, hoạt ảnh kết hợp *Đung đưa* cho chữ. Canh mỗi ảnh đúng một phách rồi chép thuộc tính sang ảnh sau.
 
+## Lưới bốn ảnh rồi nhấn một vật (`grid`, `dissolve`, `hole`)
+
+Theo khung hình clip gốc 7612737882490440968 (dọc, khoảng 94 BPM, nửa phách 0,317 giây):
+
+| Giây | Nửa phách | Thấy gì |
+|---|---|---|
+| 0,1 | 0 | khe rộng nửa ô hé ở mép ngoài ô trên trái trong 3 khung hình, lộ nửa trái ảnh |
+| 1,0 | 3 | khe bật rộng kín ô, cả màn nảy dọc 3% rồi tắt; cùng lúc khe ô trên phải hé từ mép phải |
+| 1,6 / 2,3 / 3,0 | 5 / 7 / 9 | lần lượt ô 2, 3, 4 kín; mỗi lần nảy một cái |
+| 3,6 / 4,0 / 4,7 | 11 / 12,5 / 14,5 | bóng trắng của vật chính: một phần ba trái, phải, rồi giữa; quầng đen mềm quanh vật |
+| 5,1 / 5,5 | 16 / 17 | phần trái, phần phải lên màu thật; giữa còn trắng |
+| 6,0 | 18 | giữa lên màu; nền hoá đen trắng, hơi xanh ở 3 khung đầu; chữ đỏ nghiêng đóng trên cả bốn ô; chữ xanh nở giữa vật |
+| 6,0-8,6 | 18-28 | nền tối dần, chỉ còn mảng sáng |
+| 7,0-8,0 | 22-25 | vật thứ hai viền trắng dày trồi từ đáy, dừng ở 3/4 khung |
+| 8,4 | 26 | nhảy lên giữa trong 3-4 khung, thế chỗ vật đầu, vọt quá một chút rồi về |
+| 8,7 | 28 | `dissolve`: mỗi 0,63 giây một ảnh, hoà nhoè 4-5 khung |
+| 11,3-12,5 | | `hole`: cảnh sau hiện trong mâm bánh xe, máy tiến qua lốp |
+
+Chưa làm từ clip này: vòng xe xoay (12,8), kéo gần theo thân xe (14-15), xe nhỏ bật ra từ giữa cảnh (17). Dùng `ramp` hoặc `hit` thay.
+
+Làm tay trong CapCut: bốn ảnh thu 50% ở bốn góc, *Mặt nạ* chữ nhật đặt khung hình chính bề ngang 50% rồi 100%; bóng trắng là ảnh tách nền kéo độ sáng tối đa, nhân ba lớp cắt bằng *Mặt nạ* tách; tới phách bùng thì ghép nền thành clip ghép, *Bão hoà* về 0, tăng *Tương phản*, khung hình chính *Độ sáng* giảm dần; vật thứ hai dùng *Nét viền* trắng.
+
 ## Chia ba màn hình
 
 Ba dải ảnh trượt vào lệch nhau khoảng 7 khung hình, đường cong ra chậm (mũ 3), nhân vật tách nền nhảy lên trên cùng ở phách kế.

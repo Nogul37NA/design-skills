@@ -1,6 +1,6 @@
 ---
 name: beat-sync-editing
-description: Dựng cả video theo nhịp nhạc (beatkit.py) - dò BPM và chỗ nhạc bùng, slow rồi bắt beat, nhân vật tách nền trượt vào, kéo giật, tua tới tua ngược theo phách, cảnh âm bản, mỗi phách một hình, chữ sau lưng người. Ra MP4 hoặc dự án CapCut giữ clip gốc. Luôn dùng khi cần dựng video bắt beat, giật giật, slow bắt beat, tua ngược theo nhạc, đảo ngược slow, edit theo nhạc, montage nhiều clip theo nhạc.
+description: Dựng cả video theo nhịp nhạc (beatkit.py) - dò BPM và chỗ nhạc bùng, slow rồi bắt beat, nhân vật tách nền trượt vào, lưới 4 ảnh, tua tới tua ngược theo phách, cảnh âm bản, mỗi phách một hình, chữ sau lưng người. Ra MP4 hoặc dự án CapCut giữ clip gốc. Luôn dùng khi cần dựng video bắt beat, giật giật, slow bắt beat, tua ngược theo nhạc, đảo ngược slow, edit theo nhạc, montage nhiều clip theo nhạc.
 ---
 
 # Dựng video theo nhịp nhạc
@@ -20,6 +20,9 @@ Liên quan: `video-effects` (`beatcut`, `speedramp`: một đoạn lẻ ra MP4),
 | Giữa, sân khấu | `neg` | 1-2 mỗi cảnh, 0,6-0,8 giây | âm bản, lật đen trắng, rung ngang; năm chiêu tự thay phiên |
 | Dạo hoặc giữa, ảnh chân dung | `slide` | 1 mỗi cảnh, 0,4-0,6 giây | chữ to và nhân vật cảnh sau trượt vào ảnh đang chiếu, chữ kẹp giữa hai người; vào từ dưới, phải, trái thay phiên |
 | Ngay sau `slide` | `swing` | 1 mỗi cảnh | ảnh giật nhoè dọc rồi nét lại, chữ to sau lưng nhân vật nghiêng 20 độ rồi về thẳng, đổi chiều mỗi cảnh |
+| Dạo đầu, 4 ảnh cùng loại | `grid` | 14 cả đoạn | bốn ảnh mở từng khe thành lưới 2x2; bóng trắng ở giữa hiện rồi lên màu từng phần; phách 9 nền hoá đen trắng, chữ đóng dấu; vật thứ hai viền trắng trồi lên thế chỗ |
+| Ngay sau `grid` | `dissolve` | 1 mỗi ảnh | ảnh trước nhoè hoà sang ảnh sau rồi nét lại |
+| Nối sang cảnh kế | `hole` | 2 | cảnh sau hiện trong lỗ tròn (bánh xe, ống kính), máy chui qua lỗ |
 | Cao trào | `hit` | 1 mỗi hình | phóng vào rồi dừng, rung ngắn; 4-12 hình |
 | Kết | `end` | 4 | một cảnh đứng yên, có chữ |
 
@@ -52,6 +55,18 @@ Kiểu chữ sau lưng nhân vật, chỉ cần ảnh chân dung và bản tách
 
 `word` ghi cho cả phần hoặc từng mục; cấp ngoài cùng có `word_font` đổi phông, `word_y` độ cao chữ (mặc định 0.49, khung dọc 0.2 ngang đầu người vì thân che hết chữ); `"dust": false` trong phần `swing` bỏ vết xước phim.
 
+Kiểu lưới bốn ảnh (xe, giày, món ăn, bốn người trong nhóm):
+
+```json
+{"music": "nhac.mp3", "size": [1080, 1920], "sections": [
+  {"style": "grid", "beats": 14, "items": ["1.jpg", "2.jpg", "3.jpg", "4.jpg"], "hero": "5-tach.png", "rise": "3-tach.png", "stamp": "WASTED", "word": "effective"},
+  {"style": "dissolve", "beats": 1, "items": ["3.jpg", "1.jpg", "4.jpg", "2.jpg"]},
+  {"style": "hole", "beats": 2, "items": [{"src": "banh-xe.jpg", "hole": [0.52, 0.53, 0.25]}]},
+  {"style": "end", "beats": 2, "items": ["5.jpg"]}]}
+```
+
+`grid`: `items` theo thứ tự trên trái, trên phải, dưới trái, dưới phải; `hero` bắt buộc, `rise`, `stamp`, `word` bỏ được. `hero`, `rise` là PNG nền trong suốt, script tự cắt sát và thu vừa. `hole`: `[x, y, r]` đo trên **khung video**, r theo bề ngang; phải có cảnh ngay sau.
+
 `fx` theo từng mục:
 
 | `fx` | Dùng với | Việc |
@@ -69,7 +84,7 @@ Khoá chung: `music_in` (giây bắt đầu trong bài), `bpm` + `offset` (khi d
 ## Trong CapCut sửa được gì
 
 - `hold`, `end`, `slide`: là **tệp gốc**, đổi đoạn, chỉnh màu, thay clip được.
-- `slow`, `ramp`, `rewind`, `neg`, `hit`, `swing` và cảnh có `fx`: là clip dựng sẵn vì CapCut chưa nhận đường cong tốc độ từ ngoài. Thay bằng *Thay thế* thì mất rung và kéo giật.
+- `slow`, `ramp`, `rewind`, `neg`, `hit`, `swing`, `grid`, `dissolve`, `hole` và cảnh có `fx`: là clip dựng sẵn vì CapCut chưa nhận đường cong tốc độ từ ngoài. Thay bằng *Thay thế* thì mất rung và kéo giật.
 - Chữ là chữ CapCut. Nhân vật trượt là lớp `.mov` riêng.
 
 ## Giới hạn
@@ -77,6 +92,8 @@ Khoá chung: `music_in` (giây bắt đầu trong bài), `bpm` + `offset` (khi d
 - Dò nhịp tin được với nhạc có trống rõ và BPM đều. Nhạc sống, đổi nhịp giữa bài: ghi `bpm`, `offset` và cắt thành nhiều video.
 - Nhạc trên 180 BPM: dùng `hit` với `beats` 2 (đổi hình không quá 3 lần mỗi giây).
 - `slide`, `swing`: ảnh tách nền phải cùng khung với ảnh gốc (cùng cỡ, cùng vị trí người), không thì người bị đôi. Người nên đứng giữa để che 2-3 chữ cái; chữ 5-8 chữ cái là đẹp. Mặt cận kín khung thì che hết chữ: để trống `word` ở mục đó.
+- `grid`: mốc bên trong chia đều theo số phách của phần (28 nửa phách), nên để 14 phách ở 85-110 BPM; nhạc nhanh hơn để 20-28. Chữ đóng dấu dùng Impact; chữ có dấu mà Impact thiếu (ế, ộ, ư, ơ...) thì tự đổi sang Segoe UI đậm.
+- `hole`: chỉ lỗ tròn, nhìn thẳng. Bánh xe chụp chéo thành hình bầu dục thì sẽ lộ mép.
 - Không tự tách người khỏi video.
 - Claude không nghe được nhạc: luôn nhờ người dùng nghe lại bản cuối.
 

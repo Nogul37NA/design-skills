@@ -26,6 +26,7 @@ from layerkit import (FONT, IMG, Clip, Layer, blank, blur_time, clamp, common, c
 
 WORD = "C:/Windows/Fonts/seguibli.ttf"  # chữ nghiêng đậm cho "word"
 SERIF = "C:/Windows/Fonts/times.ttf"  # chữ có chân của slide, swing
+HEAVY = "C:/Windows/Fonts/impact.ttf"  # chữ đóng dấu của grid
 STYLES = {
     "slow": "chạy chậm, phóng nhẹ: đoạn dẫn trước khi nhạc bùng",
     "hold": "giữ 3-5 phách; nhân vật của cảnh sau trượt vào trước chỗ cắt, xen kẽ phải trái",
@@ -35,6 +36,9 @@ STYLES = {
     "hit": "mỗi phách một hình, phóng vào rồi dừng, rung ngắn",
     "slide": "chữ to và nhân vật cảnh sau trượt vào cảnh đang chiếu, chữ kẹp giữa; từ dưới, phải, trái thay phiên",
     "swing": "khung giật nhoè dọc, chữ to sau lưng nhân vật nghiêng 20 độ rồi về thẳng, mỗi cảnh đổi chiều",
+    "grid": "bốn ảnh mở từng khe thành lưới 2x2, bóng trắng ở giữa tô màu từng phần, rồi cả nền hoá đen trắng, chữ đóng dấu; một cảnh dài 14 phách",
+    "dissolve": "mỗi ảnh vụt nhoè hoà từ ảnh trước rồi nét lại",
+    "hole": "ảnh sau hiện trong lỗ tròn (bánh xe, cửa sổ, ống kính) rồi máy chui qua lỗ sang ảnh đó",
     "end": "cảnh kết đứng yên, phóng rất nhẹ",
 }
 FX = {
@@ -48,7 +52,7 @@ FX = {
     "mat": "neg: ô âm bản ngang mặt rồi phóng tới",
     "nhip": "neg: nửa đầu màu, vụt nhoè, nửa sau đen trắng",
 }
-ITEM = {"src", "in", "subject", "focus", "fx", "word"}
+ITEM = {"src", "in", "subject", "focus", "fx", "word", "hole"}
 NEG = ["phong", "lat", "rung", "mat", "nhip"]
 KEYS = {"name", "music", "music_in", "bpm", "offset", "size", "fps", "sections", "texts", "word_font", "word_y"}
 
@@ -72,7 +76,17 @@ def read(path):
         if sec.get("style") not in STYLES: die(f"phần {i}: style phải là {', '.join(STYLES)}")
         n = sec.get("beats", 0)
         if n <= 0 or not sec.get("items"): die(f"phần {i}: cần beats > 0 và items")
-        for it in sec["items"]:
+        grid = {}
+        if sec["style"] == "grid":  # cả phần là một cảnh: bốn ảnh nền, hero và rise là ảnh tách nền
+            cells = [here / (v["src"] if isinstance(v, dict) else v) for v in sec["items"]]
+            if len(cells) != 4: die(f"phần {i}: grid cần đúng 4 items (trên trái, trên phải, dưới trái, dưới phải)")
+            grid = {"cells": cells, "stamp": sec.get("stamp", ""), "big": sec.get("word", "")}
+            for k in ("hero", "rise"):
+                if sec.get(k): grid[k] = here / sec[k]
+            if "hero" not in grid: die(f"phần {i}: grid cần hero (ảnh tách nền đặt giữa lưới)")
+            for f in cells + [grid[k] for k in ("hero", "rise") if k in grid]:
+                if not f.is_file(): die(f"phần {i}: thiếu tệp {f}")
+        for it in sec["items"][:1] if grid else sec["items"]:
             it = dict(it) if isinstance(it, dict) else {"src": it}
             if set(it) - ITEM: die(f"phần {i}: khoá lạ {', '.join(sorted(set(it) - ITEM))}")
             if it.get("fx") and it["fx"] not in FX: die(f"phần {i}: fx phải là {', '.join(FX)}")
@@ -85,7 +99,11 @@ def read(path):
             if sec["style"] == "neg" and not it.get("fx"): it["fx"] = NEG[sum(x["style"] == "neg" for x in cuts) % len(NEG)]
             if it.get("fx") == "trang" and cuts: die("fx trang chỉ dùng cho cảnh đầu tiên")
             if sec["style"] in ("slide", "swing"): it.setdefault("word", sec.get("word", ""))
-            cuts.append({**it, "dust": sec.get("dust", True), "side": sum(x["style"] == sec["style"] for x in cuts), "style": sec["style"], "sec": i, "b0": beat, "n": n, "speed": sec.get("speed", 0.5),
+            if sec["style"] == "hole":
+                h = it.get("hole")
+                if not (isinstance(h, list) and len(h) == 3 and all(isinstance(v, (int, float)) for v in h) and 0.03 <= h[2] <= 0.45):
+                    die(f"phần {i}: style hole cần \"hole\": [x, y, r] cho từng mục; x, y là tâm lỗ 0-1, r là bán kính theo bề ngang khung 0.03-0.45")
+            cuts.append({**it, **grid, "dust": sec.get("dust", True), "side": sum(x["style"] == sec["style"] for x in cuts), "style": sec["style"], "sec": i, "b0": beat, "n": n, "speed": sec.get("speed", 0.5),
                          "neg": bool(sec.get("neg")), "turn": sum(x["style"] == "rewind" for x in cuts) % 2})
             beat += n
     return s, here, cuts
@@ -217,8 +235,146 @@ def slid(im, W, H, way, k, cy=0.5):
     return place(im, W, H, W / 2 + x * W * (1 - k), H * cy + y * H * (1 - k))
 
 
+def fit(path, w, h):
+    """Ảnh tách nền, cắt sát người/ vật, thu vừa ô w x h."""
+    a = load(path, keep=True)
+    ys, xs = np.where(a[..., 3] > 12)
+    if not len(ys) or a[..., 3].min() > 250: die(f"{Path(path).name}: cần PNG nền trong suốt")
+    a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    k = min(w / a.shape[1], h / a.shape[0])
+    return cv2.resize(a, (max(1, round(a.shape[1] * k)), max(1, round(a.shape[0] * k))), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC)
+
+
+def tint(m, c, k=1.0):
+    """Mặt nạ thành lớp một màu."""
+    return (m[..., None].astype(np.float32) / 255 * k * np.array([*c, 255], np.float32)).round().astype(np.uint8)
+
+
+def sticker(a, edge, soft, line=None):
+    """Quầng đen quanh vật; line: thêm viền dày màu trắng. Trả (lớp sau lưng, lề nới thêm)."""
+    pad = round(edge * 2 + soft * 3)
+    m = cv2.copyMakeBorder(a[..., 3], pad, pad, pad, pad, cv2.BORDER_CONSTANT)
+    if line:
+        n = round(edge) * 2 + 1
+        ring = cv2.GaussianBlur(cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))), (0, 0), edge * 0.45)
+        m = np.clip((ring.astype(np.float32) - 110) * 6, 0, 255).astype(np.uint8)
+    k = round(soft) * 2 + 1
+    back = tint(cv2.GaussianBlur(cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))), (0, 0), soft * 0.6), (0, 0, 0), 0.92)
+    return (over(back, tint(m, line)) if line else back), pad
+
+
+def slab(tx, font, w, h, color, slant=0.0, edge=None):
+    """Chữ nén đậm vừa ô w x h, nghiêng kiểu đóng dấu."""
+    probe = ImageFont.truetype(font, 40)
+    none = bytes(probe.getmask("\uffff"))
+    if any(c != " " and bytes(probe.getmask(c)) == none for c in tx): font = FONT  # Impact thiếu nhiều chữ có dấu
+    z = h
+    while z > 8 and ImageFont.truetype(font, round(z)).getlength(tx) > w: z *= 0.96
+    f, g = ImageFont.truetype(font, max(8, round(z))), round(z * 0.16)
+    im = Image.new("RGBA", (round(f.getlength(tx) + z * slant * 1.6) + 2 * g, round(z * 1.7)), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((im.width / 2, im.height / 2), tx, font=f, fill=color, anchor="mm", stroke_width=max(1, round(z * 0.05)) if edge else 0, stroke_fill=edge or color)
+    if slant: im = im.transform(im.size, Image.AFFINE, (1, slant, -slant * im.height / 2, 0, 1, 0), Image.BICUBIC)
+    return from_pil(im)
+
+
+def grid_scene(c, W, H, fps, d, font):
+    """Cả đoạn lưới bốn ô. Chia 28 nhịp nhỏ h (nửa phách khi phần dài 14 phách)."""
+    h, cw, ch = d / 28, W // 2, H // 2
+    f = min(1.4, h / 0.317)  # nhịp gốc 0,317 giây
+    shots = [Clip(p, cw, ch, fps, 0, d, c.get("focus", 0.5)) for p in c["cells"]]
+    opens = ((0, 3), (3.25, 5), (5.2, 7), (7.15, 9))  # (hé khe, mở hết) từng ô, tính bằng h
+    wide = W > H  # khung ngang: vật ở giữa và chữ phải to hơn mới đọc được
+    hero = fit(c["hero"], W * 0.84, H * (0.58 if wide else 0.36))
+    unit = min(W, H)
+    back, pad = sticker(hero, unit * 0.01, unit * 0.022)
+    hw, hh, hy = hero.shape[1], hero.shape[0], 0.49
+    white = tint(hero[..., 3], (253, 253, 253))
+    rise = fit(c["rise"], W * 0.8, H * (0.52 if wide else 0.34)) if c.get("rise") else None
+    if rise is not None:
+        rback, rpad = sticker(rise, unit * 0.017, unit * 0.012, (255, 255, 255))
+        rise = over(rback, cv2.copyMakeBorder(rise, rpad, rpad, rpad, rpad, cv2.BORDER_CONSTANT))
+    mark = slab(c["stamp"], font, cw * (0.5 if wide else 0.68), H * (0.11 if wide else 0.05), "#8F1E1E", 0.2) if c["stamp"].strip() else None
+    big = slab(c["big"], font, min(W * 0.48, hw * 0.8), H * (0.1 if wide else 0.066), "#23409F", 0, None) if c["big"].strip() else None
+
+    def cells(t):
+        im = blank(W, H, "#000000")
+        for i, ((a0, a1), sh_) in enumerate(zip(opens, shots)):
+            u = t - a0 * h
+            if u < 0: continue
+            k = 0.5 * clamp((u + 0.7 / fps) / (0.1 * f)) + 0.5 * e_in(seg(t, (a1 - 0.8) * h, a1 * h))
+            w = min(cw, max(2, round(cw * k)))
+            x0 = min(cw - w, round(cw * 0.1))  # khe hé lộ nửa trái ảnh
+            y, pic = (i // 2) * ch, sh_.at(t)[:, x0:x0 + w]
+            if i % 2: im[y:y + ch, 2 * cw - w:2 * cw] = pic
+            else: im[y:y + ch, :w] = pic
+        jolt = sum(math.sin(-31 * (t - e * h)) * math.exp(-11 * (t - e * h)) for e in (1, 3, 5, 7, 9) if 0 <= t - e * h < 0.5) * H * 0.034
+        return cv2.warpAffine(im, np.float32([[1, 0, 0], [0, 1, jolt]]), (W, H), borderMode=cv2.BORDER_REFLECT_101) if abs(jolt) > 0.4 else im
+
+    def fn(t):
+        im, drop = cells(t), 18 * h
+        if t >= drop:  # nền hoá đen trắng, tối dần tới khi chỉ còn mảng sáng
+            k, g = seg(t, drop, d), cv2.cvtColor(im[..., :3], cv2.COLOR_RGB2GRAY).astype(np.float32)
+            lo = 66 + 52 * e_out(k)
+            g = np.clip((g - lo) * (255 / (228 - lo)), 0, 255)[..., None]
+            im[..., :3] = np.clip(g + np.array([4, 6, 34], np.float32) * (1 - clamp((t - drop) / 0.12)), 0, 255).astype(np.uint8)
+            if mark is not None:
+                for i in range(4): im = over(im, place(mark, W, H, cw * (((0.3, 1.7) if wide else (0.5, 1.5))[i % 2]), ch * (0.49 if i < 2 else 1.54), 1 + 0.25 * (1 - e_out(clamp((t - drop) / 0.12)))))
+        side = (2 if t >= 16 * h else 1 if t >= 11 * h else 0, 2 if t >= 17 * h else 1 if t >= 12.5 * h else 0)
+        state = (side[0], 1 if t >= 14.5 * h else 0, side[1]) if t < drop else (2, 2, 2)  # trái, giữa, phải: 0 chưa có, 1 bóng trắng, 2 màu thật
+        hop = e_out(clamp((t - 26 * h) / (0.12 * f)))
+        if any(state) and (rise is None or hop < 1):
+            lay = back.copy()
+            col = np.zeros_like(hero)
+            for i, v in enumerate(state):
+                a0, a1 = round(hw * i / 3), round(hw * (i + 1) / 3)
+                if v: col[:, a0:a1] = (white if v == 1 else hero)[:, a0:a1]
+                else: lay[:, (0 if i == 0 else pad + a0):(lay.shape[1] if i == 2 else pad + a1)] = 0
+            lay[pad:pad + hh, pad:pad + hw] = over(lay[pad:pad + hh, pad:pad + hw], col)
+            z = 1 + 0.07 * math.exp(-(t - drop) * 9) if t >= drop else 1
+            im = over(im, place(lay, W, H, W / 2, H * hy, z))
+            if t >= drop and big is not None: im = over(im, place(big, W, H, W / 2, H * hy, mix(0.45, 1, e_out(clamp((t - drop) / 0.16)))))
+        if rise is not None and t >= 22 * h:
+            q = seg(t, 22 * h, 25 * h)
+            y = mix(1.02 + rise.shape[0] / H / 2, 0.72 if wide else 0.76, 1 - (1 - q) ** 1.6)
+            y = mix(y, hy, hop) - 0.03 * math.sin(math.pi * clamp((t - 26 * h - 0.09 * f) / (0.16 * f)))
+            im = over(im, place(rise, W, H, W / 2, H * y))
+        return im
+    return fn
+
+
+def soft_mix(a, b, k, px):
+    """Hoà ảnh a sang b (k 0..1), cả hai nhoè px điểm ảnh."""
+    H, W = a.shape[:2]
+    im = cv2.addWeighted(a, 1 - k, b, k, 0)
+    if px < 1: return im
+    small = cv2.GaussianBlur(cv2.resize(im, (W // 4, H // 4), interpolation=cv2.INTER_AREA), (0, 0), max(0.3, px / 4))
+    return cv2.resize(small, (W, H), interpolation=cv2.INTER_LINEAR)
+
+
+def through(im, nxt, hole, q):
+    """Chui qua lỗ tròn. q 0..1 của cảnh: 0,35 ảnh sau hiện trong lỗ, 0,56 bắt đầu phóng tới, 1 kín khung."""
+    H, W = im.shape[:2]
+    x, y, r = hole[0] * W, hole[1] * H, hole[2] * W
+    p = clamp((q - 0.56) / 0.44)
+    p = p * p * (1.6 - 0.6 * p)
+    z = (math.hypot(W, H) / 2 * 1.04 / r) ** p
+    cx, cy = mix(x, W / 2, min(1, p * 1.6)), mix(y, H / 2, min(1, p * 1.6))
+    out = cv2.warpAffine(im, np.float32([[z, 0, cx - x * z], [0, z, cy - y * z]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    k = e_out(clamp((q - 0.35) / 0.08))
+    if k <= 0: return out
+    R = r * z * k
+    s_ = min(1.0, max(2 * R / W * 1.02, 2 * R / H * 1.02))
+    inner = place(nxt, W, H, mix(cx, W / 2, clamp(p * 1.6)), mix(cy, H / 2, clamp(p * 1.6)), s_, edge=True)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    dist = R - np.hypot(xx - cx, yy - cy)
+    m, rim = np.clip(dist + 0.5, 0, 1)[..., None], (1 - 0.55 * np.exp(-np.maximum(dist, 0) / max(2.0, R * 0.06)) * (1 - p))[..., None]
+    out = out * (1 - m) + inner * m * np.concatenate([np.repeat(rim, 3, 2), np.ones_like(rim)], 2)
+    return out.astype(np.uint8)
+
+
 def punch(style, q, t):
-    if style in ("slide", "swing"): return 1.0
+    if style in ("slide", "swing", "grid"): return 1.0
+    if style in ("dissolve", "hole"): return 1.0 + 0.04 * q
     if style == "hit": return 1.16 - 0.16 * e_expo(clamp(q * 1.8))
     if style == "ramp": return (mix(1.16, 1.0, e_out(q / 0.45)) if q < 0.45 else mix(1.0, 1.1, e_io((q - 0.45) / 0.55)))
     if style == "slow": return 1.0 + 0.08 * q
@@ -237,6 +393,9 @@ def build(a, s, here, cuts):
     rnd = random.Random(5)
     font = str(here / s["word_font"]) if s.get("word_font") else SERIF if Path(SERIF).is_file() else FONT
     if not Path(font).is_file(): die(f"không thấy font {font}")
+    heavy = HEAVY if Path(HEAVY).is_file() else FONT
+    if s.get("word_font"): heavy = font
+    before = None  # hình cuối của cảnh trước, cho dissolve
     words, wy = {}, s.get("word_y", 0.49 if W >= H else 0.2)  # khung dọc: chữ ngang đầu, thân người che ít hơn
     if not isinstance(wy, (int, float)) or not 0.05 <= wy <= 0.95: die("word_y từ 0.05 đến 0.95")
     for i, c in enumerate(cuts):
@@ -253,10 +412,14 @@ def build(a, s, here, cuts):
             word = words[c["word"]] = words[c["word"]] if c["word"] in words else big_word(W, H, c["word"].strip(), font)
         own = cover(load(c["subject"], keep=True), W, H, c.get("focus", 0.4)) if st == "swing" and c.get("subject") else None
         if st == "swing" and own is None and word is not None: print(f"  cảnh {i + 1}: chưa có subject, chữ nằm đè trước nhân vật")
+        if st == "hole" and i + 1 == len(cuts): die("hole cần một cảnh nữa ở sau để chui sang")
+        peek = Clip(cuts[i + 1]["src"], W, H, sh.fps, cuts[i + 1].get("in", 0), 0.2, cuts[i + 1].get("focus", 0.4)).at(0) if st == "hole" and cuts[i + 1]["style"] != "grid" else None
+        lattice = grid_scene(c, W, H, sh.fps, d, heavy) if st == "grid" else None
+        came = before if st == "dissolve" and i and cuts[i - 1]["style"] != "hole" else None
         dirs = (rnd.choice((-1, 1)), rnd.choice((-1, 1)))
 
         def fn(t, shot=shot, d=d, st=st, dirs=dirs, sp=c["speed"], neg=c["neg"], turn=c["turn"], fx=c.get("fx"),
-               word=word, own=own, side=c["side"], dust=c["dust"]):
+               word=word, own=own, side=c["side"], dust=c["dust"], lattice=lattice, peek=peek, came=came, hole=c.get("hole")):
             def one(u):
                 u = max(0.0, u)
                 q = clamp(u / d)
@@ -267,6 +430,14 @@ def build(a, s, here, cuts):
                 k = damped(u, 7.5, 13) * W * 0.011 if st == "hit" else 0  # rung tắt dần ngay sau chỗ cắt
                 z = punch(st, q, u) + (0.025 if st == "hit" else 0)      # phóng dư để rung không hở mép
                 return place(shot.at(tt), W, H, W / 2 + k * dirs[0], H / 2 + k * dirs[1], z, edge=True)
+            if lattice: return lattice(t)
+            if st == "hole":
+                im = one(t)
+                return through(im, peek, hole, t / d) if peek is not None else im
+            if st == "dissolve":
+                im, f = one(t), min(1.4, d / 0.633)
+                p = clamp((t + 0.5 / sh.fps) / (0.17 * f))
+                return im if came is None or p >= 1 else soft_mix(came(), im, 0.35 + 0.65 * e_out(p), W * 0.024 * (1 - p ** 3))
             if st == "swing":
                 f = min(1.6, d / 0.467)  # nhịp gốc 0,467 giây một cảnh
                 p = clamp(t / (0.13 * f))
@@ -305,6 +476,11 @@ def build(a, s, here, cuts):
             if fx == "trang": im = curtain(im, t)
             if fx == "loe" and t > d - 0.75: im = flare(im, (t - d + 0.75) / 0.75)
             return im
+        last = []
+
+        def before(fn=fn, d=d, last=last):
+            if not last: last.append(fn(max(0.0, d - 0.5 / sh.fps)))
+            return last[0]
         # cảnh không phải nướng hiệu ứng thì đưa tệp gốc vào CapCut để đổi đoạn, chỉnh màu được
         raw = st in ("hold", "end", "slide") and not c.get("fx") and (not video or left >= d)
         sh.scenes.append(Layer(st, 0, d, fn, src=src if raw and a.capcut else None,
