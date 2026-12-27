@@ -63,6 +63,31 @@ Vệt sáng trong script là hình vẽ, gốc dùng clip quay thật nên có v
 
 **`blinds`** (7653463317591215368): khung 3:4 (1080x1440). Clip gốc làm một dải phông xanh cao 90 px dày dần từ 0, nhân thành 16 dải xếp kín khung, xuất ra rồi đặt đè lên ảnh cũ và tách màu xanh để lộ ảnh mới. Mép dưới mỗi sọc đứng yên, mép trên dâng đều tốc độ trong 1,2 giây (bản chậm 1,95 giây), không nhoè, không viền. Ảnh giữ nguyên khoảng 0,45 giây rồi sang lượt kế, đi về giữa hai ảnh. Hai mép có hàng gạch đứt dọc, đen trên nền sáng, trắng trên nền tối.
 
+**`rings`** (7575348430185221383): nền đen, một clip chạy suốt, nhân ba lớp chồng nhau, độ mờ 40%, 50%, 100% từ dưới lên, mỗi lớp một *mặt nạ hình tròn*. Keyframe đặt trên **mặt nạ**, không đặt trên clip, nên hình bên trong đứng yên.
+
+| Giây (vòng đầu) | Tâm vòng tròn | Đường kính so với chiều cao khung |
+|---|---|---|
+| 0 | góc dưới phải, nằm ngoài khung | 0,18 |
+| 1,05 | giữa khung | 0,4 |
+| 1,45 / 1,95 / 2,35 / 2,85 | giữa khung | 0,6 / 0,86 / 1,14 / 1,49 |
+| 3,6 | giữa khung | kín khung |
+
+Vòng hai trễ 0,5 giây, vòng ba trễ 1 giây, cùng nhịp nở.
+
+**`shards`** (7568418226657381640): mỗi mảnh là một bản sao của ảnh mới, cắt bằng mặt nạ, cách nhau 4 khung hình ở 30 khung/ giây. Trên mỗi mảnh có miếng trắng cùng hình: 25%, 42%, 62%, 100%, rồi tắt khi mảnh kế bật. Thứ tự các bộ mảnh trong clip gốc: bốn cột trái sang phải; ô giữa chia bốn; hình thoi chạm bốn cạnh; bốn góc ngoài hình thoi; bốn băng ngang; bốn phần tư khung; hình thoi nhỏ; hình thoi rồi góc lần nữa; cảnh cuối tám tam giác hình đá quý, trái sang phải, rồi đứng yên. Các bộ không phủ kín thì ảnh trước nữa còn lộ ở ngoài, đó là chủ ý.
+
+**`flip`** (7568754899433852168): khung ngang, 2,27 giây mỗi ảnh. Trang rộng 76%, cao 77% khung, viền đen mảnh, nền là ảnh mờ tím nhạt có hạt sáng trôi, đứng yên suốt video. Nếp gấp nghiêng 15 độ, đầu phải cao hơn.
+
+| Giây | Nếp gấp ở đâu |
+|---|---|
+| 0 | góc dưới phải |
+| 0,2 / 0,4 / 0,6 | 19% / 29% / 37% đường đi, chạm góc dưới trái quanh 0,55 |
+| 1,0 / 1,5 | 57% / 78% |
+| 2,0 | gần góc trên trái |
+| 2,27 | mặt lật ra khỏi trang, trang kế bắt đầu gấp |
+
+Phần đã lật là hình soi gương của ảnh cũ qua nếp gấp, tràn ra ngoài trang, có bóng nhẹ. CapCut có chuyển cảnh lật trang sẵn; đặt lên ảnh đã thu nhỏ có viền, nền để ở lớp dưới.
+
 ## Thêm kiểu mới vào `maskkit.py`
 
 Viết hàm `kieu(st, J)` trả về `fn(t)`, rồi thêm vào `STYLES` cùng độ dài mặc định.
@@ -70,6 +95,6 @@ Viết hàm `kieu(st, J)` trả về `fn(t)`, rồi thêm vào `STYLES` cùng đ
 - `J.shot(t)`, `J.prev(t)` là cảnh mới, cảnh cũ; `J.new(t)`, `J.old(t)` là mặt nạ chủ thể; `J.pool(i)` là khung của các clip khác.
 - `t` chạy từ 0 tới `J.ln`; tại đó cảnh mới phải kín khung, không còn viền.
 - `st.cut(ảnh, d)` nhận **khoảng cách có dấu** tính bằng px: dương là bên trong. Hình phức tạp ghép bằng `np.minimum` (giao) và `np.maximum` (hợp).
-- Kiểu chiếm trọn cảnh như `eye`, `ember`, `scan` (thêm tên vào `FULL`): `J.raw(t)` là hình cảnh chưa phóng nhẹ, `J.ln` là cả cảnh, cảnh đầu cũng có lớp này.
+- Kiểu chiếm trọn cảnh như `eye`, `scan`, `flip` (thêm tên vào `FULL`): `J.raw(t)` là hình cảnh chưa phóng nhẹ, `J.ln` là cả cảnh, cảnh đầu cũng có lớp này. `J.any(k, t)` lấy hình cảnh bất kỳ, `J.span(k)` độ dài cảnh k, `J.n` số cảnh, `J.t0` giờ bắt đầu cảnh.
 - `J.k` là số thứ tự chỗ nối, dùng để đổi hướng.
 - Kiểm: so khung ngay trước và ngay sau chỗ cắt, gần như trùng nhau là đúng.
