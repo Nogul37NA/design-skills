@@ -879,10 +879,10 @@ def head(im):
     return masked(top, np.vstack([np.full((r, w), 255, np.uint8), rounded(w, h, r)[r:]]) if h > 2 * r else np.full((h, w), 255, np.uint8))
 
 
-def heavy(path, size):
-    f = ImageFont.truetype(path, max(8, round(size)))
-    if Path(path).name.lower() == "bahnschrift.ttf": f.set_variation_by_name("Bold Condensed")
-    return f
+def lean(im, path, kx, x, y):
+    """Font đậm đứng (Segoe UI Black): kéo ngang kx lần quanh x và ngả phải quanh đường chân chữ y. Font khác để nguyên dáng."""
+    if Path(path).name.lower() != "seguibl.ttf": return im
+    return cv2.warpAffine(im, np.float32([[kx, -SKEW, x * (1 - kx) + SKEW * y], [0, 1, 0]]), im.shape[1::-1])
 
 
 def tofu(path, tx):
@@ -910,11 +910,11 @@ def caro(a, sh, ly):
     cs = [np.array(rgb(c.strip()), np.float32) for c in a.bg.split(",")]
     if len(cs) != 3: die("caro: --bg cần ba màu cách nhau bằng dấu phẩy: sáng,vừa,đậm")
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    d = xx / W - (0.14 + 0.34 * yy / H)
+    d = xx / W - (0.15 + 0.3 * yy / H)
     rnd = np.random.default_rng(a.seed)
     v = cv2.resize(rnd.normal(0, 1, (1, 44)).astype(np.float32), (1024, 1), interpolation=cv2.INTER_CUBIC)[0]
     line = np.interp((d + 0.5) / 1.6 * 1023, np.arange(1024), v).astype(np.float32)[..., None]
-    g = np.dstack([np.interp(d, (-0.5, -0.02, 0.33, 0.86), [c[i] for c in (cs[1], cs[0], cs[1], cs[2])]) for i in range(3)])
+    g = np.dstack([np.interp(d, (-0.55, 0, 0.09, 0.33, 0.68), [c[i] for c in (cs[1], cs[0], cs[0], cs[1], cs[2])]) for i in range(3)])
     g = np.clip(g + line * 1.3, 0, 255)
     ck = [np.array(rgb(c.strip()), np.float32) for c in a.check.split(",")]
     if len(ck) != 2: die("caro: --check cần hai màu cách nhau bằng dấu phẩy")
@@ -939,30 +939,36 @@ def caro(a, sh, ly):
         return cv2.add(cv2.multiply(f, lit, scale=1 / 255), under)
 
     # số đo theo khung gốc 16:9; khung dọc xếp lại
-    tx0, ty0, pitch, size, most = (0.054, 0.108, 0.163, 0.13 * H, 0.31) if wide else (0.07, 0.15, 0.068, 0.056 * H, 0.6)
-    fx, fy, up, fw = (0.77, 0.338, 0.281, 0.56) if wide else (0.62, 0.64, 0.11, 0.95)
-    sx, sy, sw, shh = (0.18, 0.565, 0.18, 0.285) if wide else (0.21, 0.64, 0.32, 0.16)
+    tx0, ty0, pitch, size, most = (0.052, 0.134, 0.16, 0.115 * H, 0.31) if wide else (0.07, 0.15, 0.068, 0.052 * H, 0.6)
+    fx, fy, up, fw = (0.77, 0.442, 0.368, 0.56) if wide else (0.62, 0.64, 0.11, 0.95)
+    sx, sy, sw, shh = (0.186, 0.742, 0.185, 0.375) if wide else (0.21, 0.64, 0.32, 0.16)
     size = min(size, W * 0.15)
 
-    def word(tx):
-        f = ImageFont.truetype(a.font, round(size))
-        z = min(1, W * most / f.getlength(tx))
+    kw, kt = (1.1 if Path(a.font).name.lower() == "seguibl.ttf" else 1), (0.76 if Path(a.font_title).name.lower() == "seguibl.ttf" else 1)
+
+    def word(tx):  # chữ thường, bè ngang như clip gốc
+        z = min(1, W * most / (ImageFont.truetype(a.font, round(size)).getlength(tx) * kw))
         if z < 0.45: die(f"'{tx}' quá dài cho một hàng; caro hợp với một hai chữ ngắn")
         f = ImageFont.truetype(a.font, max(8, round(size * z)))
         im = Image.new("RGBA", (round(W * (most + 0.06)), round(H * pitch * 1.5)), (0, 0, 0, 0))
-        ImageDraw.Draw(im).text((W * 0.01, H * pitch * 0.75 + f.getbbox("x", anchor="ls")[1] * -0.5), tx, font=f, fill=a.color, anchor="ls", stroke_width=round(f.size * 0.018), stroke_fill=a.color)
-        return from_pil(im)
+        y = H * pitch * 0.75 - f.getbbox("x", anchor="ls")[1] * 0.5
+        ImageDraw.Draw(im).text((W * 0.01, y), tx, font=f, fill=a.color, anchor="ls", stroke_width=round(f.size * 0.01), stroke_fill=a.color)
+        return lean(from_pil(im), a.font, kw, W * 0.01, y)
 
     def middle(tx):  # chữ giữa màn: in hoa, đậm, hẹp, ngả phải
-        room, px = W * (0.62 if wide else 0.84), (H * 0.16 if wide else W * 0.15)
+        room, px = W * (0.62 if wide else 0.84) / kt, (H * 0.147 if wide else W * 0.135)
         tx = tx.upper().replace("…", "...")
-        k = shrink(tx, lambda k: [" ".join(v) for v in wrap(tx, heavy(a.font_title, px * k), room)],
-                   lambda k, ln: heavy(a.font_title, px * k).getlength(ln) <= room, 3)
-        f = heavy(a.font_title, px * k)
-        ls, lh = wrap(tx, f, room), f.size * 1.18
-        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        for i, ws in enumerate(ls): ImageDraw.Draw(im).text((W / 2, H / 2 + lh * (i - (len(ls) - 1) / 2) + f.getbbox("H", anchor="ls")[1] * -0.5), " ".join(ws).replace("...", "\xa0.\xa0.\xa0."), font=f, fill=a.color, anchor="ms", stroke_width=round(f.size * 0.012), stroke_fill=a.color)
-        return cv2.warpAffine(from_pil(im), np.float32([[1, -SKEW, SKEW * H / 2], [0, 1, 0]]), (W, H))
+        def ft(k): return ImageFont.truetype(a.font_title, max(8, round(px * k)))
+        k = shrink(tx, lambda k: [" ".join(v) for v in wrap(tx, ft(k), room)], lambda k, ln: ft(k).getlength(ln) <= room, 3)
+        f = ft(k)
+        ls, lh, out = wrap(tx, f, room), f.size * 1.18, blank(W, H)
+        for i, ws in enumerate(ls):
+            im = Image.new("RGBA", (round(W / kt), H), (0, 0, 0, 0))
+            y = H / 2 + lh * (i - (len(ls) - 1) / 2) - f.getbbox("H", anchor="ls")[1] * 0.5
+            ImageDraw.Draw(im).text((im.width / 2, y), " ".join(ws).replace("...", ".\xa0.\xa0."), font=f, fill=a.color, anchor="ms", stroke_width=round(f.size * 0.014), stroke_fill=a.color)
+            g = lean(from_pil(im), a.font_title, kt, 0, y)
+            out = over(out, g[:, :W] if g.shape[1] >= W else paste(W, H, g, 0, 0))
+        return out
 
     def centre(im, D):
         def fn(t):
@@ -980,8 +986,8 @@ def caro(a, sh, ly):
                 for i in range(n): done[n] = over(done[n], paste(W, H, im, W * (tx0 - 0.01), H * (ty0 + pitch * i) - h / 2))
             out = done[n]
             for i, b in list(enumerate(hits))[n:]:
-                k = e_out(seg(t, b + 0.03, b + 0.28))
-                if t < b + 0.03: break
+                k = e_out(seg(t, b + 0.055, b + 0.3))
+                if t < b + 0.055: break
                 cy, r = H * (ty0 + pitch * i), blank(W, H)
                 r = paste(W, H, im, W * (tx0 - 0.01), cy - h / 2 - H * pitch * (1 - k))
                 r[:max(0, round(cy - H * pitch * 0.56))] = 0  # trượt ra từ sau mép trên của hàng mình
@@ -1000,13 +1006,13 @@ def caro(a, sh, ly):
         def y(t):
             v = fy + dy
             for b0, b in zip(hits, hits[1:]): v -= up * (b - b0) / max(0.01, hits[-1] - hits[0]) * min(1, (len(hits) - 1) / 5) * e_out(seg(t, b + 0.01, b + 0.15))
-            return v + 0.7 * (1 - e_out(seg(t, 0.07, 0.35)))
+            return v + (0.92 if wide else 0.7) * (1 - e_out(seg(t, 0.07, 0.35)))
         def fn(t): return paste(W, H, im, W * (fx + dx) - cx, H * y(t))
         return fn
 
     def jolt(im, hits):  # nhãn dán: mỗi lần gõ nhoè dọc, méo gợn rồi đứng lại
         h, w = im.shape[:2]
-        pad = round(H * 0.07)
+        pad = round(H * 0.08)
         im = cv2.copyMakeBorder(im, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
         gy, gx = np.mgrid[0:im.shape[0], 0:im.shape[1]].astype(np.float32)
         def fn(t):
@@ -1014,9 +1020,9 @@ def caro(a, sh, ly):
             k, f = (1 - seg(t - b, 0, 0.15)) ** 1.4, im
             if k > 0.01:
                 f = cv2.remap(f, gx + np.sin(gy / (0.018 * H) + 40 * (t - b)) * 0.0035 * W * k, gy, cv2.INTER_LINEAR)
-                L = max(1, round(H * 0.075 * k))
+                L = max(1, round(H * 0.1 * k))
                 f = cv2.blur(f, (max(1, round(L * 0.12)), L))
-            return paste(W, H, f, W * sx - w / 2 - pad, H * sy - h / 2 - pad + H * 0.038 * k)
+            return paste(W, H, f, W * sx - w / 2 - pad, H * sy - h / 2 - pad + H * 0.055 * k)
         return fn
 
     t0 = i = 0
@@ -1035,7 +1041,7 @@ def caro(a, sh, ly):
         if (h0 := p.shape[0]) < 0.6 * H: print(f"  cảnh báo: ảnh nhân vật chỉ cao {h0}px, phóng lên sẽ mờ")
         sh.scenes.append(Layer("ban-co", s, D, board))
         sh.overlays += [Layer("chong-chu", s, D, pile(word(tx), hits)),
-                        Layer("bong-mo", s, D, crowd(p, hits, 1.13, -0.136 if wide else -0.2, -0.12 if wide else -0.07, 0.66)),
+                        Layer("bong-mo", s, D, crowd(p, hits, 1.13, -0.136 if wide else -0.2, -0.155 if wide else -0.07, 0.66)),
                         Layer("nhan-vat", s, D, crowd(p, hits, 1, 0, 0, 1)),
                         Layer("nhan-dan", s, D, jolt(sticker(m, W * sw, H * shh, max(2, round(min(W, H) * 0.0095))), hits))]
     if t0 < T - 0.5 / sh.fps: sh.scenes.append(Layer("nen", t0, T - t0, lambda t: plain, still=True))
@@ -1093,15 +1099,15 @@ def main():
     p.add_argument("--figure", type=float, default=1, help="caro: cỡ nhân vật, 0.6-1.6")
     p.add_argument("--seed", type=int, default=7)
     a = p.parse_args()
-    if a.mode == "caro":  # chữ nghiêng thật đậm; chữ giữa màn hẹp hơn
-        for k, was, f in (("font", FONT, "seguibli.ttf"), ("font_title", p.get_default("font_title"), "bahnschrift.ttf")):
+    if a.mode == "caro":  # chữ thật đậm, script tự ngả phải
+        for k, was, f in (("font", FONT, "seguibl.ttf"), ("font_title", p.get_default("font_title"), "seguibl.ttf")):
             if getattr(a, k) == was and (g := Path(FONT).with_name(f)).is_file(): setattr(a, k, str(g))
         if not 0.6 <= a.figure <= 1.6: die("--figure từ 0.6 đến 1.6")
     a.font_light = a.font_light or (FONT.replace("segoeuib", "segoeui") if a.font == FONT else a.font)
     a.size = a.size or SIZE[a.mode]
     a.color = a.color or {"disc": "auto", "caro": "#0A0A0A"}.get(a.mode, "#FFFFFF")
     a.accent = a.accent or {"disc": "#E0803A", "card": "#8FA8FF", "scroll": "#35C9A8", "cd": "#2B86C5", "caro": "#B61DA0"}[a.mode]
-    a.bg = a.bg or {"cd": "#E6E7EB", "caro": "#F3D3E3,#DDA6E6,#8C69DA"}.get(a.mode, "#FFFFFF")
+    a.bg = a.bg or {"cd": "#E6E7EB", "caro": "#F1D0E3,#D09BE0,#946BD7"}.get(a.mode, "#FFFFFF")
     a.shift = a.shift if a.shift is not None else {"disc": 0.12, "cd": 0.2}.get(a.mode, 0)
     a.dim = a.dim if a.dim is not None else {"card": 0.62}.get(a.mode, 0.5)
     if not 0 <= a.dim <= 1 or not 0 <= a.sway <= 0.05 or not 0.2 <= a.column <= 1 or not 0 <= a.shift <= 0.4: die("--shift từ 0 đến 0.4, --dim từ 0 đến 1, --sway từ 0 đến 0.05, --column từ 0.2 đến 1")

@@ -47,9 +47,9 @@ Trang nhạc: tên bài x 0,036-0,374, y 0,088, chữ có chân giãn cách, nh�
 | Câu dẫn | giữa màn, cao 0,105; trồi từ dưới lên và rõ dần trong 0,3 giây, cuối câu tụt xuống mờ đi trong 0,13 giây rồi cắt thẳng sang ô bàn cờ |
 | Nền | chuyển hồng nhạt, tím hồng, tím đậm theo đường chéo; ô bàn cờ cạnh 0,081 bề ngang, trôi sang phải 0,47 ô và lên 0,25 ô mỗi giây; một dải chéo mềm viền chừa trống cho nền lộ ra, dải này đứng yên |
 | Nhịp gõ | mỗi khuông ba lần: 0; 0,375; 0,625 độ dài khuông (khuông 2 giây ở 120 BPM: 0; 0,75; 1,25 giây) |
-| Hàng chữ | mép trái x 0,054; hàng đầu y 0,108, cách nhau 0,163, sáu hàng; mỗi hàng trượt xuống từ sau mép trên của nó trong 0,25 giây, chậm dần |
-| Nhân vật | trục đầu x 0,77; đỉnh đầu y 0,34 lúc đầu, mỗi lần gõ nhích lên 0,04-0,07 trong 0,14 giây, cuối cùng y 0,06; bóng mờ phía sau to hơn 1,13 lần, lệch trái 0,136 và lên 0,12, đậm 66% |
-| Nhãn dán | tâm (0,18; 0,565), cao 0,285, viền trắng; mỗi lần gõ tụt xuống, nhoè dọc và méo gợn rồi đứng lại trong 0,15 giây |
+| Hàng chữ | mép trái x 0,052; hàng đầu y 0,134, cách nhau 0,16, sáu hàng; chữ đậm, bè ngang, ngả phải; mỗi hàng trượt xuống từ sau mép trên của nó trong 0,25 giây, chậm dần |
+| Nhân vật | trục đầu x 0,77; đỉnh đầu y 0,44 lúc đầu, mỗi lần gõ nhích lên 0,05-0,09 trong 0,14 giây, cuối cùng y 0,07; bóng mờ phía sau to hơn 1,13 lần, lệch trái 0,136 và lên 0,155, đậm 66% |
+| Nhãn dán | tâm (0,186; 0,742), cao 0,375, che một phần ba hàng chữ cuối, viền trắng; mỗi lần gõ tụt xuống, nhoè dọc và méo gợn rồi đứng lại trong 0,15 giây |
 
 ## Làm tay trong CapCut
 
