@@ -23,7 +23,7 @@ python scripts/introkit.py moon an.png binh.png chi.png dung.png --music nhac.mp
 python scripts/introkit.py stage "an.png|Minh Anh|Trưởng nhóm" "binh.png|Quốc Bình|Quay phim" --team "PHỐ NHỎ" --capcut du-an/ --name "Ra mat doi"
 ```
 
-Mỗi người là một cụm trong ngoặc kép: `tệp.png|Tên|Vai trò|Câu giới thiệu`. Thiếu phần nào thì bỏ trống phần đó.
+Mỗi người là một cụm trong ngoặc kép: `tệp.png|Tên|Vai trò|Câu giới thiệu`. Thiếu phần nào thì bỏ trống phần đó. Ở `stage`, câu cuối mà ngắn (biệt danh, tên tiếng Anh) thì thành dòng tên thứ hai như clip gốc.
 
 ## Ảnh đầu vào
 
@@ -39,7 +39,7 @@ Mỗi người là một cụm trong ngoặc kép: `tệp.png|Tên|Vai trò|Câu
 | `--sub` | `freeze`: dòng nhỏ dưới tên nhóm và ở chân khung |
 | `--each` | giây mỗi người: `freeze` 4.3, `stage` 1.8. Với `moon` là khoảng cách giữa hai lần lên màu, 0.48 |
 | `--music`, `--music-in`, `--bpm` | dò phách, làm tròn thời lượng mỗi người về số phách chẵn, nhạc vào đúng phách |
-| `--colors "#E0090B,#F07E00"` | `freeze`: màu tấm nền từng người, dùng màu thương hiệu |
+| `--colors "#E6000A,#F07E00"` | `freeze`: màu tấm nền từng người, dùng màu thương hiệu |
 | `--flip` | `freeze`: người đầu tiên đứng bên trái |
 | `--moon`, `--mark "PHỐ NHỎ"` | `moon`: màu vòng trăng, chữ đen trong lòng trăng thay cho nét cọ; khung ngang thì người che bớt chữ, khung dọc đọc được cả |
 | `--label`, `--hold 2.1` | `moon`: hiện tên dưới chân, số giây giữ cả đội ở cuối |
@@ -61,7 +61,7 @@ Mốc thời gian đo từ clip gốc và cách làm tay trong CapCut: `referenc
 - Không tự tách nền: dùng CapCut, Canva hoặc công cụ tách nền khác trước.
 - Chữ trên các lớp là điểm ảnh, đổi tên thì chạy lại lệnh.
 - Clip gốc của `freeze` có cả đoạn phim chạy trước lúc đứng hình; bộ này bắt đầu từ khung đứng hình, đoạn phim ghép thêm ở phía trước.
-- `moon` khung dọc đẹp nhất với 3-4 người; đông hơn thì người chồng lên nhau.
+- `moon` khung dọc đẹp nhất với 3 người; 4 người trở lên hoặc áo quá rộng thì chồng vai nhau.
 - `stage` khung ngang giữ ba người trong hàng phía sau, khung dọc giữ hai.
 
 ## Soát trước khi gửi
