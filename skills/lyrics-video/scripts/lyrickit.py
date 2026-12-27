@@ -4,6 +4,7 @@
     python lyrickit.py card   anh.jpg --lyrics loi.lrc --music nhac.mp3 --music-in 42 --out video.mp4
     python lyrickit.py scroll anh.jpg --lyrics loi.srt --music nhac.mp3 --tilt 24 --out video.mp4
     python lyrickit.py cd     anh.jpg --lyrics loi.srt --music nhac.mp3 --title "Tên bài" --out video.mp4       # đĩa CD mở màn
+    python lyrickit.py caro   nguoi.png --lyrics loi.srt --people nguoi2.png --sticker dan1.png,dan2.png --out video.mp4   # "mê x6" trong lời là chồng chữ
     python lyrickit.py card   anh.jpg --lyrics loi.srt --karaoke --out video.mp4     # tô màu từng chữ theo giờ
     python lyrickit.py disc   anh.jpg --lyrics loi.srt --capcut thu-muc --name "Tên dự án"
 
@@ -25,12 +26,12 @@ import capkit  # noqa: E402
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 from layerkit import cv2  # noqa: E402  (báo cách cài nếu thiếu)
-from layerkit import (FONT, Clip, Layer, blank, blur_time, clamp, common, deliver, die, e_io, e_out, fade, from_pil, glow,  # noqa: E402
+from layerkit import (FONT, Clip, Layer, blank, blur_time, clamp, common, cover, deliver, die, e_io, e_out, fade, from_pil, glow, load,  # noqa: E402
                       media_dur, mix, over, place, rgb, seg, show_from)
 
 
 # ------------------------------------------------------------------ lời
-def read_lyrics(path, shift):
+def read_lyrics(path, shift, short=0.7):
     """[(bắt đầu, kết thúc, câu, [giây từng chữ])], đã trừ shift giây."""
     p = Path(path)
     if not p.is_file(): die(f"không thấy tệp lời {path}")
@@ -79,7 +80,7 @@ def read_lyrics(path, shift):
         if r[1] - r[0] <= 0.02: print(f"  cảnh báo: bỏ câu '{r[2][:24]}' vì trùng giờ với câu sau")
     out = [r for r in out if r[1] - r[0] > 0.02]
     for a, e, tx, _ in out:
-        if e - a < 0.7: print(f"  cảnh báo: câu '{tx[:24]}' chỉ hiện {e - a:.1f}s, khó đọc kịp")
+        if e - a < short: print(f"  cảnh báo: câu '{tx[:24]}' chỉ hiện {e - a:.1f}s, khó đọc kịp")
     return out
 
 
@@ -798,9 +799,251 @@ def cd(a, sh, ly):
     if a.opening: opening(a, sh)
 
 
+# ------------------------------------------------------------------ caro: từ lặp xếp chồng trên nền ô bàn cờ
+HITS = (0, 0.375, 0.625)  # ba lần gõ trong một khuông, đo từ clip gốc: phách 1, giữa phách 2 và 3, giữa phách 3 và 4
+ROWS = 6                  # số hàng chữ vừa một màn
+SKEW = 0.2                # độ ngả của chữ giữa màn
+
+
+def sections(ly, T):
+    """Tệp lời -> [(bắt đầu, kết thúc, chữ, [giây từng lần gõ] hoặc None)]. "mê x6" hoặc cùng một chữ ở nhiều dòng liền nhau là chồng chữ."""
+    out = []
+    for s, e, tx, _ in ly:
+        m = re.fullmatch(r"(.+?)\s*[x×]\s*(\d+)", tx, re.I)
+        if m and int(m[2]) > 1:
+            n, tx = int(m[2]), m[1]
+            if n > 48: die(f"'{tx} x{n}': nhiều nhất x48")
+            bars = n // 3
+            at = [(i // 3 + HITS[i % 3]) / bars for i in range(n)] if n % 3 == 0 else [i / n for i in range(n)]
+            at = [s + (e - s) * v for v in at]
+            for i in range(0, n, ROWS):  # quá sáu lần: xoá màn, xếp lại từ trên
+                k = at[i:i + ROWS]
+                out.append([k[0], at[i + ROWS] if i + ROWS < n else e, tx, k])
+        elif out and out[-1][2].casefold() == tx.casefold() and s - out[-1][1] < 0.6 and len(out[-1][3] or [0]) < ROWS:
+            r = out[-1]
+            r[1], r[3] = e, (r[3] or [r[0]]) + [s]
+        else: out.append([s, e, tx, None])
+    for i, r in enumerate(out):  # khe nhỏ thì giữ màn cũ, đừng chớp nền trống
+        nx = out[i + 1][0] if i + 1 < len(out) else T
+        if nx - r[1] < 0.35 or i + 1 == len(out): r[1] = nx
+    if out and out[0][0] < 0.2 and not out[0][3]: out[0][0] = 0.0
+    out = [r for r in out if r[0] < T - 0.05]
+    for r in out:
+        if r[3] and min((b - a for a, b in zip(r[3], r[3][1:])), default=1) < 0.2:
+            print(f"  cảnh báo: '{r[2]}' gõ dồn hơn 5 lần mỗi giây, chữ chưa kịp đứng yên")
+    return out
+
+
+def figure(a, path):
+    """Nhân vật đã tách nền, cắt sát viền. PNG trong suốt thì dùng luôn, ảnh thường thì tách bằng rembg."""
+    im = load(path)
+    if (im[..., 3] < 20).mean() < 0.03:
+        f = Path(__file__).resolve().parents[2] / "subject-text-video" / "scripts"
+        if not (f / "subjectkit.py").is_file(): die(f"{Path(path).name} chưa tách nền: đưa PNG trong suốt, hoặc cài skill subject-text-video ({f})")
+        sys.path.insert(0, str(f))
+        from subjectkit import Matte
+        k = min(1, 1800 / max(im.shape[:2]))
+        w, h = (round(v * k) // 2 * 2 for v in im.shape[1::-1])
+        ns = argparse.Namespace(**{**vars(a), "clip": str(path), "start": 0.0})
+        m = Matte(ns, Clip(path, w, h, a.fps), w, h, 1).at(0)
+        im = masked(cover(im, w, h), cv2.convertScaleAbs(cv2.subtract(m, 30), alpha=255 / 190))
+    ys, xs = np.where(im[..., 3] > 40)
+    if len(xs) < 400 or len(xs) > 0.97 * im.shape[0] * im.shape[1]: die(f"{Path(path).name}: không tách được nhân vật; đưa PNG đã xoá nền")
+    return im[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
+def sticker(im, w, h, line):
+    """Nhãn dán: thu vừa ô w x h, viền trắng đều quanh hình."""
+    k = min(w / im.shape[1], h / im.shape[0])
+    im = cv2.resize(im, (max(2, round(im.shape[1] * k)), max(2, round(im.shape[0] * k))), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC)
+    p = line * 2 + 2
+    im = cv2.copyMakeBorder(im, p, p, p, p, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
+    m = cv2.dilate((im[..., 3] > 110).astype(np.uint8) * 255, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (line * 2 + 1,) * 2))
+    m = cv2.GaussianBlur(m, (0, 0), max(0.8, line / 5))
+    m = np.clip((m.astype(np.float32) - 88) * 3, 0, 255).astype(np.uint8)
+    return over(cv2.merge([m] * 4), im)
+
+
+def head(im):
+    """Phần đầu và vai của nhân vật, đáy bo góc: dùng khi không có ảnh nhãn dán riêng."""
+    h, w, on = im.shape[0], im.shape[1], im[..., 3] > 40
+    cx = round(np.where(on[:max(4, round(h * 0.12))])[1].mean())
+    runs = []
+    for y in range(round(h * 0.04), round(h * 0.2)):  # bề rộng cái đầu: đoạn liền quanh trục đầu, bỏ qua kiếm, tay giơ
+        off = np.where(~on[y])[0]
+        if on[y, cx]: runs.append(min(off[off > cx], default=w) - max(off[off < cx], default=-1))
+    wide = clamp(np.percentile(runs, 60) if runs else w, h * 0.12, h * 0.8)
+    top = im[:round(clamp(wide * 1.5, h * 0.2, h * 0.75)), max(0, round(cx - wide * 0.85)):round(cx + wide * 0.85)]
+    h, w = top.shape[:2]
+    r = max(2, round(min(w, h) * 0.12))
+    return masked(top, np.vstack([np.full((r, w), 255, np.uint8), rounded(w, h, r)[r:]]) if h > 2 * r else np.full((h, w), 255, np.uint8))
+
+
+def heavy(path, size):
+    f = ImageFont.truetype(path, max(8, round(size)))
+    if Path(path).name.lower() == "bahnschrift.ttf": f.set_variation_by_name("Bold Condensed")
+    return f
+
+
+def tofu(path, tx):
+    """Các chữ font không có (sẽ hiện ô vuông)."""
+    f = ImageFont.truetype(path, 48)
+    none = bytes(f.getmask("\uffff"))
+    return "".join(sorted({c for c in tx if not c.isspace() and bytes(f.getmask(c)) == none}))
+
+
+def caro(a, sh, ly):
+    """Nền chuyển hồng tím, ô bàn cờ trôi chéo. Mỗi lần gõ: thêm một hàng chữ trượt xuống, nhân vật và bóng mờ của họ nhích lên, nhãn dán giật."""
+    W, H, T = sh.W, sh.H, sh.total
+    wide = W >= 1.25 * H
+    secs = sections(ly, T)
+    if not any(r[3] for r in secs): die('caro cần ít nhất một chồng chữ: trong tệp lời ghi "chữ x6", hoặc lặp cùng một chữ ở nhiều dòng liền nhau')
+    for f, tx in ((a.font, "".join(r[2] for r in secs if r[3])), (a.font_title, "".join(r[2].upper() for r in secs if not r[3]))):
+        if x := tofu(f, tx): die(f"font {Path(f).name} không có chữ {x}: chọn font khác bằng --font, --font-title")
+    names = [a.photo] + [p.strip() for p in a.people.split(",") if p.strip()]
+    marks = [p.strip() for p in a.sticker.split(",") if p.strip()]
+    nst = sum(bool(r[3]) for r in secs)
+    ppl = [figure(a, p) for p in names[:nst]]
+    stk = [figure(a, p) for p in marks[:nst]] or ppl
+    stk = [head(p) if p.shape[0] > 1.3 * p.shape[1] or not marks else p for p in stk]  # ảnh cả người: chỉ lấy đầu và vai cho to
+    # nền: vệt sáng chéo, hai bên đậm dần
+    cs = [np.array(rgb(c.strip()), np.float32) for c in a.bg.split(",")]
+    if len(cs) != 3: die("caro: --bg cần ba màu cách nhau bằng dấu phẩy: sáng,vừa,đậm")
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    d = xx / W - (0.14 + 0.34 * yy / H)
+    rnd = np.random.default_rng(a.seed)
+    v = cv2.resize(rnd.normal(0, 1, (1, 44)).astype(np.float32), (1024, 1), interpolation=cv2.INTER_CUBIC)[0]
+    line = np.interp((d + 0.5) / 1.6 * 1023, np.arange(1024), v).astype(np.float32)[..., None]
+    g = np.dstack([np.interp(d, (-0.5, -0.02, 0.33, 0.86), [c[i] for c in (cs[1], cs[0], cs[1], cs[2])]) for i in range(3)])
+    g = np.clip(g + line * 1.3, 0, 255)
+    ck = [np.array(rgb(c.strip()), np.float32) for c in a.check.split(",")]
+    if len(ck) != 2: die("caro: --check cần hai màu cách nhau bằng dấu phẩy")
+    n = xx * 0.79 + yy * 0.61
+    N, soft = W * 0.79 + H * 0.61, 0.062 * W  # dải nền trống chạy chéo giữa hai mảng ô, đứng yên
+    hole = np.clip((n - (0.165 if wide else 0.09) * N) / soft + 0.5, 0, 1) * np.clip(((0.396 if wide else 0.47) * N - n) / soft + 0.5, 0, 1)
+    plain = np.dstack([g.astype(np.uint8), np.full((H, W), 255, np.uint8)])
+    cell = W * (0.0814 if wide else 0.16)
+    k8 = (hole * 255).astype(np.uint8)
+    under = masked(plain, k8)
+    lit = cv2.merge([255 - k8] * 4)
+    big, c4 = np.zeros((round(H + 4 * cell), round(W + 4 * cell), 4), np.uint8), round(cell * 4)  # tấm ô lớn, mỗi khung hình chỉ trượt đi
+    tile = np.zeros((c4 * 2, c4 * 2, 4), np.uint8)
+    tile[...] = (*ck[1], 255)
+    tile[:c4, c4:] = tile[c4:, :c4] = (*ck[0], 255)
+    tile = np.tile(tile, (math.ceil(big.shape[0] / cell / 2), math.ceil(big.shape[1] / cell / 2), 1))
+    big = cv2.resize(tile, None, fx=cell / c4, fy=cell / c4, interpolation=cv2.INTER_AREA)
+
+    def board(t):  # ô trôi sang phải và lên trên
+        ox, oy = cell * ((1.234 + 0.467 * t) % 2 - 2), cell * (-0.248 * t % 2 - 2)
+        f = cv2.warpAffine(big, np.float32([[1, 0, ox], [0, 1, oy]]), (W, H))
+        return cv2.add(cv2.multiply(f, lit, scale=1 / 255), under)
+
+    # số đo theo khung gốc 16:9; khung dọc xếp lại
+    tx0, ty0, pitch, size, most = (0.054, 0.108, 0.163, 0.13 * H, 0.31) if wide else (0.07, 0.15, 0.068, 0.056 * H, 0.6)
+    fx, fy, up, fw = (0.77, 0.338, 0.281, 0.56) if wide else (0.62, 0.64, 0.11, 0.95)
+    sx, sy, sw, shh = (0.18, 0.565, 0.18, 0.285) if wide else (0.21, 0.64, 0.32, 0.16)
+    size = min(size, W * 0.15)
+
+    def word(tx):
+        f = ImageFont.truetype(a.font, round(size))
+        z = min(1, W * most / f.getlength(tx))
+        if z < 0.45: die(f"'{tx}' quá dài cho một hàng; caro hợp với một hai chữ ngắn")
+        f = ImageFont.truetype(a.font, max(8, round(size * z)))
+        im = Image.new("RGBA", (round(W * (most + 0.06)), round(H * pitch * 1.5)), (0, 0, 0, 0))
+        ImageDraw.Draw(im).text((W * 0.01, H * pitch * 0.75 + f.getbbox("x", anchor="ls")[1] * -0.5), tx, font=f, fill=a.color, anchor="ls", stroke_width=round(f.size * 0.018), stroke_fill=a.color)
+        return from_pil(im)
+
+    def middle(tx):  # chữ giữa màn: in hoa, đậm, hẹp, ngả phải
+        room, px = W * (0.62 if wide else 0.84), (H * 0.16 if wide else W * 0.15)
+        tx = tx.upper().replace("…", "...")
+        k = shrink(tx, lambda k: [" ".join(v) for v in wrap(tx, heavy(a.font_title, px * k), room)],
+                   lambda k, ln: heavy(a.font_title, px * k).getlength(ln) <= room, 3)
+        f = heavy(a.font_title, px * k)
+        ls, lh = wrap(tx, f, room), f.size * 1.18
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        for i, ws in enumerate(ls): ImageDraw.Draw(im).text((W / 2, H / 2 + lh * (i - (len(ls) - 1) / 2) + f.getbbox("H", anchor="ls")[1] * -0.5), " ".join(ws).replace("...", "\xa0.\xa0.\xa0."), font=f, fill=a.color, anchor="ms", stroke_width=round(f.size * 0.012), stroke_fill=a.color)
+        return cv2.warpAffine(from_pil(im), np.float32([[1, -SKEW, SKEW * H / 2], [0, 1, 0]]), (W, H))
+
+    def centre(im, D):
+        def fn(t):
+            i, o = seg(t, 0.09, 0.44), seg(t, D - 0.13, D - 0.005) if D > 0.7 else 0
+            y = 0.3 * (1 - e_out(i)) + 0.2 * o * o
+            return fade(place(im, W, H, (W - 1) / 2, (H - 1) / 2 + H * y), min(1, i / 0.55) * (1 - 0.5 * o))
+        return fn
+
+    def pile(im, hits):
+        h, done = im.shape[0], {0: blank(W, H)}
+        def fn(t):
+            n = sum(t >= b + 0.3 for b in hits)
+            if n not in done:  # các hàng đã đứng yên: vẽ một lần
+                done[n] = blank(W, H)
+                for i in range(n): done[n] = over(done[n], paste(W, H, im, W * (tx0 - 0.01), H * (ty0 + pitch * i) - h / 2))
+            out = done[n]
+            for i, b in list(enumerate(hits))[n:]:
+                k = e_out(seg(t, b + 0.03, b + 0.28))
+                if t < b + 0.03: break
+                cy, r = H * (ty0 + pitch * i), blank(W, H)
+                r = paste(W, H, im, W * (tx0 - 0.01), cy - h / 2 - H * pitch * (1 - k))
+                r[:max(0, round(cy - H * pitch * 0.56))] = 0  # trượt ra từ sau mép trên của hàng mình
+                out = over(out, r)
+            return out
+        return fn
+
+    def crowd(im, hits, z, dx, dy, op):
+        w = im.shape[1] / im.shape[0]
+        hh = min(max(fw * W / w, 1.15 * H if wide else 0.5 * H), (1.7 if wide else 0.95) * H) * a.figure * z
+        s = hh / im.shape[0]
+        im = cv2.resize(im, (max(2, round(im.shape[1] * s)), max(2, round(hh))), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
+        top = im[:max(4, round(hh * 0.2)), :, 3] > 90
+        cx = np.where(top)[1].mean()  # canh theo đầu, không theo cả người: tay dang rộng không kéo lệch
+        im = fade(im, op)
+        def y(t):
+            v = fy + dy
+            for b0, b in zip(hits, hits[1:]): v -= up * (b - b0) / max(0.01, hits[-1] - hits[0]) * min(1, (len(hits) - 1) / 5) * e_out(seg(t, b + 0.01, b + 0.15))
+            return v + 0.7 * (1 - e_out(seg(t, 0.07, 0.35)))
+        def fn(t): return paste(W, H, im, W * (fx + dx) - cx, H * y(t))
+        return fn
+
+    def jolt(im, hits):  # nhãn dán: mỗi lần gõ nhoè dọc, méo gợn rồi đứng lại
+        h, w = im.shape[:2]
+        pad = round(H * 0.07)
+        im = cv2.copyMakeBorder(im, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
+        gy, gx = np.mgrid[0:im.shape[0], 0:im.shape[1]].astype(np.float32)
+        def fn(t):
+            b = max((x for x in hits if x <= t + 1e-6), default=-9)
+            k, f = (1 - seg(t - b, 0, 0.15)) ** 1.4, im
+            if k > 0.01:
+                f = cv2.remap(f, gx + np.sin(gy / (0.018 * H) + 40 * (t - b)) * 0.0035 * W * k, gy, cv2.INTER_LINEAR)
+                L = max(1, round(H * 0.075 * k))
+                f = cv2.blur(f, (max(1, round(L * 0.12)), L))
+            return paste(W, H, f, W * sx - w / 2 - pad, H * sy - h / 2 - pad + H * 0.038 * k)
+        return fn
+
+    t0 = i = 0
+    for s, e, tx, hits in secs:
+        s, e = sh.snap(s), sh.snap(min(e, T))
+        if s > t0: sh.scenes.append(Layer("nen", t0, s - t0, lambda t: plain, still=True))
+        D, t0 = e - s, e
+        if D <= 0: continue
+        if not hits:
+            sh.scenes.append(Layer("nen", s, D, lambda t: plain, still=True))
+            sh.overlays.append(Layer("chu-giua", s, D, centre(middle(tx), D)))
+            continue
+        hits = [sh.snap(b - s) for b in hits if b < e - 0.02]
+        p, m = ppl[i % len(ppl)], stk[i % len(stk)]
+        i += 1
+        if (h0 := p.shape[0]) < 0.6 * H: print(f"  cảnh báo: ảnh nhân vật chỉ cao {h0}px, phóng lên sẽ mờ")
+        sh.scenes.append(Layer("ban-co", s, D, board))
+        sh.overlays += [Layer("chong-chu", s, D, pile(word(tx), hits)),
+                        Layer("bong-mo", s, D, crowd(p, hits, 1.13, -0.136 if wide else -0.2, -0.12 if wide else -0.07, 0.66)),
+                        Layer("nhan-vat", s, D, crowd(p, hits, 1, 0, 0, 1)),
+                        Layer("nhan-dan", s, D, jolt(sticker(m, W * sw, H * shh, max(2, round(min(W, H) * 0.0095))), hits))]
+    if t0 < T - 0.5 / sh.fps: sh.scenes.append(Layer("nen", t0, T - t0, lambda t: plain, still=True))
+
+
 OPEN = 2.1  # giây đĩa CD mở màn, theo clip gốc
-MODES = {"disc": disc, "card": card, "scroll": scroll, "cd": cd}
-SIZE = {"disc": "1440x1080", "card": "1920x1080", "scroll": "1080x1440", "cd": "1920x1080"}  # khung của clip gốc
+MODES = {"disc": disc, "card": card, "scroll": scroll, "cd": cd, "caro": caro}
+SIZE = {"disc": "1440x1080", "card": "1920x1080", "scroll": "1080x1440", "cd": "1920x1080", "caro": "1920x1080"}  # khung của clip gốc
 
 
 def main():
@@ -844,13 +1087,21 @@ def main():
     p.add_argument("--model", default="u2net", help="scroll: mô hình rembg")
     p.add_argument("--key", help="scroll: màu phông để tách, ví dụ #00FF00")
     p.add_argument("--key-range", type=float, default=28)
+    p.add_argument("--people", default="", help="caro: nhân vật cho các chồng chữ sau, cách nhau bằng dấu phẩy; bỏ trống dùng lại ảnh chính")
+    p.add_argument("--sticker", default="", help="caro: nhãn dán dưới trái, cách nhau bằng dấu phẩy; bỏ trống lấy phần đầu của nhân vật")
+    p.add_argument("--check", default="#B61DA0,#F9F9F9", help="caro: hai màu ô bàn cờ")
+    p.add_argument("--figure", type=float, default=1, help="caro: cỡ nhân vật, 0.6-1.6")
     p.add_argument("--seed", type=int, default=7)
     a = p.parse_args()
+    if a.mode == "caro":  # chữ nghiêng thật đậm; chữ giữa màn hẹp hơn
+        for k, was, f in (("font", FONT, "seguibli.ttf"), ("font_title", p.get_default("font_title"), "bahnschrift.ttf")):
+            if getattr(a, k) == was and (g := Path(FONT).with_name(f)).is_file(): setattr(a, k, str(g))
+        if not 0.6 <= a.figure <= 1.6: die("--figure từ 0.6 đến 1.6")
     a.font_light = a.font_light or (FONT.replace("segoeuib", "segoeui") if a.font == FONT else a.font)
     a.size = a.size or SIZE[a.mode]
-    a.color = a.color or ("auto" if a.mode == "disc" else "#FFFFFF")
-    a.accent = a.accent or {"disc": "#E0803A", "card": "#8FA8FF", "scroll": "#35C9A8", "cd": "#2B86C5"}[a.mode]
-    a.bg = a.bg or ("#E6E7EB" if a.mode == "cd" else "#FFFFFF")
+    a.color = a.color or {"disc": "auto", "caro": "#0A0A0A"}.get(a.mode, "#FFFFFF")
+    a.accent = a.accent or {"disc": "#E0803A", "card": "#8FA8FF", "scroll": "#35C9A8", "cd": "#2B86C5", "caro": "#B61DA0"}[a.mode]
+    a.bg = a.bg or {"cd": "#E6E7EB", "caro": "#F3D3E3,#DDA6E6,#8C69DA"}.get(a.mode, "#FFFFFF")
     a.shift = a.shift if a.shift is not None else {"disc": 0.12, "cd": 0.2}.get(a.mode, 0)
     a.dim = a.dim if a.dim is not None else {"card": 0.62}.get(a.mode, 0.5)
     if not 0 <= a.dim <= 1 or not 0 <= a.sway <= 0.05 or not 0.2 <= a.column <= 1 or not 0 <= a.shift <= 0.4: die("--shift từ 0 đến 0.4, --dim từ 0 đến 1, --sway từ 0 đến 0.05, --column từ 0.2 đến 1")
@@ -860,9 +1111,9 @@ def main():
     if not 0 <= a.tilt <= 40: die("--tilt từ 0 đến 40")
     if a.karaoke and a.mode in ("scroll", "cd"): die(f"{a.mode} đã tự tô câu đang hát; --karaoke dùng cho disc, card")
     if a.music and not Path(a.music).is_file(): die(f"không thấy nhạc {a.music}")
-    ly = read_lyrics(a.lyrics, a.music_in)
+    ly = read_lyrics(a.lyrics, a.music_in, 0 if a.mode == "caro" else 0.7)
     sh = show_from(a, f"loi {a.mode}")
-    want = a.dur or ly[-1][1] + 1.5
+    want = a.dur or ly[-1][1] + (0 if a.mode == "caro" else 1.5)
     if a.music:
         left = media_dur(a.music) - a.music_in
         if want > left + 0.05:
