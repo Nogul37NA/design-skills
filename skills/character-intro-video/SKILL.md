@@ -61,7 +61,7 @@ Mốc thời gian đo từ clip gốc và cách làm tay trong CapCut: `referenc
 - Không tự tách nền: dùng CapCut, Canva hoặc công cụ tách nền khác trước.
 - Chữ trên các lớp là điểm ảnh, đổi tên thì chạy lại lệnh.
 - Clip gốc của `freeze` có cả đoạn phim chạy trước lúc đứng hình; bộ này bắt đầu từ khung đứng hình, đoạn phim ghép thêm ở phía trước.
-- `moon` khung dọc đẹp nhất với 3 người; 4 người trở lên hoặc áo quá rộng thì chồng vai nhau.
+- `moon` canh người theo hai bàn chân nên áo, tóc bay lệch một bên vẫn đứng đúng chỗ; khung dọc đẹp với 3-4 người, đông hơn thì chồng vai nhau.
 - `stage` khung ngang giữ ba người trong hàng phía sau, khung dọc giữ hai.
 
 ## Soát trước khi gửi

@@ -16,7 +16,7 @@ Clip tham khảo: kênh TikTok @edit.v53. Khung 16:9, bề ngang W, bề cao H. 
 | 1,1-1,68 | khung vuông trắng xoay sau lưng rồi dừng thành hình thoi nghiêng 45 độ, cạnh 0,607H, tâm (0,846W; 0,485H), đỉnh trái lộ ra ngoài người |
 | 1,7-4,33 | giữ, người phóng rất chậm; cắt thẳng sang người kế |
 
-Người lẻ đứng phải nền đỏ, người chẵn đứng trái nền cam. Tên lớn y 0,42H, hộp trắng y 0,50-0,69H, câu nhỏ y 0,22H. Mép ngoài tấm màu sờn trắng, quanh người có đốm đỏ dày. Đỏ sáng nhất ở giữa (246,1,2), bốn góc tối còn khoảng 2/3. Người xám tối, viền lệch màu đỏ và xanh khoảng 0,2% bề cao. Dòng đầu: người lẻ chữ có chân đậm, người chẵn chữ mảnh giãn rộng.
+Người lẻ đứng phải nền đỏ, người chẵn đứng trái nền cam. Tên lớn y 0,42H, hộp trắng y 0,50-0,69H, câu nhỏ y 0,22H. Mép ngoài tấm màu sờn trắng, quanh người có đốm đỏ: từng chùm chấm li ti quanh vài giọt lớn. Mặt tấm màu có vết nứt mảnh gãy khúc; mép ngoài người lẻ sờn vệt dọc, người chẵn tróc từng mảng. Chữ vai trò to nhất, 5-7 chữ cái là đẹp (LEADER, CAMERA). Đỏ sáng nhất ở giữa (246,1,2), bốn góc tối còn khoảng 2/3. Người xám tối, viền lệch màu đỏ và xanh khoảng 0,2% bề cao. Dòng đầu: người lẻ chữ có chân đậm, người chẵn chữ mảnh giãn rộng.
 
 ## moon (mã 7576996019469225223)
 
@@ -28,7 +28,7 @@ Người lẻ đứng phải nền đỏ, người chẵn đứng trái nền ca
 | 2,33; 2,83; 3,30 | giữa phải, trái, phải lên màu, cách nhau khoảng 0,48 giây theo phách |
 | 5,4-5,6 | giữ rồi tối dần |
 
-Vòng trăng tâm (0,514W; 0,385H), bán kính 0,405H, là mảng cọ đỏ đặc dày 1/4 bán kính, chỉ rách vệt trắng ở phía trên bên trái; lòng trắng có bốn nét cọ hất lên và cụm nét chéo phía dưới. Người giữa cao 0,92H, hai bên 0,88H, chân ở 0,98H. Nền xám sáng, núi mờ ở hai bên, khói mực trôi chậm ngược chiều nhau.
+Vòng trăng tâm (0,514W; 0,385H), bán kính 0,405H, là mảng cọ đỏ đặc dày 1/4 bán kính, chỉ rách vệt trắng ở phía trên bên trái; lòng trắng có năm nét cọ hất lên và cụm nét chéo phía dưới, đầu nét tù, đuôi nhọn, có chỗ khô mực. Bốn người đứng ở 0,175 - 0,39 - 0,61 - 0,825W tính theo hai bàn chân. Người giữa cao 0,92H, hai bên 0,88H, chân ở 0,98H. Nền xám sáng, núi mờ ở hai bên, khói mực trôi chậm ngược chiều nhau.
 
 ## stage (mã 7578088591650213128)
 
@@ -40,7 +40,7 @@ Vòng trăng tâm (0,514W; 0,385H), bán kính 0,405H, là mảng cọ đỏ đ�
 | 0,23-0,37 | chữ và thẻ trượt từ mép phải vào, nhoè ngang |
 | tới 1,8 | giữ, đèn đung đưa nhẹ |
 
-Người chính tâm 0,262W, cao 0,66H, chân 0,83H. Hàng sau ở x 0,487; 0,695; 0,903W, chân 0,815H. Luồng đèn rộng 0,15W ở trên, 0,32W ở sàn, có 3-4 vệt sáng ngả xanh lơ. Đèn hình bầu dục 0,115W x 0,053H. Thẻ bìa tâm (0,795W; 0,29H), nghiêng 11 độ, có dây treo.
+Người chính tâm 0,262W, cao 0,66H, chân 0,83H. Hàng sau ở x 0,487; 0,695; 0,903W, chân 0,815H. Luồng đèn rộng 0,15W ở trên, 0,32W ở sàn, có 3-4 vệt sáng ngả xanh lơ. Chân tường chuyển mềm sang sàn, sàn tối ở sát tường rồi sáng dần ngả xanh ngọc ở đáy khung. Đèn hình bầu dục 0,115W x 0,053H. Thẻ bìa tâm (0,795W; 0,29H), nghiêng 11 độ, có dây treo.
 
 ## Làm tay trong CapCut
 
