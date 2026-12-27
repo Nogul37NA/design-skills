@@ -162,7 +162,7 @@ def spatter(W, H, n, rng, size, cx, cy, spread):
             far = rng.exponential(0.075) * U if j else 0
             an = rng.uniform(0, 2 * math.pi)
             x, y = x0 + far * math.cos(an), y0 + far * math.sin(an)
-            r = size * (rng.uniform(1.8, 4.2) if j == 0 else rng.pareto(2.2) * .55 + .28)
+            r = size * (rng.uniform(1.3, 3.0) if j == 0 else rng.pareto(2.2) * .55 + .28)
             r = min(r, size * 4.2)
             d.ellipse([x - r, y - r * rng.uniform(.75, 1), x + r, y + r], fill=int(rng.uniform(170, 255)))
     return np.asarray(m, np.float32) / 255
@@ -259,10 +259,10 @@ def freeze(a, sh):
         aa = big[..., 3].astype(np.float32)
         v = np.clip(lum / np.maximum(aa, 1) * 255 / 230, 0, 1)
         md = float(np.median(v[aa > 128])) if (aa > 128).any() else .5
-        g = clamp(math.log(.17) / math.log(clamp(md, .05, .95)), 1.0, 3.4)     # ảnh sáng cỡ nào cũng hạ về người gần đen, chỗ sáng nhất vẫn nổi khối
+        g = clamp(math.log(.14) / math.log(clamp(md, .05, .95)), 1.0, 3.4)     # ảnh sáng cỡ nào cũng hạ về người gần đen, chỗ sáng nhất vẫn nổi khối
         rows = np.flatnonzero((aa > 60).any(1))
         u = np.clip((np.arange(len(aa)) - (rows[0] if len(rows) else 0)) / max(1, .95 * H), 0, 1)
-        lum = v ** g * 212 * (1 - .45 * u * u * (3 - 2 * u))[:, None] * aa / 255    # càng xuống dưới càng chìm
+        lum = v ** g * 178 * (1 - .45 * u * u * (3 - 2 * u))[:, None] * aa / 255    # càng xuống dưới càng chìm
         d = max(1, round(U * 0.0022 / max(k, .3) * k))          # viền lệch màu: đỏ sang trái, xanh sang phải
         go = lambda v, n: np.roll(np.pad(v, ((0, 0), (d, d))), n, 1)[:, d:-d]
         grey = np.dstack([go(lum, -d), lum, go(lum, d) * 1.05, np.maximum(np.maximum(go(aa, -d), go(aa, d)), aa)]).clip(0, 255).astype(np.uint8)
@@ -318,8 +318,8 @@ def freeze(a, sh):
         panel = over(panel, solid(pan, lip))
         sx = (0.66 if right else 0.34) if land else 0.5                          # đốm đỏ bắn quanh người, trên nền đỏ thì sẫm lại
         spl = spatter(W, H, 1000 if right else 620, r, U * 0.0036, sx, 0.40, 0.21)
-        red = col[0] > 1.6 * max(col[1], col[2])
-        panel = over(panel, solid(np.where((lip > .5)[..., None] & red, np.array([112., 0, 5]), np.array([188., 8, 14])), spl * 0.9))
+        red = col[0] > 1.6 * max(col[1], col[2]) and col[1] < 70
+        panel = over(panel, solid(np.where((lip > .5)[..., None] & red, np.array([112., 0, 5]), np.array([206., 12, 12])), spl * np.where((lip > .5) & red, .55, .95)))
         # --- khối chữ
         tx = W * (0.095 if right else 0.415) if land else W * 0.09
         bw = W * (0.38 if land else 0.82)
@@ -342,8 +342,8 @@ def freeze(a, sh):
         box_w = max(title.shape[1] + bhx * 0.32, W * 0.19 if land else W * 0.4)
         if land and right and who_s and t1 is not None and t1.shape[1] > box_w:       # người bên phải: hộp tên rộng bằng chữ vai trò, chữ tên giãn cho đầy
             tr = (t1.shape[1] - bhx * 0.40 - title.shape[1]) / max(1, len(who_s) - 1) / (bhx * 0.88)
-            if tr > 0.01: title = text(who_s, SLANT, bhx * 0.88, 1e9, dark, max(2, round(U * 0.006)), track=min(tr, .20))
-            box_w = clamp(title.shape[1] + bhx * 0.50, box_w, t1.shape[1])
+            if tr > 0.01: title = text(who_s, SLANT, bhx * 0.88, 1e9, dark, max(2, round(U * 0.006)), track=min(tr, .27))
+            box_w = t1.shape[1] + bhx * 0.12
         bx, by = tx + (bw - box_w) / 2 if land else tx, H * ty["box"]
         boxm = np.clip(np.minimum(np.minimum(xx - bx, bx + box_w - xx), np.minimum(yy - by, by + bhx - yy)) + (rough - .4) * U * 0.0022, 0, 1)
         boxed = over(solid((25, 6, 6), np.roll(boxm, (round(U * .008), round(U * .006)), (0, 1)) * 0.35), solid((248, 247, 246), boxm))
@@ -414,7 +414,7 @@ def freeze(a, sh):
         gy, gx = np.mgrid[0:q, 0:q].astype(np.float32)
         e = side / 2 - np.maximum(np.abs(gx - q / 2), np.abs(gy - q / 2)) + (noise(q, q, 40, r, 3) - .5) * U * 0.0022
         fr = np.clip(np.minimum(e, U * 0.030 - e) + .5, 0, 1) * (1 - 0.9 * dots(q, q, 260, r, U * 0.0042, .5, .5, .4))
-        fr = solid((250, 249, 247), fr)
+        fr = over(solid((250, 249, 247), fr), solid((190, 10, 14), dots(q, q, 90, r, U * 0.0034, .5, .5, .4) * fr))     # vài giọt đỏ dính trên khung
 
         def diamond(t, fr=fr, dcx=dcx, dcy=dcy, right=right):
             q = e_io(seg(t, 1.09, 1.68))
@@ -467,11 +467,11 @@ def enso(R, mark, rng, color):
             an, ln, w0 = an + rng.normal(0, .04), ln * R, w0 * R
             jag = np.convolve(rng.normal(0, 1, 260), np.ones(5) / 5, "same") * .10
             for i, u in enumerate(np.linspace(-.5, .5, 260)):
-                w = w0 * (1.10 - max(0, u + .1) * 1.55 - max(0, -u - .40) * 6 + jag[i] * 1.7) + 1
+                w = w0 * (1.10 - max(0, u + .1) * 1.55 - max(0, -u - .40) * 6 + jag[i] * .8) + 1
                 px, py = cx + math.cos(an) * u * ln, cy + math.sin(an) * u * ln - math.sin((u + .5) * math.pi) * R * .035
                 d.ellipse([px - w, py - w * .85, px + w, py + w * .85], fill=255)
     m = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), max(.6, R * .004))
-    m = np.clip((m - .32 + (noise(S, S, 60, rng, 3) - .5) * .34 - .45 * (noise(S, S, 80, rng, 3) > .84)) * 4, 0, 1) * (rr < 0.88)
+    m = np.clip((m - .36 + (noise(S, S, 34, rng, 3) - .5) * .30 - .30 * (noise(S, S, 80, rng, 3) > .93)) * 4, 0, 1) * (rr < 0.88)
     out = over(out, solid((12, 10, 12), m))
     out = over(out, solid(np.array(rgb(color)), ink))
     sp = dots(S, S, 110, rng, R * .0055, .5, .5, .30) * (rr > .55)
@@ -501,10 +501,10 @@ def moon(a, sh):
 
     x1, y1 = np.arange(w) / w, (np.arange(h) / h)[:, None]
     tilt, hills = (.12 * (x1 - .5)).astype(np.float32), np.zeros((h, w), np.float32)
-    for top, dep, k in ((.10, 20, 5), (.24, 26, 8), (.40, 18, 6)):   # ba lớp núi mờ, đậm ở đỉnh, tan dần xuống
-        ridge = np.interp(.5 - .5 * np.cos(math.pi * ((x1 * k * 3) % 1)) + np.floor(x1 * k * 3), np.arange(k * 3 + 1), cv2.GaussianBlur((top + rng.uniform(-.13, .15, k * 3 + 1)).astype(np.float32)[None], (0, 0), .55)[0]) + (np.interp(x1, np.linspace(0, 1, 90), rng.random(90)) - .5) * .022
+    for top, dep, k in ((.12, 16, 2.2), (.26, 22, 3.4), (.44, 14, 2.6)):   # ba lớp núi mờ, đậm ở đỉnh, tan dần xuống
+        ridge = top + sum((np.interp(x1 * k * 2 ** o + rng.random(), np.arange(64), rng.random(64)) - .5) * .30 / 1.9 ** o for o in range(5))     # sườn gãy khúc không đều
         d = y1 - ridge
-        hills += (np.clip(d * h / 3, 0, 1) * np.exp(-np.clip(d, 0, 1) / .13) * dep * np.clip(1.5 * np.abs(x1 * 2 - 1) - .25, 0, 1)).astype(np.float32)
+        hills += (np.clip(d * h / 6, 0, 1) * np.exp(-np.clip(d, 0, 1) / .16) * dep * np.clip(1.5 * np.abs(x1 * 2 - 1) - .25, 0, 1)).astype(np.float32)
 
     low = np.interp(y1, [0, .55, .85, 1], [1, 1, .45, .30]).astype(np.float32)      # dưới chân sáng cho rõ dáng đứng
 
@@ -512,10 +512,11 @@ def moon(a, sh):
         o1, o2 = 0.030 * t * w, 0.022 * t * w
         g1 = cv2.warpAffine(c1, np.float32([[1, 0, -o1 - w * .1], [0, 1, 0]]), (w, h))
         g2 = cv2.warpAffine(c2, np.float32([[1, 0, o2 - w * .6], [0, 1, 0]]), (w, h))
-        ink = np.clip((g2 * .75 + g1 * .45 - .64 + tilt) * 3.8, 0, 1) * low
-        g = 160 + 26 * (g1 - .5) - 128 * ink - hills
+        ink = np.clip((g2 * .75 + g1 * .45 - .56 + tilt) * 2.5, 0, 1) * low
+        g = 156 + 30 * (g1 - .5) - 98 * ink - hills
         g = cv2.resize(g, (W, H), interpolation=cv2.INTER_CUBIC) * vig + grain
-        return np.dstack([g * .980, g, g * 1.0, np.full((H, W), 255, np.float32)]).clip(0, 255).astype(np.uint8)
+        cool = np.clip(160 - g, 0, 90) * .060                   # chỗ mực loang ngả xanh xám
+        return np.dstack([g - cool, g, g + cool * .25, np.full((H, W), 255, np.float32)]).clip(0, 255).astype(np.uint8)
     R = H * 0.405 if land else W * 0.44
     ring = enso(R, a.mark, rng, a.moon)
     base = place(ring, W, H, W * (0.515 if land else 0.5), H * (0.392 if land else 0.36))
@@ -584,8 +585,8 @@ def stage(a, sh):
     f4 = np.interp(x, np.linspace(0, 1, 52), np.random.default_rng([a.seed, 9]).uniform(.05, 1, 52))
     lit = cv2.GaussianBlur((f4 * .80 + f3 * .20).astype(np.float32)[None], (0, 0), max(.6, W * .0012))[0]
     lit = np.repeat(np.clip(lit * 1.12, 0, 1)[None] ** 2.0, H, 0) * np.interp(yy[:, 0] / H, [0, .2, .42, .62, .75, 1], [.50, .85, 1, .62, .5, .3] if land else [.10, .20, .72, .60, .45, .3])[:, None].astype(np.float32)   # khung dọc: chừa chỗ tối cho chữ
-    refl = cv2.blur(np.repeat(fold[None], H, 0), (max(1, W // 60), 1)) * 0.42
-    cloth = np.where(yy < floor, cloth * (1 - .72 * np.clip((yy - floor + H * .11) / (H * .11), 0, 1)), refl * np.interp((yy - floor) / (H - floor), [0, .25, .75, 1], [.10, .45, 2.1, 1.7])).astype(np.float32)
+    refl = cv2.blur(np.repeat(fold[None], H, 0), (max(1, W // 24), 1)) * 0.42
+    cloth = np.where(yy < floor, cloth * (1 - .86 * np.clip((yy - floor + H * .24) / (H * .24), 0, 1)), refl * np.interp((yy - floor) / (H - floor), [0, .25, .75, 1], [.10, .50, 1.75, 1.5])).astype(np.float32)
     cloth = cv2.GaussianBlur(cloth, (0, 0), max(.5, W * .0008))
     green = np.interp(x, np.linspace(0, 1, 9), rng.random(9)).astype(np.float32)[None, :, None]
     dim = tint * np.array([.10, .30, .34]) * (1 - green * .55) + np.array([10, 84, 78]) * green * .62
@@ -594,17 +595,19 @@ def stage(a, sh):
     pool = np.clip(pool * 6, 0, 1)
 
     hot = tint * (1 - .25 * lit[..., None]) + np.array([40, 150, 235]) * .30 * lit[..., None]        # chỗ sáng nhất ngả xanh lơ
-    side = np.interp(xx[0] / W, [0, .09, .16, .45, .7, 1], [.25, .35, 1, .9, 1.15, .95]).astype(np.float32)[None, :, None]
+    side = np.interp(xx[0] / W, [0, .09, .16, .45, .7, 1], [.25, .35, 1, .85, .92, .72]).astype(np.float32)[None, :, None]
     low = low * np.interp(yy[:, 0], [0, floor - H * .02, floor + H * .10, H], [1, 1, 1.35, 1.2])[:, None, None] * side
 
     m = np.clip((yy - floor) / (H * .07) + .5, 0, 1)                 # chân tường chuyển mềm sang sàn
     shine = (lit * (1 - m) + (cv2.blur(lit, (max(1, W // 40), 1)) * .9 + .10) * m) * 1.62 + .17
 
+    fall = np.interp(yy[:, 0], [0, H * .15, floor - H * .22, floor, H], [.80, 1, .95, .42, .50])[:, None].astype(np.float32)      # đèn sáng nhất ở nửa trên màn, xuống sàn dịu hẳn
+
     def curtain(t):
         c = cx + W * 0.012 * math.sin(t * 1.35)
         wide = np.interp(yy[:, 0] / H, [0, .65, .86, 1], [.075 * W, .113 * W, .158 * W, .17 * W])[:, None] if land else (W * .25 + (yy / H) * W * .07)
         d = np.abs(xx - c) / wide
-        beam = np.clip((1.10 - d) * 4.5, 0, 1) * (1 - .38 * m) * np.clip((foot + H * .045 - yy) / (H * .03), 0, 1)
+        beam = np.clip((1.10 - d) * 4.5, 0, 1) * fall * np.clip((foot + H * .045 - yy) / (H * .03), 0, 1)
         core = np.exp(-((xx - c - wide * .25 * math.sin(t * .9 + 1)) / (wide * .62)) ** 2)
         f = low + shine[..., None] * hot * (beam * (0.47 + .48 * core))[..., None]
         f = f * (1 - .62 * pool[..., None]) + pool[..., None] * np.array([74, 88, 112])
@@ -615,7 +618,7 @@ def stage(a, sh):
     q0, qd, qf = (0.487, 0.208, 0.815) if land else (0.735, 0.17, 0.745)
 
     def slot(k):                                              # chỗ thứ k trong hàng: tâm x, chân, cỡ, sáng
-        return (cx, foot, 1.0, 1.0) if k <= 0 else (W * (q0 + qd * (k - 1)), H * qf, small if land else .34, 0.52)
+        return (cx, foot, 1.0, 1.0) if k <= 0 else (W * (q0 + qd * (k - 1)), H * qf, small if land else .34, 0.36)
 
     IN = 0.41                                                 # người mới lên hẳn
     ims = []
@@ -722,24 +725,24 @@ def plate(a, p, W, H, U, land):
     im = Image.new("RGBA", ((tw + 2 * pad) * S, (th + 2 * pad) * S))
     d = ImageDraw.Draw(im)
     v = lambda *q: [t * S for t in q]
-    d.rounded_rectangle(v(pad, pad, pad + tw, pad + th), U * .012 * S, fill=(214, 178, 132))
+    d.rounded_rectangle(v(pad, pad, pad + tw, pad + th), U * .018 * S, fill=(214, 178, 132))
     d.ellipse(v(pad + tw / 2 - U * .017, pad - U * .017, pad + tw / 2 + U * .017, pad + U * .017), fill=(214, 178, 132))
     ux, uy = .115 * U, -.075 * U                               # dây treo: hai sợi chụm rồi mở thành vòng
     gap = lambda u: U * (.004 * math.sin(math.pi * u / .3) if u < .3 else -.017 * math.sin(math.pi * (u - .3) / .7) ** .8)
     base = lambda u: (pad + tw / 2 + ux * u - U * .010 * math.sin(math.pi * u), pad + uy * u + U * .012 * math.sin(math.pi * u))
     line = lambda q: [(base(u)[0] + q * gap(u) * .55, base(u)[1] + q * gap(u) * .84) for u in np.linspace(0, 1, 60)]
     pts, back = line(1), line(-1)
-    for ln in (pts, back): d.line([(px * S, py * S) for px, py in ln], fill=(150, 160, 176), width=max(2, round(U * .003 * S)), joint="curve")
+    for ln in (pts, back): d.line([(px * S, py * S) for px, py in ln], fill=(150, 160, 176), width=max(2, round(U * .004 * S)), joint="curve")
     d.ellipse(v(pad + tw / 2 - U * .007, pad - U * .007, pad + tw / 2 + U * .007, pad + U * .007), fill=(60, 50, 44))
-    fz = font(HEAVY, size * S)
+    fz, pitch = font(HEAVY, size * S), clamp(th * .82 / len(rows), size * 1.18, size * 1.5)
     for i, r in enumerate(rows):
-        d.text(((pad + tw / 2) * S, (pad + th * .52 + (i - (len(rows) - 1) / 2) * size * 1.22) * S), r, (26, 20, 16), fz, "mm")
+        d.text(((pad + tw / 2) * S, (pad + th * .52 + (i - (len(rows) - 1) / 2) * pitch) * S), r, (26, 20, 16), fz, "mm")
     arr = np.asarray(im.resize((im.width // S, im.height // S), Image.LANCZOS)).astype(np.float32).copy()
     gr = np.random.default_rng(3).normal(0, 4, arr.shape[:2]) + np.linspace(6, -10, arr.shape[0])[:, None]
     arr[..., :3] += gr[..., None]
     arr[..., :3] *= arr[..., 3:] / 255
     arr = arr.clip(0, 255).astype(np.uint8)
-    cx, cy = (W * 0.795, H * 0.288) if land else (W * 0.80, H * 0.155)
+    cx, cy = (W * 0.787, H * 0.288) if land else (W * 0.80, H * 0.155)
     sh = cv2.GaussianBlur(np.dstack([arr[..., :3] * 0, arr[..., 3]]), (0, 0), U * .006)
     f = over(f, place(fade(sh, .6), W, H, cx + U * .008, cy + U * .010, 1, 11))
     return over(f, place(arr, W, H, cx, cy, 1, 11))
@@ -764,7 +767,7 @@ def main():
     p.add_argument("--hold", type=float, default=2.1, help="moon: giây giữ đội hình sau người cuối")
     p.add_argument("--colors", default=COLORS, help="freeze: màu tấm nền từng người, cách nhau bằng dấu phẩy")
     p.add_argument("--flip", action="store_true", help="freeze: người đầu tiên đứng bên trái")
-    p.add_argument("--moon", default="#D90A12", help="moon: màu vòng trăng")
+    p.add_argument("--moon", default="#C80C12", help="moon: màu vòng trăng")
     p.add_argument("--mark", default="", help="moon: chữ đen trong lòng trăng, 1-2 từ ngắn; bỏ trống là nét cọ")
     p.add_argument("--label", action="store_true", help="moon: hiện tên dưới chân khi lên màu")
     p.add_argument("--no-flash", action="store_true", help="moon: bỏ chớp sáng nhẹ lúc lên màu")

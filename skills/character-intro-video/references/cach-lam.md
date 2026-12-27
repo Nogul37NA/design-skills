@@ -28,7 +28,7 @@ Người lẻ đứng phải nền đỏ, người chẵn đứng trái nền ca
 | 2,33; 2,83; 3,30 | giữa phải, trái, phải lên màu, cách nhau khoảng 0,48 giây theo phách |
 | 5,4-5,6 | giữ rồi tối dần |
 
-Vòng trăng tâm (0,514W; 0,385H), bán kính 0,405H, là mảng cọ đỏ đặc dày 1/4 bán kính, chỉ rách vệt trắng ở phía trên bên trái; lòng trắng có năm nét cọ hất lên và cụm nét chéo phía dưới, đầu nét tù, đuôi nhọn, có chỗ khô mực. Bốn người đứng ở 0,175 - 0,39 - 0,61 - 0,825W tính theo hai bàn chân. Người giữa cao 0,92H, hai bên 0,88H, chân ở 0,98H. Nền xám sáng, núi mờ ở hai bên, khói mực trôi chậm ngược chiều nhau. Nền khói sáng dần về chân (xám 0,5-0,6) để thấy rõ dáng đứng.
+Vòng trăng tâm (0,514W; 0,385H), bán kính 0,405H, là mảng cọ đỏ đặc dày 1/4 bán kính, chỉ rách vệt trắng ở phía trên bên trái; lòng trắng có năm nét cọ hất lên và cụm nét chéo phía dưới, đầu nét tù, đuôi nhọn, có chỗ khô mực. Bốn người đứng ở 0,175 - 0,39 - 0,61 - 0,825W tính theo hai bàn chân. Người giữa cao 0,92H, hai bên 0,88H, chân ở 0,98H. Nền xám sáng, núi mờ ở hai bên, khói mực trôi chậm ngược chiều nhau. Nền khói sáng dần về chân (xám 0,5-0,6) để thấy rõ dáng đứng. Khói loang mềm, chỗ đậm ngả xanh xám; sườn núi gãy khúc không đều. Đỏ của vòng trăng là đỏ trầm #C80C12, nét cọ mép trơn.
 
 ## stage (mã 7578088591650213128)
 
@@ -40,7 +40,7 @@ Vòng trăng tâm (0,514W; 0,385H), bán kính 0,405H, là mảng cọ đỏ đ�
 | 0,23-0,37 | chữ và thẻ trượt từ mép phải vào, nhoè ngang |
 | tới 1,8 | giữ, đèn đung đưa nhẹ |
 
-Người chính tâm 0,262W, cao 0,66H, chân 0,83H. Hàng sau ở x 0,487; 0,695; 0,903W, chân 0,815H. Luồng đèn rộng 0,15W ở trên, 0,32W ở sàn, có 3-4 vệt sáng ngả xanh lơ. Chân tường chuyển mềm sang sàn, sàn tối ở sát tường rồi sáng dần ngả xanh ngọc ở đáy khung. Đèn hình bầu dục 0,115W x 0,053H. Thẻ bìa tâm (0,795W; 0,29H), nghiêng 11 độ, có dây treo.
+Người chính tâm 0,262W, cao 0,66H, chân 0,83H. Hàng sau ở x 0,487; 0,695; 0,903W, chân 0,815H. Luồng đèn rộng 0,15W ở trên, 0,32W ở sàn, có 3-4 vệt sáng ngả xanh lơ. Chân tường chuyển mềm sang sàn, sàn tối ở sát tường rồi sáng dần ngả xanh ngọc ở đáy khung. Đèn hình bầu dục 0,115W x 0,053H. Thẻ bìa tâm (0,795W; 0,29H), nghiêng 11 độ, có dây treo. Đèn sáng nhất ở nửa trên màn, xuống sàn còn chưa tới nửa. Chân màn chìm vào tối. Hàng người sau chỉ còn khoảng 1/3 độ sáng. Chữ trên thẻ bìa giãn dòng gần kín thẻ.
 
 ## Làm tay trong CapCut
 
