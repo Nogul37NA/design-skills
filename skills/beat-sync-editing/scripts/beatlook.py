@@ -25,7 +25,7 @@ def ramp(stops):
 
 
 RED = ramp(((0, (16, 28, 46)), (0.24, (46, 40, 72)), (0.46, (142, 44, 62)), (0.7, (222, 60, 62)), (1, (252, 98, 80))))
-ICE = ramp(((0, (242, 238, 222)), (0.2, (234, 235, 222)), (0.42, (160, 203, 210)), (0.66, (66, 122, 146)), (0.87, (20, 50, 66)), (1, (8, 20, 30))))
+ICE = ramp(((0, (244, 239, 222)), (0.34, (238, 237, 222)), (0.5, (190, 218, 218)), (0.68, (96, 150, 170)), (0.86, (30, 72, 92)), (1, (8, 24, 36))))
 
 
 def tone(im, lut):
@@ -42,19 +42,22 @@ def solid(im):
 
 # ---------- vệt sáng dùng chung ----------
 def rays(W, H, seed, k):
-    """Nét phấn trắng toả ra từ giữa khung; k 0..1 là độ vươn."""
-    m, rnd = np.zeros((H, W), np.uint8), random.Random(seed)
-    for i in range(24):
-        a = (i + rnd.uniform(-0.4, 0.4)) / 24 * 2 * math.pi
-        r0 = rnd.uniform(0.5, 0.9)
-        r1 = r0 + rnd.uniform(0.25, 0.8) * k
-        p, q = [(W / 2 + math.cos(a) * r * W * 0.5, H / 2 + math.sin(a) * r * H * 0.62) for r in (r0, r1)]
-        w = rnd.uniform(0.003, 0.0056) * max(W, H)
+    """Nét phấn trắng toả ra tới mép khung, đi từng cặp, mặt nét nhám; k 0..1 là độ vươn."""
+    m, rnd, a = np.zeros((H, W), np.uint8), random.Random(seed), 0.0
+    while a < 2 * math.pi:
+        a += rnd.choice((0.07, 0.16, 0.24, 0.36)) * rnd.uniform(0.8, 1.25)
+        r0 = rnd.uniform(0.5, 0.82)
+        r1 = r0 + rnd.uniform(0.4, 0.9) * k
+        p, q = [(W / 2 + math.cos(a) * r * W * 0.52, H / 2 + math.sin(a) * r * H * 0.66) for r in (r0, r1)]
+        w = rnd.uniform(0.003, 0.0062) * max(W, H)
         n = (-(q[1] - p[1]), q[0] - p[0])
         z = max(1.0, math.hypot(*n))
         n = (n[0] / z * w / 2, n[1] / z * w / 2)
         pts = np.array([(p[0], p[1]), (q[0] + n[0], q[1] + n[1]), (q[0] - n[0], q[1] - n[1])])
-        cv2.fillConvexPoly(m, np.int32(pts * 16), rnd.randint(150, 235), cv2.LINE_AA, 4)
+        cv2.fillConvexPoly(m, np.int32(pts * 16), rnd.randint(185, 250), cv2.LINE_AA, 4)
+    c = max(1, round(max(W, H) / 900))
+    grit = np.random.default_rng(seed).integers(120, 256, (H // c + 1, W // c + 1), np.uint8)
+    m = cv2.multiply(m, cv2.resize(grit, (W, H), interpolation=cv2.INTER_LINEAR), scale=1 / 215)
     return cv2.merge([m] * 4)
 
 
@@ -63,23 +66,23 @@ def arc(W, H, seed, k):
     rnd, s = random.Random(seed), 4
     w, h = W // s, H // s
     m = np.zeros((h, w), np.uint8)
-    r = mix(0.24, 0.52, e_out(k)) * max(w, h)
+    r = mix(0.27, 0.56, e_out(k)) * max(w, h)
     for a in (rnd.uniform(0, 360), rnd.uniform(0, 360)):
-        cv2.ellipse(m, (w // 2, h // 2), (round(r), round(r * 0.86)), 0, a, a + 62, 255, max(2, round(0.022 * max(w, h))), cv2.LINE_AA)
-    m = cv2.GaussianBlur(m, (0, 0), 0.007 * max(w, h))
-    return fade(cv2.merge([cv2.resize(m, (W, H), interpolation=cv2.INTER_LINEAR)] * 4), 0.5 * math.sin(math.pi * clamp(k)))
+        cv2.ellipse(m, (w // 2, h // 2), (round(r), round(r * 0.86)), 0, a, a + 78, 255, max(2, round(0.026 * max(w, h))), cv2.LINE_AA)
+    m = cv2.GaussianBlur(m, (0, 0), 0.008 * max(w, h))
+    return fade(cv2.merge([cv2.resize(m, (W, H), interpolation=cv2.INTER_LINEAR)] * 4), 0.55 * math.sin(math.pi * clamp(k)))
 
 
 def shake(im, k):
-    """Rung nhoè: nhiều bóng chồng dọc, vệt ngang. k 1 -> 0."""
+    """Rung nhoè: năm bóng chồng dọc tách rời nhau, nhoè ngang nhẹ. k 1 -> 0."""
     if k < 0.03: return im
     H, W = im.shape[:2]
     acc = np.zeros(im.shape, np.float32)
-    for i in range(7):
-        cv2.accumulate(cv2.warpAffine(im, np.float32([[1, 0, 0], [0, 1, (i - 3) * H * 0.022 * k]]), (W, H), borderMode=cv2.BORDER_REFLECT_101), acc)
-    im = cv2.convertScaleAbs(acc, alpha=1 / 7)
-    n = int(W * 0.085 * k) | 1
-    return solid(cv2.blur(im, (n, 1)))
+    n = int(W * 0.05 * k) | 1
+    soft = cv2.blur(im, (n, max(1, int(H * 0.012 * k)) | 1))
+    for i in range(6):
+        cv2.accumulate(cv2.warpAffine(soft, np.float32([[1, 0, (i % 2 - 0.5) * W * 0.024 * k], [0, 1, (i - 2.5) * H * 0.034 * k]]), (W, H), borderMode=cv2.BORDER_REFLECT_101), acc)
+    return solid(cv2.convertScaleAbs(acc, alpha=1 / 6))
 
 
 def burst(im, k):
@@ -88,7 +91,7 @@ def burst(im, k):
     H, W = im.shape[:2]
     small, acc = cv2.resize(im, (W // 2, H // 2), interpolation=cv2.INTER_AREA), np.zeros((H // 2, W // 2, 4), np.float32)
     for i in range(20): cv2.accumulate(place(small, W // 2, H // 2, W / 4, H / 4, 1 + k * 0.42 * i / 19, edge=True), acc)
-    return solid(cv2.resize(cv2.convertScaleAbs(acc, alpha=(1 + 0.45 * k) / 20), (W, H), interpolation=cv2.INTER_LINEAR))
+    return solid(cv2.resize(cv2.convertScaleAbs(acc, alpha=(1 + 0.8 * k) / 20), (W, H), interpolation=cv2.INTER_LINEAR))
 
 
 # ---------- columns ----------
@@ -103,22 +106,40 @@ def night(W, H):
     def cloud(cx, cy):
         n = cv2.resize(rnd.random((cy, cx)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
         return n + 0.5 * cv2.resize(rnd.random((cy * 2, cx * 2)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
-    base = np.stack([22 + 14 * (1 - y), 23 + 15 * (1 - y), 38 + 20 * (1 - y)], 2)
+    base = np.stack([21 + 9 * (1 - y), 21 + 10 * (1 - y), 32 + 15 * (1 - y)], 2)
     r = np.hypot((x - 0.5) * w, (y - 0.25) * h) / min(w, h)
     base += (np.exp(-r * 5.5) * 92)[..., None] * np.float32([0.92, 0.94, 1.1])
     sea = np.clip((y - 0.6) / 0.4, 0, 1)
-    crest = np.exp(-np.abs(cloud(5 if W >= H else 3, 64 if W >= H else 56) - 0.75) * 15) * np.clip(cloud(26, 18) - 0.7, 0, 1)  # gợn nước: đường mảnh đứt đoạn
-    wave = crest * np.exp(-np.abs(x - 0.5) * 2.6) * (sea > 0) * (0.25 + 0.75 * np.sin(np.pi * sea))
-    base = base * (1 - 0.42 * sea[..., None]) + (wave * 470)[..., None] * np.float32([0.93, 0.95, 1.05])
+    off = np.abs(x - 0.5) * (1 if W >= H else W / H * 1.6)
+    slope = np.clip((sea + 0.04 - off * 0.45) * 330, 0, 359).astype(np.float32)  # gợn nước dốc từ dưới trăng ra hai bên
+
+    def crest(rows, cols, sharp):
+        n = cv2.resize(rnd.random((rows, cols)).astype(np.float32), (w, 360), interpolation=cv2.INTER_CUBIC)
+        return np.exp(-np.abs(cv2.remap(n, xx, slope, cv2.INTER_LINEAR) - 0.5) * sharp)
+    spark = np.clip(cloud(16, 24) - 0.92, 0, 1) * 1.9
+    wave = crest(24, 5, 15) * 0.17 * np.exp(-off * 4) * np.clip(cloud(7, 9) - 0.4, 0, 1) + crest(34, 6, 10) * spark * (np.exp(-(off / 0.12) ** 2) + 0.06)
+    wave = wave * (sea > 0) * (0.15 + 0.85 * np.sin(np.pi * np.clip(sea * 1.05, 0, 1)))
+    base = base * (1 - 0.42 * sea[..., None]) + (wave * 440)[..., None] * np.float32([0.93, 0.95, 1.05])
     disc = np.clip((0.098 - r) * min(w, h) + 0.5, 0, 1)[..., None]
     base = base * (1 - disc) + np.float32([232, 230, 244]) * disc
     line = np.exp(-np.abs(y - 0.235) * h / 0.9) * np.clip(1 - np.abs(x - 0.5) / 0.42, 0, 1) ** 1.4  # vệt mây mỏng cắt ngang trăng
-    base = base * (1 - 0.35 * line[..., None] * disc) + (line[..., None] * (1 - disc)) * np.float32([120, 120, 140])
+    tail = np.clip((0.5 - x) * w / min(w, h) - 0.085, 0, None)  # đuôi mây vuốt từ mép trái mặt trăng xuống vạch ngang
+    lip = (0.235 - y) * h / min(w, h)
+    curl = np.clip((0.05 * np.exp(-tail / 0.045) - lip) * min(w, h) / 1.5, 0, 1) * (lip > 0) * (x < 0.5) * np.exp(-tail / 0.12) * (1 - disc[..., 0])
+    base = base * (1 - 0.6 * line[..., None] * disc) + (line[..., None] * (1 - disc)) * np.float32([120, 120, 140])
+    base = base * (1 - curl[..., None]) + np.float32([226, 224, 238]) * curl[..., None]
     bg = np.dstack([np.clip(base, 0, 255), np.full((h, w), 255, np.float32)]).astype(np.uint8)
-    n, thick = cloud(6, 4), np.clip(cloud(4, 5) - 0.55, 0, 1) ** 1.3  # sợi sương chỗ dày chỗ mất hẳn
-    veil = np.clip((np.exp(-np.abs(n - 0.75) * 9) * 0.55 + np.exp(-np.abs(n - 0.75) * 2.6) * 0.5) * thick * 1.7, 0, 1)
-    veil = cv2.GaussianBlur(veil.astype(np.float32), (0, 0), h * 0.006)[..., None]
-    fog = (veil * np.float32([112, 96, 214, 255 * 0.6])).round().astype(np.uint8)
+    veil = np.zeros((h, w), np.float32)
+    wx, wy = x + 0.09 * (cloud(4, 3) - 0.75), y + 0.13 * (cloud(5, 4) - 0.75)
+    for y0, tilt, amp, bend, ph in ((0.02, 0.5, 0.09, 6.0, 0.3), (0.62, -0.26, 0.05, 7.0, 2.0), (0.88, -0.1, 0.05, 9.0, 4.1), (0.28, 0.42, 0.07, 8.0, 5.0), (0.52, 0.2, 0.06, 5.0, 1.2)):
+        gap = wy - y0 - tilt * (wx - 0.5) - amp * np.sin(wx * bend + ph)  # dải lụa uốn: một mép sắc, một mép tan
+        lit = np.clip(np.sin(wx * 6.1 + 2.3 * ph) * 0.6 + 0.42 + 0.5 * np.abs(wx - 0.5), 0, 1.1) ** 1.4
+        veil += lit * (np.exp(-np.abs(gap) * 26) * 0.27 + np.exp(-np.abs(gap) * np.where(gap > 0, 7, 17)) * 0.5)
+    for hx, hy, hw, hh, a in ((0.9, 0.34, 0.075, 0.035, 0.75), (0.96, 0.53, 0.085, 0.035, 0.8), (0.55, 0.68, 0.06, 0.03, 0.4), (0.04, 0.5, 0.05, 0.05, 0.45), (0.33, 0.93, 0.11, 0.04, 0.45)):
+        veil += a * np.exp(-np.abs((x - hx) / hw) ** 1.3 - np.abs((y - hy - 0.25 * (x - hx)) / hh) ** 1.3)  # chỗ sương tụ sáng
+    veil = np.tanh(veil * (0.5 + 0.55 * cloud(9, 7)))
+    veil = cv2.GaussianBlur(np.clip(veil * 1.1, 0, 1.1).astype(np.float32), (0, 0), h * 0.006)[..., None]
+    fog = np.dstack([veil * np.float32([112, 102, 196]) + veil ** 3 * np.float32([66, 66, 44]), veil * 255 * 0.55]).clip(0, 255).round().astype(np.uint8)
     return tuple(cv2.resize(v, (W, H), interpolation=cv2.INTER_LINEAR) for v in (bg, fog))
 
 
@@ -165,7 +186,7 @@ def column(path, h, i):
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     v = 1 - 0.6 * np.clip(np.hypot((xx / w - 0.5) * 0.95, (yy / h - 0.42) * 0.9) / 0.66, 0, 1) ** 2
     pad = round(w * 0.3)
-    wall = np.zeros((h, w + 2 * pad, 4), np.uint8)
+    wall, foot = np.zeros((h, w + 2 * pad, 4), np.uint8), round(h * 0.035)
     wall[:, pad:pad + w] = np.dstack([v * 232, v * 230, v * 234, np.full((h, w), 255, np.float32)]).astype(np.uint8)
     m = np.zeros((h, w + 2 * pad), np.uint8)
     x0 = pad + round(w / 2 - side * w * 0.17 - big.shape[1] / 2)
@@ -181,7 +202,11 @@ def column(path, h, i):
     m = cv2.GaussianBlur(m, (0, 0), h * 0.0022)
     dark = np.zeros((*m.shape, 4), np.uint8)
     dark[..., 3] = (m * 0.985).astype(np.uint8)
-    return over(wall, dark), man, side * w * 0.16
+    wall = cv2.copyMakeBorder(over(wall, dark), foot, foot, 0, 0, cv2.BORDER_CONSTANT)
+    gx = np.exp(-((np.arange(w + 2 * pad) - pad - w / 2 + side * w * 0.12) / (w * 0.3)) ** 2)[None, :, None]
+    gy = np.exp(-(((np.arange(foot) + 0.5) / foot - 0.3) / 0.24) ** 2)[:, None, None]
+    wall[-foot:] = (gx * gy * np.float32([*RIM[(i + 2) % len(RIM)], 255]) * 0.75).round().astype(np.uint8)  # vệt màu hắt xuống nước dưới chân tấm
+    return wall, man, side * w * (0.47 if i == 0 else 0.16)
 
 
 def columns(c, W, H, fps, d, font=None):
@@ -211,7 +236,7 @@ def columns(c, W, H, fps, d, font=None):
             p = e_out(clamp(u / (0.55 * f)))
             back = W * (spot(i - 1) - 0.05) - (i - 1) * span(near)
             return near, mix(back, x, p), 0.455 * H, 1.0, (i - 1 + p) / max(1, n - 1)
-        p = e_out(clamp(u / (1.0 * f)))
+        p = 0.42 * e_out(clamp(u / (0.14 * f))) + 0.58 * e_io(clamp(u / (0.95 * f))) if wide else e_out(clamp(u / f))  # giật ra rồi lùi tiếp
         ph, end = mix(near, far, p), (n - 1) * span(far)
         rest = (W - end) / 2
         if end + slim * far > 1.15 * W: rest = mix(W * 0.62 - end, W * 0.38, e_io(clamp(u / ln)))  # dãy dài hơn khung: lia ngược về cột đầu
@@ -222,14 +247,15 @@ def columns(c, W, H, fps, d, font=None):
         z = mix(1.06, 2.0, close)
         cx = W / 2 + close * mix(0.45, -0.45, q) * W
         im = place(bg.at(t) if fog is None else bg, W, H, cx, H / 2 + 0.1 * H * close, z, edge=True)
-        if fog is not None: im = over(im, fade(place(fog, W, H, cx + math.sin(t * 0.5) * 0.06 * W, H / 2 - 0.02 * H * t / 2, z * 1.1, 2 * math.sin(t * 0.3), edge=True), (0.78 + 0.22 * math.sin(t * 1.7 + 1)) * 0.72))
+        if fog is not None: im = over(im, fade(place(fog, W, H, cx + math.sin(t * 0.5) * 0.06 * W, H / 2 - 0.02 * H * t / 2, z * 1.1, 2 * math.sin(t * 0.3), edge=True), (0.78 + 0.22 * math.sin(t * 1.7 + 1)) * mix(0.72, 0.34, close)))
+        if fog is not None and q > 0: im = solid(cv2.convertScaleAbs(im, alpha=1 - 0.3 * q))  # càng lia xa trăng càng tối
         k = ph / near
         for i, (wall, man, off) in enumerate(cols):
             if t < marks[i] - 1e-6: break
             cxi = x0 + i * span(ph)
             if not -0.5 * ph < cxi < W + 0.5 * ph: continue
             f = clamp((marks[i + 1] - marks[i]) / 2.0, 0.35, 1.0)
-            s = 0.035 + 0.965 * e_out(clamp((t - marks[i] - (0.16 if i == 0 else 0.03) * f) / (0.42 * f)))  # tấm và người cùng bung từ hai vạch riêng
+            s = mix(0.11 if i == 0 else 0.035, 1, 1 - (1 - clamp((t - marks[i] - (0.22 if i == 0 else 0.03) * f) / (0.42 * f))) ** 2.6)  # tấm và người cùng bung từ hai vạch riêng
             for lay, x, y in ((wall, cxi, cy), (man, cxi + off * k, cy + ph / 2 - man.shape[0] * k / 2)):
                 M = np.float32([[k * s, 0, x - k * s * (lay.shape[1] - 1) / 2], [0, k, y - k * (lay.shape[0] - 1) / 2]])
                 src = lay
@@ -322,17 +348,23 @@ def halves(c, W, H, fps, d, font=None):
 
 
 # ---------- mono, trio ----------
-BOX = ((0.735, 0.46, 0.18), (0.72, 0.12, 0.185), (0.09, 0.03, 0.196), (0.4, 0.38, 0.14), (0.19, 0.66, 0.165), (0.68, 0.58, 0.165))  # trái, trên, cạnh (theo bề ngang)
+BOX = ((0.735, 0.43, 0.19), (0.755, 0.03, 0.215), (0.1, 0.0, 0.225), (0.39, 0.29, 0.17), (0.19, 0.6, 0.18), (0.675, 0.47, 0.175))  # trái, trên, cạnh (theo bề ngang)
 
 
-def mono(c, W, H, fps, d, shot):
+def mono(c, W, H, fps, d, shot, font=None):
     """Cả cảnh ngả đỏ, một ô vuông âm bản xanh kèm con trỏ chuột nhảy chỗ mỗi mốc."""
-    marks, u = c["marks"], max(W, H)
-    boxes = c.get("boxes") or [b if W >= H else (clamp(b[0] - 0.08, 0.05, 0.6), b[1], b[2] * 1.75) for b in BOX]
+    marks, u, own = c["marks"], max(W, H), c.get("boxes")
+    boxes = own or [b if W >= H else (clamp(b[0] - 0.08, 0.05, 0.6), b[1], b[2] * 1.75) for b in BOX]
     k = u / 1280
     mouse = Image.new("RGBA", (round(33 * k), round(40 * k)), (0, 0, 0, 0))
     ImageDraw.Draw(mouse).polygon([(v[0] * k * 1.25, v[1] * k * 1.25) for v in ((3, 2), (3, 24), (9, 19), (13, 28), (17, 26), (13, 18), (21, 17))], fill="#F4F1E6")
     mouse = from_pil(mouse)
+
+    # Theo clip gốc: ô đứng chỗ đầu 0,1 giây rồi mới nhảy, mỗi lần nhảy trễ hơn phách một chút, cuối cảnh nhảy thêm một lần.
+    # Tự đặt boxes thì ô k đứng đúng phách k.
+    if own: hops = [(0.0, 0)] + [(m, k + 1) for k, m in enumerate(marks[1:])]
+    else: hops = [(0.0, 0)] + [(m + (0.05 if k else min(0.11, 0.3 * d / len(marks))), k % 5 + 1) for k, m in enumerate(marks)] + ([(d - 0.08, 1)] if d > 1 else [])
+    say = words(c.get("next_word") or "", W, H, font)
 
     def fn(t):
         j = max(i for i, m in enumerate(marks) if t >= m - 1e-6)
@@ -340,10 +372,13 @@ def mono(c, W, H, fps, d, shot):
         im = shot.at(t)
         im = place(im, W, H, W / 2, H / 2, 1.0 + 0.05 * t / d + 0.035 * (1 - e_out(clamp(s / 0.22))), edge=True)
         out = tone(im, RED)
-        x, y, z = boxes[(j + c["side"] * 2) % len(boxes)]
-        x, y, z = round((x + 0.004 * s) * W), round((y - 0.05 * (1 - clamp(s / 0.08))) * H), round(z * W)
+        n = max(i for i, h in enumerate(hops) if t >= h[0] - 1e-6)
+        now, was, g = boxes[hops[n][1] % len(boxes)], boxes[hops[max(0, n - 1)][1] % len(boxes)], t - hops[n][0]
+        p = e_out(clamp((g + 1 / fps) / 0.13)) if n else 1.0  # trượt sang chỗ mới, thấy một khung hình ở giữa đường
+        x, y, z = [mix(a, b, p) for a, b in zip(was, now)]
+        x, y, z = round(x * W), round((y - 0.03 * min(g, 0.4)) * H), round(z * W)
         x, y = min(max(0, x), W - z), min(max(0, y), H - z)
-        cell = tone(cv2.convertScaleAbs(im[y:y + z, x:x + z], alpha=1.25, beta=-22), ICE)
+        cell = tone(cv2.convertScaleAbs(im[y:y + z, x:x + z], alpha=1.12, beta=-16), ICE)
         r = max(2, round(4 * k))
         m = np.zeros((z, z), np.uint8)
         cv2.rectangle(m, (r, r), (z - r - 1, z - r - 1), 255, -1)
@@ -352,47 +387,65 @@ def mono(c, W, H, fps, d, shot):
         g = max(2, round(3.4 * k))
         for px, py in ((x, y), (x + z, y + z)): cv2.rectangle(out, (px - g, py - g), (px + g, py + g), (244, 241, 230, 255), -1)
         out = over(out, cv2.warpAffine(mouse, np.float32([[1, 0, x + z + 4 * k], [0, 1, y + z + 9 * k]]), (W, H)))
-        return solid(shine(out, W, H, j, s, (marks[j + 1] if j + 1 < len(marks) else d) - marks[j], c["side"], fps, 0.9))
+        b = j + s / max(1e-3, (marks[j + 1] if j + 1 < len(marks) else d) - marks[j])  # đang ở phách thứ mấy
+        v = b % 5
+        if 1.4 < v < 3.05: out = over(out, fade(rays(W, H, int(t * fps / 3) + 7, 0.35 + 0.65 * clamp((v - 1.4) / 0.35)), 0.95 * min(1, (3.05 - v) / 0.3)))
+        for q, a in enumerate((0.35, 2.1, 2.75, 4.3)):
+            if a < v < a + 0.75: out = over(out, arc(W, H, 17 * q + 3 + int(b // 5), (v - a) / 0.75))
+        if d > 1 and t > d - 0.075: say(out, 0)  # chữ của cảnh trio kế tiếp ló ra trước hai khung hình
+        return solid(out)
     return fn
 
 
 def shine(im, W, H, j, s, ln, side, fps, k):
-    """Mốc lẻ có nét phấn, mốc chẵn có quầng sáng cong."""
+    """Hai mốc có quầng sáng cong rồi hai mốc có nét phấn."""
     if j % 4 in (2, 3): return over(im, fade(rays(W, H, side * 31 + int((s + j) * fps / 3), 0.5 + 0.5 * clamp(s / ln)), k * (min(1, s / 0.08) if j % 4 == 2 else 1 - 0.5 * s / ln)))
     return over(im, fade(arc(W, H, side * 17 + j, clamp(s / ln)), k))
 
 
+def words(tx, W, H, font):
+    """Một chữ xếp ba lần. Trả hàm vẽ thẳng lên khung: chữ thứ j đặc, hai chữ kia chỉ có viền."""
+    tx = tx.strip().upper()
+    if not tx: return lambda im, j: im
+    f = ImageFont.truetype(font, 200)
+    l, t0, r, b = f.getbbox(tx)
+    fat = 4 if any(ord(q) > 127 for q in tx) else 9  # chữ có dấu thì đắp mỏng hơn, kẻo dấu dính vào thân
+    lay = []
+    for full in (True, False):
+        im = Image.new("RGBA", (round(r - l) + 60, round(b - t0) + 60), (0, 0, 0, 0))
+        ImageDraw.Draw(im).text((30 - l, 30 - t0), tx, font=f, fill="#FFFFFF" if full else (0, 0, 0, 0), stroke_width=fat if full else fat + 5, stroke_fill="#FFFFFF")
+        if not full:  # chỉ giữ viền
+            core = Image.new("L", im.size, 0)
+            ImageDraw.Draw(core).text((30 - l, 30 - t0), tx, font=f, fill=255, stroke_width=fat, stroke_fill=255)
+            v = np.array(im)
+            v[..., 3] = np.minimum(v[..., 3], 255 - np.array(core))
+            im = Image.fromarray(v)
+        a = from_pil(im)
+        wide = W >= H
+        box = (0.193 * W, 0.095 * H) if wide else (0.62 * W, 0.07 * H)
+        hh = min(box[1], box[0] / (a.shape[1] * 1.45) * a.shape[0])  # kéo ngang 1,45 lần cho ra chữ bè
+        ww = min(box[0], hh * a.shape[1] / a.shape[0] * 1.45)
+        lay.append(cv2.resize(a, (max(2, round(ww)), max(2, round(hh))), interpolation=cv2.INTER_AREA))
+    for i, a in enumerate(lay):  # viền tối mảnh để chữ trắng còn đọc được trên nền trắng
+        g = max(2, round(a.shape[0] * 0.09))
+        a = cv2.copyMakeBorder(a, g, g, g, g, cv2.BORDER_CONSTANT)
+        m = np.zeros_like(a)
+        m[..., 3] = cv2.convertScaleAbs(cv2.GaussianBlur(a[..., 3], (0, 0), g * 0.45), alpha=0.8)
+        lay[i] = over(m, a if i == 0 else fade(a, 0.88))
+
+    def draw(im, j):
+        for i in range(3):
+            x, y = (W * (0.5 + 0.223 * (i - 1)), H * 0.5) if W >= H else (W / 2, H * (0.5 + 0.082 * (i - 1)))
+            a = lay[0] if i == j % 3 else lay[1]
+            x0, y0 = round(x - a.shape[1] / 2), round(y - a.shape[0] / 2)
+            im[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] = over(im[y0:y0 + a.shape[0], x0:x0 + a.shape[1]], a)
+        return im
+    return draw
+
+
 def trio(c, W, H, fps, d, shot, font):
     """Một chữ xếp ba lần; mỗi mốc một chữ đặc, hai chữ viền; ảnh màu, đen trắng, rồi màu gắt."""
-    marks, tx = c["marks"], (c.get("word") or "").strip().upper()
-    solid_, line_ = None, None
-    if tx:
-        f = ImageFont.truetype(font, 200)
-        l, t0, r, b = f.getbbox(tx)
-        fat = 4 if any(ord(q) > 127 for q in tx) else 9  # chữ có dấu thì đắp mỏng hơn, kẻo dấu dính vào thân
-        lay = []
-        for full in (True, False):
-            im = Image.new("RGBA", (round(r - l) + 60, round(b - t0) + 60), (0, 0, 0, 0))
-            ImageDraw.Draw(im).text((30 - l, 30 - t0), tx, font=f, fill="#FFFFFF" if full else (0, 0, 0, 0), stroke_width=fat if full else fat + 4, stroke_fill="#FFFFFF")
-            if not full:  # chỉ giữ viền
-                core = Image.new("L", im.size, 0)
-                ImageDraw.Draw(core).text((30 - l, 30 - t0), tx, font=f, fill=255, stroke_width=fat, stroke_fill=255)
-                v = np.array(im)
-                v[..., 3] = np.minimum(v[..., 3], 255 - np.array(core))
-                im = Image.fromarray(v)
-            a = from_pil(im)
-            wide = W >= H
-            box = (0.193 * W, 0.095 * H) if wide else (0.62 * W, 0.07 * H)
-            hh = min(box[1], box[0] / (a.shape[1] * 1.45) * a.shape[0])  # kéo ngang 1,45 lần cho ra chữ bè
-            ww = min(box[0], hh * a.shape[1] / a.shape[0] * 1.45)
-            lay.append(cv2.resize(a, (max(2, round(ww)), max(2, round(hh))), interpolation=cv2.INTER_AREA))
-        for i, a in enumerate(lay):  # viền tối mảnh để chữ trắng còn đọc được trên nền trắng
-            g = max(2, round(a.shape[0] * 0.09))
-            a = cv2.copyMakeBorder(a, g, g, g, g, cv2.BORDER_CONSTANT)
-            m = np.zeros_like(a)
-            m[..., 3] = cv2.convertScaleAbs(cv2.GaussianBlur(a[..., 3], (0, 0), g * 0.45), alpha=0.8 if i == 0 else 0.6)
-            lay[i] = over(m, a)
-        solid_, line_ = lay
+    marks, say = c["marks"], words(c.get("word") or "", W, H, font)
 
     def look(im, j):
         if j % 3 == 1:
@@ -404,7 +457,8 @@ def trio(c, W, H, fps, d, shot, font):
             g = v.mean(2, keepdims=True)
             v = np.clip((g + (v - g) * 1.5 - 118) * 1.24 + 126, 0, 255)
             hot = np.clip((v[..., :1] - v[..., 2:] + 20) / 110, 0, 1)
-            v = v * 0.62 + 0.38 * (g / 255 * 0.75 + 0.42) * (hot * np.float32([255, 222, 40]) + (1 - hot) * np.float32([0, 205, 178]))
+            w = 0.36 + 0.16 * (1 - hot)
+            v = v * np.float32([1, 1.04, 0.9]) * (1 - w) + w * (g / 255 * 0.75 + 0.42) * (hot * np.float32([255, 222, 40]) + (1 - hot) * np.float32([0, 208, 160]))
             return np.dstack([np.clip(v, 0, 255), np.full(g.shape[:2], 255, np.float32)]).astype(np.uint8)
         return im
 
@@ -412,16 +466,10 @@ def trio(c, W, H, fps, d, shot, font):
         j = max(i for i, m in enumerate(marks) if t >= m - 1e-6)
         s = t - marks[j]
         im = place(shot.at(t), W, H, W / 2, H / 2, 1.02 + 0.03 * t / d, edge=True)
-        im = shake(look(im, j), (1 - clamp(s / 0.1)) ** 0.6)
+        im = shake(look(im, j), 1 - clamp((s - 1 / fps) / 0.045))  # chỉ rung hai khung hình
         ln = (marks[j + 1] if j + 1 < len(marks) else d) - marks[j]
         im = shine(im, W, H, j + 1, s, ln, c["side"] + 5, fps, 0.55)
-        if solid_ is not None:
-            for i in range(3):
-                x, y = (W * (0.5 + 0.223 * (i - 1)), H * 0.5) if W >= H else (W / 2, H * (0.5 + 0.082 * (i - 1)))
-                on = i == j % 3
-                a = fade(solid_ if on else line_, 1 if on else 0.75)
-                x0, y0 = round(x - a.shape[1] / 2), round(y - a.shape[0] / 2)
-                im[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] = over(im[y0:y0 + a.shape[0], x0:x0 + a.shape[1]], a)
+        say(im, j)
         return solid(im)
     return fn
 
@@ -439,6 +487,12 @@ def bands(c, W, H, fps, d, font=None):
     dr = ImageDraw.Draw(strip)
     for x, tx in ((0.07, "125 PX"), (0.42, "42"), (0.445, ">"), (0.86, "42 A"), (0.96, "»")): dr.text((W * x, H + gy * 0.5), tx, font=f, fill="#8F8A7E", anchor="lm")
     strip = np.array(strip)
+    rc = round(0.009 * max(W, H))  # ô phim bo góc
+    hold = np.zeros((H, W), np.uint8)
+    cv2.rectangle(hold, (rc, 0), (W - rc, H), 255, -1)
+    cv2.rectangle(hold, (0, rc), (W, H - rc), 255, -1)
+    for x, y in ((rc, rc), (W - rc - 1, rc), (rc, H - rc - 1), (W - rc - 1, H - rc - 1)): cv2.circle(hold, (x, y), rc, 255, -1, cv2.LINE_AA)
+    hold = hold[..., None].astype(np.float32) / 255
     small = cv2.resize(np.random.default_rng(9).random((7, 11)).astype(np.float32), (W // 4, H // 4), interpolation=cv2.INTER_CUBIC)
     noise = cv2.resize((small - small.min()) / (small.max() - small.min()), (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
 
@@ -452,10 +506,11 @@ def bands(c, W, H, fps, d, font=None):
             old = shots[i - 1].at(ends[i - 1] - marks[i - 1] + s)
             pic = (old * (1 - m) + pic * m).astype(np.uint8)
         tile = strip.copy()
-        tile[:H, :W] = pic
+        tile[:H, :W] = (pic * hold + tile[:H, :W] * (1 - hold)).astype(np.uint8)
         into = c["full"]  # giây đã tiến vào đầy khung
-        p = e_out(clamp((t - 0.04) / 0.26)) * (1 - e_io(clamp((t - into + 0.3) / 0.3)))
-        z = math.exp(mix(0, math.log(near), p))
+        back = e_io(clamp((t - into + 0.22) / 0.3))  # tiến vào tới khi còn thấy viền đen mảnh, rồi trôi nốt qua viền
+        p = e_out(clamp((t + 0.5 / fps) / 0.26)) * (1 - back)
+        z = math.exp(mix(0, math.log(near), p)) * mix(1, mix(0.92, 1.05, e_out(clamp((t - into - 0.02) / max(0.12, 0.6 * (d - into))))), back) * (1 + 0.05 * (1 - clamp(t / 0.1)))
         if z < 0.62: tile_ = cv2.resize(tile, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
         else: tile_ = tile
         r = tile.shape[1] / tile_.shape[1]

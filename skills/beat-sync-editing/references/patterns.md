@@ -95,14 +95,14 @@ Theo clip gốc 7566504951267069202 (ngang, mỗi người khoảng 2 giây, 5 n
 
 | Giây trong lượt | Thấy gì |
 |---|---|
-| lượt đầu 0-0,2 | hai vạch dọc mảnh bên trái: tấm nền và người, cao 0,61 khung |
-| 0,2-0,6 | hai vạch bung ngang thành tấm nền trắng xám có bóng đen to phía sau và người màu phía trước |
+| lượt đầu 0-0,22 | hai vạch dọc bên trái, dày khoảng 1/9 bề ngang thật: tấm nền và người đứng ngoài mép phải tấm, cao 0,61 khung |
+| 0,22-0,62 | hai vạch bung ngang, nhanh rồi chậm, thành tấm nền trắng xám có bóng đen to phía sau và người màu phía trước; riêng người đầu đứng ngay mép phải tấm, các người sau gần giữa tấm |
 | 0,3-1,3 | máy quay tiến tới: cột cao 1,11 khung, trăng phóng gấp đôi và dạt sang phải |
 | cuối lượt, 0,17 giây | vài sợi sáng ngang rỉ ra, hình còn nguyên |
 | đúng mốc | cả khung thành sợi ngang một khung hình |
 | 0-0,13 sau mốc | hình còn xé răng cưa rồi liền; cột mới bung từ hai vạch trong 0,4 giây |
 | 0-0,5 sau mốc | máy quay lia sang cột mới, chậm dần rồi trôi nhẹ |
-| đoạn kết | xé một lần nữa, lùi trong 1 giây tới khi thấy cả dãy, đứng yên |
+| đoạn kết | xé một lần nữa, giật lùi gần nửa đường trong 0,14 giây, lùi tiếp thong thả tới 0,95 giây thì thấy cả dãy, đứng yên; dưới chân mỗi tấm có vệt màu hắt xuống nước |
 
 Tấm nền rộng 0,545 chiều cao, cột cách cột 0,633 chiều cao. Bóng to hơn người 1,2 lần, lệch về bên kia, viền màu mờ: tím, xanh dương, hồng tím, xanh ngọc, cam thay phiên. Người bị cắt thẳng ở đáy tấm nền.
 
@@ -128,9 +128,9 @@ Theo clip gốc 7632879688913816840 (ngang, 0,4 giây một phách):
 
 | Đoạn | Thấy gì |
 |---|---|
-| `mono`, 5 phách | chỗ tối xanh than, chỗ sáng đỏ cam; ô vuông cạnh 0,14-0,2 bề ngang là âm bản trắng ngà và xanh, hai góc có chấm vuông, con trỏ chuột ở góc dưới phải; ô nhảy phải trên, trái trên, giữa, trái dưới, phải dưới; phách 3-4 nét phấn trắng toả ra mép, phách khác có quầng sáng cong |
-| `trio`, 3 phách | "BOW" ba lần ngang khung, chữ đặc chạy trái, giữa, phải; hai chữ kia chỉ có viền; ảnh màu, đen trắng, vàng và xanh ngọc gắt; mỗi lần đổi rung nhoè 0,1 giây |
-| `bands`, 1,4 phách mỗi clip | 0,2 giây đầu khung đầy lùi thành ô rộng 0,52; ba hàng lặp hình, hàng trên và hàng dưới trôi ngược nhau; đổi clip bằng hoà loang 0,17 giây; cuối cùng tiến vào đầy khung trong 0,3 giây rồi nhoè tâm và loá |
+| `mono`, 5 phách | chỗ tối xanh than, chỗ sáng đỏ cam; ô vuông cạnh 0,14-0,2 bề ngang là âm bản trắng ngà và xanh, hai góc có chấm vuông, con trỏ chuột ở góc dưới phải; ô đứng bên phải 0,1 giây đầu, rồi nhảy phải trên, trái trên, giữa, trái dưới, phải dưới, mỗi lần trễ hơn phách 0,05 giây và trượt qua một khung hình ở giữa đường, 0,08 giây cuối nhảy lại phải trên; từ phách 2,4 tới 4 nét phấn trắng toả ra mép, phách khác có quầng sáng cong |
+| `trio`, 3 phách | "BOW" ba lần ngang khung, chữ đặc chạy trái, giữa, phải; hai chữ kia chỉ có viền; ảnh màu, đen trắng, vàng và xanh ngọc gắt; chữ hiện sớm từ 0,07 giây cuối của cảnh đỏ; mỗi lần đổi rung đúng hai khung hình, bóng chồng theo chiều dọc |
+| `bands`, 1,4 phách mỗi clip | 0,2 giây đầu khung đầy lùi thành ô rộng 0,52; ba hàng lặp hình, hàng trên và hàng dưới trôi ngược nhau; đổi clip bằng hoà loang 0,17 giây; cuối cùng tiến vào trong 0,3 giây tới khi còn viền đen mảnh, trôi nốt qua viền rồi nhoè tâm và loá |
 
 Trong clip gốc `mono` và `trio` dùng cùng một clip nối tiếp nhau, lặp ba lượt rồi tới `bands`. Làm tay: `mono` là *Bộ lọc* đơn sắc đỏ, ô vuông là bản sao clip đặt đúng chỗ, *Đảo màu*, *Mặt nạ* chữ nhật nhảy theo keyframe; `bands` là clip ghép ba hàng, mỗi hàng ba bản sao, keyframe tỉ lệ 190% về 100%.
 

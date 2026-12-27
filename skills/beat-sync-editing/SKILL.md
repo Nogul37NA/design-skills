@@ -86,7 +86,7 @@ Kiểu dãy cột, chia đôi, và bộ ba `mono` - `trio` - `bands` (mỗi kh�
 
 - `columns`: `beats` là phách mỗi người, `wide` là phách đoạn kết. Ảnh tách nền toàn thân hay nửa người đều được, script tự cắt ngang đùi. `bg` (ảnh hoặc clip), `bg_in` thay nền trăng đêm mặc định.
 - `halves`: `main` phải là ảnh; `lead` là số phách ảnh chính đứng một mình lúc mở. `at` là `[x, y, phóng]`: chỗ trên ảnh chính máy quay nhảy tới, phóng 2-5; mục không ghi `at` thì giữ chỗ cũ và nhãn cũ. `tag` là chỗ đầu mũi tên trong nửa khung (0-1). Khung dọc tự chia trên dưới.
-- `mono`: `"boxes": [[trái, trên, cạnh], ...]` (0-1, cạnh theo bề ngang) khi muốn tự đặt chỗ ô âm bản.
+- `mono`: `"boxes": [[trái, trên, cạnh], ...]` (0-1, cạnh theo bề ngang) khi muốn tự đặt chỗ ô âm bản, ô thứ mấy đứng đúng phách thứ mấy. Không ghi thì ô chạy theo quỹ đạo của clip gốc. Ngay sau là `trio` có `word` thì chữ ló ra trước hai khung hình.
 - `bands`: `tail` là phách của đoạn kết đầy khung.
 
 `fx` theo từng mục:

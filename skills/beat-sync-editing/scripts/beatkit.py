@@ -516,12 +516,13 @@ def build(a, s, here, cuts):
             c["marks"] = [at(c["b0"] + k) - t0 for k in ticks]
             if c["marks"][0]: c["marks"][0] = 0.0
             if st == "halves": c["focus"] = c["main_focus"]
+            if st == "mono" and nxt and nxt["style"] == "trio": c["next_word"] = nxt.get("word")
             if st == "bands": c["full"] = at(c["b0"] + c["full"]) - t0
             if st in ("halves", "bands"):
                 for (f, f0, _), m, e in zip(c["cells"], c["marks"][st == "halves":], [*c["marks"][1 + (st == "halves"):], d]):
                     if f.suffix.lower() not in IMG and media_dur(f) - f0 < e - m - 1 / sh.fps: print(f"  cảnh báo: {f.name} chỉ còn {media_dur(f) - f0:.1f}s, cần {e - m:.1f}s - sẽ đứng hình ở cuối")
             fat = str(here / s["word_font"]) if s.get("word_font") else WORD if Path(WORD).is_file() else FONT
-            lattice = getattr(look, st)(c, W, H, sh.fps, d, *([shot] if st in ("mono", "trio") else []), *([fat] if st != "mono" else []))
+            lattice = getattr(look, st)(c, W, H, sh.fps, d, *([shot] if st in ("mono", "trio") else []), fat)
         came = before if st == "dissolve" and i and cuts[i - 1]["style"] != "hole" else None
         dirs = (rnd.choice((-1, 1)), rnd.choice((-1, 1)))
 
