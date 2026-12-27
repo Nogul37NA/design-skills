@@ -27,7 +27,7 @@ Mỗi người là một cụm trong ngoặc kép: `tệp.png|Tên|Vai trò|Câu
 
 ## Ảnh đầu vào
 
-- PNG nền trong suốt, một người một tệp. `moon` và `stage` cần ảnh đủ từ đầu tới chân; `freeze` dùng ảnh nửa người cũng đẹp.
+- PNG nền trong suốt, một người một tệp. `moon` và `stage` cần ảnh đủ từ đầu tới chân; `freeze` dùng ảnh nửa người cũng đẹp, ảnh từ đùi trở lên giống clip gốc nhất.
 - `freeze`: thêm ảnh gốc sau dấu `@` để có đoạn đứng hình thật; không có thì nền đầu là mảng màu tự vẽ. Ảnh gốc và PNG phải cùng khung, chưa cắt cúp. Muốn nối từ clip đang chạy thì xuất khung hình cuối của clip làm ảnh gốc.
 - Chỉ dùng ảnh người đã đồng ý lên video.
 

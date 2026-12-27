@@ -257,7 +257,12 @@ def freeze(a, sh):
             photo = solid(g, np.ones((H, W), np.float32))
         lum = big[..., :3].astype(np.float32) @ np.array([.30, .59, .11], np.float32)
         aa = big[..., 3].astype(np.float32)
-        lum = (np.clip(lum / np.maximum(aa, 1) * 255 / 230, 0, 1) ** 1.55 * 200) * aa / 255
+        v = np.clip(lum / np.maximum(aa, 1) * 255 / 230, 0, 1)
+        md = float(np.median(v[aa > 128])) if (aa > 128).any() else .5
+        g = clamp(math.log(.17) / math.log(clamp(md, .05, .95)), 1.0, 3.4)     # ảnh sáng cỡ nào cũng hạ về người gần đen, chỗ sáng nhất vẫn nổi khối
+        rows = np.flatnonzero((aa > 60).any(1))
+        u = np.clip((np.arange(len(aa)) - (rows[0] if len(rows) else 0)) / max(1, .95 * H), 0, 1)
+        lum = v ** g * 212 * (1 - .45 * u * u * (3 - 2 * u))[:, None] * aa / 255    # càng xuống dưới càng chìm
         d = max(1, round(U * 0.0022 / max(k, .3) * k))          # viền lệch màu: đỏ sang trái, xanh sang phải
         go = lambda v, n: np.roll(np.pad(v, ((0, 0), (d, d))), n, 1)[:, d:-d]
         grey = np.dstack([go(lum, -d), lum, go(lum, d) * 1.05, np.maximum(np.maximum(go(aa, -d), go(aa, d)), aa)]).clip(0, 255).astype(np.uint8)
@@ -294,7 +299,7 @@ def freeze(a, sh):
         # --- tấm màu: vết bẩn, xước trắng, chấm
         y0, y1 = round(H * TOP), round(H * BOT)
         n = noise(W, H, 5, r, 6)
-        shade = 1.0 + 0.16 * n - 0.80 * np.hypot(xx / W - (.52 if right else .48), (yy / H - .46) * 1.05)
+        shade = 1.0 + 0.16 * n - 0.70 * np.hypot(xx / W - (.52 if right else .48), (yy / H - .46) * 1.05)
         shade *= 1 - 0.65 * dots(W, H, 26, r, U * 0.004, 0.5, 0.5, 0.4) - 0.62 * cracks(W, H, 7, r, U * 0.0024)
         pan = np.clip(col[None, None] * shade[..., None], 0, 255)
         far = (xx if right else W - xx) / W                      # mép ngoài sờn trắng: vệt dọc mảnh và bụi
@@ -302,7 +307,7 @@ def freeze(a, sh):
         grit = cv2.resize(r.random((H // 2, W // 2)).astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
         lines = np.repeat(cv2.resize(r.random((1, W // 3)).astype(np.float32), (W, 1)), H, 0) * noise(W, H, 14, r, 5)
         flake = noise(W, H, 26, r, 6)                            # mảng tróc loang lổ xen vệt dọc mảnh
-        torn = np.clip((lines * (.62 if right else .30) + rough * .30 + grit * .30 + flake * (.30 if right else .62) - .62 - far * (5.0 if right else 3.6)) * 7, 0, 1) * 0.95
+        torn = np.clip((lines * (.62 if right else .30) + rough * .30 + grit * .30 + flake * (.30 if right else .62) - .62 - far * (4.0 if right else 4.6)) * 7, 0, 1) * 0.95
         scr = np.maximum(torn, streaks(W, H, 110, r, U * 0.0021) * np.clip(1.3 - far / 0.32, 0, 1) * 0.9)
         pan = pan * (1 - scr[..., None]) + 248 * scr[..., None]
         panel = wall.copy()
@@ -312,17 +317,33 @@ def freeze(a, sh):
         lip = np.clip(np.minimum(yy - y0 + ragged, y1 - yy + ragged) + .5, 0, 1)
         panel = over(panel, solid(pan, lip))
         sx = (0.66 if right else 0.34) if land else 0.5                          # đốm đỏ bắn quanh người, trên nền đỏ thì sẫm lại
-        spl = spatter(W, H, 1000, r, U * 0.0036, sx, 0.40, 0.21)
+        spl = spatter(W, H, 1000 if right else 620, r, U * 0.0036, sx, 0.40, 0.21)
         red = col[0] > 1.6 * max(col[1], col[2])
         panel = over(panel, solid(np.where((lip > .5)[..., None] & red, np.array([112., 0, 5]), np.array([188., 8, 14])), spl * 0.9))
         # --- khối chữ
         tx = W * (0.095 if right else 0.415) if land else W * 0.09
         bw = W * (0.38 if land else 0.82)
         ty = dict(tag=0.215, box=0.508, sub=0.79) if land else dict(tag=0.585, box=0.690, sub=0.822)
-        bhx = H * (0.192 if land else 0.095)
+        bhx = H * ((0.180 if right else 0.196) if land else 0.095)
         dark = tuple(int(v * 0.90) for v in col)
-        title = text((p.name or p.file.stem).upper(), SLANT, bhx * 0.88, bw * 0.93, dark, max(2, round(U * 0.006)), squeeze=0.82)
+        who_s, shw = (p.name or p.file.stem).upper(), max(1, round(U * 0.004))
+        title, t1 = text(who_s, SLANT, bhx * 0.88, bw * 0.93, dark, max(2, round(U * 0.006)), squeeze=0.82), None
+        if title.shape[0] < bhx * 0.40 and " " in who_s:                    # họ tên dài: hai dòng trong hộp cho dễ đọc
+            two = min(_splits(who_s.split(), 2), key=lambda v: max(map(len, v)))
+            ts = [text(w, SLANT, bhx * 0.50, bw * 0.93, dark, max(1, round(U * 0.004)), squeeze=0.82) for w in two]
+            gap, tw = round(bhx * 0.05), max(v.shape[1] for v in ts)
+            title, y = blank(tw, sum(v.shape[0] for v in ts) + gap), 0
+            for v in ts:
+                paste(title, v, (tw - v.shape[1]) / 2, y)
+                y += v.shape[0] + gap
+            if title.shape[0] > bhx * 0.86: title = cv2.resize(title, None, fx=bhx * 0.86 / title.shape[0], fy=bhx * 0.86 / title.shape[0], interpolation=cv2.INTER_AREA)
+            who_s = ""
+        if p.role: t1 = text(p.role.upper(), SLANT, H * ((0.158 if right else 0.172) if land else 0.066), bw * 0.99, (252, 252, 252), shw + 1, track=0.11 if right else 0.07, squeeze=0.74)
         box_w = max(title.shape[1] + bhx * 0.32, W * 0.19 if land else W * 0.4)
+        if land and right and who_s and t1 is not None and t1.shape[1] > box_w:       # người bên phải: hộp tên rộng bằng chữ vai trò, chữ tên giãn cho đầy
+            tr = (t1.shape[1] - bhx * 0.40 - title.shape[1]) / max(1, len(who_s) - 1) / (bhx * 0.88)
+            if tr > 0.01: title = text(who_s, SLANT, bhx * 0.88, 1e9, dark, max(2, round(U * 0.006)), track=min(tr, .20))
+            box_w = clamp(title.shape[1] + bhx * 0.50, box_w, t1.shape[1])
         bx, by = tx + (bw - box_w) / 2 if land else tx, H * ty["box"]
         boxm = np.clip(np.minimum(np.minimum(xx - bx, bx + box_w - xx), np.minimum(yy - by, by + bhx - yy)) + (rough - .4) * U * 0.0022, 0, 1)
         boxed = over(solid((25, 6, 6), np.roll(boxm, (round(U * .008), round(U * .006)), (0, 1)) * 0.35), solid((248, 247, 246), boxm))
@@ -341,13 +362,11 @@ def freeze(a, sh):
             k = 1 - 0.20 * math.sin(math.pi * seg(t, 1.12, 1.42))        # chớp tối nhẹ khi chữ chạy
             return f if k > .995 else np.dstack([cv2.convertScaleAbs(f[..., :3], alpha=k), f[..., 3]])
         # --- chữ quét từ trái sang phải
-        shw = max(1, round(U * 0.004))
         items, heads = [], []                                # items: (ảnh, x, y, bắt đầu, kết thúc)
         if p.role:
-            t1 = text(p.role.upper(), SLANT, H * (0.172 if land else 0.066), bw * 0.99, (252, 252, 252), shw + 1, track=0.07, squeeze=0.74)
             cut = Image.new("L", (t1.shape[1], t1.shape[0]), 255)
             dc = ImageDraw.Draw(cut)
-            for c in range(int(t1.shape[1] / (t1.shape[0] * .72)) + 1):    # vài nhát cắt chéo mảnh trên chữ
+            for c in range(int(t1.shape[1] / (t1.shape[0] * .72)) + 1 if right else 0):    # chỉ người bên phải có vài nhát cắt chéo mảnh trên chữ
                 x = (c * .72 + r.uniform(-.1, .3)) * t1.shape[0]
                 dc.line([(x + t1.shape[0] * .75, 0), (x, t1.shape[0])], fill=0, width=max(1, round(t1.shape[0] * 0.035)))
             t1 = cv2.multiply(t1, np.dstack([np.asarray(cut)] * 4), scale=1 / 255)
@@ -369,9 +388,9 @@ def freeze(a, sh):
             t3 = text(a.team, SLANT, H * (0.045 if land else 0.023), bw * 0.7, (252, 252, 252), shw)
             items.append((t3, tx + (W * 0.21 if land and right else (W * 0.185 if land else 0)), H * ty["sub"] - mid(t3, a.team, SLANT) + (H * 0.012 if land else 0), 1.17, 1.6))
             if i % 2: t4 = text(a.team.upper(), WF + "segoeuil.ttf", H * (0.078 if land else 0.036), W * (0.33 if land else 0.7), (225, 225, 225), 0, track=0.42)
-            else: t4 = text(a.team, WF + "timesbd.ttf", H * (0.092 if land else 0.042), W * (0.33 if land else 0.7), (240, 240, 240), 0, track=0.03)
+            else: t4 = text(a.team, WF + "times.ttf", H * (0.092 if land else 0.042), W * (0.33 if land else 0.7), (240, 240, 240), 0, track=0.03)
             hx, sub = tx + bw * 0.42 if land else W / 2, (0.40 if land else 0.28) if a.sub else 0.5
-            m4 = mid(t4, a.team.upper() if i % 2 else a.team, WF + ("segoeuil.ttf" if i % 2 else "timesbd.ttf"))
+            m4 = mid(t4, a.team.upper() if i % 2 else a.team, WF + ("segoeuil.ttf" if i % 2 else "times.ttf"))
             heads.append((t4, hx - t4.shape[1] / 2, max(H * 0.006, H * TOP * sub - m4)))
         if a.sub:
             hx = tx + bw * 0.42 if land else W / 2
@@ -441,7 +460,7 @@ def enso(R, mark, rng, color):
         for i, w in enumerate(rows): d.text((S / 2, S / 2 + (i - (len(rows) - 1) / 2) * k * 0.98), w, 255, f, "mm")
     else:                                                    # vài nhát cọ chéo
         # (cao độ, dài, góc, bề dày): bốn nét hất lên phía trên, cụm nét chéo phía dưới
-        cuts = [(-.60, 1.40, -.30, .070), (-.41, 1.10, -.34, .046), (-.27, .86, -.30, .036), (-.12, 1.06, -.40, .050), (.03, .62, -.62, .046),
+        cuts = [(-.62, 1.30, -.30, .052), (-.42, 1.00, -.34, .034), (-.27, .80, -.30, .026), (-.10, 1.02, -.40, .040), (.04, .62, -.62, .038),
                 (.16, 1.08, -.36, .040), (.23, .80, .30, .036), (.36, .74, -.80, .050), (.47, .92, -.66, .056), (.52, .62, .52, .040), (.62, .50, -.86, .044)]
         for oy, ln, an, w0 in cuts:
             cx, cy = rng.uniform(-.10, .10) * R + S / 2, oy * R + S / 2
@@ -477,7 +496,7 @@ def moon(a, sh):
     u1, u2 = noise(w * 2, h, 5, rng, 3) - .5, noise(w * 2, h, 5, rng, 3) - .5
     c1, c2 = (cv2.remap(c, (gx + u1 * min(w, h) * .6).astype(np.float32), (gy + u2 * min(w, h) * .6).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT) for c in (c1, c2))
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    vig = 1.06 - 0.34 * np.clip(np.hypot(xx / W - .5, yy / H - .45) * 1.35, 0, 1) ** 2
+    vig = 1.08 - 0.20 * np.clip(np.hypot(xx / W - .5, yy / H - .45) * 1.35, 0, 1) ** 2
     grain = rng.normal(0, 1.6, (H, W)).astype(np.float32)
 
     x1, y1 = np.arange(w) / w, (np.arange(h) / h)[:, None]
@@ -487,11 +506,13 @@ def moon(a, sh):
         d = y1 - ridge
         hills += (np.clip(d * h / 3, 0, 1) * np.exp(-np.clip(d, 0, 1) / .13) * dep * np.clip(1.5 * np.abs(x1 * 2 - 1) - .25, 0, 1)).astype(np.float32)
 
+    low = np.interp(y1, [0, .55, .85, 1], [1, 1, .45, .30]).astype(np.float32)      # dưới chân sáng cho rõ dáng đứng
+
     def smoke(t):
         o1, o2 = 0.030 * t * w, 0.022 * t * w
         g1 = cv2.warpAffine(c1, np.float32([[1, 0, -o1 - w * .1], [0, 1, 0]]), (w, h))
         g2 = cv2.warpAffine(c2, np.float32([[1, 0, o2 - w * .6], [0, 1, 0]]), (w, h))
-        ink = np.clip((g2 * .75 + g1 * .45 - .66 + tilt) * 3.0, 0, 1)
+        ink = np.clip((g2 * .75 + g1 * .45 - .64 + tilt) * 3.8, 0, 1) * low
         g = 160 + 26 * (g1 - .5) - 128 * ink - hills
         g = cv2.resize(g, (W, H), interpolation=cv2.INTER_CUBIC) * vig + grain
         return np.dstack([g * .980, g, g * 1.0, np.full((H, W), 255, np.float32)]).clip(0, 255).astype(np.uint8)
@@ -517,7 +538,7 @@ def moon(a, sh):
         off = (a.people[i].mid - 0.5) * im.shape[1]             # canh theo chân; áo, tóc bay được ló khỏi khung một chút
         out = max(0, off + im.shape[1] / 2 - xs[i] - .27 * im.shape[1]) - max(0, xs[i] - off + im.shape[1] / 2 - W - .27 * im.shape[1])
         slotx, xs[i] = xs[i], xs[i] + out
-        black = np.dstack([(im[..., :3] * 0), im[..., 3]])
+        black = np.dstack([cv2.convertScaleAbs(im[..., :3], alpha=.016), im[..., 3]])
         x0 = W * (0.49 + (i - (n - 1) / 2) * (0.062 if land else 0.07))
         tag = None
         if a.label and a.people[i].name:
@@ -567,17 +588,17 @@ def stage(a, sh):
     cloth = np.where(yy < floor, cloth * (1 - .72 * np.clip((yy - floor + H * .11) / (H * .11), 0, 1)), refl * np.interp((yy - floor) / (H - floor), [0, .25, .75, 1], [.10, .45, 2.1, 1.7])).astype(np.float32)
     cloth = cv2.GaussianBlur(cloth, (0, 0), max(.5, W * .0008))
     green = np.interp(x, np.linspace(0, 1, 9), rng.random(9)).astype(np.float32)[None, :, None]
-    dim = tint * np.array([.10, .30, .34]) * (1 - green * .55) + np.array([6, 62, 58]) * green * .55
-    low = cloth[..., None] * (dim * .80 + np.array([14, 8, 0])) + np.array([2, 5, 13])
+    dim = tint * np.array([.10, .30, .34]) * (1 - green * .55) + np.array([10, 84, 78]) * green * .62
+    low = cloth[..., None] * (dim * 1.02 + np.array([14, 12, 6])) + np.array([3, 9, 18])
     pool = np.clip(1.6 - 1.6 * np.hypot((xx - cx) / (W * (.115 if land else .27)), (yy - foot + H * .018) / (H * (.053 if land else .032))), 0, 1)
     pool = np.clip(pool * 6, 0, 1)
 
-    hot = tint * (1 - .25 * lit[..., None]) + np.array([40, 165, 235]) * .40 * lit[..., None]        # chỗ sáng nhất ngả xanh lơ
+    hot = tint * (1 - .25 * lit[..., None]) + np.array([40, 150, 235]) * .30 * lit[..., None]        # chỗ sáng nhất ngả xanh lơ
     side = np.interp(xx[0] / W, [0, .09, .16, .45, .7, 1], [.25, .35, 1, .9, 1.15, .95]).astype(np.float32)[None, :, None]
     low = low * np.interp(yy[:, 0], [0, floor - H * .02, floor + H * .10, H], [1, 1, 1.35, 1.2])[:, None, None] * side
 
     m = np.clip((yy - floor) / (H * .07) + .5, 0, 1)                 # chân tường chuyển mềm sang sàn
-    shine = (lit * (1 - m) + (cv2.blur(lit, (max(1, W // 40), 1)) * .9 + .10) * m) * 1.85 + .17
+    shine = (lit * (1 - m) + (cv2.blur(lit, (max(1, W // 40), 1)) * .9 + .10) * m) * 1.62 + .17
 
     def curtain(t):
         c = cx + W * 0.012 * math.sin(t * 1.35)
@@ -585,8 +606,8 @@ def stage(a, sh):
         d = np.abs(xx - c) / wide
         beam = np.clip((1.10 - d) * 4.5, 0, 1) * (1 - .38 * m) * np.clip((foot + H * .045 - yy) / (H * .03), 0, 1)
         core = np.exp(-((xx - c - wide * .25 * math.sin(t * .9 + 1)) / (wide * .62)) ** 2)
-        f = low + shine[..., None] * hot * (beam * (0.45 + .60 * core))[..., None]
-        f = f + pool[..., None] * np.array([92, 112, 140]) * .72
+        f = low + shine[..., None] * hot * (beam * (0.47 + .48 * core))[..., None]
+        f = f * (1 - .62 * pool[..., None]) + pool[..., None] * np.array([74, 88, 112])
         return np.dstack([f, np.full((H, W), 255.)]).clip(0, 255).astype(np.uint8)
     sh.scenes.append(Layer("san-khau", 0, each * n, curtain))
     # --- hàng người đã giới thiệu, lùi về bên phải
@@ -594,7 +615,7 @@ def stage(a, sh):
     q0, qd, qf = (0.487, 0.208, 0.815) if land else (0.735, 0.17, 0.745)
 
     def slot(k):                                              # chỗ thứ k trong hàng: tâm x, chân, cỡ, sáng
-        return (cx, foot, 1.0, 1.0) if k <= 0 else (W * (q0 + qd * (k - 1)), H * qf, small if land else .34, 0.62)
+        return (cx, foot, 1.0, 1.0) if k <= 0 else (W * (q0 + qd * (k - 1)), H * qf, small if land else .34, 0.52)
 
     IN = 0.41                                                 # người mới lên hẳn
     ims = []
