@@ -22,7 +22,7 @@ Liên quan: `video-effects` (`beatcut`, `speedramp`: một đoạn lẻ ra MP4),
 | Ngay sau `slide` | `swing` | 1 mỗi cảnh | ảnh giật nhoè dọc rồi nét lại, chữ to sau lưng nhân vật nghiêng 20 độ rồi về thẳng, đổi chiều mỗi cảnh |
 | Dạo đầu, 4 ảnh cùng loại | `grid` | 14 cả đoạn | bốn ảnh mở từng khe thành lưới 2x2; bóng trắng ở giữa hiện rồi lên màu từng phần; phách 9 nền hoá đen trắng, chữ đóng dấu; vật thứ hai viền trắng trồi lên thế chỗ |
 | Ngay sau `grid` | `dissolve` | 1 mỗi ảnh | ảnh trước nhoè hoà sang ảnh sau rồi nét lại |
-| Nối sang cảnh kế | `hole` | 2 | cảnh sau hiện trong lỗ tròn (bánh xe, ống kính), máy chui qua lỗ |
+| Nối sang cảnh kế | `hole` | 2 | nắp tròn (mâm xe, nắp ống kính) trượt ra, cảnh sau hiện trong lỗ, giữ một nhịp rồi bật tới chui qua; `"exit": "slide"`: vòng lốp trượt đi để lộ cảnh sau |
 | Cao trào | `hit` | 1 mỗi hình | phóng vào rồi dừng, rung ngắn; 4-12 hình |
 | Kết | `end` | 4 | một cảnh đứng yên, có chữ |
 
@@ -65,7 +65,7 @@ Kiểu lưới bốn ảnh (xe, giày, món ăn, bốn người trong nhóm):
   {"style": "end", "beats": 2, "items": ["5.jpg"]}]}
 ```
 
-`grid`: `items` theo thứ tự trên trái, trên phải, dưới trái, dưới phải; `hero` bắt buộc, `rise`, `stamp`, `word` bỏ được. `hero`, `rise` là PNG nền trong suốt, script tự cắt sát và thu vừa. `hole`: `[x, y, r]` đo trên **khung video**, r theo bề ngang; phải có cảnh ngay sau.
+`grid`: `items` theo thứ tự trên trái, trên phải, dưới trái, dưới phải; `hero` bắt buộc, `rise`, `stamp`, `word` bỏ được. `hero`, `rise` là PNG nền trong suốt, script tự cắt sát và thu vừa. `hole`: `[x, y, r]` đo trên **khung video**, r theo bề ngang; phải có cảnh ngay sau. Cảnh sau là clip thì ghi `in` lớn hơn số giây của cảnh `hole` để nó chạy sẵn trong lỗ, tới chỗ cắt nối liền.
 
 `fx` theo từng mục:
 
@@ -75,6 +75,9 @@ Kiểu lưới bốn ảnh (xe, giày, món ăn, bốn người trong nhóm):
 | `manh` | `rewind` | mảng âm bản cam nhảy ba chỗ lúc vào cảnh |
 | `dentrang` | `rewind` | giữa cảnh chuyển đen trắng, chớp trắng, về màu |
 | `phong`, `lat`, `rung`, `mat`, `nhip` | `neg` | chọn chiêu cho cảnh; bỏ trống thì lần lượt theo thứ tự này |
+| `roi` | mọi kiểu trừ `grid`; cảnh sau có `subject` | vật của cảnh sau rơi nghiêng từ trên xuống 0,15 giây cuối rồi cắt sang |
+| `bat` | như trên | vật của cảnh sau bật ra giữa khung, biến mất, rồi cảnh sau sáng dần từ đen |
+| `song` | `end` | 0,3 giây cuối cả khung lượn sóng rồi tắt |
 | `loe` | `end` | loé trắng rồi co thành vệt sáng ngang |
 
 Cảnh `neg` và `dentrang` chớp nhanh: người nhạy cảm ánh sáng có thể khó chịu, ghi cảnh báo khi đăng.
@@ -93,7 +96,8 @@ Khoá chung: `music_in` (giây bắt đầu trong bài), `bpm` + `offset` (khi d
 - Nhạc trên 180 BPM: dùng `hit` với `beats` 2 (đổi hình không quá 3 lần mỗi giây).
 - `slide`, `swing`: ảnh tách nền phải cùng khung với ảnh gốc (cùng cỡ, cùng vị trí người), không thì người bị đôi. Người nên đứng giữa để che 2-3 chữ cái; chữ 5-8 chữ cái là đẹp. Mặt cận kín khung thì che hết chữ: để trống `word` ở mục đó.
 - `grid`: mốc bên trong chia đều theo số phách của phần (28 nửa phách), nên để 14 phách ở 85-110 BPM; nhạc nhanh hơn để 20-28. Chữ đóng dấu dùng Impact; chữ có dấu mà Impact thiếu (ế, ộ, ư, ơ...) thì tự đổi sang Segoe UI đậm.
-- `hole`: chỉ lỗ tròn, nhìn thẳng. Bánh xe chụp chéo thành hình bầu dục thì sẽ lộ mép.
+- `hole`: chỉ lỗ tròn, nhìn thẳng. Bánh xe chụp chéo thành hình bầu dục thì sẽ lộ mép. Lỗ đo đúng mép trong của lốp, vì phần trong lỗ chính là cái nắp trượt đi.
+- `roi`: `subject` phải cùng khung với ảnh của cảnh sau, không thì rơi lệch chỗ; `bat` nhận ảnh tách nền cỡ nào cũng được.
 - Không tự tách người khỏi video.
 - Claude không nghe được nhạc: luôn nhờ người dùng nghe lại bản cuối.
 

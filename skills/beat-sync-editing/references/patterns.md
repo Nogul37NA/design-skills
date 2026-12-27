@@ -74,9 +74,18 @@ Theo khung hình clip gốc 7612737882490440968 (dọc, khoảng 94 BPM, nửa p
 | 7,0-8,0 | 22-25 | vật thứ hai viền trắng dày trồi từ đáy, dừng ở 3/4 khung |
 | 8,4 | 26 | nhảy lên giữa trong 3-4 khung, thế chỗ vật đầu, vọt quá một chút rồi về |
 | 8,7 | 28 | `dissolve`: mỗi 0,63 giây một ảnh, hoà nhoè 4-5 khung |
-| 11,3-12,5 | | `hole`: cảnh sau hiện trong mâm bánh xe, máy tiến qua lốp |
+| 11,3-11,6 | | `hole`: bánh xe phóng nhẹ tới, rồi về cỡ cũ |
+| 11,7-11,85 | | mâm xe trượt sang phải như nắp đậy, trong vòng lốp là cảnh sau thu nhỏ |
+| 12,25-12,55 | | bật tới 1,4 lần trong một khung, rồi qua hẳn vòng lốp |
+| 12,7-12,8 | | `roi`: xe nhỏ nghiêng rơi từ trên xuống trong 4 khung, cắt sang cảnh trên cao đúng chỗ nó chạm |
+| 12,9-13,9 | | `rewind`: clip đi vòng quanh đầu xe rồi quay lại |
+| 13,9-15,2 | | clip tiến vào bánh xe (`hold` hoặc `ramp`) |
+| 15,3-16,7 | | `hole` với `exit: slide`: mâm trượt sang trái, clip chạy trong vòng lốp, cuối cùng vòng lốp trượt đi |
+| 17,1-17,4 | | `bat`: xe của cảnh cuối bật ra giữa khung, giữ rồi biến mất |
+| 17,55-18,0 | | màn đen sáng dần lên cảnh cuối |
+| 18,4-18,7 | | `song`: cả khung lượn sóng dọc rồi tắt |
 
-Chưa làm từ clip này: vòng xe xoay (12,8), kéo gần theo thân xe (14-15), xe nhỏ bật ra từ giữa cảnh (17). Dùng `ramp` hoặc `hit` thay.
+Số phách đã dựng khớp: `grid` 14, `dissolve` 1 x 4, `hole` 2, `hold` + `roi` 0,5, `hold` 0,25, `rewind` 1,75, `hold` 2, `hole` 2,5, `hold` + `bat` 1,5, `end` + `song` 2.
 
 Làm tay trong CapCut: bốn ảnh thu 50% ở bốn góc, *Mặt nạ* chữ nhật đặt khung hình chính bề ngang 50% rồi 100%; bóng trắng là ảnh tách nền kéo độ sáng tối đa, nhân ba lớp cắt bằng *Mặt nạ* tách; tới phách bùng thì ghép nền thành clip ghép, *Bão hoà* về 0, tăng *Tương phản*, khung hình chính *Độ sáng* giảm dần; vật thứ hai dùng *Nét viền* trắng.
 

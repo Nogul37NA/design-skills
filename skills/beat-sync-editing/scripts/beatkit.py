@@ -38,7 +38,7 @@ STYLES = {
     "swing": "khung giật nhoè dọc, chữ to sau lưng nhân vật nghiêng 20 độ rồi về thẳng, mỗi cảnh đổi chiều",
     "grid": "bốn ảnh mở từng khe thành lưới 2x2, bóng trắng ở giữa tô màu từng phần, rồi cả nền hoá đen trắng, chữ đóng dấu; một cảnh dài 14 phách",
     "dissolve": "mỗi ảnh vụt nhoè hoà từ ảnh trước rồi nét lại",
-    "hole": "ảnh sau hiện trong lỗ tròn (bánh xe, cửa sổ, ống kính) rồi máy chui qua lỗ sang ảnh đó",
+    "hole": "nắp tròn (mâm xe, ống kính) trượt ra lộ cảnh sau trong lỗ, rồi máy chui qua; exit slide: khung quanh lỗ trượt đi",
     "end": "cảnh kết đứng yên, phóng rất nhẹ",
 }
 FX = {
@@ -50,9 +50,12 @@ FX = {
     "lat": "neg: lật gương, lúc màu lúc đen trắng",
     "rung": "neg: vụt nhoè ngang hai lần, tắt đen chớp nhoáng ở cuối",
     "mat": "neg: ô âm bản ngang mặt rồi phóng tới",
+    "roi": "cuối cảnh: vật tách nền của cảnh sau rơi từ trên xuống, chạm chỗ thì cắt sang",
+    "bat": "cuối cảnh: vật tách nền của cảnh sau bật ra giữa khung rồi biến mất, cảnh sau sáng dần từ đen",
+    "song": "end: cuối cảnh cả khung lượn sóng rồi tắt",
     "nhip": "neg: nửa đầu màu, vụt nhoè, nửa sau đen trắng",
 }
-ITEM = {"src", "in", "subject", "focus", "fx", "word", "hole"}
+ITEM = {"src", "in", "subject", "focus", "fx", "word", "hole", "exit"}
 NEG = ["phong", "lat", "rung", "mat", "nhip"]
 KEYS = {"name", "music", "music_in", "bpm", "offset", "size", "fps", "sections", "texts", "word_font", "word_y"}
 
@@ -90,7 +93,7 @@ def read(path):
             it = dict(it) if isinstance(it, dict) else {"src": it}
             if set(it) - ITEM: die(f"phần {i}: khoá lạ {', '.join(sorted(set(it) - ITEM))}")
             if it.get("fx") and it["fx"] not in FX: die(f"phần {i}: fx phải là {', '.join(FX)}")
-            fit_ = {"manh": "rewind", "dentrang": "rewind", "loe": "end", **{k: "neg" for k in NEG}}.get(it.get("fx"))
+            fit_ = {"manh": "rewind", "dentrang": "rewind", "loe": "end", "song": "end", **{k: "neg" for k in NEG}}.get(it.get("fx"))
             if fit_ and sec["style"] != fit_: die(f"phần {i}: fx {it['fx']} chỉ dùng với style {fit_}")
             for k in ("src", "subject"):
                 if it.get(k):
@@ -101,8 +104,9 @@ def read(path):
             if sec["style"] in ("slide", "swing"): it.setdefault("word", sec.get("word", ""))
             if sec["style"] == "hole":
                 h = it.get("hole")
-                if not (isinstance(h, list) and len(h) == 3 and all(isinstance(v, (int, float)) for v in h) and 0.03 <= h[2] <= 0.45):
-                    die(f"phần {i}: style hole cần \"hole\": [x, y, r] cho từng mục; x, y là tâm lỗ 0-1, r là bán kính theo bề ngang khung 0.03-0.45")
+                if not (isinstance(h, list) and len(h) == 3 and all(isinstance(v, (int, float)) for v in h) and 0.03 <= h[2] <= 0.6):
+                    die(f"phần {i}: style hole cần \"hole\": [x, y, r] cho từng mục; x, y là tâm lỗ 0-1, r là bán kính theo bề ngang khung 0.03-0.6")
+                if it.get("exit", "zoom") not in ("zoom", "slide"): die(f"phần {i}: exit phải là zoom hoặc slide")
             cuts.append({**it, **grid, "dust": sec.get("dust", True), "side": sum(x["style"] == sec["style"] for x in cuts), "style": sec["style"], "sec": i, "b0": beat, "n": n, "speed": sec.get("speed", 0.5),
                          "neg": bool(sec.get("neg")), "turn": sum(x["style"] == "rewind" for x in cuts) % 2})
             beat += n
@@ -319,7 +323,7 @@ def grid_scene(c, W, H, fps, d, font):
             im[..., :3] = np.clip(g + np.array([4, 6, 34], np.float32) * (1 - clamp((t - drop) / 0.12)), 0, 255).astype(np.uint8)
             if mark is not None:
                 for i in range(4): im = over(im, place(mark, W, H, cw * (((0.3, 1.7) if wide else (0.5, 1.5))[i % 2]), ch * (0.49 if i < 2 else 1.54), 1 + 0.25 * (1 - e_out(clamp((t - drop) / 0.12)))))
-        side = (2 if t >= 16 * h else 1 if t >= 11 * h else 0, 2 if t >= 17 * h else 1 if t >= 12.5 * h else 0)
+        side = (2 if t >= 15.5 * h else 1 if t >= 11 * h else 0, 2 if t >= 16.7 * h else 1 if t >= 12.5 * h else 0)
         state = (side[0], 1 if t >= 14.5 * h else 0, side[1]) if t < drop else (2, 2, 2)  # trái, giữa, phải: 0 chưa có, 1 bóng trắng, 2 màu thật
         hop = e_out(clamp((t - 26 * h) / (0.12 * f)))
         if any(state) and (rise is None or hop < 1):
@@ -351,30 +355,59 @@ def soft_mix(a, b, k, px):
     return cv2.resize(small, (W, H), interpolation=cv2.INTER_LINEAR)
 
 
-def through(im, nxt, hole, q):
-    """Chui qua lỗ tròn. q 0..1 của cảnh: 0,35 ảnh sau hiện trong lỗ, 0,56 bắt đầu phóng tới, 1 kín khung."""
+def through(im, inner, hole, q, way=1, leave="zoom"):
+    """Chui qua lỗ tròn, q 0..1 của cảnh: tới 0,33 phóng nhẹ; 0,34-0,48 nắp lỗ trượt ra theo hướng way; giữ;
+    zoom: 0,75 bật tới rồi qua hẳn lỗ; slide: 0,87 vòng viền quanh lỗ trượt đi."""
     H, W = im.shape[:2]
     x, y, r = hole[0] * W, hole[1] * H, hole[2] * W
-    p = clamp((q - 0.56) / 0.44)
-    p = p * p * (1.6 - 0.6 * p)
-    z = (math.hypot(W, H) / 2 * 1.04 / r) ** p
-    cx, cy = mix(x, W / 2, min(1, p * 1.6)), mix(y, H / 2, min(1, p * 1.6))
-    out = cv2.warpAffine(im, np.float32([[z, 0, cx - x * z], [0, z, cy - y * z]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    k = e_out(clamp((q - 0.35) / 0.08))
-    if k <= 0: return out
-    R = r * z * k
-    s_ = min(1.0, max(2 * R / W * 1.02, 2 * R / H * 1.02))
-    inner = place(nxt, W, H, mix(cx, W / 2, clamp(p * 1.6)), mix(cy, H / 2, clamp(p * 1.6)), s_, edge=True)
+    slide = leave == "slide"
+    z, cx, cy = 1.0, x, y
+    if q < 0.34: z = 1 + (0.06 if slide else 0.18) * e_io(q / 0.33)
+    p = 0 if slide or q < 0.75 else 0.2 + 0.8 * clamp((q - 0.75) / 0.22)
+    if p:
+        z = (math.hypot(W, H) / 2 * 1.06 / r) ** p
+        cx, cy = mix(x, W / 2, p), mix(y, H / 2, p)
+    if z != 1: im = cv2.warpAffine(im, np.float32([[z, 0, cx - x * z], [0, z, cy - y * z]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    if q < 0.34: return im
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    dist = R - np.hypot(xx - cx, yy - cy)
-    m, rim = np.clip(dist + 0.5, 0, 1)[..., None], (1 - 0.55 * np.exp(-np.maximum(dist, 0) / max(2.0, R * 0.06)) * (1 - p))[..., None]
-    out = out * (1 - m) + inner * m * np.concatenate([np.repeat(rim, 3, 2), np.ones_like(rim)], 2)
+    R, far = r * z, clamp((q - 0.87) / 0.12) ** 1.6 * way * W * 1.3 if slide else 0.0
+    dist = R - np.hypot(xx - cx - far, yy - cy)
+    m = np.clip(dist + 0.5, 0, 1)[..., None]
+    if slide: pic = inner
+    elif p: pic = place(inner, W, H, W / 2, H / 2, mix(1.12, 1.0, e_out(p)), edge=True)
+    else:
+        k = max(2 * r / W, 2 * r / H) * mix(1.4, 1.04, e_out(clamp((q - 0.34) / 0.38)))
+        pic = place(inner, W, H, x, y, k, edge=True)
+    rim = (1 - 0.5 * np.exp(-np.maximum(dist, 0) / max(2.0, r * 0.07)) * (1 - p))[..., None]  # mép lỗ đổ bóng vào trong
+    frame = im
+    if far:
+        frame = cv2.warpAffine(im, np.float32([[1, 0, far], [0, 1, 0]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
+        out_ = np.clip(-dist - r * 0.3 + 0.5, 0, 1)[..., None]
+        m = np.maximum(m, out_.astype(np.float32))  # chỉ còn vòng viền quanh lỗ trượt đi, ngoài vòng đã là cảnh sau
+        rim = np.maximum(rim, out_)
+    out = frame * (1 - m) + pic * m * np.concatenate([np.repeat(rim, 3, 2), np.ones_like(rim)], 2)
+    lid = clamp((q - 0.34) / 0.14)
+    if lid < 1:  # nắp: đúng phần ảnh trong lỗ, trượt qua cả viền rồi ra khỏi khung
+        go = way * lid ** 1.25 * ((W - x if way > 0 else x) + r)
+        top = cv2.warpAffine(im, np.float32([[1, 0, go], [0, 1, 0]]), (W, H), borderMode=cv2.BORDER_CONSTANT)
+        k = np.clip(r - np.hypot(xx - x - go, yy - y) + 0.5, 0, 1)[..., None]
+        out = out * (1 - k) + top * k
     return out.astype(np.uint8)
+
+
+def wavy(im, p):
+    """Cả khung lượn sóng dọc rồi tối dần."""
+    H, W = im.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    a = p ** 1.4 * H * 0.032
+    im = cv2.remap(im, xx, yy + a * np.sin(xx / W * 2 * math.pi * 1.15 + 0.6 + p), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101)
+    return dimmed(im, 1 - 0.85 * clamp((p - 0.25) / 0.75))
 
 
 def punch(style, q, t):
     if style in ("slide", "swing", "grid"): return 1.0
-    if style in ("dissolve", "hole"): return 1.0 + 0.04 * q
+    if style == "hole": return 1.0
+    if style == "dissolve": return 1.0 + 0.04 * q
     if style == "hit": return 1.16 - 0.16 * e_expo(clamp(q * 1.8))
     if style == "ramp": return (mix(1.16, 1.0, e_out(q / 0.45)) if q < 0.45 else mix(1.0, 1.1, e_io((q - 0.45) / 0.55)))
     if style == "slow": return 1.0 + 0.08 * q
@@ -413,13 +446,28 @@ def build(a, s, here, cuts):
         own = cover(load(c["subject"], keep=True), W, H, c.get("focus", 0.4)) if st == "swing" and c.get("subject") else None
         if st == "swing" and own is None and word is not None: print(f"  cảnh {i + 1}: chưa có subject, chữ nằm đè trước nhân vật")
         if st == "hole" and i + 1 == len(cuts): die("hole cần một cảnh nữa ở sau để chui sang")
-        peek = Clip(cuts[i + 1]["src"], W, H, sh.fps, cuts[i + 1].get("in", 0), 0.2, cuts[i + 1].get("focus", 0.4)).at(0) if st == "hole" and cuts[i + 1]["style"] != "grid" else None
+        nxt = cuts[i + 1] if i + 1 < len(cuts) else {}
+        peek = None
+        if st == "hole" and nxt["style"] != "grid":  # cảnh sau chạy sẵn trong lỗ, tới chỗ cắt thì đúng khung đầu của nó
+            lead = min(nxt.get("in", 0), d)
+            clip = Clip(nxt["src"], W, H, sh.fps, nxt.get("in", 0) - lead, lead + 0.1, nxt.get("focus", 0.4))
+            peek = lambda t, clip=clip, d=d, lead=lead: clip.at(max(0.0, lead - (d - t)))  # noqa: E731
+        toy = None
+        if c.get("fx") in ("roi", "bat"):
+            if not nxt.get("subject"): die(f"cảnh {i + 1}: fx {c['fx']} cần cảnh sau có subject (ảnh tách nền)")
+            toy = load(nxt["subject"], keep=True)
+            if c["fx"] == "roi": toy = cover(toy, W, H, nxt.get("focus", 0.4))  # rơi đúng chỗ nó đứng ở cảnh sau; bat thì lấy trọn vật
+            ys, xs = np.where(toy[..., 3] > 12)
+            if not len(ys): die(f"cảnh {i + 1}: subject của cảnh sau nằm ngoài khung, đổi focus")
+            spot = ((xs.min() + xs.max() + 1) / 2, (ys.min() + ys.max() + 1) / 2)
+            toy = toy[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        dawn = bool(i) and cuts[i - 1].get("fx") == "bat"
         lattice = grid_scene(c, W, H, sh.fps, d, heavy) if st == "grid" else None
         came = before if st == "dissolve" and i and cuts[i - 1]["style"] != "hole" else None
         dirs = (rnd.choice((-1, 1)), rnd.choice((-1, 1)))
 
         def fn(t, shot=shot, d=d, st=st, dirs=dirs, sp=c["speed"], neg=c["neg"], turn=c["turn"], fx=c.get("fx"),
-               word=word, own=own, side=c["side"], dust=c["dust"], lattice=lattice, peek=peek, came=came, hole=c.get("hole")):
+               word=word, own=own, side=c["side"], dust=c["dust"], lattice=lattice, peek=peek, came=came, hole=c.get("hole"), leave=c.get("exit", "zoom")):
             def one(u):
                 u = max(0.0, u)
                 q = clamp(u / d)
@@ -433,7 +481,7 @@ def build(a, s, here, cuts):
             if lattice: return lattice(t)
             if st == "hole":
                 im = one(t)
-                return through(im, peek, hole, t / d) if peek is not None else im
+                return through(im, peek(t), hole, t / d, -1 if side % 2 else 1, leave) if peek is not None else im
             if st == "dissolve":
                 im, f = one(t), min(1.4, d / 0.633)
                 p = clamp((t + 0.5 / sh.fps) / (0.17 * f))
@@ -476,17 +524,28 @@ def build(a, s, here, cuts):
             if fx == "trang": im = curtain(im, t)
             if fx == "loe" and t > d - 0.75: im = flare(im, (t - d + 0.75) / 0.75)
             return im
+        if toy is not None or dawn or c.get("fx") == "song":
+            def fn(t, core=fn, d=d, fx=c.get("fx"), toy=toy, spot=spot if toy is not None else None, dawn=dawn):
+                im = core(t)
+                if fx == "roi" and t > d - 0.15:
+                    p = clamp((t - d + 0.15) / 0.15)
+                    im = over(im, place(toy, W, H, spot[0], mix(-0.02 * H, spot[1] - 0.1 * H, p), 1, -16 * (1 - 0.5 * p)))
+                a0, a1 = d - min(0.5, d * 0.7), d - min(0.1, d * 0.14)
+                if fx == "bat" and a0 <= t < a1:
+                    p = clamp((t - a0 + 0.02) / 0.16)
+                    im = over(im, place(toy, W, H, W / 2, H * 0.47, (1 + 1.9 * (p - 1) ** 3 + 0.9 * (p - 1) ** 2) * min(W * 0.43 / toy.shape[1], H * 0.4 / toy.shape[0])))
+                if fx == "song" and t > d - 0.32: im = wavy(im, clamp((t - d + 0.32) / 0.32))
+                return dimmed(im, 0.08 + 0.92 * clamp(t / 0.42) ** 0.8) if dawn and t < 0.42 else im
         last = []
 
         def before(fn=fn, d=d, last=last):
             if not last: last.append(fn(max(0.0, d - 0.5 / sh.fps)))
             return last[0]
         # cảnh không phải nướng hiệu ứng thì đưa tệp gốc vào CapCut để đổi đoạn, chỉnh màu được
-        raw = st in ("hold", "end", "slide") and not c.get("fx") and (not video or left >= d)
+        raw = st in ("hold", "end", "slide") and not c.get("fx") and not dawn and (not video or left >= d)
         sh.scenes.append(Layer(st, 0, d, fn, src=src if raw and a.capcut else None,
                                zoom=[1.0, round(punch(st, 1, 0), 3)], src_in=c.get("in", 0)))
         if st == "slide":
-            nxt = cuts[i + 1] if i + 1 < len(cuts) else {}
             f, way = min(1.6, d / 0.467), c["side"] % 3
             (w0, w1), (p0, p1) = ((0.15, 0.31), (0.04, 0.25)) if way == 0 else ((0.02, 0.31), (0.1, 0.33))  # từ dưới: người trước, chữ sau; hai bên: ngược lại
             if word is not None:
@@ -497,7 +556,7 @@ def build(a, s, here, cuts):
                 g = lambda u, im=im, a0=p0 * f, a1=p1 * f, way=way: slid(im, W, H, way, e_io(0.22 + 0.78 * seg(u, a0, a1)) if u > a0 else 0)  # noqa: E731
                 sh.overlays.append(Layer("truot-" + Path(nxt["src"]).stem, t0, d, lambda t, g=g, a0=p0 * f: fade(g(t), clamp(0.4 + (t - a0) / 0.09))))
             else: print(f"  cảnh {i + 1}: cảnh sau không có subject nên chỉ có chữ trượt vào")
-        if c.get("subject") and st != "swing" and not (i and cuts[i - 1]["style"] == "slide") and not (i == 0 and st == "slide"):
+        if c.get("subject") and st != "swing" and not (i and (cuts[i - 1]["style"] == "slide" or cuts[i - 1].get("fx") in ("roi", "bat"))) and not (i == 0 and st == "slide"):
             if i == 0: die("cảnh đầu không dùng subject: subject trượt vào trên cảnh đứng trước nó")
             im = cover(load(c["subject"], keep=True), W, H, c.get("focus", 0.4))
             side = -1 if sum(1 for x in cuts[:i] if x.get("subject")) % 2 else 1
