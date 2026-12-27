@@ -6,6 +6,7 @@
     python memkit.py reel  anh/*.jpg --lyrics loi.srt --out v.mp4 # dải ảnh trôi lên, lời bên cạnh
     python memkit.py stack anh/*.jpg --size 1920x1080 --out v.mp4 # thẻ ảnh xếp hàng, ảnh nửa khung, nhân vật trồi lên
     python memkit.py tunnel anh/*.jpg --subject nguoi.mov --out v.mp4 # đường hầm ảnh, một người đi vào giữa
+    python memkit.py post  bo-1/ bo-2/ bo-3/ --who "Minh Anh" --say "câu 1" --say "câu 2" --out v.mp4  # thẻ bài đăng, người trồi khỏi lưới ảnh
     thêm --cover bia.jpg vào lệnh bất kỳ: mở màn bằng khe nghiêng
     thêm --capcut thu-muc --name "Tên dự án": xuất cho capkit.py
 """
@@ -259,7 +260,7 @@ def paper(W, H, seed):
     return fn
 
 
-def cut_subject(a, path, W, H, fps):
+def cut_subject(a, path, W, H, fps, most=0.85):
     """Mặt nạ nhân vật của một ảnh, khớp đúng khung đã cắt. Có sẵn <tên>-tach.png (cùng cỡ ảnh gốc) thì dùng; không tách được thì None."""
     own = Path(path).with_name(Path(path).stem + "-tach.png")
     if own.is_file(): return cover(load(own, keep=True), W, H, a.focus)[..., 3].copy()
@@ -271,10 +272,10 @@ def cut_subject(a, path, W, H, fps):
         ns = argparse.Namespace(**{**vars(a), "clip": str(path), "start": 0.0, "model": "u2net", "key": None, "key_range": 28})
         m = Matte(ns, Clip(path, W, H, fps, focus=a.focus), W, H, 1).at(0)
     except (Exception, SystemExit) as e:  # noqa: BLE001
-        print(f"  cảnh báo: không tách được nhân vật trong {Path(path).name} ({e}); bỏ đoạn trồi lên. Có thể tự đặt {own.name} cạnh ảnh")
+        print(f"  cảnh báo: không tách được nhân vật trong {Path(path).name} ({e}); bỏ phần trồi lên. Có thể tự đặt {own.name} cạnh ảnh")
         return None
-    if not 0.03 < (m > 127).mean() < 0.85:
-        print(f"  cảnh báo: {Path(path).name} không có nhân vật rõ, bỏ đoạn trồi lên; đổi ảnh bằng --pop")
+    if not 0.03 < (m > 127).mean() < most:
+        print(f"  cảnh báo: {Path(path).name} không có nhân vật rõ, bỏ phần trồi lên; nên đổi ảnh khác")
         return None
     return m
 
@@ -533,7 +534,266 @@ def tunnel(a, sh, t0):
         sh.overlays.append(Layer("nguoi", 0, t0 + dur, walk))
 
 
-MODES = {"wall": wall, "spin": spin, "grid": grid, "reel": reel, "stack": stack, "tunnel": tunnel}
+# Đo trên clip gốc, tính theo bề ngang thẻ: đỉnh lưới, ô ảnh, khe; kéo ngang của hai nửa thẻ theo giây khi bị cắt chéo
+GRID, CELL, GAP = 0.570, 0.221, 0.0205
+CUBE, SLASH, FADE = 0.53, 0.87, 0.45
+TURN = ((0, .02, .12, .18, .28, .38, .45, .52), (0, 13, 28, 36, 51, 67, 78, 90), (0, .26, .78, .94, 1, .62, .22, 0))   # khối xoay: giây, góc, độ lùi ra xa
+SPLIT = ((0, .05, .066, .10, .17, .24, .40, .57, .64, .67, .70, .735, .77, .80, .835, .87),
+         (.003, .004, .08, .262, .31, .34, .362, .40, .49, .535, .60, .68, .79, .91, 1.02, 1.12))
+SERIF = [f"C:/Windows/Fonts/{n}" for n in ("cambria.ttc", "georgia.ttf", "times.ttf")] + ["/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"]
+SANS = [f"C:/Windows/Fonts/{n}" for n in ("seguisb.ttf", "segoeui.ttf", "arial.ttf")] + ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
+EMOJI = "C:/Windows/Fonts/seguiemj.ttf"
+EMO = re.compile("([\U0001F000-\U0001FAFF\u2600-\u27BF\u2B50\u2B55\u2190-\u21FF][\uFE0F\u200D\U0001F3FB-\U0001F3FF\u2640\u2642\u2764\U0001F000-\U0001FAFF]*)")
+
+
+def face(paths, px):
+    from PIL import ImageFont
+    for p in paths:
+        if Path(p).is_file(): return ImageFont.truetype(p, max(8, round(px)))
+    die("không tìm thấy phông chữ, ghi --font tệp.ttf")
+
+
+def caption(d, x, y, text, font, px, color):
+    """Một dòng chữ có emoji màu, y là giữa dòng."""
+    emo = face([EMOJI], px * 0.92) if Path(EMOJI).is_file() else None
+    for part in EMO.split(text):
+        if not part: continue
+        if EMO.fullmatch(part):
+            if emo is None: continue
+            d.text((x, y), part, font=emo, embedded_color=True, anchor="lm")
+            x += d.textlength(part, font=emo) + px * 0.12
+        else:
+            d.text((x, y), part, font=font, fill=color, anchor="lm")
+            x += d.textlength(part, font=font)
+
+
+def rows_of(d, text, font, px, wide):
+    """Ngắt dòng theo từ cho vừa bề ngang."""
+    out, cur = [], ""
+    size = lambda s: sum(px * 1.25 if EMO.fullmatch(p) else d.textlength(p, font=font) for p in EMO.split(s) if p)  # noqa: E731
+    for w in text.split():
+        if cur and size(cur + " " + w) > wide: out, cur = out + [cur], w
+        else: cur = (cur + " " + w).strip()
+    return out + [cur] if cur else out, max([size(s) for s in out + [cur]] or [0])
+
+
+def album(a):
+    """Gom ảnh thành từng thẻ. Thư mục: chinh.*, bia.*, dai-dien.* và các ảnh còn lại; ảnh rời: cứ 7 ảnh một thẻ (chính, năm ô, bìa)."""
+    cards, loose = [], []
+
+    def deal(name, fs):
+        own = {k: next((f for f in fs if f.stem.lower() == k), None) for k in ("chinh", "bia", "dai-dien")}
+        rest = [f for f in fs if f not in own.values()]
+        hero = own["chinh"] or rest.pop(0)
+        top = own["bia"] or (rest.pop() if len(rest) > 5 else hero)
+        cards.append((name, hero, rest or [hero], top, own["dai-dien"]))
+    for p in map(Path, a.photos):
+        if not p.is_dir(): loose.append(p); continue
+        fs = sorted(f for f in p.iterdir() if f.suffix.lower() in IMG and not f.stem.endswith("-tach"))
+        if len(fs) < 2: die(f"thư mục {p}: cần ít nhất 2 ảnh, đẹp nhất là 7 (chinh, bia và 5 ảnh ô)")
+        deal(p.name, fs)
+    loose = [f for f in loose if not f.stem.endswith("-tach")]
+    for i in range(0, len(loose), 7):
+        if len(loose) - i < 3 and cards: print(f"  bỏ {len(loose) - i} ảnh cuối, không đủ một thẻ"); break
+        deal(loose[i].stem, loose[i:i + 7])
+    for name, _, rest, _, _ in cards:
+        if len(rest) < 5: print(f"  thẻ {name}: có {len(rest)} ảnh cho 5 ô nhỏ, ảnh sẽ lặp lại")
+        if len(rest) > 5: print(f"  thẻ {name}: chỉ dùng 5 ảnh đầu cho ô nhỏ, bỏ {len(rest) - 5} ảnh")
+    return cards
+
+
+def leaf(a, card, say, cw, ch, fps):
+    """Một thẻ bài đăng: ảnh bìa, hai ảnh đại diện, tên, câu nói, lưới 9 ô, người ở ảnh chính trồi lên khỏi lưới."""
+    from PIL import Image, ImageDraw
+    name, hero, rest, top, me = card
+    S = 2                                                         # vẽ gấp đôi rồi thu lại cho mịn
+    U, W, H = cw * S, cw * S, ch * S
+    more = max(0.0, H / U - 4 / 3) * U                             # khung cao hơn 3:4: chia phần dư cho bìa, khoảng trên lưới và chân
+    y_top, y_grid = round(0.2346 * U + 0.5 * more), round(GRID * U + 0.65 * more)
+    page = Image.new("RGB", (W, H), rgb(a.paper))
+    pic = lambda p, w, h, f=None: Image.fromarray(cover(load(p), w, h, a.focus if f is None else f)[..., :3])  # noqa: E731
+    page.paste(pic(top, W, y_top, 0.35), (0, 0))
+    d = ImageDraw.Draw(page)
+    serif, sans = [a.font] if a.font else SERIF, SANS
+    # hai ảnh đại diện bo góc
+    side, r = round(0.164 * U), round(0.011 * U)
+    ava = pic(me or rest[3 % len(rest)], side, side, 0.25)
+    m = Image.new("L", (side, side), 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, side - 1, side - 1), r, fill=255)
+    page.paste(ava, (round(0.768 * U), y_top - round(0.112 * U)), m)
+    y_me = y_top + round(0.0755 * U)
+    page.paste(ava, (round(0.036 * U), y_me), m)
+    if a.who:
+        px = 0.046 * U
+        while d.textlength(a.who, font=face(serif, px)) > 0.5 * U and px > 0.02 * U: px *= 0.95
+        f = face(serif, px)
+        d.text((0.753 * U, y_top - 0.022 * U), a.who, font=f, fill="#FFFFFF", anchor="rs")
+        at = (0.223 * U, y_me + 0.023 * U)                       # chữ rỗng: viền xanh, ruột xanh nhạt
+        d.text(at, a.who, font=f, fill="#58ACE8", anchor="ls", stroke_width=max(1, round(0.0036 * U)), stroke_fill="#58ACE8")
+        d.text(at, a.who, font=f, fill="#C9E5FA", anchor="ls")
+    if say:
+        px = 0.0365 * U
+        while True:                                              # chữ co lại cho vừa một dòng, dài quá thì hai dòng
+            f = face(sans, px)
+            ls, wide = rows_of(d, say, f, px, (0.93 - 0.215) * U)
+            if (len(ls) == 1 or (px < 0.0325 * U and len(ls) == 2)) and wide <= 0.72 * U: break
+            px *= 0.96
+            if px < 0.024 * U: die(f"câu của thẻ {name} dài quá, để dưới 60 ký tự: {say}")
+        for i, s in enumerate(ls): caption(d, 0.215 * U, y_me + 0.1175 * U + (i - (len(ls) - 1) / 2) * px * 1.3, s, f, px, rgb(a.ink))
+    # lưới 9 ô: ảnh chính chiếm bốn ô trên bên phải
+    c, g = round(CELL * U), round(GAP * U)
+    x0 = round((W - 3 * c - 2 * g) / 2)
+    xs, ys = [x0 + i * (c + g) for i in range(3)], [y_grid + i * (c + g) for i in range(3)]
+    for i, (gx, gy) in enumerate(((0, 0), (0, 1), (0, 2), (1, 2), (2, 2))):
+        page.paste(pic(rest[i % len(rest)], c, c), (xs[gx], ys[gy]))
+    box, bx, by = 2 * c + g, xs[1], ys[0]
+    full = load(hero)
+    h, w = full.shape[:2]
+    k = min(1.0, 1400 / max(h, w))
+    if k < 1: full = cv2.resize(full, (round(w * k), round(h * k)), interpolation=cv2.INTER_AREA)
+    h, w = full.shape[:2]
+    mask = None if a.no_pop else cut_subject(a, hero, w, h, fps, 0.92)
+    ytop, xmid = 0, w / 2
+    if mask is not None:
+        yy, xx = np.nonzero(mask > 127)
+        ytop, xmid = int(yy.min()), float(np.median(xx))
+        if ytop < 0.012 * h:
+            print(f"  cảnh báo: {Path(hero).name} cắt sát đầu người, không cho trồi khỏi lưới được; chọn ảnh còn khoảng trống trên đầu")
+            mask, ytop = None, 0
+    # phóng ảnh sao cho kín bốn ô, đầu người cao hơn mép lưới từ 0,07 tới 0,15 bề ngang thẻ
+    rise = (0.07 * U, 0.15 * U + 0.1 * more) if mask is not None else (0, 0)
+    z = max(box / w, (box + rise[0]) / (h - ytop))
+    up = clamp((h - ytop) * z - box, *rise)                        # người nhô lên bao nhiêu
+    ox, oy = clamp(bx + box / 2 - xmid * z, bx + box - w * z, bx), by - up - ytop * z
+    M = np.float32([[z, 0, ox + (z - 1) / 2], [0, z, oy + (z - 1) / 2]])
+    if z < 0.6: full, mask = cv2.GaussianBlur(full, (0, 0), 0.4 / z), None if mask is None else cv2.GaussianBlur(mask, (0, 0), 0.4 / z)
+    big = cv2.warpAffine(full, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)[..., :3]
+    out = np.array(page)
+    for gx in (1, 2):
+        for gy in (0, 1): out[ys[gy]:ys[gy] + c, xs[gx]:xs[gx] + c] = big[ys[gy]:ys[gy] + c, xs[gx]:xs[gx] + c]
+    if mask is not None:
+        al = np.clip((mask.astype(np.float32) - 70) * 1.7, 0, 255).astype(np.uint8)
+        al = cv2.warpAffine(al, M, (W, H), flags=cv2.INTER_LINEAR)
+        al[by + box:] = 0
+        v = al[..., None].astype(np.float32) / 255
+        out = (out * (1 - v) + big * v).astype(np.uint8)
+    out = cv2.resize(out, (cw, ch), interpolation=cv2.INTER_AREA)
+    return cv2.cvtColor(out, cv2.COLOR_RGB2RGBA)
+
+
+def cube(A, B, t, bg, cx, cy):
+    """Thẻ A xoay sang phải, thẻ B theo vào từ bên trái như hai mặt khối vuông, chân có bóng phản chiếu."""
+    ch, cw = A.shape[:2]
+    H, W = bg.shape[:2]
+    q, mid = math.radians(np.interp(t, TURN[0], TURN[1])), float(np.interp(t, TURN[0], TURN[2]))
+    s, c = math.sin(q), math.cos(q)
+    far, sq = 6.33 + 1.75 * mid, 1 - 0.143 * mid
+    def at(x, z):  # noqa: E306
+        k = 5.33 / (far - z)
+        return cx + x * k * cw / 2 * sq, ch / 2 * k
+    left, edge, right = at(-c - s, s - c), at(s - c, s + c), at(c + s, c - s)
+    out = bg
+    for im, (xa, ha), (xb, hb) in ((B, left, edge), (A, edge, right)):
+        if xb - xa < 1: continue
+        im = cv2.resize(im, (max(2, min(cw, round((xb - xa) * 1.3))), ch), interpolation=cv2.INTER_AREA)   # thu ngang trước, mặt nghiêng không răng cưa
+        w = im.shape[1]
+        ramp = np.clip(1 - (ch - np.arange(ch)) / (0.16 * ch), 0, 1).astype(np.float32) * 0.42
+        low = (im.astype(np.float32) * ramp[:, None, None]).astype(np.uint8)       # chân thẻ lật xuống, tắt dần
+        src = np.float32([[0, 0], [w, 0], [w, ch], [0, ch]])
+        for pic, quad in ((low, [(xa, cy + 3 * ha), (xb, cy + 3 * hb), (xb, cy + hb), (xa, cy + ha)]),
+                          (im, [(xa, cy - ha), (xb, cy - hb), (xb, cy + hb), (xa, cy + ha)])):
+            out = over(out, cv2.warpPerspective(pic, cv2.getPerspectiveTransform(src, np.float32(quad)), (W, H), flags=cv2.INTER_LINEAR))
+    return out
+
+
+def slash(a, A, B, t, fps):
+    """Thẻ A bị cắt chéo từ góc phải trên xuống góc trái dưới, hai nửa kéo ngang ra hai bên, khựng lại rồi văng đi; thẻ B nằm dưới."""
+    ch, cw = A.shape[:2]
+    y, x = np.mgrid[0:ch, 0:cw].astype(np.float32)
+    side = (1 - y / ch) * cw - x                                   # dương là nửa trên bên trái
+    n = math.hypot(1, cw / ch)
+    parts = [(-1, np.clip(side / n + 0.5, 0, 1)), (1, np.clip(-side / n + 0.5, 0, 1))]
+    parts = [(sg, (A.astype(np.float32) * m[..., None]).astype(np.uint8)) for sg, m in parts]
+
+    off, soon = (float(np.interp(u, *SPLIT)) * cw for u in (t, t + 1 / fps))
+    top = blank(cw, ch)
+    for sg, im in parts: top = over(top, cv2.warpAffine(im, np.float32([[1, 0, sg * off], [0, 1, 0]]), (cw, ch)))
+    k = round(min(0.05 * cw, (soon - off) * 0.32)) if off > 0.02 * cw else 0   # nhoè ngang theo tốc độ sắp tới; lúc mới cắt chỉ là một vạch mảnh
+    if a.blur > 1 and k > 1: top = cv2.blur(cv2.blur(top, (k, 1)), (k, 1))
+    sha = cv2.GaussianBlur(top[..., 3], (0, 0), cw * 0.011)
+    under = cv2.multiply(B, cv2.merge([255 - cv2.convertScaleAbs(sha, alpha=0.62)] * 3 + [np.full_like(sha, 255)]), scale=1 / 255)
+    return over(under, top)
+
+
+def post(a, sh, t0):
+    """Thẻ bài đăng: mỗi bộ ảnh một thẻ, người ở ảnh chính trồi khỏi lưới 9 ô; đổi thẻ bằng khối xoay rồi cắt chéo."""
+    W, H = sh.W, sh.H
+    cards, n = album(a), 0
+    wide = W / H > 0.78
+    ch = round(H * 0.94) // 2 * 2 if wide else H                    # khung ngang, vuông: thẻ 3:4 đứng giữa
+    cw = round(ch * 0.75) // 2 * 2 if wide else W
+    x0, y0 = (W - cw) // 2, (H - ch) // 2
+    said = a.say or []
+    if len(said) > len(cards): print(f"  có {len(said)} câu cho {len(cards)} thẻ, bỏ câu thừa")
+    pages, backs = [], []
+    for i, c in enumerate(cards):
+        pages.append(leaf(a, c, said[i] if i < len(said) else "", cw, ch, sh.fps))
+        if wide:
+            b = cv2.GaussianBlur(cover(load(c[3]), W // 4, H // 4), (0, 0), W / 130)
+            b = cv2.convertScaleAbs(cv2.resize(b, (W, H), interpolation=cv2.INTER_CUBIC), alpha=0.55)
+        else: b = blank(W, H, "#000000")
+        b[..., 3] = 255
+        backs.append(b)
+
+    dim = np.zeros((H, W), np.uint8)
+    dim[y0:y0 + ch, x0:x0 + cw] = 150
+    dim = cv2.merge([255 - cv2.GaussianBlur(dim, (0, 0), W / 90)] * 3 + [np.full_like(dim, 255)])     # bóng quanh thẻ trên khung ngang
+
+    def on(b, p):
+        if not wide: return p
+        o = cv2.multiply(b, dim, scale=1 / 255)
+        o[y0:y0 + ch, x0:x0 + cw] = p
+        return o
+    each = a.each
+    if a.bpm or a.music:
+        b = beats(a, 4)
+        step = (b[-1] - b[0]) / (len(b) - 1)
+        each = step * max(1, round(each / step))
+        while each < 1.3: each += step
+        t0 += b[0]
+        print(f"  mỗi thẻ {round(each / step)} phách ({each:.2f}s)")
+    turns = {"xoay": ["cube"], "cat": ["slash"], "xen": ["cube", "slash"]}[a.turn]
+    marks = [0.0] + [sh.snap(t0 + each * (i + 1)) for i in range(len(cards) - 1)]
+    end = sh.snap(marks[-1] + max(each, 1.2) + 0.8 + (t0 if len(cards) == 1 else 0))
+    now = 0.0
+    for i, p in enumerate(pages):
+        start = marks[i]
+        if i:
+            kind = turns[(i - 1) % len(turns)]
+            d = sh.snap(CUBE if kind == "cube" else SLASH)
+            A, B, ba, bb = pages[i - 1], p, backs[i - 1], backs[i]
+
+            def turn(t, kind=kind, A=A, B=B, ba=ba, bb=bb, d=d):
+                bg = ba if ba is bb else cv2.addWeighted(ba, 1 - clamp(t / d), bb, clamp(t / d), 0)
+                if kind == "cube": return cube(A, B, t + 0.5 / sh.fps, bg, x0 + cw / 2, y0 + ch / 2)
+                return on(bg, slash(a, A, B, t, sh.fps))
+            sh.scenes.append(Layer(f"{'xoay' if kind == 'cube' else 'cat-cheo'}-{i}", 0, d, turn))
+            now = start + d
+            print(f"  {'xoay khối' if kind == 'cube' else 'cắt chéo'} ở {start:.2f}s: đặt tiếng {'whoosh' if kind == 'cube' else 'chém rồi whoosh'}")
+        stop = marks[i + 1] if i + 1 < len(pages) else end - FADE
+        still = on(backs[i], p)
+        sh.scenes.append(Layer(f"the-{i + 1}", 0, sh.snap(stop) - sh.snap(now), lambda t, im=still: im, still=True))
+        now = stop
+    last = on(backs[-1], pages[-1])
+
+    def out(t):
+        o = cv2.convertScaleAbs(last, alpha=1 - clamp((t + 0.5 / sh.fps) / FADE))
+        o[..., 3] = 255
+        return o
+    sh.scenes.append(Layer("mo-den", 0, sh.snap(FADE), out))
+
+
+MODES = {"wall": wall, "spin": spin, "grid": grid, "reel": reel, "stack": stack, "tunnel": tunnel, "post": post}
 
 
 def main():
@@ -556,22 +816,31 @@ def main():
     p.add_argument("--subject", help="wall: PNG tách nền đứng trước tường ảnh; tunnel: PNG, .mov hoặc .webm nền trong suốt, người quay lưng")
     p.add_argument("--subject-alpha", type=float, default=1.0)
     p.add_argument("--seed", type=int, default=7)
-    p.add_argument("--each", type=float, help="spin: giây mỗi ảnh (0.8); reel: giây mỗi ảnh (2)")
+    p.add_argument("--each", type=float, help="spin: giây mỗi ảnh (0.8); reel: giây mỗi ảnh (2); post: giây mỗi thẻ (1.72)")
     p.add_argument("--angle", type=float, default=15, help="spin: độ xoay ban đầu")
     p.add_argument("--step", type=int, default=15, help="grid: số khung hình giữa hai ảnh")
     p.add_argument("--lyrics", help="reel: lời .srt")
     p.add_argument("--cards", type=int, help="stack: số thẻ xếp hàng ở đầu (mặc định 4 khung ngang, 3 khung dọc)")
     p.add_argument("--panels", type=int, help="stack: số ảnh vào xen kẽ nửa khung (mặc định theo số ảnh, 4-8)")
     p.add_argument("--pop", help="stack: ảnh có nhân vật trồi lên trên giấy")
-    p.add_argument("--no-pop", action="store_true", help="stack: bỏ đoạn nhân vật trồi lên")
+    p.add_argument("--no-pop", action="store_true", help="stack: bỏ đoạn nhân vật trồi lên; post: người nằm gọn trong lưới")
     p.add_argument("--sec", type=float, default=8.0, help="tunnel: độ dài đoạn đường hầm")
     p.add_argument("--around", type=int, default=25, help="tunnel: số ảnh một vòng ống")
     p.add_argument("--strip", type=int, default=5, help="tunnel: mỗi vòng là dải mấy ảnh lặp lại, 0 là mỗi ô một ảnh")
     p.add_argument("--rush", type=float, default=1.0, help="tunnel: nhanh chậm, 1 là như clip gốc")
+    p.add_argument("--who", default="", help="post: tên hiện trên thẻ")
+    p.add_argument("--say", action="append", help="post: câu của một thẻ, ghi nhiều lần theo thứ tự thẻ")
+    p.add_argument("--turn", choices=("xen", "xoay", "cat"), default="xen", help="post: đổi thẻ bằng khối xoay, cắt chéo, hay xen kẽ")
+    p.add_argument("--paper", default="#FFFFFF", help="post: màu giấy của thẻ")
+    p.add_argument("--ink", default="#333333", help="post: màu câu nói")
+    p.add_argument("--font", help="post: phông của tên")
     a = p.parse_args()
     a.photos = [f for x in a.photos for f in (sorted(glob.glob(x)) if any(c in x for c in "*?") else [x])]
-    if len(a.photos) < 2: die("cần ít nhất 2 ảnh")
-    a.each = a.each or {"reel": 2.0}.get(a.mode, 0.8)
+    if not a.photos: die("không thấy ảnh nào")
+    if a.mode == "post" and not any(x.split("=")[0] == "--size" for x in sys.argv): a.size = "1080x1440"  # như clip gốc
+    if a.mode != "post" and any(Path(f).is_dir() for f in a.photos): die("kiểu này nhận tệp ảnh, không nhận thư mục (chỉ post nhận thư mục)")
+    if a.mode != "post" and len(a.photos) < 2: die("cần ít nhất 2 ảnh")
+    a.each = a.each or {"reel": 2.0, "post": 1.72}.get(a.mode, 0.8)
     if a.gap is not None and a.gap < 0.2: die("--gap từ 0.2 trở lên")
     a.gap = a.gap or (0.47 if a.mode == "stack" else 0.45)
     if a.panels is not None and not 2 <= a.panels <= 10: die("--panels từ 2 đến 10")
@@ -580,6 +849,8 @@ def main():
     if not 1 <= a.sec <= 120: die("--sec từ 1 đến 120")
     if not 8 <= a.around <= 80: die("--around từ 8 đến 80")
     if not 0.2 <= a.rush <= 3: die("--rush từ 0.2 đến 3")
+    if a.mode == "post" and a.each < 1.2: die("--each của post từ 1.2 trở lên, ngắn hơn thì chưa kịp đọc đã đổi thẻ")
+    if not re.fullmatch(r"\d+x\d+", a.size.lower()): die(f"--size phải có dạng 1080x1440, nhận '{a.size}'")
     if a.strip < 0: die("--strip từ 0 trở lên")
     if a.subject and not Path(a.subject).is_file(): die(f"không thấy tệp {a.subject}")
     a.blur = 1 if a.draft else max(1, a.blur)

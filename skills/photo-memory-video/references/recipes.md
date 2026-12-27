@@ -47,6 +47,34 @@ Tách nhân vật cần `rembg`. Không có thì đặt `<tên ảnh>-tach.png` 
 
 Làm tay trong CapCut: mỗi thẻ là một lớp có mặt nạ chữ nhật, keyframe vị trí. Ảnh nửa khung dùng mặt nạ tuyến tính dọc, tăng độ mờ mép. Nhân vật dùng *Xoá nền*.
 
+## Thẻ bài đăng, người trồi khỏi lưới (`post`)
+
+Đo theo clip 7570269634721615122 của kênh edit.v53 (giây 49-55). Khung mặc định 1080x1440 như clip gốc; khung dọc 9:16 giãn thêm phần bìa, khung ngang và vuông đặt thẻ giữa nền mờ.
+
+**Ảnh.** Mỗi thẻ một thư mục:
+
+| Tệp | Dùng cho | Không có thì |
+|---|---|---|
+| `chinh.jpg` | bốn ô bên phải, người trồi lên | lấy ảnh đầu theo tên |
+| `chinh-tach.png` | người đã tách nền, cùng cỡ `chinh.jpg` | tự tách bằng `rembg` |
+| `bia.jpg` | dải ảnh trên cùng, nên là cảnh trống | có từ 7 ảnh thì lấy ảnh cuối, ít hơn thì dùng ảnh chính |
+| `dai-dien.jpg` | hai ảnh đại diện | ảnh ô giữa hàng cuối |
+| 5 ảnh khác | năm ô nhỏ | ít hơn thì lặp lại |
+
+Đưa ảnh rời cũng được: cứ 7 ảnh thành một thẻ, theo thứ tự chính, năm ô, bìa.
+
+Khoá: `--who` tên, `--say` câu của từng thẻ (ghi nhiều lần, dưới 60 ký tự, có emoji), `--each` giây mỗi thẻ (từ 1,2), `--turn` `xen`/ `xoay`/ `cat`, `--paper` và `--ink` màu giấy, màu chữ, `--font` phông của tên, `--no-pop` giữ người trong lưới.
+
+**Bố cục, tính theo bề ngang thẻ:** bìa cao 0,235; ảnh đại diện 0,164 bo góc nhẹ, một cái đè mép dưới bìa bên phải, một cái bên trái phía dưới; tên trắng cạnh ảnh đại diện phải, tên viền xanh cạnh ảnh đại diện trái; lưới bắt đầu ở 0,57, mỗi ô 0,221, khe 0,02. Ảnh chính phủ bốn ô, khe trắng đè lên ảnh nhưng **nằm sau người**. Đầu người cao hơn mép lưới 0,07-0,15.
+
+**Đổi thẻ:**
+
+- *Khối xoay*, 0,52 giây: thẻ mới vào từ trái, khối lùi còn 80% ở giữa chừng, nền đen, chân có bóng phản chiếu. Góc theo giây: 0,02 là 13 độ; 0,12 là 28; 0,28 là 51; 0,38 là 67; 0,45 là 78.
+- *Cắt chéo*, 0,87 giây: một vạch mảnh từ góc phải trên xuống góc trái dưới (0,05 giây), hai nửa bật ngang ra hai bên 0,26 bề ngang trong 0,05 giây kèm nhoè, trôi rất chậm tới 0,36 trong nửa giây, rồi văng hẳn. Mép cắt đổ bóng mờ xuống thẻ mới.
+- Thẻ cuối mờ đen trong 0,45 giây.
+
+Làm tay trong CapCut: ghép 9 ảnh vào lưới, đặt lên nền trắng, thêm nhãn dán lưới trắng 2x2. Đưa ảnh chính phủ bốn ô, thêm một bản nữa đã *Xoá nền* nằm trên lưới. Xuất ảnh thẻ, nhập lại rồi thêm chuyển cảnh *Khối lập phương* và *Cắt chéo* giữa các thẻ. Bản `--capcut` của script là từng đoạn thẻ và chuyển cảnh nối nhau; sửa chữ trên thẻ thì chạy lại lệnh.
+
 ## Đường hầm ảnh (`tunnel`)
 
 Đo theo clip 7587010375304924423 của kênh edit.v53 (giây 0-5 và 77-85), khung ngang 16:9.
