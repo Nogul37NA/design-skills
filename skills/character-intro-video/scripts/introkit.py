@@ -85,6 +85,13 @@ def text(s, path, size, maxw=1e9, fill=(255, 255, 255), shadow=0, sc=(10, 10, 14
     return from_pil(im.resize((max(1, round(im.width * thin)), im.height), Image.LANCZOS) if thin < 1 else im)
 
 
+def mid(a, s, path):
+    """Từ mép trên ảnh chữ a tới giữa thân chữ hoa: căn theo đây thì dấu mũ hay đuôi g, y không đẩy lệch dòng."""
+    f = font(path, 200)
+    t, b = f.getbbox(s, anchor="ls")[1::2]
+    return a.shape[0] * (-t + f.getbbox("H", anchor="ls")[1] / 2) / max(1, b - t)
+
+
 def paste(bg, a, x, y):
     """Đặt ảnh nhỏ a lên bg, góc trên trái (x, y); phần ra ngoài khung bị cắt."""
     x, y = round(x), round(y)
@@ -348,7 +355,7 @@ def freeze(a, sh):
         items.append((title, bx + (box_w - title.shape[1]) / 2, by + (bhx - title.shape[0]) / 2, 1.15, 1.42))
         if p.line:
             t2 = text(p.line, WF + "segoeuiz.ttf", H * (0.048 if land else 0.024), bw, (252, 252, 252), shw)
-            items.append((t2, tx, H * ty["tag"] - t2.shape[0] / 2, 1.08, 1.56))
+            items.append((t2, tx, H * ty["tag"] - mid(t2, p.line, WF + "segoeuiz.ttf"), 1.08, 1.56))
         hz = hazard(round(W * (0.255 if land else 0.42)), round(U * (0.058 if land else 0.05)), r)
         if land:
             hx = W * (0.565 if right else 0.715)
@@ -360,11 +367,12 @@ def freeze(a, sh):
             items.append((hz, W * 0.49, H * ty["sub"] - hz.shape[0] / 2, 1.13, 1.55))
         if a.team:
             t3 = text(a.team, SLANT, H * (0.045 if land else 0.023), bw * 0.7, (252, 252, 252), shw)
-            items.append((t3, tx + (W * 0.21 if land and right else (W * 0.185 if land else 0)), H * ty["sub"] - t3.shape[0] / 2 + (H * 0.012 if land else 0), 1.17, 1.6))
+            items.append((t3, tx + (W * 0.21 if land and right else (W * 0.185 if land else 0)), H * ty["sub"] - mid(t3, a.team, SLANT) + (H * 0.012 if land else 0), 1.17, 1.6))
             if i % 2: t4 = text(a.team.upper(), WF + "segoeuil.ttf", H * (0.078 if land else 0.036), W * (0.33 if land else 0.7), (225, 225, 225), 0, track=0.42)
             else: t4 = text(a.team, WF + "timesbd.ttf", H * (0.092 if land else 0.042), W * (0.33 if land else 0.7), (240, 240, 240), 0, track=0.03)
-            hx, sub = tx + bw * 0.42 if land else W / 2, (0.30 if land else 0.26) if a.sub else 0.5
-            heads.append((t4, hx - t4.shape[1] / 2, H * TOP * sub - t4.shape[0] / 2))
+            hx, sub = tx + bw * 0.42 if land else W / 2, (0.40 if land else 0.28) if a.sub else 0.5
+            m4 = mid(t4, a.team.upper() if i % 2 else a.team, WF + ("segoeuil.ttf" if i % 2 else "timesbd.ttf"))
+            heads.append((t4, hx - t4.shape[1] / 2, max(H * 0.006, H * TOP * sub - m4)))
         if a.sub:
             hx = tx + bw * 0.42 if land else W / 2
             t5 = text(a.sub, ROMAN if i % 2 == 0 else WF + "segoeui.ttf", H * ((0.030 if land else 0.016) if i % 2 == 0 else (0.021 if land else 0.012)), W * (0.33 if land else 0.7), (205, 205, 205), 0, track=0.03 if i % 2 == 0 else 0.16)
@@ -514,8 +522,8 @@ def moon(a, sh):
         tag = None
         if a.label and a.people[i].name:
             t1 = text(a.people[i].name, HEAVY, U * 0.036, W / n * 0.86)
-            tag = blank(t1.shape[1] + round(U * .03), t1.shape[0] + round(U * .026), a.moon)
-            paste(tag, t1, U * .015, U * .013)
+            tag = blank(t1.shape[1] + round(U * .03), max(t1.shape[0], round(U * .043)) + round(U * .024), a.moon)    # thẻ cao bằng nhau
+            paste(tag, t1, U * .015, tag.shape[0] * .53 - mid(t1, a.people[i].name, HEAVY))
 
         def fig(t, im=im, black=black, x0=x0, i=i, tag=tag, off=off, slotx=slotx):
             x = mix(x0, xs[i], e_out(seg(t, 0.13, 0.80)))
