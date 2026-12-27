@@ -11,6 +11,7 @@ import argparse
 import math
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[2] / "capcut-draft" / "scripts"
@@ -21,7 +22,7 @@ import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 from layerkit import cv2  # noqa: E402  (báo cách cài nếu thiếu)
 from layerkit import (FONT, IMG, Clip, Layer, blank, blur_time, clamp, common, cover, cover_rot, deliver, detect_beats, die, e_expo, from_pil,  # noqa: E402
-                      e_io, e_out, load, media_dur, mix, over, place, rgb, seg, show_from)
+                      e_io, e_out, fade, load, media_dur, mix, over, place, rgb, seg, show_from)
 
 CUTS = ("doc", "xien", "thoi", "goc")
 
@@ -770,8 +771,27 @@ def rings(st, J):
     k = min(1.0, max(J.ln - 0.4, J.ln * 0.85) / RING_ALL)       # cảnh ngắn thì chạy nhanh lên cho kịp nở hết
     half, ts, rs = math.hypot(W, H) / 2, [v[0] for v in RING], [v[1] for v in RING]
 
+    ink, when = None, None
+    if st.a.caption and J.k == 0:                              # chữ viết tay màu san hô, chỉ nằm trong vòng thứ ba
+        ws = st.a.caption.split()
+        cut = min(range(1, len(ws) + 1), key=lambda i: max(len(" ".join(ws[:i])), len(" ".join(ws[i:])))) if len(ws) > 1 else 1
+        rows = [q for q in (" ".join(ws[:cut]), " ".join(ws[cut:])) if q]
+        U = min(H, W * .95)
+        ims = [script_text(q, U * .155, (232, 130, 108), .02) for q in rows]
+        z = min(1, .62 * W / max(q.shape[1] for q in ims))
+        ink, when = blank(W, H), np.full((H, W), 9.0, np.float32)
+        for i, q in enumerate(ims):
+            cy = H * .52 + (i - (len(ims) - 1) / 2) * U * .165 * z
+            wq = q.shape[1] * z
+            ink = over(ink, cv2.dilate(place(q, W, H, W * (.5 + .012 * (1 if i else -1)), cy, z, -4), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (max(1, round(U * .007)) | 1,) * 2)))
+            row = np.abs(st.y - cy) < U * .0825 * z if len(ims) > 1 else np.ones((H, W), bool)
+            when = np.where(row, 1.25 + (i + np.clip((st.x - W / 2) / wq + .5, 0, 1)) * 1.4 / len(ims), when).astype(np.float32)
+
     def fn(t):
         im, u = J.shot(t), t / k
+        if ink is not None:
+            im0, im = im, over(im, cv2.multiply(ink, cv2.merge([np.clip((u - when) / .12, 0, 1).astype(np.float32)] * 4), dtype=cv2.CV_8U))
+        else: im0 = im
         if u >= RING_ALL: return im
         al = np.zeros((H, W), np.float32)
         for i, a in enumerate((.40, .50, 1.0)):
@@ -779,8 +799,10 @@ def rings(st, J):
             if v <= 0: continue
             q = clamp(v / 1.05)
             cx, cy, R = W * mix(1.02, .5, q), H * mix(1.10, .5, q), half * float(np.interp(v, ts, rs))
-            al = 1 - (1 - al) * (1 - a * np.clip(R - np.hypot(st.x - cx, st.y - cy) + .5, 0, 1))
-        o = im[..., :3] * al[..., None]
+            m = np.clip(R - np.hypot(st.x - cx, st.y - cy) + .5, 0, 1)
+            al = 1 - (1 - al) * (1 - a * m)
+        o = im0[..., :3] * al[..., None]
+        if ink is not None and u > 2 * RING_LAG: o = o + (im[..., :3].astype(np.float32) - im0[..., :3]) * m[..., None]
         if J.k and t < .35: o = o + J.prev(t)[..., :3] * ((1 - al) * (1 - e_out(t / .35)))[..., None]     # cảnh cũ tắt nhanh về đen
         return np.dstack([o, np.full((H, W), 255, np.float32)]).round().clip(0, 255).astype(np.uint8)
     return fn
@@ -849,11 +871,85 @@ def shards(st, J):
             if m.any() and ((m > 0) & (m < 255)).any(): o = over(o, cutout(f, m))        # cạnh xiên: mép mịn
             else: cv2.copyTo(f, m, o)
         return o
-    return lambda t: frame(J.k, t)
+    out = .94                                                 # cảnh cuối: nhoè toả từ tâm, hình uốn cong rồi tắt đen
+    close = J.k == J.n - 1 and st.a.dark > 0 and J.ln >= 2.0
+
+    def fn(t):
+        f, q = frame(J.k, t), t - (J.ln - out)
+        if not close or q <= 0: return f
+        k = .26 * clamp(q / .45) ** .8
+        acc = np.zeros(f.shape, np.float32)                    # nhoè đều hai phía: hình không to lên, không trôi
+        for i in range(24):
+            z = 1 + k * ((i + .5) / 24 - .42)
+            acc += cv2.warpAffine(f, np.float32([[z, 0, .5 * W * (1 - z)], [0, z, .55 * H * (1 - z)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        f = cv2.GaussianBlur(cv2.convertScaleAbs(acc, alpha=1 / 24), (0, 0), max(.3, H * .011 * clamp(q / .62)))
+        bend = W * .040 * clamp((q - .30) / .45) ** 1.3
+        if bend > .5:
+            my = np.broadcast_to(st.y.astype(np.float32) - .5, (H, W))
+            mx = st.x.astype(np.float32) - .5 + (bend * np.sin(st.y / H * 2 * math.pi * 1.15 - 1.9)).astype(np.float32)
+            f = cv2.remap(f, np.ascontiguousarray(np.broadcast_to(mx, (H, W))), np.ascontiguousarray(my), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        g = curve(q, ((0, 1), (.13, .96), (.27, .80), (.4, .62), (.54, .42), (.67, .25), (.8, .11), (.9, 0)))
+        g = 1 - (1 - g) * st.a.dark
+        lift = 34 * clamp(q / .5) * g                          # bớt tương phản: vùng đen hơi xám lên
+        o = f[..., :3].astype(np.float32) * g * (1 - .24 * clamp(q / .5)) + lift
+        return np.dstack([o, np.full((H, W), 255, np.float32)]).clip(0, 255).astype(np.uint8)
+    return fn
 
 
-# flip: (giây, nếp gấp đã đi được bao nhiêu phần đường chéo trang), đo từ clip gốc
-FOLD = ((0, 0), (.2, .185), (.4, .288), (.6, .37), (1.0, .57), (1.5, .78), (2.0, .97), (2.27, 1.09))
+# flip: (giây, nếp gấp đã đi được bao nhiêu phần đường chéo trang), đo từ clip gốc; trang bay hẳn ra ngoài khi trang kế đã gấp được 0,26 giây
+FOLD = ((0, 0), (.05, .045), (.12, .082), (.25, .15), (.35, .195), (.55, .288), (.75, .37), (1.15, .57), (1.65, .78), (1.9, .875), (2.27, .99), (2.4, 1.036), (2.53, 1.09))
+FLIP = 2.27
+# sao chổi: chỗ đầu sao ở từng mốc 0,15 giây, toạ độ theo bề ngang khung, gốc là (0,88; 0)
+COMET = ((15, 30), (40, 33), (50, 42), (50, 58), (25, 73), (17, 82), (13, 95), (15, 108), (58, 115), (95, 65), (95, 45), (93, 34), (75, 35), (72, 48), (73, 77), (100, 93))
+# bông hồng một nét: từng nét vẽ, đơn vị là một phần 5200 bề ngang khung
+ROSE = (((175, -40), (215, -10), (228, 40), (210, 90), (175, 115)), ((160, -35), (110, -45), (75, -10), (68, 40), (72, 80), (100, 75), (150, 55), (170, 30)),
+        ((65, 110), (110, 92), (160, 95), (180, 115), (155, 138), (100, 135), (65, 110)), ((95, 20), (120, -10), (150, -5), (160, 25), (130, 45), (100, 45), (95, 20)),
+        ((115, 10), (135, 5), (145, 20), (125, 30)), ((180, 20), (200, -5), (195, 50), (178, 80)), ((165, 60), (185, 130), (197, 200), (195, 280), (197, 350), (225, 400), (270, 437)),
+        ((197, 232), (245, 220), (270, 180), (258, 135), (250, 165), (215, 200), (197, 232)), ((190, 272), (150, 275), (118, 240), (118, 215), (160, 225), (190, 272)), ((200, 355), (212, 322), (250, 317), (240, 345), (200, 355)))
+
+
+def smooth(pts, n=10):
+    """Đường cong mềm đi qua mọi điểm (Catmull-Rom)."""
+    p = np.array(pts, np.float64)
+    q = np.vstack([p[:1], p, p[-1:]])
+    u = np.linspace(0, 1, n, endpoint=False)[:, None]
+    out = [.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u ** 2 + (3 * b - a - 3 * c + d) * u ** 3) for a, b, c, d in zip(q, q[1:], q[2:], q[3:])]
+    return np.vstack(out + [p[-1:]])
+
+
+def script_text(s, size, color, gap=0.0):
+    """Một dòng chữ kiểu ký tên. Font viết tay thiếu dấu tiếng Việt thì skill hand-drawn-video tự vẽ dấu; không có thì dùng chữ nghiêng."""
+    pen = KIT.parents[1] / "hand-drawn-video" / "scripts"
+    font = next((q for q in ("C:/Windows/Fonts/RAGE.TTF", "C:/Windows/Fonts/segoesc.ttf") if Path(q).is_file()), None)
+    if font and ((pen / "penkit.py").is_file() or s.isascii()):
+        n = round(size * 2)                                    # vẽ gấp đôi rồi thu lại cho mép mịn
+        if (pen / "penkit.py").is_file():
+            if str(pen) not in sys.path: sys.path.insert(0, str(pen))
+            from penkit import Hand
+            h = Hand(font, n)
+            put = h.line
+        else:
+            f = ImageFont.truetype(font, n)
+
+            def put(d, x, y, c):
+                if d: d.text((x, y), c, 255, f, "ls")
+                return f.getlength(c)
+    else:
+        q = "C:/Windows/Fonts/constani.ttf"
+        n = round(size * 1.7)
+        f = ImageFont.truetype(q if Path(q).is_file() else FONT, n)
+
+        def put(d, x, y, c):
+            if d: d.text((x, y), c, 255, f, "ls")
+            return f.getlength(c)
+    s = unicodedata.normalize("NFC", s)
+    wide = sum(put(None, 0, 0, c) + gap * n for c in s)
+    im = Image.new("L", (round(wide + n * 2), n * 4))
+    d, x = ImageDraw.Draw(im), float(n)
+    for c in s: x += put(d, x, n * 2.4, c) + gap * n
+    im = im.crop(im.getbbox())
+    m = np.array(im.resize((max(1, im.width // 2), max(1, im.height // 2)), Image.LANCZOS)).astype(np.float32) / 255
+    return flat(m.shape, m, color)
 
 
 def flip(st, J):
@@ -864,26 +960,71 @@ def flip(st, J):
     x0, y0 = (W - w) / 2, (H - h) / 2 + (.003 if land else -.01) * H
     x1, y1, line = x0 + w, y0 + h, max(2.0, .0040 * max(W, H))
     pw, ph = round(w), round(h)
-    hold = min(1.0, J.ln / FOLD[-1][0])
+    wide = W > 1.25 * H
+    unit = W if wide else 1.5 * W
+    comet_at, rose_at = ((.88 * W, 0), (.90 * W, .626 * H)) if wide else ((W - .19 * W, .004 * H), (W - .115 * W, y1 + (H - y1) * .30))
     if not hasattr(st, "bed"):                                # nền chung cho cả video, trang lật còn nền đứng yên
         b = cover(load(J.pages[0]), W, H, .5) if J.pages else J.any(0, 0)
         b = cv2.resize(b[..., :3], (max(8, W // 12), max(8, H // 12)), interpolation=cv2.INTER_AREA).astype(np.float32)
         b = cv2.GaussianBlur(b, (0, 0), sigmaX=b.shape[1] * .16, sigmaY=b.shape[0] * .075)
         b = cv2.resize(b, (W, H), interpolation=cv2.INTER_CUBIC)
         b = b * .5 + b.mean(2, keepdims=True) * .5             # bớt màu, pha sáng, ngả tím nhạt
-        band = cv2.GaussianBlur(cv2.resize(np.random.default_rng(8).random((14, 3)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC), (0, 0), H * .02)
-        b = b * .34 + np.array([186., 180, 206]) * .66 + (band[..., None] - .5) * 46      # vệt sáng ngang nhoè
+        rng = np.random.default_rng(8)
+
+        def blot(ny_, nx_, k): return cv2.GaussianBlur(cv2.resize(rng.random((ny_, nx_)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC), (0, 0), H * k)[..., None] - .5
+        y = (st.y / H)[..., None]
+        base = np.stack([np.interp(st.y[:, 0] / H, (0, .3, .6, 1), v) for v in ((205, 174, 155, 122), (197, 171, 154, 125), (213, 194, 180, 162))], 1)[:, None]
+        b = (b - b.mean((0, 1), keepdims=True)) * .30 + base + blot(16, 2, .02) * 40 + blot(7, 8, .05) * 46 + (st.x / W - .5)[..., None] * -14
+        b -= 38 * np.exp(-(((st.x / W - .55) / .035) ** 2 + (st.y / H / .13) ** 2))[..., None]      # vệt tối nhoè trên mép như clip gốc
         st.bed = np.dstack([b, np.full((H, W), 255, np.float32)]).clip(0, 255).astype(np.uint8)
-        rng = np.random.default_rng(5)
-        st.dust = [(rng.random(), rng.random(), min(.0052, rng.pareto(1.7) * .0011 + .0010), rng.random() * 6.3, rng.uniform(.4, 1)) for _ in range(90)]
+        art = np.zeros((H * 2, W * 2), np.uint8)               # bông hồng nét trắng, vẽ gấp đôi rồi thu lại
+        for q in ROSE:
+            pts = (smooth(q) * unit / 5200 + rose_at if wide else (smooth(q) - (150, 0)) * min(unit / 5200, (H - y1) * .62 / 480) + rose_at) * 2
+            cv2.polylines(art, [np.round(pts * 16).astype(np.int32)], False, 255, max(1, round(unit * .0014 * 2)), cv2.LINE_AA, 4)
+        art = cv2.GaussianBlur(cv2.resize(art, (W, H), interpolation=cv2.INTER_AREA), (0, 0), max(.4, unit * .0003)).astype(np.float32) / 255
+        st.bed = over(st.bed, flat((H, W), art * .68, (255, 255, 255)))
         if a.caption:
-            f = next((ImageFont.truetype(q, round(min(W, H) * .062)) for q in ("C:/Windows/Fonts/segoesc.ttf", "C:/Windows/Fonts/constani.ttf") if Path(q).is_file() and _has(q, a.caption)), None) or ImageFont.truetype(FONT, round(min(W, H) * .045))
-            bb = f.getbbox(a.caption)
-            c = Image.new("RGBA", (bb[2] - bb[0] + 8, bb[3] - bb[1] + 8))
-            ImageDraw.Draw(c).text((4 - bb[0], 4 - bb[1]), a.caption, (255, 255, 255, 240), f)
-            c = from_pil(c)
+            c = script_text(a.caption, min(W, H) * .086, (255, 255, 255), .03)
             k = min(1, .8 * w / c.shape[1], (H - y1) * .72 / c.shape[0])
-            st.bed = over(st.bed, place(c, W, H, W / 2, (y1 + H) / 2, k))
+            st.bed = over(st.bed, fade(place(c, W, H, W / 2, (y1 + H) / 2, k), .9))
+        rng = np.random.default_rng(5)
+        st.dust = [(rng.random(), rng.random(), float(rng.choice([.0008, .0012, .0017, .0026], p=[.42, .33, .17, .08])), rng.random() * 6.3, rng.uniform(.45, 1)) for _ in range(110)]
+        st.path = smooth(COMET, 12) * .00102 * unit + comet_at
+
+    def sparks(f, T):
+        """Hạt sáng có quầng bay lượn, nhấp nháy; sao chổi lấp lánh vẽ vòng ở góc trên phải, 3 giây một lượt."""
+        v = np.zeros((H, W), np.uint8)
+        g = np.zeros((H // 4 + 1, W // 4 + 1), np.uint8)
+        for x, y, z, p0, b in st.dust:
+            q = b * clamp(.5 + .75 * math.sin(T * (1.1 + p0 * .15) + p0)) ** 1.5
+            if q < .06: continue
+            X = (x + .012 * math.sin(T * .9 + p0) + T * .003) % 1 * W
+            Y = (y + .020 * math.cos(T * .7 + p0 * 2) - T * .008) % 1 * H
+            R = z * unit
+            cv2.circle(v, (round(X * 16), round(Y * 16)), max(10, round(R * 16)), int(255 * q), -1, cv2.LINE_AA, 4)
+            if z > .0011: cv2.circle(g, (round(X * 4), round(Y * 4)), max(16, round(R * 1.6 * 4)), int(230 * q), -1, cv2.LINE_AA, 4)
+        u = (T + .1) % 3.0
+        n = len(st.path) - 1
+        head = u / 2.35 * n
+        rng = np.random.default_rng(3)
+        jit = rng.normal(0, 1, (n + 1, 5, 2))
+        for i in range(int(min(head, n)) + 1):
+            age = (head - i) / n * 2.35                        # đuôi tàn dần trong 0,75 giây
+            q = clamp(1 - age / .75)
+            if q <= 0: continue
+            m = 5 if age < .35 else 2
+            for e in jit[i][:m]:
+                X, Y = st.path[i] + e * unit * .0021 * (.45 + q)
+                cv2.circle(v, (round(X * 16), round(Y * 16)), max(8, round(unit * .00075 * (.5 + q) * 16)), int(235 * q ** .8), -1, cv2.LINE_AA, 4)
+        if head <= n:
+            hx, hy = st.path[int(head)]
+            for i in range(8):                                 # ngôi sao nhiều cánh ở đầu
+                th_, l = i * math.pi / 4 + T * 2, unit * (.0070 if i % 2 else .0052)
+                cv2.line(v, (round(hx * 16), round(hy * 16)), (round((hx + math.cos(th_) * l) * 16), round((hy + math.sin(th_) * l) * 16)), 255, max(1, round(unit * .0009)), cv2.LINE_AA, 4)
+        core = cv2.GaussianBlur(v, (0, 0), max(.5, unit * .0006))
+        halo = cv2.resize(cv2.GaussianBlur(g, (0, 0), max(.6, unit * .0011)), (W, H), interpolation=cv2.INTER_LINEAR)
+        al = cv2.add(core, cv2.convertScaleAbs(halo, alpha=.75))
+        return over(f, cv2.merge([al, al, al, al]))
 
     def page(im):
         """Ảnh đã cắt vừa trang, có viền đen."""
@@ -900,37 +1041,35 @@ def flip(st, J):
 
     def put(im, M): return cv2.warpAffine(im, np.float32(M), (W, H), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0))
 
-    def fn(t):
-        f = st.bed.copy()
-        T = J.t0 + t
-        for x, y, z, ph0, b in st.dust:                       # hạt sáng trôi chậm, nhấp nháy
-            q = b * (.5 + .5 * math.sin(T * 1.7 + ph0)) ** 2
-            if q > .08: cv2.circle(f, (round(((x + T * .004) % 1) * W), round(((y - T * .006) % 1) * H)), max(1, round(z * max(W, H))), tuple(int(v) for v in f[min(H - 1, round(((y - T * .006) % 1) * H)), min(W - 1, round(((x + T * .004) % 1) * W)), :3] * (1 - q) + 255 * q) + (255,), -1, cv2.LINE_AA)
-        flat_ = [[1, 0, x0], [0, 1, y0]]
-        new = put(page(J.any(J.k, t)), flat_)
-        D = L * float(np.interp(t / hold, [v[0] for v in FOLD], [v[1] for v in FOLD])) if J.k else L * 9
-        if D >= L * 1.085: return over(f, new)
-        old = page(J.any(J.k - 1, J.span(J.k - 1) + t))
+    flat_ = [[1, 0, x0], [0, 1, y0]]
+    R = np.array([[1 - 2 * nx * nx, -2 * nx * ny], [-2 * nx * ny, 1 - 2 * ny * ny]])
+
+    def travel(k, t):                                          # nếp gấp của lần lật vào cảnh k, t giây sau khi cảnh k bắt đầu
+        q = t * max(1.0, FLIP / J.span(k))
+        return L * float(np.interp(q, [v[0] for v in FOLD], [v[1] for v in FOLD])) if q < FOLD[-1][0] else None
+
+    def lift(f, k, t):
+        """Trang cảnh k-1 đang lật để lộ cảnh k."""
+        D = travel(k, t)
+        if D is None: return f
+        old = page(J.any(k - 1, J.span(k - 1) + t))
         up = np.clip(s - D + .5, 0, 1)                         # phần trang cũ chưa gấp tới
-        f = over(f, new)
-        sh = np.clip(1 - (D - s) / (soft * 1.6), 0, 1) * (s < D) * inside * min(1, D / soft / 3) * .30
-        f = over(f, flat((H, W), sh, (0, 0, 0)))               # bóng nếp gấp đổ xuống ảnh mới
-        f = over(f, cv2.multiply(put(old, flat_), cv2.merge([up] * 4), dtype=cv2.CV_8U))
-        # mặt lật: điểm q trên màn hình lấy hình ở q - 2(s-D)n
-        c = 2 * (D + x1 * nx + y1 * ny)
-        R = np.array([[1 - 2 * nx * nx, -2 * nx * ny], [-2 * nx * ny, 1 - 2 * ny * ny]])
+        if D < L:
+            sh = np.clip(1 - (D - s) / (soft * 1.6), 0, 1) * (s < D) * inside * min(1, D / soft / 3) * .30
+            f = over(f, flat((H, W), sh, (0, 0, 0)))           # bóng nếp gấp đổ xuống ảnh mới
+            f = over(f, cv2.multiply(put(old, flat_), cv2.merge([up] * 4), dtype=cv2.CV_8U))
+        c = 2 * (D + x1 * nx + y1 * ny)                        # mặt lật: điểm q trên màn hình lấy hình ở q - 2(s-D)n
         flap = put(old, np.column_stack([R, R @ [x0, y0] + c * np.array([nx, ny])]))
         flap = cv2.multiply(flap, cv2.merge([up] * 4), dtype=cv2.CV_8U)
         lay = cv2.GaussianBlur(flap[..., 3], (0, 0), soft * .8).astype(np.float32) / 255 * .42 * up
         return over(over(f, flat((H, W), lay, (0, 0, 0))), flap)
+
+    def fn(t):
+        f = over(sparks(st.bed, J.t0 + t), put(page(J.any(J.k, t)), flat_))
+        if J.k: f = lift(f, J.k, t)
+        if J.k > 1 and J.ways[J.k - 1] == "flip": f = lift(f, J.k - 1, J.span(J.k - 1) + t)     # trang trước nữa còn đang bay ra
+        return f
     return fn
-
-
-def _has(path, s):
-    """Font có đủ mọi chữ của s không (so với ô trống của font)."""
-    f = ImageFont.truetype(path, 40)
-    none = f.getmask("\U0010FFFE").getbbox(), bytes(f.getmask("\U0010FFFE"))
-    return all(c.isspace() or (f.getmask(c).getbbox(), bytes(f.getmask(c))) != none for c in s)
 
 
 def curve_lut(g, mid, top):
@@ -989,7 +1128,7 @@ def build(a, sh, files, styles):
         beat, first = 60 / bpm, a.offset if a.offset is not None else b[0]
         print(f"  nhạc {bpm:.1f} BPM, phách đầu ở {first:.2f}s; mỗi cảnh {a.beats} phách = {beat * a.beats:.2f}s")
     at = [0.0] + [sh.snap(first + beat * a.beats * i if beat else a.hold * i) for i in range(1, n + 1)]
-    if styles == ["shards"] and not beat: at[-1] = max(at[-1], at[-2] + 1.6)      # cảnh cuối đứng lại cho kịp xem
+    if styles == ["shards"] and not beat: at[-1] = max(at[-1], at[-2] + 2.27)      # cảnh cuối đủ tám mảnh, đứng lại rồi nhoè tắt đen
     st = Stage(a, W, H)
     st.pend = Pendulum(W, H, a.swing) if "watch" in styles else None
 
@@ -1131,8 +1270,8 @@ def main():
     p.add_argument("--pages", help="ember: thư mục hoặc các ảnh nền nháy sau lưng, cách nhau dấu phẩy; bỏ trống thì vẽ trang truyện. flip: một ảnh làm nền mờ")
     p.add_argument("--page-time", type=float, default=0.1, help="ember: giây mỗi ảnh nền")
     p.add_argument("--horizon", type=float, help="scan: đường chân trời ở đâu, 0 trên cùng, 1 dưới cùng; bỏ trống tự đoán")
-    p.add_argument("--caption", default="", help="flip: dòng chữ nhỏ viết tay dưới khung ảnh")
-    p.add_argument("--dark", type=float, default=1, help="settle: cuối cảnh tối về đen, 0 = tắt")
+    p.add_argument("--caption", default="", help="flip: dòng chữ ký dưới khung ảnh; rings: chữ viết tay hiện dần trong cảnh đầu")
+    p.add_argument("--dark", type=float, default=1, help="settle: cuối cảnh tối về đen; shards: cảnh cuối nhoè rồi tắt đen; 0 = tắt")
     p.add_argument("--edge", action="store_true", help="viền sáng trắng ám đỏ lam quanh cả video như clip gốc")
     p.add_argument("--model", default="u2net", help="mô hình rembg để tách chủ thể")
     p.add_argument("--key", help="màu phông để tách, ví dụ #00FF00 (không dùng rembg)")
