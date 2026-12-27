@@ -18,7 +18,7 @@ Liên quan: `beat-sync-editing` (có clip quay, dựng cả bài theo nhạc), `
 | Mở đầu mạnh, giới thiệu 4-6 cảnh | `grid` | 4-6 | 15 khung hình mỗi ảnh, hoặc theo phách |
 | Bài hát có lời, chậm | `reel` + `--lyrics` | 5-10 | 2 giây mỗi ảnh |
 | Giới thiệu nhân vật, nhóm bạn, rồi vào nhịp nhanh | `stack` + `--pop nguoi.jpg` | 12-16 (4 thẻ, 8 ảnh nửa khung, còn lại cắt theo nhịp) | 0,47 giây mỗi nhịp (`--gap`) hoặc theo phách |
-| Nhìn lại cả năm, một người đi vào giữa kỷ niệm | `tunnel` + `--subject nguoi.mov` | từ 20 (ít hơn thì ảnh lặp lại) | 0,95 vòng ảnh mỗi giây, có nhạc thì theo phách; dài `--sec` 8 giây |
+| Nhìn lại cả năm, một người đi vào giữa kỷ niệm | `tunnel` + `--subject nguoi.mov` | từ 20 (ít hơn thì ảnh lặp lại) | 1,11 vòng ảnh mỗi giây, mỗi vòng 5 ảnh lặp lại, có nhạc thì theo phách; dài `--sec` 8 giây |
 | Mở màn cho kiểu bất kỳ | thêm `--cover bia.jpg` | 1 ảnh bìa | khe mở xong ở giây 3 (`--open`) |
 
 ```bash

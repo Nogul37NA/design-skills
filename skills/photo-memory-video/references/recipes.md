@@ -51,12 +51,14 @@ Làm tay trong CapCut: mỗi thẻ là một lớp có mặt nạ chữ nhật, 
 
 Đo theo clip 7587010375304924423 của kênh edit.v53 (giây 0-5 và 77-85), khung ngang 16:9.
 
-- **Ống:** ảnh dán kín thành ống, không viền, không khe hở, đầu ảnh ở mép gần người xem. 25 ảnh một vòng. Máy quay nằm thấp, gần đáy ống, nên các vòng dồn sát nhau ở dưới và mở rộng ở trên. Điểm tụ ở giữa khung, 83% chiều cao tính từ trên xuống (khung dọc 78%).
-- **Chuyển động:** trôi đều về phía người xem, 0,95 vòng ảnh mỗi giây, không xoay. Có `--music` hoặc `--bpm` thì mỗi vòng khớp một phách hay hai phách. Nhanh chậm: `--rush`.
-- **Sáng tối:** nửa trên đủ sáng, đáy ống tối và ngả xám. Cuối ống là vầng trắng nhỏ, rộng khoảng 1/7 chiều ngang khung, nằm sau chân người.
+- **Ống:** ảnh dán kín thành ống, đầu ảnh ở mép gần người xem. 25 ô một vòng: 5 ảnh lặp lại 5 lần quanh ống, nên màu lặp đều và mắt không bị rối. Vòng sau lấy 5 ảnh khác. Mỗi vòng dài 0,8 bán kính ống.
+- **Máy quay:** nằm sát đáy ống (thấp hơn trục 0,92 bán kính), **ngửa lên 13 độ**, tiêu cự bằng chiều ngang khung. Đừng để nhìn thẳng: các vòng sẽ thành hình tròn đều, mất cảm giác đứng dưới đáy nhìn lên. Cuối ống nằm ở khoảng 90% chiều cao khung.
+- **Chuyển động:** trôi đều về phía người xem, 1,11 vòng ảnh mỗi giây, không xoay. Có `--music` hoặc `--bpm` thì mỗi vòng khớp một phách hay hai phách. Nhanh chậm: `--rush`.
+- **Sáng tối (góc quanh ống, 0 là đỉnh, 180 là đáy):** đủ sáng tới 110 độ, 135 độ còn 3/4, từ 160 độ còn 40% và ngả xám. Tối dần mượt, không có vạch.
+- **Cuối ống:** một đĩa trắng nhìn rõ hình tròn, rộng khoảng 1/7 chiều ngang khung, chân đĩa ngả xám, nằm sau chân người. Các vòng xa bạc dần trước khi tới đĩa.
 - **Người (`--subject`):** quay lưng, đi vào vầng sáng. Lúc đầu cao 2/3 khung, chân khuất mép dưới; cuối đoạn còn chưa tới 1/3. Clip nền trong suốt thì bước chân thật; PNG thì người chỉ nhún nhẹ theo bước.
 
-Khoá: `--sec` độ dài (8), `--around` số ảnh một vòng (25; bớt đi thì ảnh to hơn), `--rush` (1), `--seed` đổi cách xáo ảnh, `--focus` khi mặt người bị cắt (mỗi ô tỉ lệ 3:4).
+Khoá: `--sec` độ dài (8), `--around` số ô một vòng (25; bớt đi thì ảnh to hơn), `--strip` số ảnh khác nhau trong một vòng (5; 0 là mỗi ô một ảnh; nên để `--around` chia hết cho số này), `--rush` (1), `--seed` đổi cách xáo ảnh, `--focus` khi mặt người bị cắt (mỗi ô tỉ lệ 3:4).
 
 Clip gốc dùng clip quay trong từng ô; script dùng ảnh tĩnh.
 

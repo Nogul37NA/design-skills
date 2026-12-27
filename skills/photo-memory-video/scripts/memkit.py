@@ -408,27 +408,32 @@ class Walker:
         return self.cut(load(self.files[min(round(t * self.fps), len(self.files) - 1)], keep=True))
 
 
+# Đo trên khung hình clip gốc, đã trải phẳng thành ống: độ sáng và độ ngả xám theo góc quanh ống (0 là đỉnh, 180 là đáy)
+FLOOR = ((0, 105, 115, 125, 135, 145, 155, 165, 180), (1, 1, .97, .90, .76, .62, .48, .40, .36), (0, 0, .04, .08, .15, .38, .45, .5, .5))
+
+
 def tunnel(a, sh, t0):
     """Đường hầm ảnh: ảnh dán kín thành ống, lao về phía người xem; một người đi vào vầng sáng cuối ống."""
     W, H, P = sh.W, sh.H, len(a.photos)
-    N, L, LEAN = a.around, 0.86, 0.75      # số ảnh một vòng, bề dài một vòng, máy quay thấp hơn trục ống 0,75 bán kính
+    N, L, LOW = a.around, 0.80, 0.916      # số ảnh một vòng, bề dài một vòng, máy quay thấp hơn trục ống 0,916 bán kính
     if a.bpm or a.music:
         b = beats(a, 8)
         rate, first = (len(b) - 1) / (b[-1] - b[0]), b[0]
-        while rate > 1.4: rate /= 2
-        while rate < 0.7: rate *= 2
+        while rate > 1.6: rate /= 2
+        while rate < 0.8: rate *= 2
         print(f"  {rate:.2f} vòng ảnh mỗi giây, khớp phách")
-    else: rate, first = 0.95, 0.0
+    else: rate, first = 1.11, 0.0
     rate *= a.rush
     dur = sh.snap(a.sec)
-    U = float(W) if W >= H else H * 1.15                    # đơn vị phối cảnh
-    vx, vy = W / 2, H * (0.83 if W >= H else 0.78)          # điểm tụ
+    wide_ = W >= H
+    F, tilt = (0.99 * W, 0.224) if wide_ else (1.15 * H, 0.325)     # tiêu cự, góc máy ngửa lên (13 độ)
     # --- mỗi điểm ảnh nằm ở đâu trên thành ống
-    X, Y = np.meshgrid((np.arange(W, dtype=np.float32) + .5 - vx) / U, (np.arange(H, dtype=np.float32) + .5 - vy) / U)
-    q = 1 - LEAN * LEAN
-    D = -LEAN * Y                                            # tâm vòng gần dời lên trên
-    s = np.maximum((-D + np.sqrt(D * D + q * (X * X + Y * Y))) / q, 1e-3)
-    ang = np.arctan2(X, -(Y + LEAN * s)) / (2 * math.pi)     # 0 ở đỉnh ống
+    X, Y = np.meshgrid((np.arange(W, dtype=np.float32) + .5 - W / 2) / F, (H * 0.508 - np.arange(H, dtype=np.float32) - .5) / F)
+    up, ahead = Y * math.cos(tilt) + math.sin(tilt), math.cos(tilt) - Y * math.sin(tilt)
+    q = X * X + up * up
+    s = (LOW * up + np.sqrt(LOW * LOW * up * up + q * (1 - LOW * LOW))) / np.maximum(q, 1e-7)
+    z = np.clip(s * ahead, 0.02, 400).astype(np.float32)           # xa máy quay bao nhiêu bán kính ống
+    ang = np.arctan2(X * s, up * s - LOW) / (2 * math.pi)          # 0 ở đỉnh ống
     # --- tập ảnh, nhiều cỡ để phần xa không răng cưa
     tw, th = (240, 320) if a.draft else (384, 512)
     cols = max(1, min(P, 32000 // tw))
@@ -436,13 +441,16 @@ def tunnel(a, sh, t0):
     base = np.zeros((rows * th, cols * tw, 3), np.uint8)
     for i, f in enumerate(a.photos):
         y, x = i // cols * th, i % cols * tw
-        base[y:y + th, x:x + tw] = cover(load(f), tw, th, a.focus, Path(f).name)[..., :3]
+        im = cover(load(f), tw, th, a.focus, Path(f).name)[..., :3].copy()
+        im[:th // 85] = im[:th // 85] * 0.5                        # khe tối mảnh giữa hai vòng
+        base[y:y + th, x:x + tw] = im
     lod = [(base, tw, th)]
     while lod[-1][1] > 6:
         w, h = lod[-1][1] // 2, lod[-1][2] // 2
         lod.append((np.concatenate([np.concatenate([cv2.resize(lod[-1][0][r * lod[-1][2]:(r + 1) * lod[-1][2], c * lod[-1][1]:(c + 1) * lod[-1][1]], (w, h), interpolation=cv2.INTER_AREA)
                                                     for c in range(cols)], 1) for r in range(rows)], 0), w, h))
-    wide, long = s * U * 2 * math.pi / N, np.hypot(X, Y) * s * U * L * tw / th   # cỡ một ô trên khung, tính bằng điểm ảnh
+    gy, gx = np.gradient(z)
+    wide, long = F * 2 * math.pi / N / np.maximum(s, 1e-3), L / np.maximum(np.hypot(gx, gy), 1e-6) * tw / th   # cỡ một ô trên khung, tính bằng điểm ảnh
     size = np.minimum(np.minimum(wide, long) * 1.8, np.sqrt(wide * long))        # ô bị ép dẹt ở đáy ống: giữ nét chiều dài
     want = np.clip(np.log2(tw / np.maximum(size, 1)), 0, len(lod) - 1.001)
     pick = np.floor(want + 0.35).astype(np.int32)
@@ -452,30 +460,37 @@ def tunnel(a, sh, t0):
         if not len(px): continue
         px = np.concatenate([px, np.repeat(px[-1:], -len(px) % 1024)]).reshape(-1, 1024)   # xếp thành bảng cho cv2.remap
         bands.append((img, w, h, px))
-    # --- sáng tối: đáy ống tối và xám, cuối ống có vầng sáng
-    low = np.clip((-np.cos(ang * 2 * math.pi) + 0.12) / 0.95, 0, 1) ** 0.8 * np.clip((s - 0.17) / 0.25, 0, 1)
-    shade = ((1 - 0.68 * low) * (0.90 + 0.10 * np.clip((s - .05) / .3, 0, 1)))[..., None]
-    grey = (low * 0.45)[..., None]
-    gy = (Y + 0.02) / 1.25
-    far = np.hypot(X, gy)
-    halo = np.exp(-(far / 0.072) ** 4)[..., None] * 0.92 + np.exp(-(far / 0.12) ** 2)[..., None] * 0.14
-    halo = np.clip(halo, 0, 1).astype(np.float32)
-    mul = (shade * (1 - halo)).astype(np.float32)
-    white = (halo * np.array([250, 250, 255], np.float32) + 4 * grey * mul).astype(np.float32)
-    keep, pale = (np.repeat(x, 3, 2).astype(np.float32) for x in (mul * (1 - grey), mul * grey * 0.3))
+    # --- sáng tối: đáy ống tối dần và ngả xám, cuối ống là đĩa trắng rõ viền, chân đĩa ngả xám
+    ease = lambda x, lo, hi: (lambda k: k * k * (3 - 2 * k))(np.clip((x - lo) / (hi - lo), 0, 1))
+    deg = np.abs(ang) * 360
+    shade, grey = np.interp(deg, FLOOR[0], FLOOR[1]), np.interp(deg, FLOOR[0], FLOOR[2])
+    end = ease(z, 12.8, 17.5)
+    veil = np.maximum(ease(z, 6.0, 14.0) * 0.55 * shade ** 1.5, end)
+    ys = np.nonzero(end > 0.5)[0]
+    y0, y1 = (ys.min(), ys.max()) if len(ys) else (0, H)
+    k = np.clip(((np.arange(H) - y0) / max(1, y1 - y0) - 0.35) / 0.65, 0, 1) ** 1.5
+    plate = (240 - 100 * k)[:, None]
+    mul = (shade * (1 - veil))[..., None]
+    white = np.repeat((veil * plate)[..., None], 3, 2).astype(np.float32)
+    keep, pale = (np.repeat(x, 3, 2).astype(np.float32) for x in (mul * (1 - grey[..., None]), mul * grey[..., None] * 0.3))
     # --- phần không đổi theo giờ: cột ảnh và chỗ trong ảnh theo chiều ngang
     u = ang * N + 0.5
     col = np.floor(u).astype(np.int32)
-    u, col, deep = (u - col).astype(np.float32), col % N, (1 / (s * L)).astype(np.float32)
+    u, col, deep = (u - col).astype(np.float32), col % N, (z / L).astype(np.float32)
     bands = [(img, w, h, px, deep.take(px), col.take(px), np.clip(u.take(px) * w, .5, w - .5) - .5) for img, w, h, px in bands]
 
+    K = min(a.strip or N, P, N)
+
     def ring(n):
-        """Ảnh của vòng thứ n: xáo cả bộ, hai ô cạnh nhau không trùng."""
-        r = np.random.default_rng([a.seed, n & 0xFFFFFFFF])
-        out = np.concatenate([r.permutation(P) for _ in range(math.ceil(N / P))])[:N]
-        for i in range(N):
-            if out[i] == out[i - 1] and P > 2: out[i] = next(v for v in r.permutation(P) if v not in (out[i - 1], out[(i + 1) % N]))
-        return out.astype(np.int32)
+        """Vòng thứ n: một dải K ảnh lặp lại quanh ống như clip gốc; các vòng lần lượt lấy hết bộ ảnh rồi mới xáo lại."""
+        out, i = [], (n + 1000) * K
+        while len(out) < K:
+            v = int(np.random.default_rng([a.seed, i // P]).permutation(P)[i % P])
+            if v not in out: out.append(v)
+            i += 1
+        out = [out[j % K] for j in range(N)]
+        if out[-1] == out[0] and K > 2: out[-1] = out[1]          # chỗ giáp vòng: hai ô cạnh nhau không trùng
+        return np.array(out, np.int32)
     memo = {}
 
     def room(t):
@@ -503,15 +518,15 @@ def tunnel(a, sh, t0):
         who = Walker(a.subject, H * 0.75, sh.fps, t0 + dur)
 
         def walk(t):
-            k = clamp(t / max(dur, 0.1))
-            h = H / mix(1.5, 3.3, k ** 0.8) * (1 if W >= H else 0.82)    # đi xa dần: chiều cao giảm theo 1/khoảng cách
-            foot = vy + 0.38 * h
+            h = 1 / mix(1.54, 3.6, clamp(t / max(dur, 0.1)))             # đi xa dần: chiều cao giảm theo 1/khoảng cách
+            foot = H * (0.945 + 0.115 * clamp((h - 0.33) / 0.32))
+            h *= H * (1 if wide_ else 0.82)
             im = who.at(t)
-            x, rot = vx, 0.0
+            x, rot = W / 2, 0.0
             if who.still:
                 w = t * 2 * math.pi * 0.95
                 foot += -abs(math.sin(w)) * h * 0.014
-                x, rot = vx + math.sin(w) * h * 0.010, math.sin(w) * 0.7
+                x, rot = W / 2 + math.sin(w) * h * 0.010, math.sin(w) * 0.7
             z = h / im.shape[0]
             if z < 0.5: im, z = cv2.resize(im, None, fx=z * 1.5, fy=z * 1.5, interpolation=cv2.INTER_AREA), 1 / 1.5
             return place(im, W, H, x, foot - h / 2, z, rot)
@@ -551,6 +566,7 @@ def main():
     p.add_argument("--no-pop", action="store_true", help="stack: bỏ đoạn nhân vật trồi lên")
     p.add_argument("--sec", type=float, default=8.0, help="tunnel: độ dài đoạn đường hầm")
     p.add_argument("--around", type=int, default=25, help="tunnel: số ảnh một vòng ống")
+    p.add_argument("--strip", type=int, default=5, help="tunnel: mỗi vòng là dải mấy ảnh lặp lại, 0 là mỗi ô một ảnh")
     p.add_argument("--rush", type=float, default=1.0, help="tunnel: nhanh chậm, 1 là như clip gốc")
     a = p.parse_args()
     a.photos = [f for x in a.photos for f in (sorted(glob.glob(x)) if any(c in x for c in "*?") else [x])]
@@ -564,6 +580,7 @@ def main():
     if not 1 <= a.sec <= 120: die("--sec từ 1 đến 120")
     if not 8 <= a.around <= 80: die("--around từ 8 đến 80")
     if not 0.2 <= a.rush <= 3: die("--rush từ 0.2 đến 3")
+    if a.strip < 0: die("--strip từ 0 trở lên")
     if a.subject and not Path(a.subject).is_file(): die(f"không thấy tệp {a.subject}")
     a.blur = 1 if a.draft else max(1, a.blur)
     sh = show_from(a, f"ky niem {a.mode}")
