@@ -41,6 +41,23 @@ Năm chiêu, mỗi cảnh một chiêu, cảnh dài 0,6-0,8 giây:
 
 Kết bằng `end` với `fx: loe`.
 
+## Chữ to sau lưng nhân vật (`slide`, `swing`)
+
+Đo từ clip 7659415265406356743, khung ngang, 0,467 giây một cảnh, 10-14 cảnh.
+
+`slide`, giây tính từ chỗ cắt:
+
+| Giây | Hình |
+|---|---|
+| 0 | ảnh mới đứng yên, chưa có chữ |
+| 0,02-0,31 (từ dưới: 0,15-0,31) | chữ có chân màu trắng, rộng 0,83 khung, trượt vào và đậm dần |
+| 0,1-0,33 (từ dưới: 0,04-0,25) | nhân vật tách nền của cảnh sau trượt vào cùng hướng, đè lên chữ |
+| 0,3-0,467 | đứng yên cho người xem đọc, rồi cắt sang ảnh gốc của nhân vật vừa vào |
+
+`swing`: 0-0,13 giây ảnh và người nhoè dọc, lệch xuống rồi nét lại, chữ vẫn nét; chữ nghiêng nhanh tới 20 độ trong 0,17 giây, giữ, rồi 0,25 giây cuối về gần thẳng. Cảnh kế nghiêng ngược chiều. Phủ vết xước phim rất mờ.
+
+Làm tay trong CapCut: ảnh gốc ở dưới, chữ ở giữa, bản tách nền ở trên. Nửa đầu dùng hoạt ảnh vào *Trượt lên/ trái/ phải* 0,3 giây cho chữ và nhân vật. Nửa sau dùng hoạt ảnh vào *Rung dọc* 0,13 giây cho ảnh và nhân vật, hoạt ảnh kết hợp *Đung đưa* cho chữ. Canh mỗi ảnh đúng một phách rồi chép thuộc tính sang ảnh sau.
+
 ## Chia ba màn hình
 
 Ba dải ảnh trượt vào lệch nhau khoảng 7 khung hình, đường cong ra chậm (mũ 3), nhân vật tách nền nhảy lên trên cùng ở phách kế.

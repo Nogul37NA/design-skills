@@ -19,12 +19,13 @@ if not (KIT / "layerkit.py").is_file():
     sys.exit(f"LỖI: cần skill capcut-draft cạnh skill này ({KIT / 'layerkit.py'})")
 sys.path.insert(0, str(KIT))
 import numpy as np  # noqa: E402
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 from layerkit import cv2  # noqa: E402  (báo cách cài nếu thiếu)
-from layerkit import (FONT, IMG, Clip, Layer, blur_time, clamp, common, cover, damped, deliver, detect_beats, die, e_expo,  # noqa: E402
-                      e_io, e_out, load, media_dur, mix, place, seg, show_from, unmul)
+from layerkit import (FONT, IMG, Clip, Layer, blank, blur_time, clamp, common, cover, damped, deliver, detect_beats, die, e_expo, e_in,  # noqa: E402
+                      e_io, e_out, fade, from_pil, load, media_dur, mix, over, place, seg, show_from, unmul)
 
 WORD = "C:/Windows/Fonts/seguibli.ttf"  # chữ nghiêng đậm cho "word"
+SERIF = "C:/Windows/Fonts/times.ttf"  # chữ có chân của slide, swing
 STYLES = {
     "slow": "chạy chậm, phóng nhẹ: đoạn dẫn trước khi nhạc bùng",
     "hold": "giữ 3-5 phách; nhân vật của cảnh sau trượt vào trước chỗ cắt, xen kẽ phải trái",
@@ -32,6 +33,8 @@ STYLES = {
     "rewind": "clip tua tới nhanh rồi gần như dừng, tua ngược lại, vụt nhoè và tối hẳn đúng chỗ nối; neg: khung âm bản",
     "neg": "cảnh âm bản: phóng nhoè, khung âm bản, lật đen trắng, rung ngang; mỗi cảnh một chiêu",
     "hit": "mỗi phách một hình, phóng vào rồi dừng, rung ngắn",
+    "slide": "chữ to và nhân vật cảnh sau trượt vào cảnh đang chiếu, chữ kẹp giữa; từ dưới, phải, trái thay phiên",
+    "swing": "khung giật nhoè dọc, chữ to sau lưng nhân vật nghiêng 20 độ rồi về thẳng, mỗi cảnh đổi chiều",
     "end": "cảnh kết đứng yên, phóng rất nhẹ",
 }
 FX = {
@@ -47,7 +50,7 @@ FX = {
 }
 ITEM = {"src", "in", "subject", "focus", "fx", "word"}
 NEG = ["phong", "lat", "rung", "mat", "nhip"]
-KEYS = {"name", "music", "music_in", "bpm", "offset", "size", "fps", "sections", "texts"}
+KEYS = {"name", "music", "music_in", "bpm", "offset", "size", "fps", "sections", "texts", "word_font", "word_y"}
 
 
 def grid_of(s, here):
@@ -81,7 +84,8 @@ def read(path):
                     if not it[k].is_file(): die(f"phần {i}: thiếu tệp {it[k]}")
             if sec["style"] == "neg" and not it.get("fx"): it["fx"] = NEG[sum(x["style"] == "neg" for x in cuts) % len(NEG)]
             if it.get("fx") == "trang" and cuts: die("fx trang chỉ dùng cho cảnh đầu tiên")
-            cuts.append({**it, "style": sec["style"], "sec": i, "b0": beat, "n": n, "speed": sec.get("speed", 0.5),
+            if sec["style"] in ("slide", "swing"): it.setdefault("word", sec.get("word", ""))
+            cuts.append({**it, "dust": sec.get("dust", True), "side": sum(x["style"] == sec["style"] for x in cuts), "style": sec["style"], "sec": i, "b0": beat, "n": n, "speed": sec.get("speed", 0.5),
                          "neg": bool(sec.get("neg")), "turn": sum(x["style"] == "rewind" for x in cuts) % 2})
             beat += n
     return s, here, cuts
@@ -181,7 +185,40 @@ def curtain(im, t):
     return im
 
 
+def big_word(W, H, tx, font):
+    """Chữ in hoa giãn cách, rộng gần kín khung, đặt giữa."""
+    im, z, tx = Image.new("RGBA", (W, H), (0, 0, 0, 0)), min(W * 0.3, H * 0.265), tx.upper()
+    while True:
+        f = ImageFont.truetype(font, max(8, round(z)))
+        n = sum(f.getlength(c) + z * 0.17 for c in tx) - z * 0.17
+        if n <= W * 0.83 or z <= 8: break
+        z *= 0.97
+    x = (W - n) / 2
+    for c in tx:
+        ImageDraw.Draw(im).text((x, H / 2 + z * 0.34), c, font=f, fill="#FFFFFF", anchor="ls", stroke_width=max(0, round(z / 110)), stroke_fill="#FFFFFF")
+        x += f.getlength(c) + z * 0.17
+    return from_pil(im)
+
+
+def specks(W, H, k):
+    """Vài vết xước, hạt bụi phim; k là số thứ tự, đổi k thì đổi vết."""
+    m, rnd, u = np.zeros((H, W), np.uint8), random.Random(k * 7 + 3), min(W, H)
+    for _ in range(rnd.randint(4, 8)):
+        x, y, an, n = rnd.random() * W, rnd.random() * H, rnd.random() * 6.3, rnd.uniform(0.004, 0.03) * u
+        bend = rnd.uniform(-1.4, 1.4)
+        pts = [(x + n * i / 5 * math.cos(an + bend * i / 5), y + n * i / 5 * math.sin(an + bend * i / 5)) for i in range(6)]
+        cv2.polylines(m, [np.int32(np.array(pts) * 8)], False, rnd.randint(70, 150), max(1, round(u / 700)), cv2.LINE_AA, 3)
+    return cv2.merge([m] * 4)
+
+
+def slid(im, W, H, way, k, cy=0.5):
+    """Lớp trượt vào: way 0 từ dưới, 1 từ phải, 2 từ trái; k 0..1 là quãng đã đi."""
+    x, y = ((0, 1), (1, 0), (-1, 0))[way]
+    return place(im, W, H, W / 2 + x * W * (1 - k), H * cy + y * H * (1 - k))
+
+
 def punch(style, q, t):
+    if style in ("slide", "swing"): return 1.0
     if style == "hit": return 1.16 - 0.16 * e_expo(clamp(q * 1.8))
     if style == "ramp": return (mix(1.16, 1.0, e_out(q / 0.45)) if q < 0.45 else mix(1.0, 1.1, e_io((q - 0.45) / 0.55)))
     if style == "slow": return 1.0 + 0.08 * q
@@ -198,6 +235,10 @@ def build(a, s, here, cuts):
     at = lambda b: 0.0 if b == 0 else sh.snap(off + b * step)  # noqa: E731  cảnh đầu phủ cả phần trước phách một
     sub = 1 if a.draft else a.blur
     rnd = random.Random(5)
+    font = str(here / s["word_font"]) if s.get("word_font") else SERIF if Path(SERIF).is_file() else FONT
+    if not Path(font).is_file(): die(f"không thấy font {font}")
+    words, wy = {}, s.get("word_y", 0.49 if W >= H else 0.2)  # khung dọc: chữ ngang đầu, thân người che ít hơn
+    if not isinstance(wy, (int, float)) or not 0.05 <= wy <= 0.95: die("word_y từ 0.05 đến 0.95")
     for i, c in enumerate(cuts):
         t0, t1 = at(c["b0"]), at(c["b0"] + c["n"])
         d, st, src = t1 - t0, c["style"], Path(c["src"])
@@ -207,9 +248,15 @@ def build(a, s, here, cuts):
         if video and left < need - 1 / sh.fps:
             print(f"  cảnh báo: {src.name} chỉ còn {left:.1f}s, cảnh {i + 1} cần {need:.1f}s - sẽ đứng hình ở cuối")
         shot = Clip(src, W, H, sh.fps, c.get("in", 0), need, c.get("focus", 0.4))
+        word = None
+        if st in ("slide", "swing") and c["word"].strip():
+            word = words[c["word"]] = words[c["word"]] if c["word"] in words else big_word(W, H, c["word"].strip(), font)
+        own = cover(load(c["subject"], keep=True), W, H, c.get("focus", 0.4)) if st == "swing" and c.get("subject") else None
+        if st == "swing" and own is None and word is not None: print(f"  cảnh {i + 1}: chưa có subject, chữ nằm đè trước nhân vật")
         dirs = (rnd.choice((-1, 1)), rnd.choice((-1, 1)))
 
-        def fn(t, shot=shot, d=d, st=st, dirs=dirs, sp=c["speed"], neg=c["neg"], turn=c["turn"], fx=c.get("fx")):
+        def fn(t, shot=shot, d=d, st=st, dirs=dirs, sp=c["speed"], neg=c["neg"], turn=c["turn"], fx=c.get("fx"),
+               word=word, own=own, side=c["side"], dust=c["dust"]):
             def one(u):
                 u = max(0.0, u)
                 q = clamp(u / d)
@@ -220,6 +267,21 @@ def build(a, s, here, cuts):
                 k = damped(u, 7.5, 13) * W * 0.011 if st == "hit" else 0  # rung tắt dần ngay sau chỗ cắt
                 z = punch(st, q, u) + (0.025 if st == "hit" else 0)      # phóng dư để rung không hở mép
                 return place(shot.at(tt), W, H, W / 2 + k * dirs[0], H / 2 + k * dirs[1], z, edge=True)
+            if st == "swing":
+                f = min(1.6, d / 0.467)  # nhịp gốc 0,467 giây một cảnh
+                p = clamp(t / (0.13 * f))
+                y, n = H * (0.11 * (1 - p) ** 2 * math.cos(p * 7)), int(H * 0.105 * (1 - p) ** 1.3) | 1
+
+                def shake(im):
+                    if p >= 1: return im
+                    im = cv2.warpAffine(im, np.float32([[1, 0, 0], [0, 1, y]]), (W, H), borderMode=cv2.BORDER_CONSTANT if im is own else cv2.BORDER_REFLECT_101)
+                    return cv2.blur(cv2.blur(im, (max(1, n // 7) | 1, n)), (1, n // 2 | 1))
+                im = shake(shot.at(t))
+                if word is not None:
+                    tilt = (4 + 16.5 * e_out(clamp(t / (0.17 * f)))) * (1 - 0.95 * e_io(seg(t, d - 0.25 * f, d + 0.03)))
+                    im = over(im, place(word, W, H, W / 2, H * wy, 1, tilt * (-1 if side % 2 else 1)))
+                if own is not None: im = over(im, shake(own))
+                return over(im, specks(W, H, int(t * sh.fps / 3) + side * 50)) if dust else im
             if st == "rewind":
                 q = clamp(t / d)
                 cut = max(1 - t / 0.13, 1 - (d - t) / 0.1, 0)  # chỉ sát chỗ cắt mới tối và nhoè
@@ -244,10 +306,22 @@ def build(a, s, here, cuts):
             if fx == "loe" and t > d - 0.75: im = flare(im, (t - d + 0.75) / 0.75)
             return im
         # cảnh không phải nướng hiệu ứng thì đưa tệp gốc vào CapCut để đổi đoạn, chỉnh màu được
-        raw = st in ("hold", "end") and not c.get("fx") and (not video or left >= d)
+        raw = st in ("hold", "end", "slide") and not c.get("fx") and (not video or left >= d)
         sh.scenes.append(Layer(st, 0, d, fn, src=src if raw and a.capcut else None,
                                zoom=[1.0, round(punch(st, 1, 0), 3)], src_in=c.get("in", 0)))
-        if c.get("subject"):
+        if st == "slide":
+            nxt = cuts[i + 1] if i + 1 < len(cuts) else {}
+            f, way = min(1.6, d / 0.467), c["side"] % 3
+            (w0, w1), (p0, p1) = ((0.15, 0.31), (0.04, 0.25)) if way == 0 else ((0.02, 0.31), (0.1, 0.33))  # từ dưới: người trước, chữ sau; hai bên: ngược lại
+            if word is not None:
+                # lớp chữ nằm dưới, nhân vật đè lên
+                sh.overlays.append(Layer("chu", t0, d, lambda t, w=word, a0=w0 * f, a1=w1 * f, way=way: blank(W, H) if t < a0 else fade(slid(w, W, H, way, mix(0.55, 1, e_out(seg(t, a0, a1))), wy), clamp(0.25 + 0.85 * seg(t, a0, a1)))))
+            if nxt.get("subject"):
+                im = cover(load(nxt["subject"], keep=True), W, H, nxt.get("focus", 0.4))
+                g = lambda u, im=im, a0=p0 * f, a1=p1 * f, way=way: slid(im, W, H, way, e_io(0.22 + 0.78 * seg(u, a0, a1)) if u > a0 else 0)  # noqa: E731
+                sh.overlays.append(Layer("truot-" + Path(nxt["src"]).stem, t0, d, lambda t, g=g, a0=p0 * f: fade(g(t), clamp(0.4 + (t - a0) / 0.09))))
+            else: print(f"  cảnh {i + 1}: cảnh sau không có subject nên chỉ có chữ trượt vào")
+        if c.get("subject") and st != "swing" and not (i and cuts[i - 1]["style"] == "slide") and not (i == 0 and st == "slide"):
             if i == 0: die("cảnh đầu không dùng subject: subject trượt vào trên cảnh đứng trước nó")
             im = cover(load(c["subject"], keep=True), W, H, c.get("focus", 0.4))
             side = -1 if sum(1 for x in cuts[:i] if x.get("subject")) % 2 else 1
@@ -258,7 +332,7 @@ def build(a, s, here, cuts):
                 f = lambda u: place(im, W, H, W / 2 + side * W * 1.05 * (1 - e_out(clamp(u / ln))), H / 2)  # noqa: E731
                 return blur_time(f, t, 0.9 / sh.fps, sub)
             sh.overlays.append(Layer("truot-" + src.stem, sh.snap(t0 - ln), ln, move))
-        if c.get("word"):  # một chữ to giữa khung mỗi cảnh, chỉ hiện khi cảnh đã sáng
+        if c.get("word") and st not in ("slide", "swing"):  # một chữ to giữa khung mỗi cảnh, chỉ hiện khi cảnh đã sáng
             a0 = sh.snap(min(0.12, d * 0.15)) if st in ("rewind", "neg") else 0
             sh.texts.append({"text": c["word"], "start": t0 + a0, "duration": max(0.2, d - a0 * 2), "x": 0.5, "y": 0.5, "size": 18,
                              "font": WORD if Path(WORD).is_file() else FONT, "color": "#FF4A1C", "stroke": None})
