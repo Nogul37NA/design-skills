@@ -65,11 +65,13 @@ Làm tay trong CapCut: mỗi thẻ là một lớp có mặt nạ chữ nhật, 
 
 Khoá: `--who` tên, `--say` câu của từng thẻ (ghi nhiều lần, dưới 60 ký tự, có emoji), `--each` giây mỗi thẻ (từ 1,2), `--turn` `xen`/ `xoay`/ `cat`, `--paper` và `--ink` màu giấy, màu chữ, `--font` phông của tên, `--no-pop` giữ người trong lưới.
 
-**Bố cục, tính theo bề ngang thẻ:** bìa cao 0,235; ảnh đại diện 0,164 bo góc nhẹ, một cái đè mép dưới bìa bên phải, một cái bên trái phía dưới; tên trắng cạnh ảnh đại diện phải, tên viền xanh cạnh ảnh đại diện trái; lưới bắt đầu ở 0,57, mỗi ô 0,221, khe 0,02. Ảnh chính phủ bốn ô, khe trắng đè lên ảnh nhưng **nằm sau người**. Đầu người cao hơn mép lưới 0,07-0,15.
+**Bố cục, tính theo bề ngang thẻ:** bìa cao 0,235; ảnh đại diện 0,164 bo góc nhẹ, một cái đè mép dưới bìa bên phải, một cái bên trái phía dưới; tên trắng cạnh ảnh đại diện phải, tên viền xanh cạnh ảnh đại diện trái; lưới bắt đầu ở 0,57, mỗi ô 0,221, khe 0,02. Ảnh chính phủ bốn ô, khe trắng đè lên ảnh nhưng **nằm sau người**. Đầu người cao hơn mép lưới 0,07-0,15; người vươn cao thì câu nói tự nhích lên gần tên.
+
+**Chọn ảnh chính:** người to, chiếm gần hết bề ngang bốn ô, dáng nghiêng hoặc giơ tay, nền tối hoặc đậm màu. Người nhỏ đứng thẳng giữa khung thì cảm giác bật ra yếu đi nhiều. Năm ảnh ô nên cùng một nơi, cùng tông màu với ảnh chính; bìa là cảnh trống của nơi đó.
 
 **Đổi thẻ:**
 
-- *Khối xoay*, 0,52 giây: thẻ mới vào từ trái, khối lùi còn 80% ở giữa chừng, nền đen, chân có bóng phản chiếu. Góc theo giây: 0,02 là 13 độ; 0,12 là 28; 0,28 là 51; 0,38 là 67; 0,45 là 78.
+- *Khối xoay*, 0,52 giây: thẻ mới vào từ trái, khối lùi còn 80% ở giữa chừng, nền đen, chân có bóng phản chiếu. Góc theo giây: 0,03 là 9 độ; 0,10 là 27; 0,19 là 42; 0,29 là 57; 0,38 là 69; 0,45 là 79. Bóng sàn xám và rõ hình, sát chân có vạch tối.
 - *Cắt chéo*, 0,87 giây: một vạch mảnh từ góc phải trên xuống góc trái dưới (0,05 giây), hai nửa bật ngang ra hai bên 0,26 bề ngang trong 0,05 giây kèm nhoè, trôi rất chậm tới 0,36 trong nửa giây, rồi văng hẳn. Mép cắt đổ bóng mờ xuống thẻ mới.
 - Thẻ cuối mờ đen trong 0,45 giây.
 

@@ -537,10 +537,11 @@ def tunnel(a, sh, t0):
 # Đo trên clip gốc, tính theo bề ngang thẻ: đỉnh lưới, ô ảnh, khe; kéo ngang của hai nửa thẻ theo giây khi bị cắt chéo
 GRID, CELL, GAP = 0.570, 0.221, 0.0205
 CUBE, SLASH, FADE = 0.53, 0.87, 0.45
-TURN = ((0, .02, .12, .18, .28, .38, .45, .52), (0, 13, 28, 36, 51, 67, 78, 90), (0, .26, .78, .94, 1, .62, .22, 0))   # khối xoay: giây, góc, độ lùi ra xa
+TURN = ((0, .03, .10, .19, .29, .38, .45, .52), (0, 9, 27, 42, 57, 69, 79, 90), (0, .22, .76, 1.02, .95, .60, .20, 0))   # khối xoay: giây, góc, độ lùi ra xa
 SPLIT = ((0, .05, .066, .10, .17, .24, .40, .57, .64, .67, .70, .735, .77, .80, .835, .87),
          (.003, .004, .08, .262, .31, .34, .362, .40, .49, .535, .60, .68, .79, .91, 1.02, 1.12))
 SERIF = [f"C:/Windows/Fonts/{n}" for n in ("cambria.ttc", "georgia.ttf", "times.ttf")] + ["/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"]
+BOLD = [f"C:/Windows/Fonts/{n}" for n in ("cambriab.ttf", "georgiab.ttf", "timesbd.ttf")] + ["/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"]
 SANS = [f"C:/Windows/Fonts/{n}" for n in ("seguisb.ttf", "segoeui.ttf", "arial.ttf")] + ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
 EMOJI = "C:/Windows/Fonts/seguiemj.ttf"
 EMO = re.compile("([\U0001F000-\U0001FAFF\u2600-\u27BF\u2B50\u2B55\u2190-\u21FF][\uFE0F\u200D\U0001F3FB-\U0001F3FF\u2640\u2642\u2764\U0001F000-\U0001FAFF]*)")
@@ -615,37 +616,9 @@ def leaf(a, card, say, cw, ch, fps):
     page.paste(pic(top, W, y_top, 0.35), (0, 0))
     d = ImageDraw.Draw(page)
     serif, sans = [a.font] if a.font else SERIF, SANS
-    # hai ảnh đại diện bo góc
-    side, r = round(0.164 * U), round(0.011 * U)
-    ava = pic(me or rest[3 % len(rest)], side, side, 0.25)
-    m = Image.new("L", (side, side), 0)
-    ImageDraw.Draw(m).rounded_rectangle((0, 0, side - 1, side - 1), r, fill=255)
-    page.paste(ava, (round(0.768 * U), y_top - round(0.112 * U)), m)
-    y_me = y_top + round(0.0755 * U)
-    page.paste(ava, (round(0.036 * U), y_me), m)
-    if a.who:
-        px = 0.046 * U
-        while d.textlength(a.who, font=face(serif, px)) > 0.5 * U and px > 0.02 * U: px *= 0.95
-        f = face(serif, px)
-        d.text((0.753 * U, y_top - 0.022 * U), a.who, font=f, fill="#FFFFFF", anchor="rs")
-        at = (0.223 * U, y_me + 0.023 * U)                       # chữ rỗng: viền xanh, ruột xanh nhạt
-        d.text(at, a.who, font=f, fill="#58ACE8", anchor="ls", stroke_width=max(1, round(0.0036 * U)), stroke_fill="#58ACE8")
-        d.text(at, a.who, font=f, fill="#C9E5FA", anchor="ls")
-    if say:
-        px = 0.0365 * U
-        while True:                                              # chữ co lại cho vừa một dòng, dài quá thì hai dòng
-            f = face(sans, px)
-            ls, wide = rows_of(d, say, f, px, (0.93 - 0.215) * U)
-            if (len(ls) == 1 or (px < 0.0325 * U and len(ls) == 2)) and wide <= 0.72 * U: break
-            px *= 0.96
-            if px < 0.024 * U: die(f"câu của thẻ {name} dài quá, để dưới 60 ký tự: {say}")
-        for i, s in enumerate(ls): caption(d, 0.215 * U, y_me + 0.1175 * U + (i - (len(ls) - 1) / 2) * px * 1.3, s, f, px, rgb(a.ink))
-    # lưới 9 ô: ảnh chính chiếm bốn ô trên bên phải
     c, g = round(CELL * U), round(GAP * U)
     x0 = round((W - 3 * c - 2 * g) / 2)
     xs, ys = [x0 + i * (c + g) for i in range(3)], [y_grid + i * (c + g) for i in range(3)]
-    for i, (gx, gy) in enumerate(((0, 0), (0, 1), (0, 2), (1, 2), (2, 2))):
-        page.paste(pic(rest[i % len(rest)], c, c), (xs[gx], ys[gy]))
     box, bx, by = 2 * c + g, xs[1], ys[0]
     full = load(hero)
     h, w = full.shape[:2]
@@ -665,6 +638,40 @@ def leaf(a, card, say, cw, ch, fps):
     z = max(box / w, (box + rise[0]) / (h - ytop))
     up = clamp((h - ytop) * z - box, *rise)                        # người nhô lên bao nhiêu
     ox, oy = clamp(bx + box / 2 - xmid * z, bx + box - w * z, bx), by - up - ytop * z
+    # hai ảnh đại diện bo góc
+    side, r = round(0.164 * U), round(0.011 * U)
+    ava = pic(me or rest[3 % len(rest)], side, side, 0.25)
+    m = Image.new("L", (side, side), 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, side - 1, side - 1), r, fill=255)
+    page.paste(ava, (round(0.768 * U), y_top - round(0.112 * U)), m)
+    y_me = y_top + round(0.0755 * U)
+    page.paste(ava, (round(0.036 * U), y_me), m)
+    if a.who:
+        px = 0.046 * U
+        while d.textlength(a.who, font=face(serif, px)) > 0.5 * U and px > 0.02 * U: px *= 0.95
+        f = face(serif, px)
+        dark = Image.new("L", page.size, 0)                        # bóng rất nhẹ để tên trắng đọc được trên bìa sáng
+        ImageDraw.Draw(dark).text((0.753 * U, y_top - 0.022 * U), a.who, font=f, fill=255, anchor="rs")
+        dark = cv2.convertScaleAbs(cv2.GaussianBlur(np.array(dark)[:y_top], (0, 0), 0.009 * U), alpha=0.75)
+        page.paste((0, 0, 0), (0, 0), Image.fromarray(dark))
+        d.text((0.753 * U, y_top - 0.022 * U), a.who, font=f, fill="#FFFFFF", anchor="rs")
+        at, f = (0.223 * U, y_me + 0.023 * U), f if a.font else face(BOLD, px)      # chữ đậm xanh nhạt, viền xanh mảnh
+        d.text(at, a.who, font=f, fill="#6CAEDB", anchor="ls", stroke_width=max(1, round(0.0024 * U)), stroke_fill="#6CAEDB")
+        d.text(at, a.who, font=f, fill="#A9DBFB", anchor="ls")
+    if say:
+        px = 0.0365 * U
+        while True:                                              # chữ co lại cho vừa một dòng, dài quá thì hai dòng
+            f = face(sans, px)
+            ls, wide = rows_of(d, say, f, px, (0.93 - 0.215) * U)
+            if (len(ls) == 1 or (px < 0.0325 * U and len(ls) == 2)) and wide <= 0.72 * U: break
+            px *= 0.96
+            if px < 0.024 * U: die(f"câu của thẻ {name} dài quá, để dưới 60 ký tự: {say}")
+        y = y_me + 0.1175 * U
+        if up: y -= clamp(y + 0.035 * U - (y_grid - up), 0, 0.05 * U)          # người vươn cao thì câu nói nhường lên
+        for i, s in enumerate(ls): caption(d, 0.215 * U, y + (i - (len(ls) - 1) / 2) * px * 1.3, s, f, px, rgb(a.ink))
+    # lưới 9 ô: ảnh chính chiếm bốn ô trên bên phải
+    for i, (gx, gy) in enumerate(((0, 0), (0, 1), (0, 2), (1, 2), (2, 2))):
+        page.paste(pic(rest[i % len(rest)], c, c), (xs[gx], ys[gy]))
     M = np.float32([[z, 0, ox + (z - 1) / 2], [0, z, oy + (z - 1) / 2]])
     if z < 0.6: full, mask = cv2.GaussianBlur(full, (0, 0), 0.4 / z), None if mask is None else cv2.GaussianBlur(mask, (0, 0), 0.4 / z)
     big = cv2.warpAffine(full, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)[..., :3]
@@ -697,8 +704,9 @@ def cube(A, B, t, bg, cx, cy):
         if xb - xa < 1: continue
         im = cv2.resize(im, (max(2, min(cw, round((xb - xa) * 1.3))), ch), interpolation=cv2.INTER_AREA)   # thu ngang trước, mặt nghiêng không răng cưa
         w = im.shape[1]
-        ramp = np.clip(1 - (ch - np.arange(ch)) / (0.16 * ch), 0, 1).astype(np.float32) * 0.42
-        low = (im.astype(np.float32) * ramp[:, None, None]).astype(np.uint8)       # chân thẻ lật xuống, tắt dần
+        deep = (ch - np.arange(ch, dtype=np.float32)) / ch
+        ramp = 0.36 * np.clip(1 - deep / 0.5, 0, 1) * np.clip((deep - 0.006) / 0.01, 0, 1)
+        low = (im.astype(np.float32) * ramp[:, None, None]).astype(np.uint8)       # chân thẻ lật xuống sàn bóng, xám và rõ, sát mép có vạch tối
         src = np.float32([[0, 0], [w, 0], [w, ch], [0, ch]])
         for pic, quad in ((low, [(xa, cy + 3 * ha), (xb, cy + 3 * hb), (xb, cy + hb), (xa, cy + ha)]),
                           (im, [(xa, cy - ha), (xb, cy - hb), (xb, cy + hb), (xa, cy + ha)])):
@@ -718,10 +726,10 @@ def slash(a, A, B, t, fps):
     off, soon = (float(np.interp(u, *SPLIT)) * cw for u in (t, t + 1 / fps))
     top = blank(cw, ch)
     for sg, im in parts: top = over(top, cv2.warpAffine(im, np.float32([[1, 0, sg * off], [0, 1, 0]]), (cw, ch)))
-    k = round(min(0.05 * cw, (soon - off) * 0.32)) if off > 0.02 * cw else 0   # nhoè ngang theo tốc độ sắp tới; lúc mới cắt chỉ là một vạch mảnh
+    k = round(min(0.028 * cw, (soon - off) * 0.32)) if off > 0.02 * cw else 0   # nhoè ngang theo tốc độ sắp tới; lúc mới cắt chỉ là một vạch mảnh
     if a.blur > 1 and k > 1: top = cv2.blur(cv2.blur(top, (k, 1)), (k, 1))
     sha = cv2.GaussianBlur(top[..., 3], (0, 0), cw * 0.011)
-    under = cv2.multiply(B, cv2.merge([255 - cv2.convertScaleAbs(sha, alpha=0.62)] * 3 + [np.full_like(sha, 255)]), scale=1 / 255)
+    under = cv2.multiply(B, cv2.merge([255 - cv2.convertScaleAbs(sha, alpha=0.75)] * 3 + [np.full_like(sha, 255)]), scale=1 / 255)
     return over(under, top)
 
 
