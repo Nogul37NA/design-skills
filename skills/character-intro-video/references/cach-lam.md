@@ -42,6 +42,46 @@ Vòng trăng tâm (0,514W; 0,385H), bán kính 0,405H, là mảng cọ đỏ đ�
 
 Người chính tâm 0,262W, cao 0,66H, chân 0,83H. Hàng sau ở x 0,487; 0,695; 0,903W, chân 0,815H. Luồng đèn rộng 0,15W ở trên, 0,32W ở sàn, có 3-4 vệt sáng ngả xanh lơ. Chân tường chuyển mềm sang sàn, sàn tối ở sát tường rồi sáng dần ngả xanh ngọc ở đáy khung. Đèn hình bầu dục 0,115W x 0,053H. Thẻ bìa tâm (0,795W; 0,29H), nghiêng 11 độ, có dây treo. Đèn sáng nhất ở nửa trên màn, xuống sàn còn chưa tới nửa. Chân màn chìm vào tối. Hàng người sau chỉ còn khoảng 1/3 độ sáng. Chữ trên thẻ bìa giãn dòng gần kín thẻ.
 
+## giant (mã 7577698865185328392)
+
+| Giây | Việc |
+|---|---|
+| 0-0,19; tới 0,39 | vệt mực đỏ che giữa khung, rồi mờ hẳn |
+| 0,44-0,85 | ảnh nền khép từ trên và dưới về khe 0,40H; phía sau lộ nền đen (trên) và đỏ sẫm (dưới) |
+| 0,46-0,77 | bản chữ trắng quét chéo từ phải sang trái |
+| 0,57-0,92 | chữ đỏ bay vào từng cái, từ phải sang, xoay khoảng 150 độ, mỗi cái 0,18 giây, đáp lần lượt theo thứ tự đọc |
+| 0,44-0,74 | gạch chéo trên đầu chập ba lớp thành một, tên nhỏ quét từ trái, cột tam giác xoay rồi chúi xuống |
+| 0,60-0,92 | ảnh nhỏ bật lên thành hình thoi từng cái, cùng xoay về vuông |
+| 0,55-0,93 | khung vuông sáng xoay nhanh rồi chậm lại ở 45 độ; từ 1,0 xoay đều 74 độ mỗi giây theo chiều kim đồng hồ |
+| 3,93-4,13 | đổi dáng, sáu khung hình: tách màu; loá trong dải nghiêng; gần tắt hẳn; dải nghiêng vỡ; vỡ rộng; tách màu |
+
+Chữ to: x 0,14-0,855W, dòng một y 0,168-0,386H, dòng hai 0,424-0,642H; bản trắng lệch lên trái 0,005H. Đầu người cao khoảng 0,35-0,45H, đỉnh 0,08H, trục 0,5W. Khung sáng cạnh 0,507H, tâm (0,502W; 0,445H); khung thứ hai chỉ ló góc ở 0,917W. Tên nhỏ y 0,755H, hai hộp trắng y 0,837-0,94H, x 0,128-0,474W và 0,50-0,898W. Màn đỏ phủ nửa dưới, phủ cả thân người.
+
+## gold (mã 7608837233105308936)
+
+| Giây | Việc |
+|---|---|
+| 0-0,55 | người trồi từ dưới lên, đỉnh đầu 0,62H về 0,105H; khung 1, 4, 7 là bóng cam, khung 3 và 5 tắt hẳn |
+| 0,06-0,40 | hai tấm vàng nâu trượt vào góc trên trái và dưới phải |
+| 0,06-0,48 | tên vàng hiện từ hai đầu vào giữa |
+| 0,28-0,43 | dòng chữ trắng trồi lên từ mép tấm trên |
+| 0,60-0,90 | người lướt sang trái 0,2W, càng lúc càng nhanh; cắt thẳng |
+| 0,90-2,0 | nền đen, chữ khoét y 0,30-0,68H lộ ảnh vàng; từ 1,05 khuôn mặt trượt từ mép phải vào giữa trong 0,55 giây, chậm dần |
+
+Mép tấm dốc 0,309, dòng chữ dốc 0,272 (lên bao nhiêu điểm khi sang phải một điểm). Mép tấm trên chạm cạnh trái ở 0,452H, mép tấm dưới chạm cạnh phải ở 0,527H. Tia điện quấn quanh người lấy từ bản mở đầu clip.
+
+## split (mã 7607284050918640904)
+
+| Giây | Việc |
+|---|---|
+| 0-0,6 | nửa trên trắng, nửa dưới đen; chân dung trồi lên, đỉnh đầu 0,80H về 0,20H, qua vạch giữa thì đổi màu |
+| 0-0,4 | hai nửa tên hiện dần ở góc trên trái và dưới phải |
+| 0,9-1,4 | chân dung mờ dần; 0,27 giây cuối vạch chia xoay ngược chiều kim đồng hồ từ ngang thành dọc |
+| 1,4-1,8 | hai bóng người chồng nhau ở giữa hiện dần |
+| 1,4-2,55 | tách sang 0,395W và 0,595W, nhanh rồi chậm |
+| 1,45-3,5 | tên lớn y 0,78H hiện từng chữ, thứ tự lộn xộn, mỗi chữ mờ dần khoảng 1 giây |
+| 2,35-3,3 | cành cây mọc từ mép trái, chim đậu ở x 0,03W |
+
 ## Làm tay trong CapCut
 
 **freeze**: đứng hình khung cuối, nhân đôi, lớp trên tách nền. Lớp dưới dùng mặt nạ gương, khoá khung hình cho mặt nạ hẹp dần về 0. Lớp trên hạ độ bão hoà, khoá vị trí và cỡ trong 0,25 giây, thêm nhoè chuyển động. Tấm màu và khung vuông đặt giữa nền và người; chữ dùng hiệu ứng vào kiểu quét sang phải 0,3 giây.
@@ -49,3 +89,9 @@ Người chính tâm 0,262W, cao 0,66H, chân 0,83H. Hàng sau ở x 0,487; 0,69
 **moon**: mỗi người hai bản chồng nhau. Bản dưới kéo độ sáng về đen, chạy suốt; bản trên giữ màu, bắt đầu đúng phách. Khoá vị trí từ giữa ra cho cả hai bản cùng lúc.
 
 **stage**: người mới dùng khoá vị trí từ dưới lên kèm độ mờ. Ở mốc đổi người, khoá thêm cỡ 38%, vị trí hàng sau và độ sáng giảm một nửa cho người cũ. Gộp chữ và thẻ thành đoạn ghép rồi khoá vị trí một lần.
+
+**giant**: chữ to hai lớp, lớp trắng dưới lệch lên trái, lớp đỏ trên. Người tách nền đặt trên chữ, khung vuông (nhãn dán hình học, thêm hiệu ứng phát sáng) đặt giữa. Nền ảnh gốc dùng mặt nạ gương, khoá cho hẹp dần. Lớp phủ chuyển màu đỏ trong suốt đặt trên người, dưới chữ nhỏ. Đổi dáng dùng hiệu ứng nhiễu hình 0,2 giây.
+
+**gold**: ảnh nền chỉnh một màu vàng nâu, thêm hiệu ứng chấm in. Hai tấm chéo là ảnh có mặt nạ tách đôi xoay nghiêng, khoá vị trí mặt nạ. Cảnh hai: chữ trắng trên nền đen, gộp thành đoạn ghép, đặt trên ảnh vàng với chế độ hoà trộn nhân.
+
+**split**: nền trắng có mặt nạ tách đôi, khoá góc xoay 0 thành 90 độ. Bóng người là hai bản chồng nhau, một bản đảo màu, mỗi bản một mặt nạ tách đôi trùng vạch nền.

@@ -3,6 +3,9 @@
     python introkit.py freeze "an.png@an.jpg|Minh Anh|Trưởng nhóm|Người giữ nhịp cho cả đội" "binh.png@binh.jpg|Quốc Bình|Quay phim" --team "Phố Nhỏ" --sheet xem.jpg --draft
     python introkit.py moon an.png binh.png chi.png dung.png --music nhac.mp3 --size 1920x1080 --out doi-hinh.mp4
     python introkit.py stage "an.png|Minh Anh|Trưởng nhóm" "binh.png|Quốc Bình|Quay phim" --team "Phố Nhỏ" --capcut du-an/
+    python introkit.py giant "an.png+an2.png@an.jpg|Minh Anh|Trưởng nhóm|Người giữ nhịp cho cả đội" --size 1920x1080 --out minh-anh.mp4
+    python introkit.py gold "an.png|Minh Anh|Trưởng nhóm" --bg sanh.jpg --music nhac.mp3 --out vang-kim.mp4
+    python introkit.py split "an.png|Minh Anh|Phe đỏ" "binh.png|Quốc Bình|Phe xanh" --team "Hai thế giới" --out doi-dau.mp4
 
 Mỗi người: "tach-nen.png|Tên|Vai trò|Câu giới thiệu". Riêng freeze ghép thêm ảnh gốc sau dấu @ (cùng cỡ với PNG).
 """
@@ -10,190 +13,15 @@ import argparse
 import math
 import re
 import sys
-import unicodedata
 from pathlib import Path
 
-KIT = Path(__file__).resolve().parents[2] / "capcut-draft" / "scripts"
-if not (KIT / "layerkit.py").is_file():
-    sys.exit(f"LỖI: cần skill capcut-draft cạnh skill này ({KIT / 'layerkit.py'})")
-sys.path.insert(0, str(KIT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
-from PIL import Image, ImageDraw, ImageFont  # noqa: E402
-from layerkit import cv2  # noqa: E402  (báo cách cài nếu thiếu)
-from layerkit import (FONT, Layer, blank, blur_time, clamp, common, cover, deliver, detect_beats, die, e_in, e_io, e_out, fade,  # noqa: E402
-                      from_pil, load, media_dur, mix, over, place, rgb, seg, show_from)
+from PIL import Image, ImageDraw  # noqa: E402
 
-WF = "C:/Windows/Fonts/"
-HEAVY, SLANT, SERIF, ROMAN = WF + "seguibl.ttf", WF + "seguibli.ttf", WF + "cambriab.ttf", WF + "times.ttf"   # đều đủ dấu tiếng Việt
-COLORS = "#E6000A,#F07E00,#7A1FC4,#0B7BE0,#0E9F6E,#D6266E"
-
-
-# ------------------------------------------------------------------ người, chữ, chất liệu
-class Person:
-    def __init__(self, spec):
-        head, *rest = [s.strip() for s in unicodedata.normalize("NFC", spec).split("|")]
-        self.name, self.role, self.line = (rest + ["", "", ""])[:3]
-        cut, _, photo = head.partition("@")
-        self.file, self.photo = Path(cut), photo or None
-        self.im = load(cut, keep=True)
-        al = self.im[..., 3]
-        if al.min() > 250: die(f"{self.file.name} chưa tách nền: cần PNG có nền trong suốt")
-        ys, xs = np.nonzero(al > 24)
-        if not len(ys): die(f"{self.file.name} trống")
-        self.box = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
-        x0, y0, x1, y1 = self.box
-        self.cut = self.im[y0:y1, x0:x1]
-        h = y1 - y0
-        self.half = (al[y1 - 1, x0:x1] > 128).mean() > 0.35 and (x1 - x0) > 0.3 * h     # cắt ngang thân, không có chân
-
-        low = al[y1 - max(2, round(h * .06)):y1, x0:x1] > 128
-        self.mid = 0.5 if self.half or not low.any() else float(np.nonzero(low)[1].mean() / (x1 - x0))     # trục người theo hai bàn chân, 0..1 bề rộng
-
-    def sized(self, h):
-        """Người cao h điểm ảnh."""
-        k = h / self.cut.shape[0]
-        return cv2.resize(self.cut, (max(1, round(self.cut.shape[1] * k)), max(1, round(h))), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC)
-
-
-def font(path, size):
-    try: return ImageFont.truetype(path if Path(path).is_file() else FONT, max(8, round(size)))
-    except OSError: die(f"không mở được font {path}")
-
-
-def text(s, path, size, maxw=1e9, fill=(255, 255, 255), shadow=0, sc=(10, 10, 14), track=0.0, squeeze=1.0):
-    """Một dòng chữ cắt sát, tự thu nhỏ cho vừa maxw (bóp ngang tới squeeze trước). shadow: bóng cứng lệch xuống phải."""
-    f = font(path, size)
-    wide = lambda f: f.getlength(s) + track * f.size * max(0, len(s) - 1)
-    thin = min(1.0, maxw / wide(f))
-    if thin < squeeze: f = font(path, size * thin / squeeze)
-    thin = max(thin, squeeze) if thin < 1 else 1.0
-    pad = round(f.size * 0.35) + shadow
-    im = Image.new("RGBA", (round(wide(f)) + 2 * pad, round(f.size * 1.5) + 2 * pad))
-    d = ImageDraw.Draw(im)
-
-    def put(dx, dy, c):
-        if not track: return d.text((pad + dx, pad + dy), s, c, f)
-        x = pad + dx
-        for ch in s:
-            d.text((x, pad + dy), ch, c, f)
-            x += f.getlength(ch) + track * f.size
-    for k in range(shadow, 0, -1): put(k, k * 0.8, (*sc, 255))
-    put(0, 0, (*fill, 255))
-    b = im.getbbox()
-    if not b: return blank(2, 2)
-    im = im.crop(b)
-    return from_pil(im.resize((max(1, round(im.width * thin)), im.height), Image.LANCZOS) if thin < 1 else im)
-
-
-def mid(a, s, path):
-    """Từ mép trên ảnh chữ a tới giữa thân chữ hoa: căn theo đây thì dấu mũ hay đuôi g, y không đẩy lệch dòng."""
-    f = font(path, 200)
-    t, b = f.getbbox(s, anchor="ls")[1::2]
-    return a.shape[0] * (-t + f.getbbox("H", anchor="ls")[1] / 2) / max(1, b - t)
-
-
-def paste(bg, a, x, y):
-    """Đặt ảnh nhỏ a lên bg, góc trên trái (x, y); phần ra ngoài khung bị cắt."""
-    x, y = round(x), round(y)
-    H, W = bg.shape[:2]
-    h, w = a.shape[:2]
-    x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + w), min(H, y + h)
-    if x0 < x1 and y0 < y1: bg[y0:y1, x0:x1] = over(bg[y0:y1, x0:x1].copy(), a[y0 - y:y1 - y, x0 - x:x1 - x].copy())
-    return bg
-
-
-def noise(W, H, cells, rng, octaves=4):
-    """Nhiễu mây 0..1."""
-    out, k, tot = np.zeros((H, W), np.float32), 1.0, 0.0
-    for o in range(octaves):
-        n = cells * 2 ** o
-        g = rng.random((max(2, round(n * H / W)) + 2, n + 2)).astype(np.float32)
-        out += k * cv2.resize(g, (W, H), interpolation=cv2.INTER_CUBIC)
-        tot, k = tot + k, k / 2
-    out /= tot
-    lo, hi = np.percentile(out, (1, 99))
-    return np.clip((out - lo) / (hi - lo), 0, 1)
-
-
-def solid(rgb3, alpha):
-    """Màu (H,W,3) hoặc một màu + mặt nạ 0..1 -> RGBA nhân sẵn alpha."""
-    al = np.clip(alpha, 0, 1)[..., None]
-    return np.concatenate([np.clip(np.asarray(rgb3, np.float32) * al, 0, 255), al * 255], 2).astype(np.uint8)
-
-
-def streaks(W, H, n, rng, size, long=1.0):
-    """Mặt nạ vết xước và chấm vụn, 0..1."""
-    m = Image.new("L", (W, H))
-    d = ImageDraw.Draw(m)
-    for _ in range(n):
-        x, y, a = rng.uniform(0, W), rng.uniform(0, H), rng.normal(-0.12, 0.35)
-        ln = rng.uniform(0.02, 0.14) * W * long
-        pts = [(x + ln * i / 6 * math.cos(a), y + ln * i / 6 * math.sin(a) + rng.normal(0, size * 0.8)) for i in range(7)]
-        for p, q in zip(pts, pts[1:]):
-            if rng.random() < 0.72: d.line([p, q], fill=int(rng.uniform(90, 255)), width=max(1, round(rng.uniform(0.4, 1.2) * size)))
-    return np.asarray(m, np.float32) / 255
-
-
-def cracks(W, H, n, rng, size):
-    """Vết nứt tường: đường gãy khúc, chỗ đậm chỗ đứt, có nhánh."""
-    m = Image.new("L", (W, H))
-    d = ImageDraw.Draw(m)
-
-    def run(x, y, a, k, w):
-        for _ in range(k):
-            a += rng.normal(0, 0.34)
-            ln = rng.uniform(0.006, 0.018) * W
-            q = x + ln * math.cos(a), y + ln * math.sin(a)
-            if rng.random() < 0.80: d.line([(x, y), q], fill=int(rng.uniform(70, 235)), width=max(1, round(w * rng.uniform(0.5, 1.7))))
-            if w > size * .7 and rng.random() < 0.22: run(x, y, a + rng.choice((-1, 1)) * rng.uniform(.5, 1.1), k // 3, w * .6)
-            x, y = q
-    for _ in range(n): run(rng.uniform(.08, .92) * W, rng.uniform(.16, .80) * H, rng.uniform(0, 2 * math.pi), int(rng.integers(5, 14)), size)
-    return np.asarray(m, np.float32) / 255
-
-
-def spatter(W, H, n, rng, size, cx, cy, spread):
-    """Mực bắn: từng chùm chấm li ti quanh vài giọt lớn, thưa dần ra xa."""
-    m = Image.new("L", (W, H))
-    d = ImageDraw.Draw(m)
-    U = min(W, H)
-    for _ in range(15):
-        x0, y0 = cx * W + rng.normal(0, spread) * U, cy * H + rng.normal(0, spread) * U
-        for j in range(n // 15):
-            far = rng.exponential(0.075) * U if j else 0
-            an = rng.uniform(0, 2 * math.pi)
-            x, y = x0 + far * math.cos(an), y0 + far * math.sin(an)
-            r = size * (rng.uniform(1.3, 3.0) if j == 0 else rng.pareto(2.2) * .55 + .28)
-            r = min(r, size * 4.2)
-            d.ellipse([x - r, y - r * rng.uniform(.75, 1), x + r, y + r], fill=int(rng.uniform(170, 255)))
-    return np.asarray(m, np.float32) / 255
-
-
-def dots(W, H, n, rng, size, cx=0.5, cy=0.5, spread=0.3):
-    m = Image.new("L", (W, H))
-    d = ImageDraw.Draw(m)
-    for _ in range(n):
-        x, y = rng.normal(cx, spread) * W, rng.normal(cy, spread * 1.2) * H
-        r = size * rng.pareto(2.6) * 0.8 + size * 0.35
-        r = min(r, size * 3.6)
-        d.ellipse([x - r, y - r * rng.uniform(0.7, 1), x + r, y + r], fill=int(rng.uniform(150, 255)))
-    return np.asarray(m, np.float32) / 255
-
-
-def vblur(a, k):
-    return cv2.blur(a, (1, max(1, round(k)))) if k > 1.5 else a
-
-
-def music(a, sh):
-    """(giây một phách, giây nhạc của phách đầu) hoặc (None, 0)."""
-    if a.bpm: return 60 / a.bpm, a.music_in
-    if not a.music: return None, 0.0
-    bpm, beats, *_ = detect_beats(a.music, a.music_in)
-    print(f"  nhạc {bpm:.0f} BPM")
-    return 60 / bpm, a.music_in + (beats[0] if beats else 0)
-
-
-def on_beat(sec, beat, least=1):
-    return sec if not beat else max(least, round(sec / beat)) * beat
+from introlib import COLORS, HEAVY, ROMAN, SERIF, SLANT, WF, Person, cracks, dots, font, mid, music, noise, on_beat, paste, solid, spatter, streaks, text  # noqa: E402  (nạp trước: thêm đường dẫn tới layerkit)
+from layerkit import Layer, blank, clamp, common, cv2, deliver, die, e_io, e_out, fade, load, media_dur, mix, over, place, rgb, seg, show_from  # noqa: E402
+from intropost import giant, gold, split  # noqa: E402
 
 
 # ------------------------------------------------------------------ freeze: cảnh đứng hình, tách người, poster đổ vào
@@ -753,7 +581,7 @@ def _splits(words, k):
     return [[" ".join(words[:i])] + r for i in range(1, len(words) - k + 2) for r in _splits(words[i:], k - 1)]
 
 
-MODES = {"freeze": freeze, "moon": moon, "stage": stage}
+MODES = {"freeze": freeze, "moon": moon, "stage": stage, "giant": giant, "gold": gold, "split": split}
 
 
 def main():
@@ -772,6 +600,12 @@ def main():
     p.add_argument("--label", action="store_true", help="moon: hiện tên dưới chân khi lên màu")
     p.add_argument("--no-flash", action="store_true", help="moon: bỏ chớp sáng nhẹ lúc lên màu")
     p.add_argument("--curtain", default="#1273F0", help="stage: màu màn nhung")
+    p.add_argument("--thumbs", default="", help="giant: tối đa 5 ảnh nhỏ trong hộp trắng, cách nhau bằng dấu phẩy; bỏ trống là cắt từ ảnh người")
+    p.add_argument("--label-box", default="NỔI BẬT", help="giant: nhãn đỏ đầu hộp ảnh nhỏ")
+    p.add_argument("--bg", default="", help="gold: ảnh bối cảnh, mỗi người một ảnh cách nhau bằng dấu phẩy; bỏ trống là ảnh gốc sau dấu @ hoặc sảnh lớn tự vẽ")
+    p.add_argument("--head", default="", help="giant, gold, split: đầu cao bao nhiêu phần ảnh người, mỗi người một số (0.16,0.25; ghi 0 là tự dò). Người bị phóng quá to thì tăng số này")
+    p.add_argument("--duo", default="#FFFFFF,#000000", help="split: màu sáng, màu tối")
+    p.add_argument("--no-branch", action="store_true", help="split: bỏ cành cây và con chim")
     p.add_argument("--music")
     p.add_argument("--music-in", type=float, default=0)
     p.add_argument("--bpm", type=float)
@@ -780,9 +614,14 @@ def main():
     if a.each is not None and not 0.2 <= a.each <= 20: die("--each từ 0.2 đến 20 giây")
     if a.bpm is not None and not 40 <= a.bpm <= 240: die("--bpm từ 40 đến 240")
     if not 0.3 <= a.hold <= 30: die("--hold từ 0.3 đến 30 giây")
-    for c in a.colors.split(",") + [a.moon, a.curtain]:
+    if len(a.duo.split(",")) != 2: die("--duo cần đúng hai màu: màu sáng, màu tối")
+    for c in a.colors.split(",") + [a.moon, a.curtain] + a.duo.split(","):
         if not re.fullmatch(r"#?[0-9a-fA-F]{6}", c.strip()): die(f"màu phải có dạng #RRGGBB, nhận '{c}'")
     a.people = [Person(s) for s in a.people]
+    try: shares = [float(v) for v in a.head.split(",")] if a.head else []
+    except ValueError: die(f"--head là các số cách nhau bằng dấu phẩy, nhận '{a.head}'")
+    if any(v and not 0.05 <= v <= 0.8 for v in shares): die("--head từ 0.05 đến 0.8")
+    for q, v in zip([d for q in a.people for d in q.poses], shares): q.share = v or None
     if a.mode == "moon" and len(a.people) < 2: die("moon cần ít nhất 2 người")
     sh = show_from(a, "gioi-thieu")
     at0 = MODES[a.mode](a, sh)
