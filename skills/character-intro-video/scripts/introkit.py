@@ -312,12 +312,12 @@ def freeze(a, sh):
             t3 = text(a.team, SLANT, H * (0.045 if land else 0.023), bw * 0.7, (252, 252, 252), shw)
             items.append((t3, tx + (W * 0.21 if land and right else (W * 0.16 if land else 0)), H * ty["sub"] - t3.shape[0] / 2 + (H * 0.012 if land else 0), 1.17, 1.6))
             t4 = text(a.team, ROMAN, H * (0.084 if land else 0.040), W * (0.33 if land else 0.7), (238, 238, 238), 0, track=0.04)
-            hx, sub = tx + bw * 0.42 if land else W / 2, 0.33 if a.sub else 0.5
+            hx, sub = tx + bw * 0.42 if land else W / 2, (0.33 if land else 0.26) if a.sub else 0.5
             heads.append((t4, hx - t4.shape[1] / 2, H * TOP * sub - t4.shape[0] / 2))
         if a.sub:
             hx = tx + bw * 0.42 if land else W / 2
             t5 = text(a.sub, ROMAN, H * (0.030 if land else 0.016), W * (0.33 if land else 0.7), (205, 205, 205), 0, track=0.03)
-            heads.append((t5, hx - t5.shape[1] / 2, H * TOP * (0.80 if a.team else 0.5) - t5.shape[0] / 2))
+            heads.append((t5, hx - t5.shape[1] / 2, H * TOP * ((0.80 if land else 0.50) if a.team else 0.5) - t5.shape[0] / 2))
             heads.append((cv2.convertScaleAbs(t5, alpha=.62), tx + W * (0.13 if right else 0) if land else W * 0.09, H * (0.925 if land else 0.915)))
 
         def words(t, items=items, heads=heads):
@@ -331,7 +331,7 @@ def freeze(a, sh):
         veil = np.clip((yy / H - 0.44) / 0.16, 0, 1) * lip * 0.96 if not land else None
         front = over(solid(pan * 0.92, veil), boxed) if veil is not None else None
         # --- khung vuông xoay thành hình thoi sau lưng
-        dcx, dcy, side = (W * (0.855 if right else 0.145), H * 0.55, H * 0.70) if land else (W * 0.5, H * 0.36, W * 0.66)
+        dcx, dcy, side = (W * (0.855 if right else 0.145), H * 0.55, H * 0.70) if land else (W * 0.5, H * 0.36, min(W * 0.66, H * 0.372))
         q = round(side + U * 0.06)
         gy, gx = np.mgrid[0:q, 0:q].astype(np.float32)
         e = side / 2 - np.maximum(np.abs(gx - q / 2), np.abs(gy - q / 2)) + (noise(q, q, 40, r, 3) - .5) * U * 0.0022
