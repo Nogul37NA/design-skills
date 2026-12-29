@@ -2,6 +2,25 @@
 
 Theo [Semantic Versioning](https://semver.org/lang/vi/): `MAJOR.MINOR.PATCH`. Đổi số phiên bản bằng `python tools/bump_version.py <X.Y.Z|minor|patch>`.
 
+## 1.7.0 - 2026-12-29
+
+### Thêm
+8 skill video dựng lại theo từng khung hình của các clip hướng dẫn công khai trên kênh TikTok edit.v53. Skill nào cũng ra MP4 hoặc dự án CapCut:
+- `character-intro-video`: giới thiệu nhân vật, đội nhóm, sáu kiểu `freeze`, `moon`, `stage`, `giant`, `gold`, `split` (`introkit.py`).
+- `countdown-video`: đồng hồ lật đếm ngược, pháo hoa và số năm (`countkit.py`).
+- `logo-intro-video`: mở màn logo năm kiểu `spin`, `flip`, `swoop`, `badge`, `hourglass` (`logokit.py`).
+- `product-ad-video`: quảng cáo sản phẩm 16,5 giây (`adkit.py`).
+- `fashion-promo-video`: giới thiệu thời trang đỏ đen 9,8 giây (`lookkit.py`).
+- `app-promo-video`: giới thiệu ứng dụng, cửa hàng 14 giây (`appkit.py`).
+- `artist-promo-video`: giới thiệu ca sĩ, nghệ sĩ 46 giây, bản ngắn 35 giây (`starkit.py`).
+- `course-promo-video`: quảng bá khoá học, sự kiện 30 giây (`coursekit.py`).
+
+Kiểu mới cho skill đã có:
+- `mask-transition`: `ink`, `watch`, `eye`, `ember`, `scan`, `blinds`, `rings`, `shards`, `flip`; `--rail` thêm hàng gạch.
+- `beat-sync-editing`: `slide`, `swing`, `grid`, `dissolve`, `hole`, `columns`, `halves`, `mono`, `trio`, `bands`.
+- `photo-memory-video`: `stack` (thẻ ảnh xếp hàng), `tunnel` (đường hầm ảnh), `post` (thẻ bài đăng, người trồi khỏi lưới ảnh).
+- `lyrics-video`: `cd` (đĩa CD mở màn), `caro` (một từ lặp xếp chồng trên nền ca rô).
+
 ## 1.6.0 - 2026-12-22
 
 ### Thêm

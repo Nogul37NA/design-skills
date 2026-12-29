@@ -1,6 +1,6 @@
 # Bộ skill design chuyên nghiệp cho Claude
 
-75 skill giúp Claude thiết kế như một designer: web/landing, motion, ảnh social/poster, video/storyboard, in ấn, sự kiện, bao bì, nhận diện thương hiệu, pixel art, minh hoạ, nghệ thuật, typography/lettering, bài thuyết trình, UI/ứng dụng, dàn trang ấn phẩm, infographic số liệu, 3D, chỉ đạo hình ảnh, biển báo/ định hướng, thời trang/ họa tiết vải, tiếp cận/ bản địa hoá, email, bản đồ, quảng cáo hiển thị, tài liệu doanh nghiệp, thực đơn, nghiên cứu người dùng, hệ thống icon, bàn giao thiết kế, hệ thống thiết kế, chữ giao diện, bìa sách, lịch/ văn phòng phẩm, gian hàng triển lãm, giao diện game, CV/ portfolio, thiết kế dịch vụ, áo/ vật phẩm in, sticker/ emoji và giấy chứng nhận/ voucher/ vé — dựa trên một skill nền chung.
+83 skill giúp Claude thiết kế như một designer: web/landing, motion, ảnh social/poster, video/storyboard, in ấn, sự kiện, bao bì, nhận diện thương hiệu, pixel art, minh hoạ, nghệ thuật, typography/lettering, bài thuyết trình, UI/ứng dụng, dàn trang ấn phẩm, infographic số liệu, 3D, chỉ đạo hình ảnh, biển báo/ định hướng, thời trang/ họa tiết vải, tiếp cận/ bản địa hoá, email, bản đồ, quảng cáo hiển thị, tài liệu doanh nghiệp, thực đơn, nghiên cứu người dùng, hệ thống icon, bàn giao thiết kế, hệ thống thiết kế, chữ giao diện, bìa sách, lịch/ văn phòng phẩm, gian hàng triển lãm, giao diện game, CV/ portfolio, thiết kế dịch vụ, áo/ vật phẩm in, sticker/ emoji và giấy chứng nhận/ voucher/ vé — dựa trên một skill nền chung.
 
 
 ## Cài đặt (Claude Code)
@@ -82,13 +82,13 @@ Cập nhật bản mới: `/plugin marketplace update design-skill`. Mở phiên
 | `icomfy-video-style` | Dựng video dọc theo phong cách reel iComfy: 3 kiểu (khuyến mãi, trải nghiệm, kiến thức), màu, font, chữ động, bố cục thẻ | "Dựng clip này giống page iComfy" |
 | `interview-meme-style` | Video phỏng vấn hài kiểu "REJECTED" (trend hỏi xong trả lời xong có nhạc): khung bo góc nền đen, câu hỏi vàng từ khoá đỏ, zoom vào người trả lời, chữ bật nghiêng, dấu REJECTED + nhạc + chữ chạy địa chỉ quán | "Dựng 5 clip phỏng vấn này theo trend REJECTED, chữ chạy là địa chỉ 4 cơ sở" |
 | `hibi-cake-style` | Dựng video dọc theo phong cách reel tiệm bánh Hibi's Cake: cắt 1,6 giây, chữ từ khoá kiểu scrapbook, nhãn giấy tên bánh, chuyển cảnh xé giấy và ba sọc | "Dựng clip bánh khúc cây này giống reel Hibi" |
-| `beat-sync-editing` | Dựng cả video theo nhịp nhạc từ spec (`beatkit.py`): dò BPM và chỗ nhạc bùng, slow rồi bắt beat, nhân vật tách nền trượt vào, kéo giật nhanh chậm, mỗi phách một hình | "Dựng 12 clip này bắt beat theo bài nhạc, đoạn đầu slow rồi giật" |
-| `photo-memory-video` | Video kỷ niệm từ ảnh tĩnh (`memkit.py`): bức tường ảnh, vòng xoay theo phách, lưới 9 ô, dải phim kèm lời bài hát, khe nghiêng mở màn | "Ghép 20 ảnh kỷ yếu thành video tường ảnh thu nhỏ dần" |
+| `beat-sync-editing` | Dựng cả video theo nhịp nhạc từ spec (`beatkit.py`): dò BPM và chỗ nhạc bùng, slow rồi bắt beat, nhân vật tách nền trượt vào, dãy cột nhân vật, chia đôi so chi tiết, ngả một màu có ô âm bản, ba dải phim, lưới bốn ảnh, tua ngược, mỗi phách một hình | "Dựng 12 clip này bắt beat theo bài nhạc, đoạn đầu slow rồi giật" |
+| `photo-memory-video` | Video kỷ niệm từ ảnh tĩnh (`memkit.py`): bức tường ảnh, vòng xoay theo phách, lưới 9 ô, dải phim kèm lời bài hát, thẻ ảnh xếp hàng, đường hầm ảnh, thẻ bài đăng có người trồi khỏi lưới ảnh, khe nghiêng mở màn | "Ghép 20 ảnh kỷ yếu thành video tường ảnh thu nhỏ dần" |
 | `photo-puppet-animation` | Ảnh tĩnh cử động, lặp liền mạch (`puppetkit.py`): tóc, tay áo, váy đung đưa, nhịp thở, máy quay trôi, cánh hoa/ bụi/ tuyết bay | "Làm tranh nhân vật này tóc bay, váy bay, lặp mãi" |
 | `shape-motion-graphics` | Đồ hoạ chuyển động từ hình cơ bản (`shapekit.py`): chấm tròn, đường điện tâm đồ, bóng nảy, bình đầy phần trăm, chữ/ logo rơi, cột số liệu; `.mov` nền trong suốt hoặc MP4 | "Làm đường nhịp tim phát sáng nền trong suốt" |
 | `subject-text-video` | Chữ và ánh sáng đi cùng người, vật trong clip (`subjectkit.py`): chữ lớn sau lưng, vòng chữ 3D xoay quanh, nét vẽ phát sáng rồi màu loang vào, thẻ kính mờ có logo và số liệu | "Cho chữ xoay quanh ly nước", "Mở cảnh bằng nét vẽ phát sáng" |
-| `mask-transition` | Chuyển cảnh mặt nạ theo nhạc (`maskkit.py`): vật chính cảnh sau bay vào, khe gương xoay, màn hình chia mảnh, viền trắng quét, bốn góc bật theo phách | "Nối 6 clip bằng chuyển cảnh mặt nạ" |
-| `lyrics-video` | Video lời bài hát từ ảnh/ clip và tệp .srt/ .lrc (`lyrickit.py`): đĩa than, thẻ trình phát nhạc, lời nghiêng 3D sau lưng nhân vật, karaoke | "Làm video lyrics bài này" |
+| `mask-transition` | Chuyển cảnh mặt nạ theo nhạc (`maskkit.py`): vật chính cảnh sau bay vào, khe gương xoay, màn hình chia mảnh, viền trắng quét, bốn góc bật, vệt mực, đồng hồ quả lắc, chớp mắt, bóng người cháy, quét chấm sáng, rèm sọc, vòng tròn nở, mảnh ghép, lật trang album | "Nối 6 clip bằng chuyển cảnh mặt nạ" |
+| `lyrics-video` | Video lời bài hát từ ảnh/ clip và tệp .srt/ .lrc (`lyrickit.py`): đĩa than, thẻ trình phát nhạc, lời nghiêng 3D sau lưng nhân vật, đĩa CD mở màn, một từ lặp xếp chồng trên nền ca rô, karaoke | "Làm video lyrics bài này" |
 | `audio-reactive-video` | Hình chạy theo âm thanh thật (`soundkit.py`): ảnh đen trắng loang màu theo phách, đốm màu, dây đàn rung, vật cháy sáng, vòng phổ quanh logo | "Cho ảnh nháy theo nhạc" |
 | `kinetic-text-video` | Chữ động mở màn (`textkit.py`): thanh quét, chữ treo dây, chữ đổ đầy sóng nước, chữ dội nhiều lớp màu, hoa văn mở màn | "Làm chữ tiêu đề động cho intro" |
 | `vlog-intro` | Mở đầu vlog 2-4 giây (`vlogkit.py`): ảnh tách đôi như cửa mở, số năm phóng xuyên vào clip, giấy xé, viết tay lên kính sương | "Làm intro vlog Đà Lạt" |
@@ -97,6 +97,14 @@ Cập nhật bản mới: `/plugin marketplace update design-skill`. Mở phiên
 | `photo-conveyor-video` | Băng ảnh và clip trôi (`beltkit.py`): băng cong kín khung, dải phim kèm lời nhạc và đĩa than, hành lang ảnh 3D, màn hình phối cảnh, vòng người quanh mặt đồng hồ | "Làm video ảnh kỷ niệm chạy băng" |
 | `motion-tracking-video` | Bám chuyển động (`trackkit.py`): hình vẽ hiện dần trên trang sổ, thay màn hình, chữ neon đứng trong cảnh, khoanh lô đất có radar, che biển số | "Ghép hình vào màn hình điện thoại đang quay" |
 | `freeze-frame-video` | Dừng hình (`freezekit.py`): cắt người thành nhãn dán, giới thiệu nhân vật, ảnh viền trắng ghép tường, phân thân, tàn ảnh | "Dừng hình giới thiệu từng người" |
+| `character-intro-video` | Giới thiệu nhân vật, thành viên, đội nhóm (`introkit.py`), sáu kiểu: đứng hình nền đỏ, bóng đen trước trăng đỏ, sân khấu rọi đèn, chữ khổng lồ sau lưng, dải chéo vàng kim, bóng hai người chia đôi đen trắng | "Giới thiệu 4 thành viên đội mình" |
+| `countdown-video` | Đếm ngược bằng đồng hồ lật (`countkit.py`): giao thừa có pháo hoa và số năm, giờ mở bán, khai trương, đếm lùi 10, 9, 8 | "Làm video đếm ngược giao thừa" |
+| `logo-intro-video` | Mở màn logo, tên kênh (`logokit.py`), năm kiểu: vòng cánh quạt gập thành nhãn, logo lắc kéo vệt chữ, vệt cam quét, khiên logo, khung đồng hồ cát | "Làm intro cho logo này" |
+| `product-ad-video` | Quảng cáo sản phẩm 16,5 giây từ ảnh tách nền và vài câu chữ (`adkit.py`): câu hỏi gợi nhu cầu, tiêu đề rơi từng chữ, sản phẩm bật lên cùng cú té, tường thẻ kêu gọi | "Làm quảng cáo cho chai nước ép này" |
+| `fashion-promo-video` | Giới thiệu thời trang, lookbook, người mẫu kiểu poster đỏ đen, cắt nhanh 9,8 giây (`lookkit.py`) | "Làm video lookbook từ 5 ảnh này" |
+| `app-promo-video` | Giới thiệu ứng dụng, website, cửa hàng 14 giây (`appkit.py`): hạt tụ thành logo, trang chọn món có giá nhảy số, danh sách ưu đãi, màn kết có địa chỉ | "Làm video giới thiệu app đặt món" |
+| `artist-promo-video` | Giới thiệu ca sĩ, nghệ sĩ, KOL 46 hoặc 35 giây (`starkit.py`): logo trên mặt nước, tên phát sáng, vòng đĩa, thẻ số liệu, lịch diễn, thẻ ảnh treo dây | "Làm video profile ca sĩ" |
+| `course-promo-video` | Quảng bá khoá học, workshop, sự kiện 30 giây kiểu neon (`coursekit.py`): tên khoá, từng buổi kèm ảnh giảng viên, màn đăng ký | "Làm video tuyển sinh khoá dựng phim" |
 
 Ghi chú: `motion-design` bổ sung cho skill `motion-web-design` sẵn có (website animation GSAP/Three.js) — không trùng.
 
@@ -176,7 +184,7 @@ skills/vfx-compositing/scripts/vfxkit.py    list, 14 kỹ xảo (nền đen, .mo
 skills/after-effects-vfx/scripts/aekit.py    list, fire, sand, morph (tan biến dùng vfxkit.py dissolve)
 skills/tutorial-video-layout/scripts/tutkit.py    check, sheet, build (video hướng dẫn 2-3 tầng từ spec)
 skills/beat-sync-editing/scripts/beatkit.py    nhip (BPM, phách, chỗ bùng), ke-hoach (bảng cắt), tach (tách nền nháp), dung (MP4 hoặc dự án CapCut)
-skills/photo-memory-video/scripts/memkit.py    wall, spin, grid, reel (MP4 hoặc từng lớp cho CapCut)
+skills/photo-memory-video/scripts/memkit.py    wall, spin, grid, reel, stack, tunnel, post (MP4 hoặc từng lớp cho CapCut)
 skills/photo-puppet-animation/scripts/puppetkit.py    ve (vẽ vùng để soát), tach (cắt phần, đắp nền), dung (MP4 hoặc lớp cho CapCut)
 skills/shape-motion-graphics/scripts/shapekit.py    list, dots, ecg, bounce, fill, drop, bars (.mov trong suốt hoặc MP4)
 skills/subject-text-video/scripts/subjectkit.py    list, mask, behind, orbit, lines, glass, trace (MP4 hoặc lớp CapCut)
@@ -190,6 +198,14 @@ skills/hand-drawn-video/scripts/penkit.py    nét vẽ, chữ viết tay, chữ 
 skills/photo-conveyor-video/scripts/beltkit.py    belt, rise, hall, cinema, clock, bands, wall (MP4 hoặc lớp CapCut)
 skills/motion-tracking-video/scripts/trackkit.py    list, grid, surface, neon, label, zone, cover (MP4 hoặc lớp CapCut)
 skills/freeze-frame-video/scripts/freezekit.py    list, intro, snap, clones, trail (MP4 hoặc lớp CapCut)
+skills/character-intro-video/scripts/introkit.py    freeze, moon, stage, giant, gold, split (MP4 hoặc dự án CapCut)
+skills/countdown-video/scripts/countkit.py    đồng hồ lật đếm ngược, pháo hoa (MP4 hoặc dự án CapCut)
+skills/logo-intro-video/scripts/logokit.py    spin, flip, swoop, badge, hourglass (.mov trong suốt, MP4 hoặc dự án CapCut)
+skills/product-ad-video/scripts/adkit.py    quảng cáo sản phẩm (MP4 hoặc dự án CapCut)
+skills/fashion-promo-video/scripts/lookkit.py    giới thiệu thời trang (MP4 hoặc dự án CapCut)
+skills/app-promo-video/scripts/appkit.py    giới thiệu ứng dụng, cửa hàng (MP4 hoặc dự án CapCut)
+skills/artist-promo-video/scripts/starkit.py    giới thiệu nghệ sĩ (MP4 hoặc dự án CapCut)
+skills/course-promo-video/scripts/coursekit.py    quảng bá khoá học, sự kiện (MP4 hoặc dự án CapCut)
 skills/apparel-merch/scripts/merchkit.py    check/ build (soát đơn in/ thêu áo - quần - túi, vẽ phiếu kỹ thuật SVG mặt trước - sau + spec.csv; quần: jogger/ shorts/ leggings), run (chia số lượng theo tỉ lệ size), dpi (độ phân giải ở cỡ in thật)
 skills/color-grading/scripts/gradekit.py    analyze (phơi sáng, cân trắng, bão hoà, màu da, bảng so khớp cảnh), scopes (waveform + vectorscope), lut (LUT .cube từ JSON hoặc 8 look), match (khớp theo ảnh mẫu), apply (áp LUT, ảnh so sánh trước - sau)
 skills/audio-podcast-editing/scripts/audiokit.py    analyze (LUFS, đỉnh thật, nền ồn, vỡ tiếng, lệch kênh), clean (làm sạch giọng 3 mức), tighten (rút khoảng lặng), mix (nhạc nền có ducking, mở/ kết), export (5 preset, thẻ ID3 + ảnh bìa), check (soát tệp giao)
