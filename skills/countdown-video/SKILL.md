@@ -43,7 +43,7 @@ python scripts/countkit.py may-bay "30%>50%" --clip san-pham.mp4 --pull tui-qua.
 | `--card`, `--color`, `--glass` | màu thẻ, màu số, màu kính sau vạch 0 (cảnh sáng dùng `#000000`) |
 | `--scale`, `--cy`, `--cards 1-3` | cỡ, vị trí dọc, số thẻ |
 
-Riêng `may-bay`: `--clip` là cảnh nằm trong nét số suốt từ đầu (dài `3 + --after` giây, nên là pháo hoa quay thật); bỏ trống thì tự vẽ pháo hoa trên thành phố đêm, `--photo` thay thành phố bằng ảnh của bạn. `--pull` thay máy bay bằng ảnh tách nền đầu hướng lên (tên lửa, túi quà), `--dive` đổi giây phóng xuyên, `--say` tối đa hai câu hiện sau khi phóng xong, `--drop` là giây nhạc rơi đúng lúc phóng.
+Riêng `may-bay`: `--clip` là cảnh nằm trong nét số suốt từ đầu (dài `3 + --after` giây, nên là pháo hoa quay thật); bỏ trống thì tự vẽ pháo hoa trên dãy phố xa bên sông. `--photo` đặt ảnh của bạn làm cảnh dưới đất: ảnh chụp đêm có trời tối phía trên (tự tìm vùng trời để bắn pháo hoa) hoặc PNG đã xoá trời; công trình nên nằm trong một phần ba dưới. `--fire` nhận bốn màu theo thứ tự: màu nền chớp, chấm sáng, chùm tia, loạt cuối. `--pull` thay máy bay bằng ảnh tách nền đầu hướng lên (tên lửa, túi quà), `--dive` đổi giây phóng xuyên, `--say` tối đa hai câu hiện sau khi phóng xong, `--drop` là giây nhạc rơi đúng lúc phóng.
 
 ## Quy trình
 

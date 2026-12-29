@@ -58,4 +58,17 @@ Clip tham khảo: kênh TikTok @edit.v53, mã 7724649752620535047. Khung 16:9.
 
 Làm tay trong CapCut: ghi "202" và "6" thành hai đoạn chữ trắng trên nền đen; thêm nhãn dán máy bay trắng, đặt điểm khoá từ ngoài mép dưới tới ngoài mép trên; lúc mũi chạm thì đặt điểm khoá cho số 6, một giây sau thu nhỏ, xoay, kéo ra ngoài; số 7 đi theo đuôi máy bay. Gộp tất cả thành đoạn ghép, chọn hoà trộn Nhân (Multiply) để cảnh pháo hoa bên dưới chỉ hiện trong chỗ trắng. Ở giây thứ 3 đặt điểm khoá vị trí và cỡ, phóng đoạn ghép tới khi cảnh lộ hết. Thêm tiếng máy bay cất cánh.
 
-Khác clip gốc: máy bay là hình vẽ; khi không có `--clip`, pháo hoa và thành phố là tự vẽ, không phải cảnh quay.
+Cảnh pháo hoa trong clip gốc (bản tự vẽ làm theo đúng lịch này, giây tính từ lúc phóng xuyên):
+
+| Giây | Trong cảnh |
+|---|---|
+| trước 0 | khói hồng đỏ ở trên, xanh ngọc ở dưới, đốm trắng rơi; rồi tối dần còn xanh đen, chỉ thấy vệt khói |
+| -0,3 | chớp đỏ cả trời |
+| 0-1,9 | mười tia vàng vọt thành hình quạt từ giữa, đầu trắng to, thân tan thành bụi lấp lánh; hai quả pháo bằng chấm sáng nở hai bên |
+| 1,9 | trời về xanh đen, một quả nhỏ màu đào |
+| 2,2-3,3 | loạt hồng: hai quả to, một quả vàng nhỏ |
+| 3,5-5,3 | đốm xanh dương vọt lên từ mặt đất, cả vùng khói ngả xanh |
+
+Ba thứ làm cảnh giống quay thật: trời gần đen chứ không ngập màu; vệt khói cũ xoắn như dây thừng, luôn nằm đó và ăn màu của quả vừa nổ; quả pháo là chấm rời, không phải chùm nét dày. Công trình phía dưới sáng đèn vàng, cân hai bên: phần này dùng ảnh chụp (`--photo`), nhà vẽ bằng code nhìn ra ngay là hình vẽ.
+
+Khác clip gốc: máy bay là hình vẽ; khi không có `--clip`, pháo hoa là tự vẽ, không phải cảnh quay.
