@@ -20,7 +20,7 @@
 | `dan-hang` | 3,4 | `products` 1-7 PNG tách nền (món chính ở giữa); `title` tối đa 4 dòng, chữ viết tay | `badge` khiên, `seals` 2-5 dấu tròn: chữ hoặc PNG |
 | `hop-qua` | 6,2 | `title` 2 dòng | `box` ảnh hộp thật PNG (bỏ trống thì tự dựng hộp ba mặt), `box_title` chữ in trên hộp, `products`, `note` |
 | `guong-mat` | 5,35 | `images` 2-4 ảnh dọc; `title` 4 dòng | `names` `"Dòng nhỏ\|Tên"`, `name_color`, `focus` 0-1 giữ phần trên hay dưới ảnh |
-| `trao-tay` | 5,25 | `image` ảnh gia đình ngang, người ở nửa trái; `title` một câu | `box`, `hand` bàn tay PNG, `hand_at` [x, y], `hand_size`, `focus` |
+| `trao-tay` | 5,25 | `image` ảnh gia đình ngang, người ở nửa trái; `title` một câu | `box`, `hand` bàn tay PNG, `hand_at` [x, y], `hand_size`, `focus`, `focus_x` 0-1 giữ bên trái hay phải ảnh (khung dọc cần) |
 | `logo` | 0,9 | không | đặt sau cảnh nào thì cuối cảnh đó mây trắng tự nở ra lộ logo |
 
 ## Mốc trong từng cảnh (giây tính từ đầu cảnh)
@@ -57,5 +57,7 @@
 ## Ảnh cần chuẩn bị
 
 - Người: tách nền bằng `photo-retouching` hoặc công cụ xoá phông; ảnh cao từ 1000 px.
+- Ba gương mặt: chừa khoảng trống trên đầu cỡ 1/5 ảnh, tên hiện ở đó.
+- Bàn tay: PNG cổ tay chạm mép dưới hoặc phải ảnh; chỉnh `hand_at` để đầu ngón nằm trên góc dưới phải của hộp mà không che chữ.
 - Hộp: có ảnh hộp thật thì dùng `box`, chụp chéo từ trên xuống, thấy mặt trên và hai mặt bên. Hộp tự dựng chỉ để duyệt ý hoặc khi chưa có bao bì.
 - Ảnh kho miễn phí: xem lại giấy phép, không để người trong ảnh trông như đang bảo chứng cho sản phẩm. Ghi tên hay chức danh chỉ khi người đó đã ký đồng ý.

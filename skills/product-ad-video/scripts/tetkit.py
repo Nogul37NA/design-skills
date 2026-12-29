@@ -873,7 +873,10 @@ def sc_faces(k, s):
 
 def sc_give(k, s):
     W, H, U = k.W, k.H, k.U
-    photo = cover(k.img(s["image"]), round(W * 1.05), round(H * 1.05), s.get("focus", 0.4), s["image"])
+    photo = k.img(s["image"])
+    cut = round(photo.shape[0] * W / H)   # ảnh rộng hơn khung: focus_x 0 giữ bên trái, 1 giữ bên phải
+    if cut < photo.shape[1]: photo = photo[:, round((photo.shape[1] - cut) * clamp(s.get("focus_x", 0.5))):][:, :cut]
+    photo = cover(photo, round(W * 1.05), round(H * 1.05), s.get("focus", 0.4), s["image"])
     S = 2
     fr = np.zeros((H * S, W * S, 4), np.uint8)
     yy, xx = np.mgrid[0:H * S, 0:W * S].astype(np.float32)
