@@ -41,3 +41,21 @@ Cách lật: nửa trên của số cũ dẹt dần về khe (cao × cos góc), 
 - Phông số: Bahnschrift đậm kéo rộng cho khớp tỉ lệ, nét hơi khác phông của clip gốc.
 - Pháo hoa tự vẽ bằng tia, không phải cảnh quay; không có con ngựa vàng chạy ngang. Dùng `--clip` khi cần cảnh thật.
 - Số năm tô bằng nét cọ nhiều màu ở hai giây cuối clip gốc chưa làm.
+
+# Máy bay kéo số: mốc đo từ clip gốc và cách làm tay
+
+Clip tham khảo: kênh TikTok @edit.v53, mã 7724649752620535047. Khung 16:9.
+
+| Phần | Số đo |
+|---|---|
+| Số | nét đậm hẹp kiểu Impact, cao 0,34 khung, cả cụm rộng 0,44 khung, lệch trái giữa khung một chút |
+| Máy bay | nhìn từ trên, dài gần bằng chiều cao số, thẳng cột với số cuối |
+| 0,00-0,52 | máy bay từ dưới đáy bay lên, tốc độ đều, mũi chạm chân số 6 |
+| 0,52-0,90 | số 6 văng lên góc phải, xoay ngược chiều kim đồng hồ khoảng 290 độ, nhỏ còn 0,56 |
+| 0,60-1,55 | số 7 theo sau đuôi máy bay, đứng lại đúng chỗ số 6; máy bay bay tiếp ra khỏi mép trên |
+| 1,9-3,0 | số mới đứng yên, cảnh bên trong đổi từ xanh sang đỏ |
+| 3,0-3,7 | lao vào nét số 2 thứ hai; phóng nhanh đều, không hãm; nét số phủ kín khung thì mất lớp đen |
+
+Làm tay trong CapCut: ghi "202" và "6" thành hai đoạn chữ trắng trên nền đen; thêm nhãn dán máy bay trắng, đặt điểm khoá từ ngoài mép dưới tới ngoài mép trên; lúc mũi chạm thì đặt điểm khoá cho số 6, một giây sau thu nhỏ, xoay, kéo ra ngoài; số 7 đi theo đuôi máy bay. Gộp tất cả thành đoạn ghép, chọn hoà trộn Nhân (Multiply) để cảnh pháo hoa bên dưới chỉ hiện trong chỗ trắng. Ở giây thứ 3 đặt điểm khoá vị trí và cỡ, phóng đoạn ghép tới khi cảnh lộ hết. Thêm tiếng máy bay cất cánh.
+
+Khác clip gốc: máy bay là hình vẽ; khi không có `--clip`, pháo hoa và thành phố là tự vẽ, không phải cảnh quay.

@@ -5,6 +5,8 @@
     python countkit.py nam-moi --year 2027 --clip phao-hoa.mp4 --capcut du-an/ --name "Giao thua"      # cảnh pháo hoa thật
     python countkit.py gio "20:00:00" --say "Mở bán lúc 20 giờ|Vào mua thôi" --out mo-ban.mp4
     python countkit.py lui "10" --cards 1 --say "Chuẩn bị|Bắt đầu!" --out dem-10.mp4                   # 10, 9, 8 … 0
+    python countkit.py may-bay --year 2027 --clip phao-hoa.mp4 --size 1920x1080 --out 2027.mp4         # máy bay húc văng số 6, kéo số 7 vào
+    python countkit.py may-bay "30%>50%" --clip san-pham.mp4 --out giam-gia.mp4
 """
 import argparse
 import datetime
@@ -13,6 +15,7 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 KIT = Path(__file__).resolve().parents[2] / "capcut-draft" / "scripts"
 if not (KIT / "layerkit.py").is_file():
     sys.exit(f"LỖI: cần skill capcut-draft cạnh skill này ({KIT / 'layerkit.py'})")
@@ -450,8 +453,9 @@ def pair(s, n, flag):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("mode", choices=("nam-moi", "gio", "lui"), help="nam-moi: 23:59:55 tới 00:00:00; gio: tới một giờ bất kỳ; lui: số lùi về 0")
-    p.add_argument("value", nargs="?", default="", help="gio: HH:MM:SS; lui: số giây hoặc MM:SS")
+    p.add_argument("mode", choices=("nam-moi", "gio", "lui", "may-bay"),
+                   help="nam-moi: 23:59:55 tới 00:00:00; gio: tới một giờ bất kỳ; lui: số lùi về 0; may-bay: máy bay kéo số cũ đi, số mới vào")
+    p.add_argument("value", nargs="?", default="", help='gio: HH:MM:SS; lui: số giây hoặc MM:SS; may-bay: "2026>2027"')
     common(p)
     p.add_argument("--year", type=int, default=0, help="năm mới (nam-moi)")
     p.add_argument("--say", help='lời dưới đồng hồ: "trước|sau|sau nữa"')
@@ -461,7 +465,7 @@ def main():
     p.add_argument("--end", default="", help='chữ nổ thành tia lửa ở cuối: "2027|Chúc mừng năm mới"')
     p.add_argument("--clip", help="cảnh sau vạch 0 (video pháo hoa, ảnh sản phẩm); bỏ trống thì tự vẽ pháo hoa")
     p.add_argument("--start", type=float, default=0.0, help="lấy --clip từ giây này")
-    p.add_argument("--photo", help="cảnh trước vạch 0 (mặc định nền đen)")
+    p.add_argument("--photo", help="cảnh trước vạch 0 (mặc định nền đen); may-bay: ảnh thành phố đêm dưới pháo hoa tự vẽ")
     p.add_argument("--dim", type=float, default=0.55, help="làm tối --photo 0-1")
     p.add_argument("--focus", type=float, default=0.5)
     p.add_argument("--fire", help='màu pháo hoa: "#FF60BE,#FFECE2"')
@@ -471,19 +475,30 @@ def main():
     p.add_argument("--color", default="#FFFFFF", help="màu số")
     p.add_argument("--scale", type=float, default=1.0)
     p.add_argument("--cy", type=float, default=0.5, help="tâm đồng hồ theo chiều cao, 0-1")
-    p.add_argument("--digits", default=DIGIT, help="font số")
+    p.add_argument("--digits", default="", help="font số")
     p.add_argument("--hand", default="", help="font lời viết tay")
     p.add_argument("--font", default=WF + "segoeui.ttf", help="font dòng ngày")
     p.add_argument("--endfont", default=WF + "seguibli.ttf", help="font chữ tia lửa")
     p.add_argument("--music", help="nhạc nền")
     p.add_argument("--drop", type=float, help="giây trong bài nhạc rơi đúng vạch 0")
     p.add_argument("--seed", type=int, default=5)
+    p.add_argument("--pull", help="may-bay: ảnh tách nền thay máy bay, đầu hướng lên trên")
+    p.add_argument("--dive", type=float, help="may-bay: giây bắt đầu phóng xuyên qua số (mặc định 3.0)")
     a = p.parse_args()
 
     # ---- giờ đích và số nhịp
-    if a.mode == "nam-moi":
+    if a.mode in ("nam-moi", "may-bay"):
         a.year = a.year or datetime.date.today().year + 1
         if not 1901 <= a.year <= 9999: die("--year không hợp lệ")
+        if a.mode == "may-bay":
+            if a.drop is not None and not a.music: die("--drop cần --music")
+            if not .4 <= a.scale <= 1.4: die("--scale từ 0.4 đến 1.4")
+            for f in (a.clip, a.photo, a.music, a.pull, a.digits):
+                if f and not Path(f).is_file(): die(f"không thấy tệp {f}")
+            from countfly import fly
+            sh = show_from(a, "may bay keo so")
+            fly(sh, a, sys.modules[__name__])
+            return deliver(sh, a)
         goal, d1 = 0, datetime.date(a.year, 1, 1)
         d0 = d1 - datetime.timedelta(1)
         if a.date is None: a.date = "|".join(f"{DAYS[d.weekday()]}, {d.day}/{d.month}/{d.year}" for d in (d0, d1))
@@ -495,6 +510,7 @@ def main():
     n = a.before if a.before is not None else (goal if a.mode == "lui" else 5)
     if not 1 <= n <= 600: die("số nhịp trước vạch 0 từ 1 đến 600: ghi --before")
     if a.mode == "lui" and n > goal: die(f"--before tối đa {goal}")
+    a.digits = a.digits or DIGIT
     a.cards = a.cards or (3 if a.mode != "lui" or goal >= 3600 else 2 if goal >= 60 else 1)
     if a.mode == "lui" and a.cards < 2 and n > 99: die("một thẻ chỉ đếm từ 99 trở xuống")
     if not 0.4 <= a.scale <= 1.4: die("--scale từ 0.4 đến 1.4")
