@@ -313,8 +313,8 @@ class Gala:
 
     def sparks(self, t):
         W, H, z = self.W, self.H, self.z
-        fx = np.zeros((H, W, 3), np.float32)
-        ink = lambda p, q, c, th: cv2.line(fx, (int(p[0] * 8), int(p[1] * 8)), (int(q[0] * 8), int(q[1] * 8)), tuple(float(v) for v in c), max(1, round(th)), cv2.LINE_AA, 3)     # noqa: E731
+        fx, pen = np.zeros((H, W, 3), np.float32), np.zeros((H, W, 3), np.uint8)              # nét vẽ trên ảnh 8 bit thì mép mới mịn, hạt cộng sáng trên ảnh thực
+        ink = lambda p, q, c, th: cv2.line(pen, (int(p[0] * 8), int(p[1] * 8)), (int(q[0] * 8), int(q[1] * 8)), tuple(float(min(255, v)) for v in c), max(1, round(th)), cv2.LINE_AA, 3)     # noqa: E731
         for t0, x, y, R, hot, cold, v, q, life, petal in self.shells:
             a = t - t0
             if not 0 < a < life: continue
@@ -359,8 +359,9 @@ class Gala:
             A, B, C = (tuple(p[j] + (q[j] - p[j]) * r(s) for j in (0, 1)) for s in (a, a - .05, a - .6))
             dim = seg(a, 0, .1) * (1 - seg(a, life * .72, life))
             ink(C, A, c * .22 * dim, 1.3 * z)
-            ink(B, A, (c * .5 + 128) * dim, 9.5 * z * big)
-        return fx
+            ink(B, A, c * .8 * dim, 9 * z * big)
+            ink(tuple(.6 * a0 + .4 * b0 for a0, b0 in zip(A, B)), A, (c * .4 + 153) * dim, 4.5 * z * big)
+        return cv2.add(fx, pen, dtype=cv2.CV_32F)
 
     def at(self, t):
         L = self.light(t)
@@ -382,9 +383,9 @@ class Gala:
         img = cv2.resize(img + cv2.merge([over] * 3), (W, H), interpolation=cv2.INTER_LINEAR)
         y0 = self.y0
         low = cv2.resize(L[y0 // 2:], (W, H - y0), interpolation=cv2.INTER_LINEAR)
-        img[y0:] = cv2.multiply(img[y0:], self.hole) + self.town + cv2.multiply(low, self.town, scale=.0011)
+        img[y0:] = cv2.multiply(img[y0:], self.hole) + self.town + cv2.multiply(low, self.town, scale=.0018)
         if self.wet is not None: img[y0:] += cv2.multiply(low, self.wet[y0:, :, None] * np.ones((1, 1, 3), np.float32))
-        fx[y0:] = cv2.multiply(fx[y0:], cv2.addWeighted(self.hole, .85, self.hole, 0, .15))
+        fx[y0:] = cv2.multiply(fx[y0:], self.hole)                                             # pháo nằm sau công trình
         img = np.minimum(cv2.add(img, fx), 255)
         return np.dstack([img.astype(np.uint8), np.full((H, W), 255, np.uint8)])
 
