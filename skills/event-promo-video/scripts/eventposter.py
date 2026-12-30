@@ -109,23 +109,25 @@ def gold(text, font, size, base, rng, stretch=1.0, track=0.0, grunge=1.0):
         glyphs.append((c, x, w))
         x += w + track * size
     W = round(x - track * size) + 2 * pad
-    scr = noise(rng, W, up + dn, 15, 5, .8)
+    scr = noise(rng, W, up + dn, 7, 6, .82)
     dots = noise(rng, W, up + dn, 46, 2, .7)
-    scuff = np.clip((scr - .64) * 9, 0, 1) * (dots > .42) * grunge
+    gy_, gx_ = np.mgrid[0:up + dn, 0:W].astype(np.float32) * (2 * np.pi / max(3.0, size * .036))
+    net = np.sin(gx_ + gy_) * np.sin(gx_ - gy_) * .5 + .5                          # xước kiểu in lưới: đốm nhỏ thành cụm
+    scuff = np.clip((scr - .56) * 5 - net * .9, 0, 1) * (.4 + dots) * grunge
     g = np.linspace(0, 1, up + dn, dtype=np.float32)[:, None]
-    lit = np.interp(g, [0, .30, .52, .74, 1], [1.30, 1.22, .98, .72, .62]).astype(np.float32) * (.86 + .22 * noise(rng, W, up + dn, 5, 3))
+    lit = np.interp(g, [0, .30, .52, .74, 1], [1.12, 1.08, .98, .88, .84]).astype(np.float32) * (.86 + .22 * noise(rng, W, up + dn, 5, 3))
     parts, full = [], None
     for c, x, w in glyphs:
         im, big = Image.new("L", (W, up + dn)), Image.new("L", (W, up + dn))
-        sw = max(2, round(size * .035))
+        sw = max(2, round(size * .020))
         ImageDraw.Draw(im).text((pad + x, up), c, 255, f, anchor="ls")
         ImageDraw.Draw(big).text((pad + x, up), c, 255, f, anchor="ls", stroke_width=sw)
         m, b = np.asarray(im, np.float32) / 255, np.asarray(big, np.float32) / 255
-        s = cv2.GaussianBlur(m, (0, 0), size * .016)
-        rim = np.clip((s - np.roll(s, (round(size * .022), round(size * .014)), (0, 1))) * 1.5, -.55, .55)
+        s = cv2.GaussianBlur(m, (0, 0), size * .009)
+        rim = np.clip((s - np.roll(s, (round(size * .012), round(size * .008)), (0, 1))) * 1.1, -.30, .38)
         col = np.array(base, np.float32) / 255 * lit[..., None]
-        col = col * (1 - .86 * scuff[..., None]) + rim[..., None] * np.array([1, .92, .6], np.float32)
-        body = pack(col * m[..., None] + np.array([.13, .08, .02], np.float32) * (1 - m[..., None]), b)
+        col = col * (1 - np.clip(.80 * scuff, 0, .86)[..., None]) + rim[..., None] * np.array([1, .92, .6], np.float32)
+        body = pack(col * m[..., None] + np.array([.20, .15, .06], np.float32) * (1 - m[..., None]), b)
         edge = np.clip(b - m * .93, 0, 1)
         line = pack(np.broadcast_to(np.array([.32, .24, .10], np.float32), col.shape), edge)
         x0, x1 = max(0, round(pad + x - pad * .6)), min(W, round(pad + x + w + pad * .6))
@@ -136,33 +138,39 @@ def gold(text, font, size, base, rng, stretch=1.0, track=0.0, grunge=1.0):
             full = cv2.add(body, cv2.multiply(full, cv2.merge([inv] * 4), scale=1 / 255))
     sh = cv2.GaussianBlur(full[..., 3], (0, 0), size * .05)
     sh = np.roll(sh, round(size * .05), 0)
-    under = np.dstack([np.zeros((*sh.shape, 3), np.uint8), cv2.convertScaleAbs(sh, alpha=.75)])
+    under = np.dstack([np.zeros((*sh.shape, 3), np.uint8), cv2.convertScaleAbs(sh, alpha=.45)])
     inv = 255 - full[..., 3]
     full = cv2.add(full, cv2.multiply(under, cv2.merge([inv] * 4), scale=1 / 255))
     if stretch != 1: full = cv2.resize(full, (round(W * stretch), up + dn), interpolation=cv2.INTER_CUBIC)
     return full, parts, W
 
 
-def plain(text, f, color, size, stretch=1.0):
-    """Dòng chữ một màu có bóng, trả ảnh RGBA nhân sẵn, chữ nằm giữa."""
-    w, pad = round(f.getlength(text)), round(size * .3)
+def plain(text, f, color, size, track=0.0):
+    """Dòng chữ có bóng, trả ảnh RGBA nhân sẵn, chữ nằm giữa. track: giãn chữ; color là hai màu thì chuyển từ trên xuống."""
+    w, pad = round(f.getlength(text) + track * size * max(0, len(text) - 1)), round(size * .3)
     im = Image.new("RGBA", (w + 2 * pad, round(size * 1.7)))
     d = ImageDraw.Draw(im)
     y = size * 1.22
-    d.text((pad + size * .04, y + size * .05), text, (0, 0, 0, 210), f, anchor="ls", stroke_width=max(1, round(size * .03)))
-    d.text((pad, y), text, (*color, 255), f, anchor="ls")
-    a = np.array(im)
-    a[..., :3] = (a[..., :3].astype(np.uint16) * a[..., 3:] // 255).astype(np.uint8)
-    return cv2.resize(a, (round(a.shape[1] * stretch), a.shape[0]), interpolation=cv2.INTER_AREA) if stretch != 1 else a
+    x, top, low = pad, color[0] if isinstance(color[0], tuple) else color, color[1] if isinstance(color[0], tuple) else color
+    put = [(c, x + f.getlength(text[:k]) + track * size * k) for k, c in enumerate(text)] if track else [(text, x)]
+    for c, x in put: d.text((x + size * .04, y + size * .05), c, (0, 0, 0, 210), f, anchor="ls", stroke_width=max(1, round(size * .03)))
+    a = np.array(im).astype(np.float32)
+    ink = Image.new("L", im.size)
+    for c, x in put: ImageDraw.Draw(ink).text((x, y), c, 255, f, anchor="ls")
+    m = np.asarray(ink, np.float32)[..., None] / 255
+    g = np.clip((np.arange(im.height, dtype=np.float32) - (y - size * .72)) / (size * .72), 0, 1)[:, None, None]
+    col = np.array(top, np.float32) * (1 - g) + np.array(low, np.float32) * g
+    al = m + a[..., 3:] / 255 * (1 - m)
+    return np.concatenate([col * m, al * 255], 2).astype(np.uint8)
 
 
 def plates(rng, w, h, n, ax, tilt):
     """Mặt đá vỡ thành phiến: mỗi ô một mặt phẳng nghiêng riêng. Trả độ cao."""
     x, y = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
-    warp = noise(rng, w, h, 5, 4, .6) * h * .12
+    warp = noise(rng, w, h, 5, 4, .6) * h * .045
     px, py = rng.uniform(0, w, n), rng.uniform(-.1 * h, 1.1 * h, n)
     px, py, nx, ny, hc = (v.astype(np.float32) for v in (px, py, rng.normal(0, tilt, n) / h, rng.normal(0, tilt, n) / h, rng.random(n)))
-    best, out = np.full((h, w), 1e12, np.float32), np.zeros((h, w), np.float32)
+    best, out, face = np.full((h, w), 1e12, np.float32), np.zeros((h, w), np.float32), np.zeros((h, w), np.float32)
     for i in range(n):
         dx, dy = x - px[i], y - py[i] + warp
         a_, b_ = (dx + .38 * dy) / ax, dy - .30 * dx                               # phiến dài, chếch xuống phải
@@ -170,46 +178,83 @@ def plates(rng, w, h, n, ax, tilt):
         m = d < best
         best = np.where(m, d, best)
         out = np.where(m, hc[i] + nx[i] * dx + ny[i] * dy, out)
-    return out
+        face = np.where(m, hc[i], face)
+    return out, face
 
 
 def rocks(rng, w, h):
     """Gờ đá tối vỡ phiến, cạnh trên bắt sáng, chìm dần vào bóng đen."""
     k = 600 / w                                                                   # tính ở cỡ nhỏ rồi phóng, hạt mịn thêm sau
     sw, sh_ = 600, max(8, round(h * k))
-    ht = plates(rng, sw, sh_, 60, 2.6, 1.0) + .42 * plates(rng, sw, sh_, 300, 2.2, 1.6)
-    ht = cv2.GaussianBlur(ht.astype(np.float32), (0, 0), .6) + .16 * noise(rng, sw, sh_, 22, 4, .7, 2)
+    big, face = plates(rng, sw, sh_, 70, 3.2, 1.3)
+    fine, chip = plates(rng, sw, sh_, 420, 3.4, 2.2)
+    ht = cv2.GaussianBlur((big + .5 * fine).astype(np.float32), (0, 0), .7) + .10 * noise(rng, sw, sh_, 26, 3, .7, 5)
     gx, gy = cv2.Sobel(ht, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(ht, cv2.CV_32F, 0, 1, ksize=3)
-    lum = .15 + gy * .30 - gx * .17                                                # sáng từ trên trái: bậc đá đổi độ cao thì cạnh loé lên
-    lum = np.clip(lum, .012, .85) * (.30 + .95 * noise(rng, sw, sh_, 4, 4) ** 1.4)
+    vein = noise(rng, sw, sh_, 30, 3, .7, 7)                                       # thớ đá chạy dọc phiến
+    lit = np.clip(face * 1.25 - .45, 0, 1) ** 1.6 * (.12 + 1.0 * chip) * (.45 + .9 * vein)      # chỉ vài mặt phiến hứng sáng
+    lum = .020 + 1.05 * lit + np.clip(gy * .30 - gx * .14 - .06, 0, .7) * (.30 + face)
+    lum = lum * np.clip(1.9 * noise(rng, sw, sh_, 3, 3, .5, 1.6) - .20, .16, 1.45)              # từng cụm sáng, còn lại chìm
     y = np.linspace(0, 1, sh_, dtype=np.float32)[:, None]
     x = np.linspace(0, 1, sw, dtype=np.float32)
     top = .13 + .07 * np.sin(x * 5.2 + .6) + .06 * np.abs(x - .45) + .07 * np.interp(x, np.linspace(0, 1, 15), rng.random(15)) + .022 * np.interp(x, np.linspace(0, 1, 70), rng.random(70))
     deep = y - top[None]
-    lum = lum * np.interp(deep, [0, .10, .24, .42, 1], [2.3, 1.7, .62, .10, .02]).astype(np.float32) + .16 * np.exp(-(np.maximum(deep, 0) / .012) ** 2)
+    lum = lum * np.interp(deep, [0, .05, .10, .18, .28, 1], [1.6, 1.2, .55, .13, .03, .0]).astype(np.float32) + .10 * np.exp(-(np.maximum(deep, 0) / .010) ** 2) * (.3 + face)
     lum = cv2.resize(lum.astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC) * (.72 + .56 * noise(rng, w, h, 120, 3, .8))
     al = np.clip(cv2.resize(deep.astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC) * h / 2, 0, 1)
-    return pack(np.clip(lum, 0, 1)[..., None] * np.array([.88, .90, .78], np.float32) + np.array([.006, .013, .013], np.float32), al)
+    return pack(np.clip(lum, 0, 1)[..., None] * np.array([.88, .90, .78], np.float32) + np.array([.004, .010, .011], np.float32), al)
 
 
 def flame(rng, n):
-    """Quầng lửa cộng sáng: lõi trắng vàng, tia cam toả ra."""
+    """Lửa cộng sáng: lõi kem loang lổ, vệt nắng rộng. Trả (quầng rộng lúc bùng, quầng gọn lúc cháy âm ỉ)."""
     y, x = np.mgrid[0:n, 0:n].astype(np.float32) / n * 2 - 1
+    puff, lump = .70 + .60 * noise(rng, n, n, 4, 5, .6), noise(rng, n, n, 9, 5, .65)
     r = np.sqrt(x * x + y * y) + 1e-4
     th = (np.arctan2(y, x) / (2 * np.pi) + .5)
     ring = np.zeros(2048, np.float32)
-    for c, amp in ((22, 1.0), (60, .7), (170, .5)):
+    for c, amp in ((11, 1.0), (27, .8), (70, .35)):
         v = rng.random(c, np.float32)
         ring += amp * np.interp(np.arange(2048) / 2048 * c, np.arange(c + 1), np.append(v, v[0]))
-    ring = np.clip((ring / ring.max() - .42) / .58, 0, 1)
+    ring = np.clip((ring / ring.max() - .45) / .55, 0, 1)
     ray = cv2.remap(ring[None], (th * 2047).astype(np.float32), np.zeros_like(th), cv2.INTER_LINEAR)
     fall = np.clip(1 - r, 0, 1)
-    puff = .55 + .9 * noise(rng, n, n, 4, 5, .6)
-    core = np.exp(-(r / .050) ** 2) * 1.4 + np.exp(-(r / .115) ** 2) * .62 * puff
-    glow = (np.exp(-(r / .33) ** 2) * .60 + fall ** 1.3 * .62) * puff
-    beam = ray * np.exp(-(r / .62) ** 2) * .60 * np.clip(r / .12, 0, 1) * fall
-    col = core[..., None] * np.array([1, .90, .55]) + glow[..., None] * np.array([1, .46, .07]) + beam[..., None] * np.array([1, .60, .14])
-    return col.astype(np.float32) * np.clip(fall * 6, 0, 1)[..., None]
+    rr = r * (1.35 - .75 * lump)                                                   # mép lõi lồi lõm, không tròn vo
+    core = np.exp(-(rr / .058) ** 2) * 1.2 + np.exp(-(rr / .115) ** 2) * .55
+    hot = np.exp(-(rr / .21) ** 2) * .62
+    beam = ray * np.exp(-(r / .78) ** 2) * .80 * np.clip(r / .16, 0, 1) * fall
+    wide = (np.exp(-(r / .36) ** 2) * .38 + fall ** 1.3 * .36) * puff
+    tint = lambda m, c: m[..., None] * np.array(c, np.float32)
+    base = tint(core, [1, .95, .72]) + tint(hot, [1, .66, .12]) + tint(beam, [1, .55, .12])
+    rim = np.clip(fall * 6, 0, 1)[..., None]
+    return [((base + tint(g, [1, .44, .07])) * rim).astype(np.float32) for g in (wide, np.exp(-(r / .30) ** 2) * .40 * puff)]
+
+
+def relight(im, i, u):
+    """Đánh sáng lại người tách nền cho hợp cảnh đêm: giữa thân sáng, rìa tối, viền trên hứng sáng lạnh, viền phía lửa hứng sáng ấm."""
+    h, w = im.shape[:2]
+    a = im[..., 3].astype(np.float32) / 255
+    c = im[..., :3].astype(np.float32) / 255
+    g = c @ np.array([.3, .59, .11], np.float32)
+    c = g[..., None] * .22 + c * .78
+    c = np.clip(c, 0, 1) ** 1.22 * 1.10
+    q = max(1, h // 500)
+
+    def soft(m, r):
+        k = cv2.GaussianBlur(cv2.copyMakeBorder(cv2.resize(m, (max(1, w // q), max(1, h // q)), interpolation=cv2.INTER_AREA), 0, 0, 40, 40, cv2.BORDER_CONSTANT), (0, 0), r * h / q)
+        return cv2.resize(k[:, 40:-40], (w, h), interpolation=cv2.INTER_LINEAR)
+    vol = np.clip((soft(a, .035) - .42) / .58, 0, 1)                               # càng sát rìa càng tối: ảnh phẳng cũng ra khối
+    y = np.arange(h, dtype=np.float32)[:, None] / h
+    c *= (.50 + .50 * vol ** .8)[..., None] * np.interp(y, [0, .30, .62, 1], [1.10, 1.02, .78, .55]).astype(np.float32)[..., None]
+    c *= 1 - (1 - np.array([.80, .96, 1.0], np.float32)) * np.clip(1 - g * 1.7, 0, 1)[..., None]
+    d = max(1, round(h * .0045))
+    s = soft(a, .0025)
+
+    def rim(dx, dy): return np.clip(a - np.roll(s, (dy, dx), (0, 1)), 0, 1) ** 1.3
+    warm = rim(-d if u < -.05 else d, 0) if abs(u) > .05 else rim(d, -d) + rim(-d, -d)
+    c += rim(0, d)[..., None] * np.array([.42, .52, .55], np.float32) + warm[..., None] * np.array([.50, .27, .08], np.float32) * np.clip(y * 2.4 - .1, 0, 1)[..., None]
+    if i > 2: c *= .78
+    im = im.copy()
+    im[..., :3] = np.minimum(np.clip(c, 0, 1) * 255, im[..., 3:]).astype(np.uint8)
+    return im
 
 
 def poster(a, sh):
@@ -233,7 +278,7 @@ def poster(a, sh):
     if not cast: die('poster cần --cast "a.png:TÊN,b.png:TÊN" (PNG đã tách nền)')
     if len(cast) > len(SPOTS): die(f"poster nhận nhiều nhất {len(SPOTS)} người")
     title = unicodedata.normalize("NFC", a.text).strip().upper()
-    ember, base = rgb(a.accent2 or "#FF9A1E"), rgb(a.accent or "#E8B830")
+    ember, base = rgb(a.accent2 or "#FF9A1E"), rgb(a.accent or "#DDB445")
 
     # ---------------------------------------------------------- các lớp
     big = 1 if max(W, H) >= 1500 else .6
@@ -247,15 +292,15 @@ def poster(a, sh):
         ww, wh = round(W * 1.25), round(H * 1.25)
         n1, n2 = noise(rng, ww, wh, 4, 7, .62), noise(rng, ww, wh, 26, 4, .7)
         yy, xx = np.linspace(-1, 1, wh, dtype=np.float32)[:, None], np.linspace(-1, 1, ww, dtype=np.float32)[None]
-        lum = (.10 + .20 * n1 ** 1.6 + .07 * (n2 - .5)) * np.clip(1.15 - .62 * (xx ** 2 * .7 + (yy + .15) ** 2 * .9), .12, 1.2)
-        wall = Sprite(pack(lum[..., None] * np.array([.74, 1.0, .95], np.float32), np.ones_like(lum)), ww)
+        lum = np.clip(.075 + .19 * n1 ** 2.0 + .055 * (n2 - .5), .012, 1) * np.clip(1.15 - .66 * (xx ** 2 * .7 + (yy + .15) ** 2 * .9), .12, 1.2)
+        wall = Sprite(pack(lum[..., None] * np.array([.60, 1.0, .94], np.float32), np.ones_like(lum)), ww)
     rush = np.zeros((*wall.mips[1].shape[:2], 3), np.float32)                      # tường nhoè theo hướng lao tới
     src = wall.mips[1][..., :3]
     c = np.array([src.shape[1] * .5, src.shape[0] * .5])
     for i in range(20):
         z = 1 + .035 * i
         rush += cv2.warpAffine(src, np.float32([[z, 0, c[0] * (1 - z)], [0, z, c[1] * (1 - z)]]), (src.shape[1], src.shape[0]))
-    rush = np.clip(rush / 20 * 1.7, 0, 255).astype(np.uint8)
+    rush = np.clip(rush / 20 * 2.3, 0, 255).astype(np.uint8)
     rush = Sprite(np.dstack([rush, np.full(rush.shape[:2], 255, np.uint8)]), wall.px)
 
     people = []
@@ -264,23 +309,23 @@ def poster(a, sh):
         if len(cast) == 2: u = (-.17, .19)[i]                                      # hai người thì đứng hai bên, không ai giữa
         tall *= 1 + .42 * clamp((wide - 1) / .8)                                    # khung ngang: người to hơn, chân khuất sau đá
         h, w = im.shape[:2]
-        tall *= clamp(h / w / 2.05, .60, 1)                                        # ảnh nửa người: đừng phóng to như ảnh toàn thân
+        tall *= clamp(.42 + .24 * h / w, .68, 1)                                        # ảnh nửa người: đừng phóng to như ảnh toàn thân
         lim = round(H * tall * 2.3)
         if h > lim: im = cv2.resize(im, (round(w * lim / h), lim), interpolation=cv2.INTER_AREA)
         h, w = im.shape[:2]
         fade = np.interp(np.arange(h), [h * (.80 if i else .90), h * .99], [1, 0]).astype(np.float32)[:, None, None]
         im = (im * fade).astype(np.uint8)
-        c = im[..., :3].astype(np.float32) / 255
-        g_ = c @ np.array([.3, .59, .11], np.float32)
-        c = (g_[..., None] * .20 + c * .80) ** 1.18 * (.95 if i < 3 else .80) * np.interp(np.arange(h), [0, h * .32, h * .75], [1.0, .98, .76]).astype(np.float32)[:, None, None]
-        c *= 1 - (1 - np.array([.86, .97, 1.0], np.float32)) * np.clip(1 - g_ * 1.8, 0, 1)[..., None]       # vùng tối ngả xanh lạnh cùng tông tường
-        im[..., :3] = (np.minimum(c * 255, im[..., 3:])).astype(np.uint8)
+        im = relight(im, i, u)
+        if (im[-1, :, 3] > 128).mean() > .04:                                      # ảnh cắt ngang thân: mép dưới tan vào bóng tối
+            im = cv2.convertScaleAbs(im.astype(np.float32) * np.interp(np.arange(h) / h, [.86, 1], [1, 0]).astype(np.float32)[:, None, None])
         px = tall * H * w / h
-        people.append(dict(s=Sprite(im, px), u=u * spread, v=v * H / U, h=tall * H / U, w=px / U, Z=Z, name=name))
+        ghost = im.copy()
+        ghost[..., :3] = 0
+        ghost = cv2.resize(ghost, (max(2, w // 4), max(2, h // 4)), interpolation=cv2.INTER_AREA)
+        people.append(dict(s=Sprite(im, px), g=Sprite(ghost, px), u=u * spread, v=v * H / U, h=tall * H / U, w=px / U, Z=Z, name=name))
     rk = Sprite(rocks(rng, round(max(W * 1.7, U * 2) * big), round(H * .62 * big)), max(W * 1.7, U * 2))
     rk_h = rk.px * rk.mips[0].shape[0] / rk.mips[0].shape[1] / U
-    fl = flame(rng, 900)
-    fl = [cv2.resize(fl, (s, s), interpolation=cv2.INTER_AREA) for s in (900, 450)]
+    fl = [[cv2.resize(f, (q, q), interpolation=cv2.INTER_AREA) for q in (900, 450)] for f in flame(rng, 900)]
 
     seat = lambda s: ImageFont.truetype(a.font if a.font else WIDE if Path(WIDE).is_file() else FONT, s)
     size = round(150 * big)
@@ -308,8 +353,8 @@ def poster(a, sh):
             tags.append(None)
             continue
         s = round(130 * big)
-        full, parts, w = gold(p["name"].upper(), lambda q: bahn(q, "Bold SemiCondensed"), s, base, rng, 1.0, .0, .45)
-        k = min(.092 * H / s, .56 * W / max(1, w - .7 * s))
+        full, parts, w = gold(p["name"].upper(), lambda q: bahn(q, "Bold Condensed"), s, base, rng, 1.0, .0, 1.0)
+        k = min(.108 * H / s, .60 * W / max(1, w - .7 * s))
         tags.append((Sprite(full, w * k), [(Sprite(l, l.shape[1] * k), Sprite(b, b.shape[1] * k), x * k) for l, b, x in parts], w * k, rng.permutation(len(parts))))
     head = []                                                                      # chữ đầu khung, đứng yên suốt video
     y_top = .070 if not land else .085
@@ -319,7 +364,7 @@ def poster(a, sh):
         if not text: return
         s = round(px * hh * 2)
         im = gold(text, lambda q: bahn(q, "Bold SemiCondensed"), s, base, rng, 1, .0, .3)[0] if kind == "gold" else \
-            plain(text, bahn(s, "Bold Condensed" if kind == "white" else "Bold"), (252, 252, 250) if kind == "white" else (255, 176, 74), s)
+            plain(text, bahn(s, "Bold Condensed" if kind == "white" else "Bold SemiCondensed"), (252, 252, 250) if kind == "white" else ((255, 226, 150), (244, 112, 40)), s, 0 if kind == "white" else .10)
         head.append((Sprite(im, min(im.shape[1] / 2, room * W)), x * W, y * H, t0))
     host = [s.strip() for s in a.host.split("|") if s.strip()][:2]
     side = .175 if not land else .12
@@ -327,7 +372,7 @@ def poster(a, sh):
     for i, s in enumerate(host): topline(unicodedata.normalize("NFC", s), y_top + (.0 if len(host) > 1 else .008) + .024 * i * hh / H, .028, "gold", 1 - side, .55, .27)
     small = title if len(title) <= 22 else ""
     if a.date:
-        topline(f"-  {small}  -" if small else "", y_top, .034, "amber", .5, 2.2, .42)
+        topline("- " + small + " -" if small else "", y_top, .036, "amber", .5, 2.2, .42)
         topline(unicodedata.normalize("NFC", a.date), y_top + (.029 * hh / H if small else 0), .027, "white", .5, 2.25, .38)
 
     # ---------------------------------------------------------- mốc thời gian (0 = clip gốc giây 0.4)
@@ -343,7 +388,7 @@ def poster(a, sh):
 
     def aim(p, i):
         """Máy quay đứng đâu để người này lấp khung: (cx, cy, cz)."""
-        k = [1.62, 2.15, 1.95, 2.25, 2.25, 2.25][i] if not land else [1.40, 1.75, 1.6, 1.8, 1.9, 1.9][i]
+        k = [1.62, 1.85, 1.90, 2.25, 2.25, 2.25][i] if not land else [1.40, 1.75, 1.6, 1.8, 1.9, 1.9][i]
         d = p["Z"] / k
         cz = p["Z"] - d
         side_ = 0 if i == 0 else (-.02 if p["u"] < 0 else .03) - (.12 if land else 0) * np.sign(p["u"] or 1)
@@ -367,14 +412,14 @@ def poster(a, sh):
         return list(keys[-1][1])
     FIRE = (.10 * spread, .115 * H / U, 1.95)                                      # chỗ bùng lửa
     lone = 2 if len(people) > 2 else None
-    burn = [(0, 0), (.50, 0), (.60, 1.30), (1.2, 1.0), (1.66, .95), (2.0, .45), (2.6, .30), (T_IN + 1.5, .28)]
-    if lone: burn += [(shots[2][0] - 1.0, .30), (shots[2][0] - .5, 1.0), (shots[2][1], .95), (shots[2][1] + .9, .45)]
+    burn = [(0, 0), (.50, 0), (.60, 1.12), (1.2, .95), (1.5, .92), (1.62, .72), (1.72, .46), (1.85, .30), (2.4, .24), (2.8, .22), (T_IN + 1.5, .24)]
+    if lone: burn += [(shots[2][0] - 1.0, .30), (shots[2][0] - .5, 1.0), (shots[2][1], .95), (shots[2][1] + .9, .34)]
     burn += [(T_OUT, .35), (T_OUT + .5, .40), (T_OUT + .72, 1.0), (T_OUT + 1.08, .95), (T_OUT + 1.26, .12), (T_WAVE + 1, .06)]
     burn = sorted(burn)
 
     haze = cv2.resize(.35 + .95 * noise(rng, 270, 480, 3, 4), (W // 2, H // 2), interpolation=cv2.INTER_CUBIC)
-    N = 420
-    sp = dict(th=rng.uniform(0, 2 * math.pi, N), v=rng.gamma(2.2, .30, N) + .12, life=rng.uniform(.35, 1.3, N), ph=rng.uniform(0, 2, N), th_=rng.integers(1, 4, N))
+    N = 620
+    sp = dict(th=rng.uniform(0, 2 * math.pi, N), v=rng.gamma(1.5, .34, N) + .05, bend=rng.normal(0, .55, N), life=rng.uniform(.35, 1.3, N), ph=rng.uniform(0, 2, N), th_=rng.integers(1, 4, N))
     M = 46
     bk = dict(u=rng.uniform(-1, 1, M), v=rng.uniform(-1, 1, M), z=rng.uniform(.75, 2.1, M), r=rng.uniform(.004, .013, M), sp=rng.uniform(.015, .06, M), hot=rng.random(M))
     chips = []
@@ -392,7 +437,7 @@ def poster(a, sh):
     pm = cv2.GaussianBlur(np.asarray(petal, np.float32) / 255, (0, 0), 2)
     chips += [Sprite(pack(np.broadcast_to(np.array([.95, .46, .62], np.float32), (96, 96, 3)), pm), 96)] * 2
     F = 30
-    fly = dict(u=rng.uniform(-.75, .75, F), v=rng.uniform(-1, 1, F), z=rng.uniform(.55, 1.9, F), s=rng.uniform(.012, .034, F), k=rng.integers(0, len(chips), F), w=rng.uniform(-70, 70, F), sp=rng.uniform(.02, .07, F))
+    fly = dict(u=rng.uniform(-.75, .75, F), v=rng.uniform(-1, 1, F), z=rng.uniform(.55, 1.9, F), s=rng.uniform(.010, .030, F) * rng.choice([1, 1, 1, 2.1], F), k=rng.integers(0, len(chips), F), w=rng.uniform(-70, 70, F), sp=rng.uniform(.02, .07, F))
 
     def frame(t):
         t = t * a.speed
@@ -410,7 +455,7 @@ def poster(a, sh):
             p = at(0, 0, 3.6)
             wall.draw(img, clamp(p[0], W / 2 - W * .1, W / 2 + W * .1), clamp(p[1], H / 2 - H * .1, H / 2 + H * .1), max(1.0, p[2] * .97), blur=5 * (1 - seg(t, .6, 1.4)) * U / 1080)
         rush_ = 1 - seg(t, .60, 1.45)                                              # còn đang lao: mọi thứ nhoè
-        soft = max(curve(t, [(3.40, 0), (3.50, 1), (3.74, 1), (3.78, 0)], lambda v: v), curve(t, [(T_OUT - .02, 0), (T_OUT + .16, 1), (T_OUT + .52, 1), (T_OUT + .60, 0)], lambda v: v))
+        soft = max(curve(t, [(3.40, 0), (3.50, 1), (3.74, 1), (3.78, 0)], lambda v: v), curve(t, [(T_OUT - .02, 0), (T_OUT + .16, 1), (T_OUT + .36, 1), (T_OUT + .52, 0)], lambda v: v))
         for i, (s, e) in enumerate(shots[:-1]):
             soft = max(soft, .30 * math.sin(math.pi * seg(t, e + .05, shots[i + 1][0] - .05)) ** 2)
         blur = soft * 26 * U / 1080
@@ -419,14 +464,14 @@ def poster(a, sh):
         fp = at(*FIRE)
         if fp and t < 2.6:                                                         # lúc bùng: từ mép phải trôi vào giữa
             m = 1 - seg(t, 1.6, 2.3)
-            fp = (mix(fp[0], W * curve(t, [(.55, .97), (.72, .90), (.85, .80), (1.05, .68), (1.3, .61)], lambda v: v), m), mix(fp[1], H * .575, m), mix(fp[2], curve(t, [(.55, 1.55), (.9, 1.30), (1.4, 1.0)], lambda v: v), m), 1)
+            fp = (mix(fp[0], W * curve(t, [(.55, .97), (.72, .90), (.85, .80), (1.05, .68), (1.3, .61)], lambda v: v), m), mix(fp[1], H * .575, m), mix(fp[2], curve(t, [(.55, 1.30), (.9, 1.12), (1.4, .95)], lambda v: v), m), 1)
         elif fp and lone and shots[2][0] - 1.4 < t < shots[2][1] + .9:            # cảnh người thứ ba: lửa ở góc trái dưới, cạnh người
             m = min(seg(t, shots[2][0] - 1.0, shots[2][0] - .3), 1 - seg(t, shots[2][1], shots[2][1] + .8))
             fp = (mix(fp[0], .06 * W, m), mix(fp[1], .80 * H, m), mix(fp[2], 1.05, m), 1)
         elif fp and T_OUT + .5 < t < T_OUT + 1.5: fp = (.52 * W, .60 * H, .72, 1)
         if fire > .01 and fp:                                                      # lửa nằm sau nhóm người
             flick = 1 + .07 * math.sin(t * 37) + .05 * math.sin(t * 61 + 1)
-            ignite(img, fp, fire * flick, t, rush_)
+            ignite(img, fp, fire * flick * (.30 if 2.6 < t < T_OUT and fire > .5 and len(people) > 2 else 1), t, rush_)
         for i in range(M):
             hot = clamp(fire * 1.1 + .15) if bk["hot"][i] < .75 else .55
             v = (bk["v"][i] * H / U * .9 - t * bk["sp"][i] * 1.4) % (1.8 * H / U) - .9 * H / U
@@ -452,9 +497,10 @@ def poster(a, sh):
             p = at(u, v, q["Z"])
             if not p or t < .62: continue
             near = clamp((p[2] / 2.4 - 1) * .9, 0, 1) * 5 * U / 1080
+            q["g"].draw(img, p[0], p[1] + .012 * H * p[2], p[2] * 1.02, .62 * p[3] * seg(t, 1.8, 2.4), max(blur, .020 * U * p[2]))      # bóng đổ lên người phía sau
             q["s"].draw(img, p[0], p[1], p[2], p[3] * seg(t, .62, .74), max(blur, near, rush_ * 16 * U / 1080))
-            if fp and fire > .5 and i == (2 if t > 2.6 else 1):                    # hắt sáng ra trước người
-                ignite(img, fp, fire * (.22 if t < 2.6 else .62 if t < T_OUT else .35), t, 1, t > 2.6)
+            if fp and fire > .5 and i == (1 if t < 2.6 else 0 if t < T_OUT else 2):                    # hắt sáng ra trước người
+                ignite(img, fp, fire * (.22 if t < 2.6 else 1.0 if t < T_OUT else .45), t, 1, t > 2.6)
         p = at(0, .115 * H / U + rk_h / 2, .86)
         if p and t < 2.2:                                                          # lúc mở đầu: mép đá dâng lên che ngang vai người trước
             y = curve(t, [(.7, 1.02), (.9, .86), (1.1, .755), (1.5, .725), (1.6, .70), (1.8, .665)], lambda v: v) * H - .16 * rk_h * U * p[2]
@@ -466,8 +512,10 @@ def poster(a, sh):
             p = at(fly["u"][i] * wide * .8, v, fly["z"][i])
             if not p or p[2] > 5: continue
             c_ = chips[fly["k"][i]]
-            c_.draw(img, p[0], p[1], fly["s"][i] * U * p[2] / c_.px, p[3] * .95, max(blur, abs(p[2] - 1.2) * 1.6 * U / 1080), fly["w"][i] * t + i * 40)
-        flash = white(t, 3.55, 3.68, .06, .05) + white(t, T_OUT + .16, T_OUT + .30, .10, .08)
+            clear = clamp(math.hypot((p[0] / W - .5) / .34, (p[1] / H - .27) / .20) * 2 - 1.6)      # tránh đậu lên mặt người
+            if clear < .02: continue
+            c_.draw(img, p[0], p[1], fly["s"][i] * U * p[2] / c_.px, p[3] * .95 * clear, max(blur, abs(p[2] - 1.2) * 1.6 * U / 1080), fly["w"][i] * t + i * 40)
+        flash = white(t, 3.55, 3.68, .06, .05) + white(t, T_OUT + .13, T_OUT + .20, .09, .16)
         if flash > .01: leak(img, flash, t)
 
         back = T_OUT + .3 < t < T_OUT + 1.12                                       # lùi về: chữ lao từ đáy khung lên chỗ cũ
@@ -512,7 +560,7 @@ def poster(a, sh):
         hw, hh_ = W // 2, H // 2
         x, y, s = p[0] / 2, p[1] / 2, p[2]
         span = 2.45 * U * s / 2
-        f = fl[0] if span > 600 else fl[1]
+        f = fl[0 if t < 2.0 else 1][0 if span > 600 else 1]
         z = span / f.shape[0]
         ang = .05 * math.sin(t * 5)
         c, n = math.cos(ang) * z, math.sin(ang) * z
@@ -527,21 +575,32 @@ def poster(a, sh):
             age = (t + sp["ph"]) % sp["life"] / sp["life"]
             if t < 1.3: age = np.clip((t - .56) / sp["life"] * 1.3, 0, 1)          # vừa bùng: tất cả bay ra cùng lúc
             reach = sp["v"] * U * s / 2 * .95
-            r1, r0 = reach * (1 - np.exp(-3.2 * age)), reach * (1 - np.exp(-3.2 * np.maximum(0, age - .022 - .04 * rush_)))
+            r1, r0 = reach * (1 - np.exp(-3.2 * age)), reach * (1 - np.exp(-3.2 * np.maximum(0, age - .012 - .018 * rush_)))
             hot = np.clip(1.15 - age, 0, 1) * min(1, k * 1.1)
-            cs, sn = np.cos(sp["th"]), np.sin(sp["th"])
+            c1, n1_ = np.cos(sp["th"] + sp["bend"] * age), np.sin(sp["th"] + sp["bend"] * age)     # tia vụn bay cong
+            cs, sn = np.cos(sp["th"] + sp["bend"] * (age - .03)), np.sin(sp["th"] + sp["bend"] * (age - .03))
             g_ = .16 * U * s / 2 * age ** 2
             for i in np.flatnonzero((hot > .05) & (k > .12)):
-                q0, q1 = (x + cs[i] * r0[i], y + sn[i] * r0[i] + g_[i]), (x + cs[i] * r1[i], y + sn[i] * r1[i] + g_[i])
+                q0, q1 = (x + cs[i] * r0[i], y + sn[i] * r0[i] + g_[i]), (x + c1[i] * r1[i], y + n1_[i] * r1[i] + g_[i])
                 if not (-40 < q1[0] < hw + 40 and -40 < q1[1] < hh_ + 40): continue
                 b = hot[i]
-                cv2.line(can, (int(q0[0] * 8), int(q0[1] * 8)), (int(q1[0] * 8), int(q1[1] * 8)), (int(255 * b), int((150 + 90 * b) * b), int(90 * b * b)), max(1, int(sp["th_"][i] * U / 1500 * min(2, s))), cv2.LINE_AA, 3)
-            for i in range(0, N, 5):                                               # đốm than to, trôi chậm hơn tia
+                cv2.line(can, (int(q0[0] * 8), int(q0[1] * 8)), (int(q1[0] * 8), int(q1[1] * 8)), (int(255 * b), int((150 + 90 * b) * b), int(90 * b * b)), max(1, int((.5 + .5 * sp["th_"][i]) * U / 1300 * min(2, s))), cv2.LINE_AA, 3)
+            for i in range(0, N, 5):                                               # đốm than to, tròn méo, nhiều sắc
                 if hot[i] < .1: continue
-                rr = max(1.0, (.0035 + .0065 * sp["ph"][i] / 2) * U * min(1.6, s) / 2 * 1.6)
-                cv2.circle(can, (int((x + cs[i] * r1[i] * 1.25) * 8), int((y + sn[i] * r1[i] * 1.35 - .1 * U * age[i]) * 8)), int(rr * 8), (int(255 * hot[i]), int(185 * hot[i]), int(70 * hot[i])), -1, cv2.LINE_AA, 3)
+                rr = max(1.0, (.003 + .0075 * sp["ph"][i] / 2) * U * min(1.6, s) / 2 * 1.5)
+                q = (int((x + cs[i] * r1[i] * 1.5) * 8), int((y + sn[i] * r1[i] * 1.6 - .1 * U * age[i]) * 8))
+                tone = ((255, 176, 62), (255, 214, 120), (240, 120, 58), (232, 128, 104))[i // 5 % 4]
+                cv2.ellipse(can, q, (int(rr * 8), int(rr * 8 * (.62 + .19 * (i % 3)))), i * 37 % 180, 0, 360, tuple(int(v * (.35 + .6 * hot[i])) for v in tone), -1, cv2.LINE_AA, 3)
+            for i in range(3, N, 47):                                              # vài tia toé hình sao
+                tw = math.sin(math.pi * ((t * 2.3 + sp["ph"][i]) % 1))
+                if tw < .25 or k < .4: continue
+                q = (x + cs[i] * r1[i] * .9, y + sn[i] * r1[i] * .9 + g_[i])
+                for m in range(9):
+                    g = m * .698 + i
+                    e = (.008 + .018 * ((m * 7 + i) % 5) / 4) * U * min(1.5, s) / 2 * tw * 1.5
+                    cv2.line(can, (int(q[0] * 8), int(q[1] * 8)), (int((q[0] + math.cos(g) * e) * 8), int((q[1] + math.sin(g) * e) * 8)), (255, 226, 140), 1, cv2.LINE_AA, 3)
             halo = cv2.GaussianBlur(cv2.resize(can, (hw // 2, hh_ // 2), interpolation=cv2.INTER_AREA), (0, 0), 3 * U / 1080)
-            lay = cv2.add(cv2.add(lay, can), cv2.convertScaleAbs(cv2.resize(halo, (hw, hh_)), alpha=1.6))
+            lay = cv2.add(cv2.add(lay, can), cv2.convertScaleAbs(cv2.resize(halo, (hw, hh_)), alpha=1.25))
         lay = cv2.resize(lay, (W, H), interpolation=cv2.INTER_LINEAR)
         img[:] = 255 - cv2.multiply(255 - img, 255 - lay, scale=1 / 255)           # hoà kiểu Screen để lõi không bệt
 
@@ -554,9 +613,9 @@ def poster(a, sh):
         k = clamp(k)
         warm = np.exp(-(((gx_ - .3 - .5 * math.sin(t * 6)) / .5) ** 2 + ((gy_ - .25) / .4) ** 2))[..., None] * np.array([.0, 16, 95], np.float32)
         cool = np.exp(-(((gx_ - .75) / .4) ** 2 + ((gy_ - .75 - .2 * math.sin(t * 9)) / .3) ** 2))[..., None] * np.array([44, 0, 14], np.float32)
-        lay = cv2.resize(np.clip(255 - (warm + cool) * (1.25 - k), 0, 255), (W, H), interpolation=cv2.INTER_CUBIC)
-        q = k ** 1.5
-        img[:] = np.clip(img * (1 + 2.6 * k) * (1 - q) + lay * q + np.array([46, 34, 24], np.float32) * k * (1 - k) * 2, 0, 255).astype(np.uint8)   # cháy sáng dần, không xám
+        lay = cv2.resize(np.clip(255 - (warm + cool) * (1.30 - k), 0, 255), (W, H), interpolation=cv2.INTER_CUBIC)
+        q = k ** 1.2
+        img[:] = np.clip(img * (1 + 3.4 * k) * (1 - q) + lay * q + np.array([46, 34, 24], np.float32) * k * (1 - k) * 2, 0, 255).astype(np.uint8)   # cháy sáng dần, không xám
         if .1 < k < .9:                                                            # vệt cầu vồng thấu kính sát đáy
             r = np.sqrt(((gx_ - .42) / .34) ** 2 + ((gy_ - 1.06) / .12) ** 2)
             bow = np.stack([np.exp(-((r - c_) / .24) ** 2) for c_ in (1.0, .80, .60)], 2) * 120 * math.sin(math.pi * k)

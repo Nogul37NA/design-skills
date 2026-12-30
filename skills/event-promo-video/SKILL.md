@@ -24,9 +24,9 @@ python scripts/eventkit.py poster "ĐÊM HỘI" --cast "an.png:MINH ANH" --sheet
 
 ## Tư liệu
 
-- `blocks`: mỗi từ một màn, xoay vòng ba kiểu màn: ảnh tối, nền phẳng, ảnh có dải neon. `--photos` dùng cho màn 1, 3, 4, 6... Clip đang chuyển động (sút bóng, chạy) đẹp hơn ảnh đứng; mỗi màn cần 1,5-3 giây clip. Không có ảnh thì mọi màn là nền phẳng, tự đảo màu xen kẽ.
+- `blocks`: mỗi từ một màn, xoay vòng ba kiểu màn: ảnh tối, nền phẳng, ảnh có dải neon. `--photos` dùng cho màn 1, 3, 4, 6... Clip đang chuyển động (sút bóng, chạy) đẹp hơn ảnh đứng; mỗi màn cần 1,5-3 giây clip. Ảnh đứng được tự lia, lắc nhẹ và giật vào theo nhịp chữ cho giống cảnh quay, nên chọn ảnh rộng, chủ thể ở giữa, còn chỗ trống quanh người. Không có ảnh thì mọi màn là nền phẳng, tự đảo màu xen kẽ.
 - `blocks`: từ ngắn 4-8 chữ cái là đẹp nhất. Từ dài tự thu lại cho vừa khung.
-- `poster`: 1-6 người, PNG nền trong suốt, đã tách nền sạch. Người đầu tiên đứng giữa phía trước, người 2 bên trái, người 3 bên phải, người 4 ló phía sau; hai người thì đứng hai bên. Ảnh từ đùi trở lên giống clip gốc nhất. Tên người sau dấu hai chấm, bỏ trống được.
+- `poster`: 1-6 người, PNG nền trong suốt, đã tách nền sạch. Người đầu tiên đứng giữa phía trước, người 2 bên trái, người 3 bên phải, người 4 ló phía sau; hai người thì đứng hai bên. Ảnh từ đùi trở lên giống clip gốc nhất. Script tự hạ sáng rìa người, thêm viền sáng và bóng đổ cho hợp cảnh đêm nên cứ đưa ảnh sáng bình thường; ảnh cắt ngang thân thì mép dưới tự mờ dần. Tên người sau dấu hai chấm, bỏ trống được.
 - `poster`: tên sự kiện dưới 13 chữ cái thì một dòng, dài hơn tự chia hai dòng.
 - Ảnh khách mời, cầu thủ phải được đồng ý dùng để quảng bá; không ghép người chưa nhận lời.
 
@@ -34,7 +34,7 @@ python scripts/eventkit.py poster "ĐÊM HỘI" --cast "an.png:MINH ANH" --sheet
 
 | Khoá | Việc |
 |---|---|
-| `--accent`, `--accent2` | `blocks`: màu mảng neon `#14FF00`, màu ô chớp `#EA00FF`. `poster`: màu chữ vàng `#E8B830`, màu lửa `#FF9A1E` |
+| `--accent`, `--accent2` | `blocks`: màu mảng neon `#14FF00`, màu ô chớp `#EA00FF`. `poster`: màu chữ vàng `#DDB445`, màu lửa `#FF9A1E` |
 | `--end "TÊN\|ngày\|địa điểm"` | `blocks`: thêm màn cuối đứng 3 giây có thông tin. Clip gốc không có màn này nhưng video đăng thật thì cần |
 | `--pace 1.3` | `blocks`: mỗi màn đứng lâu hơn; 1 là nhịp clip gốc, rất nhanh |
 | `--start 2` | `blocks`: lấy clip từ giây thứ 2 |

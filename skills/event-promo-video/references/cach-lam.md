@@ -67,6 +67,8 @@ Chiều sâu: người giữa 1,0; hai bên 1,35; người sau 1,72; tường 3,
 
 Tên người: từng chữ hiện lẻ tẻ thành nét viền tối trước, đầy vàng sau, mất khoảng 0,4 giây; lúc đi thì ngược lại.
 
+Ánh sáng: tường và đá gần đen, chỉ vài mặt đá trên gờ hứng sáng; người sáng ở giữa thân, tối ở rìa, viền phía lửa ngả cam, có bóng đổ lên người phía sau. Lửa có lõi kem méo mó, vệt nắng cam rộng, vụn cháy bay cong, vài tia toé hình sao và đốm than tròn méo nhiều cỡ; ở cảnh người thứ ba lửa cháy trước mọi người. Chữ vàng gần như phẳng, xước lấm tấm từng cụm, viền sẫm mảnh. Dòng đầu khung giãn chữ, chuyển từ vàng kem sang cam.
+
 ## Làm tay trong CapCut
 
 **blocks**: mỗi màn một đoạn ghép (Compound clip). Chữ dùng font đậm nghiêng, đổi cỡ bằng cách cắt đoạn chữ thành ba khúc cỡ khác nhau, không dùng keyframe. Ô đảo màu: nhân đôi cả màn, thêm hiệu ứng Âm bản (Negative), cắt bằng mặt nạ Hình chữ nhật, để 2-4 khung hình. Mảng neon trùm: ảnh màu trơn, mặt nạ Tách (Split) đặt dọc, keyframe vị trí, kéo đường cong nhanh đầu chậm cuối. Dải neon trên ảnh: màu trơn, chế độ hoà Nhân (Multiply).

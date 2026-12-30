@@ -6,6 +6,7 @@
     python eventkit.py poster "ĐÊM HỘI" --cast "a.png:MINH ANH,b.png:QUỐC BÌNH,c.png,d.png" --date "CHỦ NHẬT • 18.07" --time "19:00-23:00" --host "Phố Nhỏ|tổ chức" --details "Vé vào cửa tự do|Sân vận động trung tâm|Mở cổng từ 18 giờ" --out poster.mp4
 """
 import argparse
+import math
 import sys
 import unicodedata
 from pathlib import Path
@@ -133,7 +134,8 @@ def blocks(a, sh):
             n += 1
             need = (long_[k] + (a.pace - 1) * 1.2 + .8) / a.speed
             if Path(f).suffix.lower() not in IMG and media_dur(f) - a.start < need: print(f"  cảnh báo: {Path(f).name} còn {media_dur(f) - a.start:.2f}s, màn cần {need:.2f}s: khung cuối sẽ đứng yên")
-            clips[i] = Clip(f, W, H, sh.fps, a.start, need, a.focus)
+            big = 1.2 if Path(f).suffix.lower() in IMG else 1                # ảnh giữ dư điểm ảnh để lia không mờ
+            clips[i] = Clip(f, round(W * big), round(H * big), sh.fps, a.start, need, a.focus)
             expo[i] = clamp(.27 * 255 / max(1.0, float(clips[i].at(0)[..., :3].mean())), .35, .95)
 
     def fit(g, frac, tall=.30):
@@ -141,12 +143,24 @@ def blocks(a, sh):
         return min(frac * W, tall * H * g.w / g.cap)
 
     def shot(i, t):
-        """Khung clip của màn i ở giây t; ảnh tĩnh thì phóng chậm."""
+        """Khung clip của màn i ở giây t; ảnh tĩnh thì lia, lắc tay, giật vào theo nhịp chữ cho giống cảnh quay."""
         c = clips[i]
         im = c.at(t / a.speed)[..., :3]
         if not c.photo: return im.copy()
-        z = 1.03 + .05 * clamp(t / 1.8)
-        return cv2.warpAffine(im, np.float32([[z, 0, W * (1 - z) * .5], [0, z, H * (1 - z) * .45]]), (W, H), flags=cv2.INTER_LINEAR)
+        side = 1 if i % 2 else -1
+
+        def pan(q): return side * (.050 - .085 * e_out(clamp(q / 1.5)) - .012 * q)
+        z = 1.13 + .045 * clamp(t / 1.9)
+        if kinds[i] == "dark": z += sum(.085 * math.exp(-(t - k) / .07) for k in (.045, .27, .48) if t >= k)
+        else: z += .10 * (1 - e_out(clamp(t / .9)))
+        dx = pan(t) + .0045 * math.sin(t * 11 + i) + .003 * math.sin(t * 23.7)
+        dy = .006 * math.sin(t * 13.3 + 2 * i) + .004 * math.sin(t * 29 + 1)
+        g = math.radians(side * (.9 - 1.3 * clamp(t / 1.9)) + .25 * math.sin(t * 9))
+        k, (h, w) = z * W / im.shape[1], im.shape[:2]
+        cs, sn = k * math.cos(g), k * math.sin(g)
+        img = cv2.warpAffine(im, np.float32([[cs, -sn, W * (.5 + dx) - cs * w / 2 + sn * h / 2], [sn, cs, H * (.48 + dy) - sn * w / 2 - cs * h * .48]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101)
+        smear = round(abs(pan(t + .5 / 24) - pan(t - .5 / 24 if t > .03 else t)) * W * .55)      # nhoè theo hướng lia
+        return cv2.blur(img, (smear | 1, 1)) if smear > 2 else img
     yy = np.arange(H, dtype=np.float32) / H
     scan = np.clip(.62 + .5 * np.sin(yy * 9 + 1) * np.sin(yy * 31), .30, 1.0)[:, None]          # dải sáng tối ngang trên nền neon
     bar = .062 if land else .024                                          # bề dày thanh nhỏ
@@ -163,11 +177,11 @@ def blocks(a, sh):
         m = (.05, .10, .155)[step] + .012 * seg(t, 0, 1)
         x0, x1, y0, y1 = round(m * W), round((1 - m) * W), round(m * .95 * H), round((1 - m * .95) * H)
         img[y0:y1] = (img[y0:y1] * .26).astype(np.uint8)
-        img[y0:y1, x0:x1] = cv2.addWeighted(cv2.convertScaleAbs(src[y0:y1, x0:x1], alpha=expo[i]), .60, cv2.cvtColor(lum[y0:y1, x0:x1], cv2.COLOR_GRAY2RGB), .40, 0)
+        img[y0:y1, x0:x1] = cv2.addWeighted(cv2.convertScaleAbs(src[y0:y1, x0:x1], alpha=expo[i]), .30, cv2.cvtColor(lum[y0:y1, x0:x1], cv2.COLOR_GRAY2RGB), .70, 0)
         wide = (fit(g, F0, .75), fit(g, F1, .42), fit(g, F2))[step] * (1.03 - .05 * (seg(t, .045, .27) if step == 0 else seg(t, .27, .48) if step == 1 else seg(t, .48, 1.1)))
         big = max(fit(g, F0, .75), W * 1.35) if step == 0 else max(1.06 * W, fit(g, 1.06, .5))
         gap = big * g.cap / g.w * 1.32
-        rows = [H / 2 + s * gap * (.62 if step == 0 else 1) for s in ((-1, 1) if land else (-3, -2, -1, 1, 2, 3))]
+        rows = [H / 2 + s * gap * ((.62 if step == 0 else .82) if land else 1) for s in ((-1, 1) if land else (-3, -2, -1, 1, 2, 3))]
         for cy in rows:
             if -gap < cy < H + gap: paint(img, g.draw(W, H, W / 2 - (t - .3) * W * .02, cy, big, True), neon, .95 if step == 0 else .50)
         paint(img, g.draw(W, H, W / 2, H / 2, wide), (255, 255, 255))
