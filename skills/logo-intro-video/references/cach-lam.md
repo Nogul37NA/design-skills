@@ -92,6 +92,41 @@ Làm tay: viên là hình thoi dài bo mờ, bật hoạt ảnh bám đường c
 
 Làm tay: cột là hình chữ nhật với mặt nạ tuyến tính đi lên rồi đi xuống, chữ dùng mặt nạ ngược lại. Chữ hẹp, đậm, giãn rộng.
 
+## blueprint: bản vẽ dựng thành logo (7568454482963533074)
+
+Clip gốc ngang 16:9 (dải giữa khung dọc). Góc xoay tính theo logo: 0° là logo đứng thẳng.
+
+| Giây | Chuyện xảy ra |
+|---|---|
+| 0-0,6 | giấy trắng, lấm tấm bóng xám nhạt |
+| 0,6-1,5 | máy quay sà xuống thấp, nét trục dài và nét phác logo cùng chạy ra; góc xoay 128° về 99° |
+| 1,5-2,3 | nét phác nhân thành chồng nhiều lớp; ba vệt đen nhoè lướt sát ống kính, mỗi vệt 0,15-0,2 giây |
+| 2,2-2,9 | cột đo và mũi tên mọc thẳng lên; chấm tròn, đầu mũi tên lớn lướt qua phía trước |
+| 2,65-4,5 | xoay từ 85° về 34°, máy quay chỉ cao khoảng 18-20° so với mặt giấy; chồng nét thấp dần, hiện khung dây hình trụ |
+| 3,9-5,3 | mảnh chữ nhật màu thật của logo lấp dần, từ một phần mười đến bảy phần mười khối |
+| 4,9-6,2 | từng chữ của tên dựng đứng thành chồng, xuất hiện lộn xộn |
+| 5,2-6,95 | máy quay nâng từ 29° lên 90°, góc xoay về 0°, bản vẽ nhạt từ 64% còn 15% |
+| 6,8-7,8 | khối và chữ xẹp phẳng, bản vẽ mất hẳn, máy quay lùi chậm |
+
+Làm tay: trong CapCut chỉ gần giống: đặt ảnh bản vẽ, dùng "3D xoay" (nghiêng X khoảng 70°, xoay Z từ 90° về 0°), nhân 8-10 lớp logo nét lệch nhau theo trục dọc rồi gộp clip ghép. Muốn khối thật thì dựng bằng phần mềm 3D.
+
+## moon: vòng sáng thành logo (7568946073352359186)
+
+| Giây | Chuyện xảy ra |
+|---|---|
+| 0,1-0,8 | đốm sáng ở phía trái dưới kéo thành cung, hắt vệt mờ ra ngoài |
+| 0,8-1,6 | cung sáng chạy theo chiều kim đồng hồ dọc miệng chụp tròn đang nghiêng; lòng chụp sáng gần miệng, có gân song song |
+| 1,6-2,2 | tấm sáng mờ trượt từ trái qua phải trong lòng chụp rồi tắt |
+| 2,5-3,1 | chụp xoay thẳng về phía người xem, vòng sáng ôm xuống dưới, thu nhỏ dần |
+| 3,1-3,7 | đĩa logo hiện như sau lớp kính mờ, độ rõ 30% lên 100% |
+| 3,75-5,5 | tên hiện nửa trên trước, chập chờn; quầng sáng chớp tắt theo nhịp không đều; viền trắng loé ở 4,8 và 5,45 |
+| 4,2-5,5; 5,65-6,6 | tia sáng xanh trắng nghiêng 28° lướt từ trên xuống, kéo theo lớp ửng tím |
+| từ 3,2 | cả khối thu nhỏ chậm, bề ngang đĩa từ 33% còn 18% khung ngang |
+
+Clip gốc giữ tên chỉ hiện nửa trên tới hết; ở đây tên rõ hẳn từ giây 5,5 để người xem đọc được.
+
+Làm tay: clip vòng đèn dùng hiệu ứng xoá nền đen (chế độ hoà trộn "Màn"), logo có mặt nạ tròn, keyframe độ mờ 30 lên 100 ở giây 3; quầng sáng là vòng tròn mờ viền với hoạt ảnh "nhấp nháy"; tia sáng đặt trên logo, chế độ "Màn", cùng mặt nạ tròn.
+
 ## badge: sọc màu đẩy khiên lên (7632251613259812104)
 
 | Giây | Chuyện xảy ra |
