@@ -54,12 +54,12 @@ Toạ độ tính theo bề ngang khung 16:9, gốc ở giữa tên.
 
 | Giây | Chuyện xảy ra |
 |---|---|
-| 0-0,75 | chấm (đường kính 4,5%) từ giữa tung lên cao 20% rồi rơi về; đuôi loe xuống dưới, đậm nhất lúc chấm ở đỉnh |
+| 0-0,75 | chấm (đường kính 4,2%) từ giữa tung lên cao 20% rồi rơi về; đuôi loe xuống dưới, đậm nhất lúc chấm ở đỉnh |
 | 0,1-0,75 | logo xám mờ 30% hiện ở giữa khi chấm bay qua |
-| 0,8-1,25 | chữ bật ra từ tâm, chữ giữa trước, chữ đầu thì lăn vào từ bên trái và rõ dần |
-| 1,5-2,3 | chữ rơi vào chỗ, mỗi chữ bay khoảng 0,75 giây, văng lố ra ngoài rồi mới về; chữ áp chót nảy thêm một nhịp |
-| 2,25-4,5 | chấm vào từ góc trái trên, lượn một vòng theo chiều kim đồng hồ: phải 2,85, dưới 3,3, trái 3,95, đỉnh 4,45; đuôi quay theo như kim đồng hồ |
-| 4,5-4,62 | chấm rơi vào giữa, tên đổi màu từ giữa ra hai bên |
+| 0,8-1,27 | chữ bật ra từ tâm, chữ giữa trước, chữ đầu thì lăn vào từ bên trái và rõ dần |
+| 1,5; 1,53; 1,8; 1,87; 2,33 | từng chữ rơi vào chỗ rồi nhún nhỏ dần; chữ áp chót treo trên cao rồi nảy thêm một nhịp nên về sau cùng |
+| 2,25-4,5 | chấm vào từ góc trái trên, lượn một vòng theo chiều kim đồng hồ: phải 2,85, dưới 3,3, trái 3,95, đỉnh 4,45; đuôi luôn hướng về phía tâm tên và quay theo như kim đồng hồ |
+| 4,5-4,64 | chấm rơi vào giữa, tên đổi màu từ giữa ra hai bên |
 
 Làm tay: chấm là hình tròn, đuôi là tam giác bo mờ dần, gộp thành một clip ghép rồi đặt điểm xoay ở giữa tên và keyframe góc xoay. Mỗi chữ cái một lớp, keyframe vị trí và xoay.
 
@@ -68,10 +68,10 @@ Làm tay: chấm là hình tròn, đuôi là tam giác bo mờ dần, gộp thà
 | Giây | Chuyện xảy ra |
 |---|---|
 | 0-0,65 | viên tím (dài 10%, thon hai đầu, có quầng) lượn từ góc phải trên xuống rồi vòng sang trái |
-| 0,65; 1,07; 1,66; 2,12; 2,8; 3,45 | mỗi viên hồng về tới chỗ thì thành một chữ đang lộn ngược |
-| sau đó 0-0,3 | chữ xoay 180 độ về thẳng và bay lên cao 18% |
-| 0,3-0,55 | treo yên |
-| 0,55-0,9 | rơi xuống, chạm chỗ rồi nhún hai nhịp nhỏ |
+| 0,63; 1,03; 1,65; 2,09; 2,8; 3,43 | mỗi viên hồng về tới chỗ thì thành một chữ đang lộn ngược |
+| sau đó 0-0,3 | chữ xoay về thẳng và bay lên cao 19% |
+| 0,3-0,6 | treo gần như yên |
+| 0,6-0,93 | rơi xuống, chạm chỗ rồi nhún hai nhịp nhỏ |
 | 3,6-4,25 | logo hiện dần bên trái tên |
 
 Làm tay: viên là hình thoi dài bo mờ, bật hoạt ảnh bám đường cong; chữ dùng keyframe vị trí, xoay. Luôn có hai viên cùng bay để hình không trống.
@@ -83,11 +83,11 @@ Làm tay: viên là hình thoi dài bo mờ, bật hoạt ảnh bám đường c
 | 0-0,2 | khối trắng mọc từ vạch chân, đẩy bóng bay lên |
 | 0,45-0,6 | khối bẹp còn một phần tư rồi phồng lại |
 | 1,05-1,15 | bóng rơi xuống làm mặt khối lõm, nảy thấp và treo trên khối |
-| 1,8-1,95 | khối bẹp mất, bóng chạm vạch chân |
-| 2,0-3,1 | bóng lăn sang trái; cột trắng, xanh xen kẽ mọc từ phải sang trái, cách nhau 0,175 giây |
-| mỗi cột 0,24 + 0,12 + 0,2 | mọc, giữ, hạ xuống để lộ chữ từ trên xuống |
-| 3,2-3,64 | bóng đi lên, chữ đầu lộ ra bên dưới |
-| 3,64-4,35 | bóng vọt cầu vồng qua cả tên, rơi cạnh chữ cuối |
+| 1,83-1,97 | khối bẹp mất, bóng chạm vạch chân |
+| 2,0-3,1 | bóng lăn sang trái; cột trắng, xanh xen kẽ mọc từ phải sang trái, ở giây 2,0; 2,23; 2,43; 2,53; 2,73 |
+| mỗi cột 0,27 + 0,1 + 0,23 | mọc, giữ, hạ xuống để lộ chữ từ trên xuống |
+| 3,17-3,6 | bóng nhích lên chậm rồi nhanh dần, chữ đầu chỉ lộ phần nằm dưới bóng |
+| 3,6-4,35 | bóng vọt cầu vồng qua cả tên, rơi cạnh chữ cuối |
 | 4,35-4,8 | bóng lăn nhanh dần rồi khuất sau một mép vô hình |
 
 Làm tay: cột là hình chữ nhật với mặt nạ tuyến tính đi lên rồi đi xuống, chữ dùng mặt nạ ngược lại. Chữ hẹp, đậm, giãn rộng.

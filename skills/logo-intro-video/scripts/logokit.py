@@ -97,7 +97,7 @@ class Word:
                 except (OSError, ValueError): pass
             if size <= 10 or self._w(f, track) <= width: break
             size *= 0.96
-        self.f, self.track, self.narrow = f, track, narrow
+        self.f, self.track, self.narrow = f, track, narrow   
         self.asc, self.desc = f.getmetrics()
         self.cap = -f.getbbox("H", anchor="ls")[1]
         self.adv = [f.getlength(c) for c in self.text]
@@ -519,20 +519,31 @@ def disc(W, H, x, y, r, color):
     return solid(np.clip(r + 0.5 - np.sqrt((xx - x) ** 2 + (yy - y) ** 2), 0, 1).astype(np.float32), color)
 
 
-def drop_y(q):
-    """Chữ rơi chạm chân dòng rồi nhún nhẹ: q giây sau khi chạm, trả độ lệch theo u."""
-    return 0.0 if q <= 0 else 0.026 * math.sin(q * 22) * math.exp(-q * 9)
-
-
-# sao chổi: (giây, x, y so với tâm chữ theo bề ngang khung 16:9, góc đuôi: 90 xuống, 180 trái, 270 lên, 360 phải)
-ORBIT = [(2.22, -.52, -.24, 98), (2.35, -.392, -.221, 108), (2.45, -.2, -.205, 122), (2.55, .02, -.186, 135), (2.65, .17, -.151, 148),
-         (2.75, .27, -.113, 155), (2.85, .292, -.088, 163), (2.95, .291, -.03, 171), (3.0, .283, .008, 183), (3.05, .262, .062, 205),
-         (3.1, .238, .085, 225), (3.17, .2, .112, 240), (3.25, .18, .115, 250), (3.35, .105, .114, 264), (3.45, .004, .113, 280),
-         (3.55, -.08, .108, 310), (3.65, -.158, .097, 331), (3.75, -.221, .074, 342), (3.85, -.26, .046, 350), (3.95, -.278, .004, 355),
-         (4.05, -.262, -.066, 361), (4.15, -.21, -.124, 368), (4.25, -.148, -.163, 382), (4.35, -.066, -.182, 412), (4.45, -.004, -.183, 446),
-         (4.5, 0, -.174, 450), (4.55, 0, -.128, 450), (4.62, 0, 0, 450)]
-TOSS = [(0, .027), (.05, -.047), (.1, -.082), (.15, -.125), (.2, -.152), (.25, -.18), (.3, -.194), (.37, -.206), (.45, -.198), (.5, -.186),
-        (.55, -.156), (.6, -.13), (.65, -.085), (.7, -.054), (.75, 0), (.78, .02)]
+# Số đo trên clip gốc: khung thứ i (30 khung/giây), điểm ảnh trên khung 480 x 270.
+# sao chổi lượn vòng: (i, x, y so với tâm tên, góc đuôi: 90 xuống, 180 trái, 270 lên, 360 phải)
+ORBIT = [(67, -244, -115, 95), (68, -233, -112, 98), (69, -224, -111, 102), (70, -207, -108, 106), (72, -158, -105, 113), (74, -93, -98, 122),
+         (76, -20, -91, 130), (78, 46, -82, 139), (80, 93, -72, 143), (82, 125, -60, 149), (84, 140, -46, 154), (87, 143, -28, 156), (90, 139, 4, 176), (91, 134, 21, 190), (92, 127, 33, 205), (93, 118, 42, 218), (94, 110, 49, 228),
+         (96, 95, 55, 241), (98, 88, 56, 249), (99, 87, 57, 252), (100, 70, 56, 257), (102, 36, 57, 272), (104, 6, 56, 288), (106, -22, 55, 302),
+         (108, -48, 53, 317), (110, -71, 48, 328), (112, -92, 43, 338), (114, -108, 34, 346), (116, -120, 25, 350), (118, -127, 11, 355),
+         (119, -129, 4, 356), (120, -127, -9, 356), (122, -119, -31, 359), (124, -105, -49, 363), (126, -87, -64, 368), (128, -65, -76, 380),
+         (130, -41, -83, 396), (131, -28, -85, 411), (132, -14, -87, 433), (133, 1, -87, 451), (135, 1, -85, 451), (136, 1, -78, 451),
+         (137, 1, -63, 452), (138, 1, -42, 451), (139, 2, -1, 450)]
+TOSS = [15, -3, -19, -34, -47, -59, -69, -78, -86, -91, -94, -96, -97, -96, -93, -88, -81, -72, -62, -50, -38, -25, -10, 6]   # chấm tung lên, mỗi khung một số
+# từng chữ theo thứ tự bật ra: (chỗ đứng x, [(i, x, y so với chân chữ, góc xoay)])
+FLY = [
+    (222, [(24, 233, 5, -66), (26, 237, -26, -60), (28, 238, -43, -52), (31, 237, -57, -42), (34, 230, -63, -33), (37, 223, -61, -24), (39, 223, -55, -18),
+           (42, 222, -36, -9), (43, 222, -25, -5), (44, 222, -11, -3), (45, 222, 9, 0), (47, 222, 3, 0), (48, 222, -3, 0), (50, 222, 2, 0), (52, 222, 7, 0), (54, 222, -2, 0), (56, 222, 0, 0)]),
+    (252, [(25, 242, -5, 110), (27, 244, -40, 80), (29, 244, -60, 58), (32, 246, -70, 38), (35, 248, -72, 28), (38, 251, -68, 20), (41, 252, -58, 15),
+           (43, 252, -43, 11), (44, 252, -28, 6), (45, 252, -11, 3), (46, 252, 9, 0), (47, 252, 6, 0), (49, 252, -8, 0), (52, 252, 3, 0), (54, 252, -4, 0), (56, 252, 0, 0)]),
+    (195, [(30, 242, 1, 72), (31, 241, -25, 62), (33, 233, -58, 34), (35, 225, -70, 8), (37, 210, -78, -14), (39, 190, -80, -34), (40, 182, -78, -45), (41, 176, -75, -60),
+           (42, 171, -69, -68), (43, 168, -60, -81), (44, 166, -45, -91), (46, 168, -35, -94), (47, 171, -41, -82), (49, 178, -45, -59), (51, 184, -44, -36), (52, 188, -37, -22),
+           (53, 191, -20, -10), (54, 195, 8, 0), (55, 195, 6, 0), (57, 195, -5, 0), (60, 195, 3, 0), (62, 195, -3, 0), (64, 195, 0, 0)]),
+    (312, [(34, 246, 3, 54), (35, 246, -19, 53), (36, 247, -37, 50), (38, 252, -63, 44), (40, 258, -80, 40), (42, 264, -85, 36), (45, 279, -87, 28), (47, 290, -86, 23), (49, 299, -82, 18),
+           (51, 306, -71, 13), (52, 308, -62, 11), (53, 310, -50, 8), (54, 311, -36, 5), (55, 312, -17, 2), (56, 312, 4, 0), (59, 312, -3, 0), (62, 312, 5, 0), (64, 312, -2, 0), (66, 312, 0, 0)]),
+    (284, [(38, 236, 4, -77), (39, 236, -19, -76), (41, 238, -58, -62), (43, 239, -76, -50), (45, 242, -87, -41), (48, 247, -92, -30), (50, 251, -92, -13), (52, 255, -91, -1), (54, 258, -85, 4),
+           (55, 259, -79, 11), (56, 260, -71, 20), (57, 261, -60, 31), (58, 261, -46, 34), (59, 261, -34, 37), (60, 262, -35, 35), (62, 265, -41, 28), (64, 271, -42, 24), (65, 275, -41, 16),
+           (67, 281, -32, 12), (68, 283, -22, 9), (69, 284, -10, 6), (70, 284, 8, 0), (71, 284, 6, 0), (73, 284, -7, 0), (76, 284, 3, 0), (78, 284, -3, 0), (80, 284, 0, 0)]),
+]
 
 
 def comet(a, W, H):
@@ -541,10 +552,10 @@ def comet(a, W, H):
     cx, cy = W / 2, H / 2
     acc = rgb(a.accent)
     deep = "#%02X%02X%02X" % tuple(round(clamp((c - 0.75 * min(acc)) / (max(acc) - 0.75 * min(acc) + 1e-6)) * max(acc) * 0.92) for c in acc)   # đậm màu hơn chấm
-    tail = "#%02X%02X%02X" % tuple(round(clamp((c - 0.92 * min(acc)) / (max(acc) - 0.92 * min(acc) + 1e-6)) * 255) for c in acc)   # đuôi rực và sẫm hơn chấm
+    tail = "#%02X%02X%02X" % tuple(round(clamp((c - 0.93 * min(acc)) / (max(acc) - 0.93 * min(acc) + 1e-6)) ** 0.6 * 255) for c in acc)   # đuôi rực và sẫm hơn chấm
     wd = Word(a.text, a.font, min(0.84 * W, 0.8 * u), 0.086 * u, 0.02)
     N, base = len(wd.text), cy + wd.cap / 2
-    X, yc, r = wd.xs(cx), wd.cy(base), 0.0225 * u
+    X, yc, r = wd.xs(cx), wd.cy(base), 0.0212 * u
     mark = logo_img(a, 0.1 * u, "#FFFFFF")
     order = sorted((i for i in range(1, N) if wd.text[i] != " "), key=lambda i: (abs(i - (N - 1) / 2), i))
     if len(order) > 2:
@@ -552,30 +563,29 @@ def comet(a, W, H):
         order.remove(late)
         order.append(late)
     rng = np.random.default_rng(a.seed)
-    fly = {}
-    for k, i in enumerate(order):
-        q = k / max(1, len(order) - 1)
-        fly[i] = (float(np.interp(q, [0, .25, .5, .75, 1], [.77, .8, .94, 1.12, 1.23])), float(np.interp(q, [0, .25, .5, .75, 1], [.72, .74, .88, .72, 1.05])),
-                  rng.choice([-1, 1]) * rng.uniform(90, 170), rng.uniform(-.012, .012))
-    OT, OV = [k[0] for k in ORBIT], [k[1:] for k in ORBIT]
+    fly, used = {}, {}
+    for k, i in enumerate(order):   # tên dài hơn 6 chữ: nhiều chữ chung một đường bay, lệch nhau một nhịp
+        q = round(k / max(1, len(order) - 1) * 4) if len(order) > 1 else 0
+        used[q] = used.get(q, -1) + 1
+        slot, P = FLY[q]
+        T = np.array([p[0] for p in P], float)
+        back = np.array([1 - e_io(clamp((c - T[0]) / 14)) for c in T])   # từ tâm tên về chỗ đứng
+        dx = np.array([p[1] for p in P]) - slot - (238 - slot) * back
+        fly[i] = (T / 30 + 0.05 * used[q], np.stack([back, dx / 480, np.array([p[2] for p in P]) / 480, np.array([p[3] for p in P])], 1))
+    OT = [k[0] / 30 for k in ORBIT]
+    OV = [(k[1] / 480, k[2] / 480, k[3]) for k in ORBIT]
 
     def beam(x, y, ang, L, k, spread):
-        """Đuôi: từng khúc loe dần, sáng ở đầu, tối dần ra xa; ang(s) góc ở khoảng cách s."""
+        """Đuôi: từng khúc loe dần, sáng ở đầu, tối dần ra xa; ang là hướng đuôi (độ)."""
         n, S = 56, 0.5
-        P, wide = [np.array([x, y])], [r]
-        for j in range(1, n + 1):
-            s = L * j / n
-            g = math.radians(ang(s))
-            P.append(P[-1] + np.array([math.cos(g), math.sin(g)]) * L / n * u)
-            wide.append(r * (1 + spread * s))
-        P = np.array(P)
-        d = np.gradient(P, axis=0)
-        nrm = np.stack([-d[:, 1], d[:, 0]], 1) / (np.hypot(d[:, 0], d[:, 1])[:, None] + 1e-6)
-        A, B = P + nrm * np.array(wide)[:, None], P - nrm * np.array(wide)[:, None]
+        s = np.linspace(0, L, n + 1)[:, None]
+        c, d = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        P, wide = np.array([[x, y]]) + s * u * np.array([[c, d]]), r * (1 + spread * s)
+        A, B = P + wide * np.array([[-d, c]]), P - wide * np.array([[-d, c]])
         im = np.zeros((round(H * S), round(W * S)), np.float32)
         for j in range(n - 1, -1, -1):
             s = L * j / n
-            v = k * (0.92 * math.exp(-s / 0.065) + 0.24 * (1 - j / n))
+            v = k * (math.exp(-max(0.0, s - 0.03) / 0.062) + 0.19 * (1 - j / n))
             cv2.fillConvexPoly(im, np.round(np.array([A[j], B[j], B[j + 1], A[j + 1]]) * S).astype(np.int32), v)
         im = cv2.GaussianBlur(im, (0, 0), max(0.6, r * 0.22 * S))
         im = cv2.resize(im, (W, H), interpolation=cv2.INTER_LINEAR)
@@ -587,60 +597,60 @@ def comet(a, W, H):
         if t < 0.8:  # logo mờ hiện khi chấm bay qua
             k = 0.3 * seg(t, 0.1, 0.28) * (1 - seg(t, 0.6, 0.76))
             if k > 0: out = over(out, (put(mark, W, H, cx, cy, 1) * k).astype(np.uint8))
-        dye = lambda i: seg(t, 4.47 + 0.09 * abs(i - (N - 1) / 2) / N, 4.6 + 0.09 * abs(i - (N - 1) / 2) / N)  # noqa: E731
+        dye = lambda i: seg(t, 4.5 + 0.09 * abs(i - (N - 1) / 2) / N, 4.63 + 0.09 * abs(i - (N - 1) / 2) / N)  # noqa: E731
         for i in range(N):
             if wd.text[i] == " ": continue
             c = "#%02X%02X%02X" % tuple(round(mix(p, q, round(dye(i) * 8) / 8)) for p, q in zip(rgb(a.color), rgb(deep)))
             g = wd.glyph(i, c)
             if i == 0:  # chữ đầu lăn vào từ bên trái
-                p = seg(t, 0.82, 1.36)
+                p = seg(t, 0.8, 1.367)
                 if p <= 0: continue
-                e = e_io(p)
-                out = over(out, (put(g, W, H, X[0] - 0.105 * u * (1 - e), yc, 1, None, -190 * (1 - e)) * min(1, 0.08 + 1.15 * p)).astype(np.uint8))
+                hop = curve(t * 30, [46, 48, 51, 54, 57, 59, 61], [0, 5, -3, 4, -2, 3, 0])[0] / 480   # rung theo chữ bên cạnh
+                out = over(out, (put(g, W, H, X[0] - 0.106 * u * (1 - p), yc + hop * u, 1, None, -175 * (1 - p)) * min(1, 0.05 + 1.2 * p)).astype(np.uint8))
                 continue
-            t0, du, rot, dx = fly[i]
-            if t < t0: continue
-            p = (t - t0) / du
-            if i == order[-1] and N > 3:   # chữ cuối nảy thêm một nhịp
-                y = curve(p, [0, .1, .24, .4, .52, .62, .68, .8, .9, 1], [0, -.12, -.174, -.198, -.188, -.15, -.066, -.092, -.054, 0])[0]
-            else:
-                y = curve(p, [0, .08, .2, .36, .52, .68, .84, 1], [0, -.085, -.13, -.165, -.158, -.11, -.075, 0])[0]
-            q = curve(p, [0, .2, .45, .65, .85, 1], [0, .25, 1.1, 1.3, 1.06, 1])[0]
-            w = curve(p, [0, .3, .5, .75, 1], [1, .3, -.22, .12, 0])[0]
-            q = min(q, 1 + 0.045 * u / (abs(X[i] - cx) + 1e-6))   # văng lố ra ngoài một đoạn ngắn, tên dài không bay khỏi khung
-            x = mix(cx, X[i], q) + dx * u * math.sin(math.pi * clamp(p))
-            out = over(out, put(g, W, H, x, yc + (y + drop_y(t - t0 - du)) * u, 1, None, rot * w))
+            T, P = fly[i]
+            if t < T[0]: continue
+            back, dx, dy, rot = curve(t, T, P)
+            out = over(out, put(g, W, H, X[i] + (cx - X[i]) * back + dx * u, yc + dy * u, 1, None, rot))
         if t < 0.78:
-            y = cy + curve(t, [k[0] for k in TOSS], [k[1] for k in TOSS])[0] * u
-            k = min(1, 0.35 + t * 4) * (1 - 0.75 * seg(t, 0.5, 0.76))
-            out = over(out, beam(cx, y, lambda s: 90, 0.08 + 0.52 * seg(t, 0.02, 0.24), k, 7.2))
+            y = cy + float(np.interp(t * 30, range(len(TOSS)), TOSS)) / 480 * u
+            k = min(1, 0.35 + t * 4) * (1 - 0.7 * seg(t, 0.5, 0.76))
+            out = over(out, beam(cx, y, 90, 0.08 + 0.52 * seg(t, 0.02, 0.24), k, 7.2))
             out = over(out, disc(W, H, cx, y, r * (1 - 0.5 * seg(t, 0.74, 0.78)), a.accent))
-        elif 2.22 <= t < 4.62:
-            x, y, _ = curve(t, OT, OV)
+        elif 2.23 <= t < 4.64:
+            x, y, ang = curve(t, OT, OV)
             k = seg(t, 2.22, 2.6) * 0.6 + 0.4
-            k *= 1 - 0.6 * seg(t, 4.5, 4.6)
-            lag = lambda s: curve(t - 0.05 * s, OT, OV)[2]  # noqa: E731
-            out = over(out, beam(cx + x * ux, cy + y * u, lag, 0.2 + 0.6 * seg(t, 2.25, 2.6), k, mix(3.8, 7.2, seg(t, 4.3, 4.45)) + 9 * seg(t, 4.48, 4.58)))
+            k *= 1 - 0.6 * seg(t, 4.58, 4.64)
+            out = over(out, beam(cx + x * ux, cy + y * u, ang, 0.2 + 0.6 * seg(t, 2.25, 2.6), k, mix(3.8, 7.2, seg(t, 4.3, 4.45)) + 9 * seg(t, 4.47, 4.6)))
             out = over(out, disc(W, H, cx + x * ux, cy + y * u, r, a.accent))
         return out
     return 6.0, fn
 
 
-# viên thuốc: vị trí mỗi 0,05 giây tới lúc hoá thành chữ, theo khung 193 x 107 của clip gốc
+# viên thuốc: vị trí từng khung hình tới lúc hoá thành chữ
 PILLS = [
-    [(170, 38), (156, 24), (143, 13), (125, 6), (119, 7), (116, 14), (114, 32), (115, 45), (116, 58), (113, 78), (104, 84), (95, 85), (84, 79), (70, 70), (64, 52)],
-    [(-12, 6), (0, 12), (10, 16), (22, 19), (38, 22), (55, 22), (80, 17), (105, 12), (130, 9), (151, 9), (168, 17), (179, 30), (182, 52), (170, 78), (136, 96), (111, 95), (91, 84), (83, 70), (77, 52)],
-    [(90, 116), (82, 103), (74, 99), (65, 95), (59, 90), (53, 86), (47, 80), (43, 75), (36, 63), (39, 46), (56, 31), (74, 23), (92, 20), (116, 20), (148, 28), (154, 56), (137, 82), (112, 90), (96, 78), (92, 66), (91, 52)],
-    [(205, 14), (191, 12), (178, 10), (163, 9), (143, 9), (122, 9), (98, 11), (72, 18), (56, 31), (49, 52), (50, 72), (62, 89), (84, 94), (110, 95), (136, 91), (158, 82), (152, 71), (128, 68), (112, 63), (105, 52)],
-    [(104, 88), (90, 93), (62, 95), (34, 92), (20, 84), (38, 71), (67, 68), (93, 69), (117, 68), (129, 61), (131, 50)],
+    [(398, 80), (389, 59), (370, 39), (343, 24), (316, 16), (303, 16), (295, 20), (289, 33), (285, 63), (286, 92), (288, 111), (290, 130), (292, 158), (286, 192), (270, 208), (251, 213), (239, 214),
+     (222, 212), (196, 200), (173, 173), (160, 128)],
+    [(-10, 22), (10, 28), (22, 34), (42, 41), (67, 48), (94, 53), (119, 55), (155, 52), (197, 42), (240, 32), (286, 25), (333, 20), (365, 19), (394, 26), (421, 43), (440, 66), (452, 95), (453, 136),
+     (438, 180), (390, 227), (340, 241), (300, 242), (258, 232), (222, 208), (193, 128)],
+    [(226, 272), (214, 261), (201, 255), (184, 248), (172, 241), (159, 233), (148, 225), (137, 218), (128, 210), (118, 201), (110, 192), (100, 178), (88, 156), (86, 131), (102, 98), (139, 76), (175, 65),
+     (206, 58), (228, 53), (262, 49), (310, 48), (380, 60), (402, 110), (366, 188), (317, 224), (267, 224), (244, 203), (234, 176), (230, 152), (228, 128)],
+    [(490, 30), (470, 26), (451, 24), (422, 22), (393, 20), (357, 19), (322, 18), (283, 21), (244, 25), (200, 37), (152, 64), (136, 86), (122, 118), (124, 152), (132, 176), (150, 202), (209, 232), (270, 237),
+     (315, 233), (373, 220), (408, 199), (374, 183), (316, 170), (274, 154), (260, 128)],
+    [(134, 272), (139, 260), (143, 250), (149, 236), (154, 222), (161, 202), (163, 184), (153, 162), (137, 139), (125, 114), (126, 86), (144, 58), (169, 42), (207, 29), (253, 22), (291, 19), (332, 20), (380, 28),
+     (410, 46), (430, 76), (438, 112), (428, 155), (400, 185), (371, 199), (336, 211), (292, 221), (242, 221), (212, 200), (250, 178), (293, 164), (298, 148), (294, 128)],
+    [(478, 172), (473, 154), (468, 133), (459, 111), (441, 85), (418, 62), (395, 50), (370, 45), (359, 50), (360, 66), (371, 80), (386, 95), (399, 110), (412, 125), (424, 146), (428, 170), (412, 192), (367, 213),
+     (313, 224), (259, 230), (199, 235), (143, 236), (90, 230), (52, 210), (72, 184), (118, 172), (166, 168), (213, 169), (257, 171), (299, 166), (322, 150), (326, 128)],
 ]
+RISE = [1, -16, -31, -44, -56, -66, -74, -80, -85, -88, -90, -91, -92, -93, -93, -93, -92, -91, -89, -85, -81, -76, -69, -60, -50, -38, -23, -7, 12, 8, -2, -14, -7, -1, 5, 0, -4, -2, 0]   # chữ bật lên, treo, rơi, nhún
+SPIN = [-293, -236, -185, -139, -107, -76, -56, -37, -26, -13, -7, -4, -1, 0]
 
 
 def capsule(a, W, H):
     """Các viên thuốc phát sáng lượn vòng, mỗi viên hoá thành một chữ xoay bật lên rồi rơi vào chỗ, logo hiện dần bên trái"""
     u, ux = stage(a, W, H)
     cy = H / 2
-    wd = Word(a.text, a.font, 0.8 * min(W, u), 0.083 * u, 0.14)
+    wd = Word(a.text, a.font, 0.8 * min(W, u), 0.086 * u, 0.14)
     im = logo_img(a, 0.114 * u, a.color) if a.logo else None
     gap = 0.018 * u
     full = wd.width() + (im.shape[1] + gap if im is not None else 0)
@@ -653,15 +663,15 @@ def capsule(a, W, H):
     idx = [i for i in range(N) if wd.text[i] != " "]
     M = len(idx)
     step = min(0.56, 2.8 / max(1, M - 1))
-    born = {i: 0.65 + step * k for k, i in enumerate(idx)}
-    if M == 6: born = dict(zip(idx, (.65, 1.07, 1.66, 2.12, 2.8, 3.45)))   # nhịp lệch của clip gốc
+    born = {i: 0.633 + step * k for k, i in enumerate(idx)}
+    if M == 6: born = dict(zip(idx, (.633, 1.033, 1.65, 2.09, 2.8, 3.433)))   # nhịp lệch của clip gốc
     end = max(born.values())
     paths = []
     for k, i in enumerate(idx):
-        P = np.array(PILLS[0 if k == 0 else 4 if k == M - 1 and M > 2 else 1 + (k - 1) % 3], float)
-        P = np.stack([W / 2 + (P[:, 0] - 96.5) / 193 * ux, cy + (P[:, 1] - 52) / 193 * u], 1)
+        P = np.array(PILLS[0 if k == 0 else 5 if k == M - 1 and M > 2 else 1 + (k - 1) % 4], float)
+        P = np.stack([W / 2 + (P[:, 0] - 240) / 480 * ux, cy + (P[:, 1] - 128) / 480 * u], 1)
         P[:, 0] += (X[i] - P[-1, 0]) * np.linspace(0, 1, len(P)) ** 2
-        T = born[i] - 0.05 * np.arange(len(P))[::-1]
+        T = born[i] - np.arange(len(P))[::-1] / 30
         TT = np.arange(T[0], T[-1] + 1e-6, 1 / 240)
         Q = np.array([curve(s, T, P) for s in TT])
         L = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(Q, axis=0).T))])
@@ -675,6 +685,12 @@ def capsule(a, W, H):
         wid = size * mix(1, 0.6, seg(t, t1 - 0.08, t1))
         ss = np.linspace(s1 - wid / 2, s1 + wid / 2, 25)
         px, py = np.interp(ss, L, Q[:, 0]), np.interp(ss, L, Q[:, 1])
+        # chỗ quay gấp: duỗi khúc cong về gần thẳng cho khỏi gập thành móc
+        ga, gb = np.interp([s1 - wid * 0.22, s1 + wid * 0.22], L, Q[:, 0]), np.interp([s1 - wid * 0.22, s1 + wid * 0.22], L, Q[:, 1])
+        g = math.atan2(gb[1] - gb[0], ga[1] - ga[0])
+        bend = 0.9 * clamp((math.hypot(px[-1] - px[0], py[-1] - py[0]) / wid - 0.72) / 0.2)
+        x0, y0 = float(np.interp(s1, L, Q[:, 0])), float(np.interp(s1, L, Q[:, 1]))
+        px, py = mix(x0 + (ss - s1) * math.cos(g), px, bend), mix(y0 + (ss - s1) * math.sin(g), py, bend)
         im1 = np.zeros((H, W), np.float32)
         S = 8
         for j in range(24):
@@ -700,99 +716,98 @@ def capsule(a, W, H):
         for i in idx:
             q = t - born[i]
             if q < 0: continue
-            y = curve(q, [0, .05, .1, .15, .2, .25, .3, .5, .6, .7, .75, .8, .85, .9], [0, -.052, -.093, -.13, -.156, -.171, -.18, -.181, -.17, -.15, -.125, -.088, -.047, 0])[0]
-            rot = 185 * (1 - e_out(q / 0.3)) * (1 if i % 2 else -1) if q < 0.3 else 0
+            y = float(np.interp(q * 30, range(len(RISE)), RISE)) / 480
+            rot = float(np.interp(q * 30, range(len(SPIN)), SPIN))
             g = wd.glyph(i, a.color)
-            out = over(out, (put(g, W, H, X[i], yc + (y + drop_y(q - 0.9)) * u, 1, None, rot) * min(1, 0.4 + q * 12)).astype(np.uint8))
+            out = over(out, (put(g, W, H, X[i], yc + y * u, 1, None, rot) * min(1, 0.75 + q * 10)).astype(np.uint8))
         return out
     return end + 1.95, fn
+
+
+# bóng nảy: mỗi khung một số, điểm ảnh trên khung 480 x 270, tính từ vạch chân lên
+BLOCK = [2, 25, 43, 64, 63, 66, 67, 68, 68, 67, 66, 64, 61, 57, 50, 41, 29, 15, 19, 22, 25, 27, 30, 33, 35, 36, 38, 39] + [40] * 27 + [32, 24, 16, 8, 0]
+HOP = [12, 35, 51, 66, 79, 90, 98, 106, 113, 118, 121, 124, 127, 128, 129, 130, 130, 130, 130, 129, 129, 128, 127, 125, 121, 117, 112, 105, 96, 86, 73, 59, 43, 48, 52, 55, 58, 60, 62, 63,
+       64, 65, 65, 66, 66, 66, 66, 65, 65, 64, 63, 61, 58, 55, 50, 44, 37, 29, 19, 7]
+ROLL = [277.5, 277, 276.5, 276, 274, 273, 271, 268.5, 266, 262, 259, 255, 250.5, 246, 240, 235.5, 229, 223, 217, 211, 206, 200, 195, 191, 187, 183, 180, 177, 175, 173, 171, 170, 169, 168.5, 168, 168, 168]
+LEAP = [(168, 9), (168, 9), (168, 10), (168, 10), (168, 11), (168, 11), (168, 12), (168, 13), (168, 16), (168, 20), (168, 25), (168, 28.5), (168, 33), (169, 38), (170, 48), (172, 58), (175, 66), (179, 74), (183.5, 80),
+        (188, 86), (193, 92), (199, 96), (206, 100), (212, 102), (219, 104), (227, 106), (235, 107), (243, 107), (250, 105), (258, 103), (267, 101), (275, 95), (284.5, 85), (294, 73), (304, 56), (315, 34), (326, 7)]
+AWAY = [0, 0, 1, 2, 4, 6, 9, 12, 16, 21, 25, 30, 34, 38, 42, 46, 50]
+COLUMN = [0, 10, 12, 18, 24, 28, 31, 33, 34, 34, 34, 34, 33, 32, 30, 26, 20, 12, 0]
+
+
+def at(L, q):
+    """Đọc bảng số theo khung thứ q, nội suy giữa hai khung."""
+    return float(np.interp(q, range(len(L)), L))
 
 
 def bounce(a, W, H):
     """Quả bóng nảy trên khối vuông, khối bẹp xuống, bóng lăn sang trái dựng từng cột màu rồi cột hạ xuống lộ chữ, bóng vọt qua tên và lăn mất"""
     u, ux = stage(a, W, H)
-    wd = Word(a.text, a.font, 0.8 * min(W, u), 0.084 * u, 0.26, Path(a.font).name.lower() == "bahnschrift.ttf")
-    N, cx = len(wd.text), W / 2
-    pitch = max(max(wd.adv) * 1.1, wd.cap * 0.86)   # mỗi chữ một ô bằng nhau để cột thẳng hàng
+    wd = Word(a.text, a.font, 0.8 * min(W, u), 0.08 * u, 0.26, Path(a.font).name.lower() == "bahnschrift.ttf")
+    N, cx, px = len(wd.text), W / 2, u / 480
+    pitch = max(max(wd.adv) * 1.06, wd.cap * 0.94)   # mỗi chữ một ô bằng nhau để cột thẳng hàng
     pitch = min(pitch, 0.84 * min(W, u) / N)
     X = [cx + (i - (N - 1) / 2) * pitch for i in range(N)]
     base = H / 2 + wd.cap / 2
-    yc, r, col, acc = wd.cy(base), 0.0158 * u, rgb(a.color), rgb(a.accent)
-    top = max(0.068 * u, wd.cap * 1.1)
+    yc, r, col, acc = wd.cy(base), 7.2 * px, rgb(a.color), rgb(a.accent)
+    top = wd.cap * 1.2
     if any(unicodedata.normalize("NFD", c) != c for c in wd.text): top = max(top, wd.cap * 1.42)   # che cả dấu
     x1 = mix(X[0], X[-1], 0.81) if N > 1 else cx
-    gap = 0.175 * min(1.0, 5 / max(1, N - 1))
-    ts = [2.03 + gap * k for k in range(N - 1)]   # cột thứ k tính từ phải
-    roll = 2.03 + gap * max(1, N - 1) + 0.17      # bóng tới chữ đầu
-    up = roll + 0.125
-    BH = [(0, 0), (.05, .088), (.1, .114), (.15, .135), (.2, .14), (.3, .14), (.35, .135), (.4, .126), (.45, .104), (.5, .08), (.55, .031), (.6, .036),
-          (.65, .049), (.7, .058), (.75, .067), (.85, .077), (.95, .083), (1.75, .083), (1.8, .082), (1.85, .053), (1.9, .034), (1.95, 0)]
-    BY = [(0, .02), (.05, .104), (.1, .135), (.15, .181), (.2, .205), (.25, .23), (.3, .242), (.35, .256), (.45, .262), (.65, .262), (.75, .254), (.8, .246), (.85, .228),
-          (.9, .212), (.95, .176), (1.0, .145), (1.05, .086), (1.1, .094), (1.15, .108), (1.25, .124), (1.4, .131), (1.6, .131), (1.7, .121), (1.75, .11),
-          (1.8, .103), (1.85, .076), (1.9, .056), (1.95, .0158), (2.0, .0158)]
+    x2 = X[-1] + max(wd.adv[-1] / 2 + r * 1.3, pitch * 0.81)
+    wall = x2 + 38 / 480 * ux
+    ts = [2 + k / 30 for k in (0, 7, 13, 16, 22)] if N == 6 else [2 + 0.183 * min(1.0, 5 / max(1, N - 1)) * k for k in range(N - 1)]   # cột thứ k tính từ phải
+    up = (ts[-1] if ts else 2.0) + 0.433   # bóng đã tới chữ đầu
     S = 2
-
-    x2 = X[-1] + max(wd.adv[-1] / 2 + r * 1.3, pitch * 0.74)
 
     def ball(t):
         """Toạ độ tâm bóng."""
-        if t < 1.95: return x1, base - float(np.interp(t, [k[0] for k in BY], [k[1] for k in BY])) * u
+        if t < 59 / 30: return x1, base - max(at(HOP, t * 30) * px, r)
         if t < up:
-            f = curve((t - 1.95) / (roll - 1.95), [0, .1, .19, .28, .37, .46, .55, .64, .73, .82, .91, 1], [1, .97, .93, .864, .755, .605, .44, .29, .17, .075, .03, 0])[0]
+            f = (at(ROLL, (t - 59 / 30) / (up - 59 / 30) * 36) - 168) / 109.5
             return X[0] + (x1 - X[0]) * f, base - r
-        q = t - up
-        h0 = wd.cap + r
-        if q < 0.44:   # đi lên từng nấc, chữ đầu lộ ra bên dưới
-            return X[0], base - r - h0 * float(np.interp(q, [0, .1, .2, .25, .3, .35, .4, .44], [0, .1, .16, .33, .42, .6, .78, 1]))
-        q -= 0.44
-        if q < 0.71:   # vọt cầu vồng qua cả tên
-            f = curve(q, [0, .06, .11, .16, .21, .36, .51, .56, .61, .66, .71], [0, .04, .09, .13, .19, .41, .63, .7, .8, .88, 1])[0]
-            h = curve(q, [0, .06, .11, .16, .21, .36, .51, .56, .61, .66, .71], [h0 / u, .121, .149, .165, .183, .2, .183, .174, .142, .1, 0])[0]
-            return mix(X[0], x2, f), base - r - h * u
-        q -= 0.71
-        return x2 + 0.093 * ux * (q / 0.45) ** 1.9, base - r
+        q = (t - up) * 30
+        if q < 36:
+            k = max(1.0, (wd.cap / px) / 29)   # chữ cao hơn clip gốc thì bóng cũng lên cao hơn
+            f = (at([p[0] for p in LEAP], q) - 168) / 158
+            return mix(X[0], x2, f), base - r - max(0.0, at([p[1] for p in LEAP], q) - 7) * px * k
+        return x2 + at(AWAY, q - 36) / 480 * ux, base - r
+
+    def column(q):
+        return top / 34 * at(COLUMN, q * 30)
 
     def rect(d, x, w, h, c):
         if h * S >= 1: d.rectangle([(x - w / 2) * S, (base - h) * S, (x + w / 2) * S - 1, base * S - 1], fill=c)
 
     letters = [put(wd.glyph(i, a.color), W, H, X[i], yc, 1) if wd.text[i] != " " else blank(W, H) for i in range(N)]
-    wall = x2 + 0.084 * ux
-    total = up + 0.44 + 0.71 + 0.55 + 0.9
 
     def fn(t):
         out = blank(W, H)
         bx, by = ball(t)
         for i in range(1, N):
-            k = N - 1 - i
-            q = t - ts[k]
-            if q < 0.36 + 0.022 * k: continue
-            h = top * (1 - e_io(seg(q, 0.36 + 0.022 * k, 0.56 + 0.022 * k)))
-            y = round(base - h)
+            q = t - ts[N - 1 - i]
+            if q < 11 / 30: continue
+            y = round(base - column(q)) if q < 0.6 else H
             out[:y] = np.maximum(out[:y], letters[i][:y])
-            if h <= 0: out = np.maximum(out, letters[i])
         if t >= up:  # chữ đầu lộ ra dưới bóng khi bóng đi lên
-            y = round(max(0, by + 0.55 * r)) if t < up + 0.44 else 0
+            y = max(0, round(by + r)) if (t - up) * 30 < 16 else 0
             out[y:] = np.maximum(out[y:], letters[0][y:])
         im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         for i in range(1, N):
             k = N - 1 - i
             q = t - ts[k]
-            if wd.text[i] == " " or not 0 < q < 0.56 + 0.022 * k: continue
-            h = top * e_io(q / 0.24) if q < 0.24 else top * (1 - e_io(seg(q, 0.36 + 0.022 * k, 0.56 + 0.022 * k)))
-            rect(d, X[i], pitch * 0.9, h, (col if k % 2 == 0 else acc) + (255,))
-        if t < 1.95:
-            h, w = float(np.interp(t, [k[0] for k in BH], [k[1] for k in BH])) * u, 0.104 * u
-            if t < 0.05: h = max(h, 0.004 * u)
-            dent = max(0.0, by + r - (base - h)) if 0.9 < t < 1.25 else 0   # bóng lún xuống mặt khối
+            if wd.text[i] != " " and 0 < q < 0.6: rect(d, X[i], pitch * 0.88, column(q), (col if k % 2 == 0 else acc) + (255,))
+        if t < 59 / 30:
+            h, w = at(BLOCK, t * 30) * px, 50 * px
+            dent = max(0.0, by + r - (base - h)) if 0.95 < t < 1.2 else 0   # bóng lún xuống mặt khối
             if dent > 0:
                 P = [((x1 + (j / 12 - 1) * w / 2) * S, (base - h + dent * math.cos((j / 12 - 1) * math.pi / 2) ** 2) * S) for j in range(25)]
                 d.polygon(P + [((x1 + w / 2) * S, base * S), ((x1 - w / 2) * S, base * S)], fill=col + (255,))
             else: rect(d, x1, w, h, col + (255,))
         if t >= 0.03: d.ellipse([(bx - r) * S, (by - r) * S, (bx + r) * S, (by + r) * S], fill=acc + (255,))
-        if bx > wall - r: d.rectangle([wall * S, 0, W * S, H * S], fill=(0, 0, 0, 0))   # lăn khuất sau một mép vô hình
+        if wall < W and bx > wall - r: d.rectangle([wall * S, 0, W * S, H * S], fill=(0, 0, 0, 0))   # lăn khuất sau một mép vô hình
         return over(out, from_pil(im.resize((W, H), Image.LANCZOS)))
-    return total, fn
+    return up + 1.2 + 0.5 + 0.9, fn
 
 
 # ------------------------------------------------------------------ badge
