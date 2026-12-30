@@ -866,24 +866,35 @@ class Warp:
         g = cv2.remap(im, self.x - (dx * k * (1 + self.a * 6)) * self.W + j, self.y - (dy * k * (1 + self.b * 6)) * self.W + j, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
         return masked(g, ((self.n > k * 0.95) * 255).astype(np.uint8))
 
-    def wisp(self, im, k, dx=-0.34, dy=0.20, curl=1.5):
-        """Tan thành sợi mảnh như lông vũ, kéo dài rồi cuộn đi, k 0-1. Điểm nào cùng gốc thì cùng một sợi."""
+    def wisp(self, im, k, cx=0.36, cy=0.30, turn=-1.25):
+        """Tan thành sợi mảnh như lông vũ: mỗi điểm kéo thành một sợi cong quanh tâm (cx, cy) rồi nhạt đi, k 0-1.
+        Vẽ ở khổ rộng 540 để đủ bước cho sợi liền nét."""
         if k <= 0: return im
+        w, h = 540, round(self.H * 540 / self.W)
         if not hasattr(self, "f"):
-            n = np.random.default_rng(8).random((max(2, round(self.H * 540 / self.W)), 540)).astype(np.float32)
-            self.f = cv2.resize(n, (self.W, self.H), interpolation=cv2.INTER_LINEAR)
-        res = np.zeros_like(im)
-        for q in np.linspace(0, 1, 14) * k:
-            g = curl * q * (1 + self.a * 1.2)
-            u, v = q * (1 + self.a * 2.4), q * (1 + self.b * 2.4)
-            X = (self.x - (dx * u * np.cos(g) - dy * v * np.sin(g)) * self.W).astype(np.float32)
-            Y = (self.y - (dx * u * np.sin(g) + dy * v * np.cos(g)) * self.W).astype(np.float32)
-            p = cv2.remap(im, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
-            m = np.clip((cv2.remap(self.f, X, Y, cv2.INTER_LINEAR) - 0.25 - 0.42 * k) / 0.12, 0, 1) if k > 0.04 else 1.0
-            a = p[..., 3] * m * (0.35 + 0.65 * q / k) * (1 - k ** 4)
-            hit = a > res[..., 3]
-            res[hit] = np.dstack([p[..., :3], a.astype(np.uint8)])[hit]
-        return res
+            n = np.random.default_rng(8).random((h, w)).astype(np.float32)
+            self.f = cv2.GaussianBlur(n, (0, 0), 0.6)
+            self.f = (self.f - self.f.mean()) / self.f.std()
+            y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+            self.u, self.v = x - cx * w, y - cy * h
+            self.r = np.hypot(self.u, self.v) / w
+        src = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA)
+        rgb, al = np.zeros((h, w, 3), np.float32), np.zeros((h, w), np.float32)
+        head, long = k ** 1.3, 0.22 + 0.55 * k           # đầu sợi đã đi bao xa, sợi dài bao nhiêu
+        n = 40
+        for i in range(n):
+            q = max(0.0, head - long * k * (1 - i / (n - 1)))
+            g = turn * q * (1.25 - 0.9 * np.clip(self.r, 0, 1))
+            z = 1 - 0.55 * q * (1 - 0.6 * np.clip(self.r, 0, 1))
+            c, d = np.cos(g) * z, np.sin(g) * z
+            X, Y = (self.u * c - self.v * d + cx * w).astype(np.float32), (self.u * d + self.v * c + cy * h).astype(np.float32)
+            p = cv2.remap(src, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0)).astype(np.float32)
+            m = np.clip((cv2.remap(self.f, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT) + 2.6 - 4.6 * k ** 0.6) / 0.5, 0, 1)
+            a = p[..., 3] * m * (0.45 + 0.55 * i / (n - 1))
+            hit = a > al
+            al[hit], rgb[hit] = a[hit], p[..., :3][hit]
+        res = np.dstack([rgb, al * min(1, 3.2 * (1 - k))]).clip(0, 255).astype(np.uint8)
+        return cv2.resize(res, (self.W, self.H), interpolation=cv2.INTER_LINEAR)
 
     def swirl_mask(self, p, soft=0.03):
         """Vệt cọ trắng cuộn từ ngoài vào: 255 là phần đã phủ. p 0-1."""

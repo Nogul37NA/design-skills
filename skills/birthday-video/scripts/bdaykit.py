@@ -293,8 +293,8 @@ def sc_name(k, s):
             I(k.pic("nam", 0.19), 0.09, 0.84 + lo, t, sway=4, hz=0.9)
             I(k.pic("nam", 0.13), 0.27, 0.86 + lo, t, sway=4, hz=0.9, ph=0.4)
             I(k.person(0, 0.72, 0.62), 0.66, 0.72 + lo, t, sway=0.8, hz=0.4)
-            I(k.pic("trong", 0.25), 0.33, 0.91 + lo, t, pulse=0.03, hz=1.7)
             put(out, front, W / 2, (0.5 + lo) * H)
+            I(k.pic("trong", 0.24), 0.31, 0.90 + lo, t, pulse=0.03, hz=1.7)
             for i, (x, y, h) in enumerate(((.83, .53, 0), (.95, .46, .5))):
                 I(L.tint(k.pic("not", 0.055, 0, 0, 0), ("#F7E51E", "#FF4B2E")[i]), x + 0.03 * math.sin(t * 2 + i), y + 0.025 * math.sin(t * 1.5 + i * 2) + lo, t, rot=12 * math.sin(t * 2.4 + i))
             I(bb, 0.93, 0.10 + lo * 0.6, t, bob=0.008, hz=0.4)
@@ -413,7 +413,7 @@ def sc_circle(k, s):
         if t > 0.18: I(fz, 0.18, 0.515, t, 0.18, "bat", pulse=0.10, hz=1.3)
         I(k.pic("banh-lat", 0.32, 0.30), 0.90, 0.925, t, 0.1, "len", 0.3, rot=-6)
         for i in range(3): I(k.pic("buom", 0.055, 0, 0, 0), (0.12 + i * 0.13 + 0.03 * math.sin(t * 2 + i)), 0.90 + 0.02 * math.sin(t * 3 + i * 2), t, rot=20 * math.sin(t * 7 + i))
-        q = seg(t, sw - 0.12, sw + 0.26)
+        q = seg(t, sw - 0.18, sw + 0.26)
         if q < 1:
             lay = out if q <= 0 else blank(W, H)
             show(lay, a, 0.5 * W, 0.135 * H, t - 0.10, "cuon")
@@ -524,7 +524,7 @@ def sc_shout(k, s):
         out = bg.copy()
         put(out, egg, 0.5 * W, 0.66 * H)
         if int(t * 12) % 2 == 0 or t > 0.4: put(out, ry, W / 2, H / 2, 1 + 0.03 * math.sin(t * 20))
-        x, y, z, g = lerp(t, [(0.0, 1.15, .62, .55, -14), (0.12, .84, .64, .75, -10), (0.28, .55, .78, 1.05, -4), (0.45, .36, .82, 1.15, 3), (0.9, .40, .82, 1.15, -4)])
+        x, y, z, g = lerp(t, [(0.0, 1.15, .62, .55, -14), (0.12, .84, .64, .75, -10), (0.28, .68, .78, 1.0, -4), (0.45, .52, .82, 1.08, 3), (0.9, .55, .82, 1.08, -4)])
         k.item(out, k.pic(s.get("ban", "nai"), 0.80, 0.80, 0.008), x, y, t, rot=g, z=z, sway=3, hz=1.6)
 
         def st(i, n):
@@ -626,7 +626,7 @@ def sc_drum(k, s):
         if t > 0.72: I(sp[0], 0.10, 0.345, t, 0.72, "bat", rot=t * 40, foot=False); I(sp[1], 0.24, 0.26, t, 0.9, "bat", rot=-t * 50, foot=False)
         show(out, ls[0], .5 * W, .180 * H, t - 0.22, "quet", -4)
         show(out, ls[1], .49 * W, .262 * H, t - 0.95, "mo", -4)
-        if t > 1.1: I(k.pic("not", 0.13, 0, 0, 0), 0.87, 0.25, t, 1.1, "bat", sway=10, hz=1)
+        if t > 1.1: I(L.tint(k.pic("not", 0.13, 0, 0, 0), "#7FA8F0"), 0.87, 0.25, t, 1.1, "bat", sway=10, hz=1)
         show(out, ls[2], .5 * W, .344 * H, t - 1.42, "mo", -4)
         return out
     return draw
@@ -668,7 +668,7 @@ def sc_child(k, s):
     bg = k.bg("lua-hong")
     pol = L.rounded(0.88 * W, 1.10 * W, 0.004 * W, "#F7F5F2")
     n = round(0.80 * W)
-    kid = k.cut(3)
+    kid = k.cut(3) if s.get("tach", True) else None
     if kid is None: pol = L.sticker(put(pol, k.square(3, 0.80, 0.80), pol.shape[1] / 2, 0.45 * W), 0, soft=0.014 * W)
     else:       # người đứng trong khung, đầu nhô qua mép trên
         pol = L.sticker(put(pol, L.silk(n, n, "#FFB9CF", "#FFEDF3", 5), pol.shape[1] / 2, 0.45 * W), 0, soft=0.014 * W)

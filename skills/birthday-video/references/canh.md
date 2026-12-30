@@ -24,6 +24,7 @@ Clip gốc dùng Montserrat ExtraBold Italic cho chữ chính. Máy có font nà
 | `chuyen` | kiểu chuyển từ cảnh trước vào cảnh này |
 | `ban` | hình nhân vật: `vong-tron`, `ban-nho`, `reo`, `the-xien`, `cuon-so`, `vom-kinh`, `to-lich`, `ket` |
 | `dung_anh` | `true`: thay nhân vật bằng ảnh người, ở `vong-tron`, `ban-nho`; ở `ket` mặc định đã là ảnh, `false` để dùng hình dán |
+| `tach` | `false`: `luc-be` để nguyên ảnh có nền trong khung, hợp ảnh cũ và ảnh chụp cả khung cảnh; mặc định tách nền cho đầu nhô khỏi khung |
 | `ban2` | hình nhỏ trên cùng của `vong-tron` |
 | `mon` | món đồ: `ban-nho`, `the-xien`, `cuon-so` |
 | `banh`, `banh1`, `banh2` | bánh: `banh` ở `banh-to`, `bang-cheo`; `banh1`, `banh2` ở `hai-banh` |
@@ -41,7 +42,7 @@ Clip gốc dùng Montserrat ExtraBold Italic cho chữ chính. Máy có font nà
 
 Rộng từ 600 px, hình cắt sát, `dan` nên để dựng đứng, `not` là hình một màu (script tự tô).
 
-Nguồn dùng được: Fluent Emoji 3D của Microsoft (giấy phép MIT), OpenMoji, bộ hình của Canva theo gói đang có, hoặc tự vẽ (`illustration-design`, `sticker-emoji-pack`). Nhân vật hoạt hình nổi tiếng thì chỉ để tặng riêng, không đăng bán hay chạy quảng cáo.
+Nguồn dùng được: Fluent Emoji 3D của Microsoft (giấy phép MIT, 256 px, phóng to hơi mềm nhưng khối 3D vẫn đẹp; cây đàn cần xoay dựng đứng), OpenMoji, bộ hình của Canva theo gói đang có, hoặc tự vẽ (`illustration-design`, `sticker-emoji-pack`). Nhân vật hoạt hình nổi tiếng thì chỉ để tặng riêng, không đăng bán hay chạy quảng cáo.
 
 ## Chuyển cảnh
 
