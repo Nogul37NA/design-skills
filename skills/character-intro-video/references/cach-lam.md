@@ -82,6 +82,22 @@ Mép tấm dốc 0,309, dòng chữ dốc 0,272 (lên bao nhiêu điểm khi san
 | 1,45-3,5 | tên lớn y 0,78H hiện từng chữ, thứ tự lộn xộn, mỗi chữ mờ dần khoảng 1 giây |
 | 2,35-3,3 | cành cây mọc từ mép trái, chim đậu ở x 0,03W |
 
+## tear (mã 7584995614929292551)
+
+| Giây | Việc |
+|---|---|
+| 0-0,9 | giấy trắng kem, một khe xám như nét cọ chạy chéo từ (0, 0,62H) lên (1, 0,41H); đứng yên |
+| 0,9-1,95 | đầu ngón tay thò dần ra: tay trái chỉ xuống ở x 0,13-0,33W, tay phải chỉ lên ở x 0,68-0,88W, đều đều, không nảy |
+| 2,10 và 2,17 | hai khung nhoè dọc xen một khung rõ: cú giật lấy đà |
+| 2,20-2,30 | xé: mỗi nửa giấy chạy 0,085 rồi 0,185 rồi 0,262 bề cao trong ba khung, nhoè dọc giảm dần |
+| 2,30 | người bật ra trước nửa giấy trên; nửa giấy dưới và bàn tay dưới vẫn che phía trước chân |
+| 2,30 trở đi | độ sáng nhấp nháy ngẫu nhiên từng khung, giảm 3-16%; khe giấy mở thêm rất chậm |
+| 2,67-2,80 | bốn khung cháy sáng: giấy trắng tinh, đỏ ngả hồng, đen ngả xanh rêu |
+| 2,73 và 2,77 | chữ hiện trong hai khung chớp cuối, mờ 16% rồi 40%, mép kéo thành vệt ngang; 2,80 rõ hẳn |
+| 2,8-8 | poster: tiêu đề đỏ chân chữ 0,088H, câu giới thiệu sau lưng người từ 0,12H, vai trò đỏ 0,90H, tên đen 0,967H |
+
+Thứ tự lớp từ dưới lên: nền trong và bóng đổ, nửa giấy trên, chữ trên, tay trên, người, nửa giấy dưới kèm tay dưới, chữ dưới.
+
 ## Làm tay trong CapCut
 
 **freeze**: đứng hình khung cuối, nhân đôi, lớp trên tách nền. Lớp dưới dùng mặt nạ gương, khoá khung hình cho mặt nạ hẹp dần về 0. Lớp trên hạ độ bão hoà, khoá vị trí và cỡ trong 0,25 giây, thêm nhoè chuyển động. Tấm màu và khung vuông đặt giữa nền và người; chữ dùng hiệu ứng vào kiểu quét sang phải 0,3 giây.
@@ -93,5 +109,7 @@ Mép tấm dốc 0,309, dòng chữ dốc 0,272 (lên bao nhiêu điểm khi san
 **giant**: chữ to hai lớp, lớp trắng dưới lệch lên trái, lớp đỏ trên. Người tách nền đặt trên chữ, khung vuông (nhãn dán hình học, thêm hiệu ứng phát sáng) đặt giữa. Nền ảnh gốc dùng mặt nạ gương, khoá cho hẹp dần. Lớp phủ chuyển màu đỏ trong suốt đặt trên người, dưới chữ nhỏ. Đổi dáng dùng hiệu ứng nhiễu hình 0,2 giây.
 
 **gold**: ảnh nền chỉnh một màu vàng nâu, thêm hiệu ứng chấm in. Hai tấm chéo là ảnh có mặt nạ tách đôi xoay nghiêng, khoá vị trí mặt nạ. Cảnh hai: chữ trắng trên nền đen, gộp thành đoạn ghép, đặt trên ảnh vàng với chế độ hoà trộn nhân.
+
+**tear**: hai bản ảnh giấy, mỗi bản một mặt nạ tách đôi xoay theo khe, khoá vị trí cho chạy ngược nhau trong 0,1 giây, thêm nhoè chuyển động. Ngón tay là PNG đặt dưới nửa giấy đang che nó. Người đặt giữa hai nửa giấy. Chớp: chỉnh màu phơi sáng và bão hoà hết cỡ trong bốn khung.
 
 **split**: nền trắng có mặt nạ tách đôi, khoá góc xoay 0 thành 90 độ. Bóng người là hai bản chồng nhau, một bản đảo màu, mỗi bản một mặt nạ tách đôi trùng vạch nền.

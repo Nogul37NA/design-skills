@@ -6,6 +6,7 @@
     python introkit.py giant "an.png+an2.png@an.jpg|Minh Anh|Trưởng nhóm|Người giữ nhịp cho cả đội" --size 1920x1080 --out minh-anh.mp4
     python introkit.py gold "an.png|Minh Anh|Trưởng nhóm" --bg sanh.jpg --music nhac.mp3 --out vang-kim.mp4
     python introkit.py split "an.png|Minh Anh|Phe đỏ" "binh.png|Quốc Bình|Phe xanh" --team "Hai thế giới" --out doi-dau.mp4
+    python introkit.py tear "an.png|Minh Anh|Trưởng nhóm|Người giữ nhịp cho cả đội" --team "Phố Nhỏ" --out xe-giay.mp4
 
 Mỗi người: "tach-nen.png|Tên|Vai trò|Câu giới thiệu". Riêng freeze ghép thêm ảnh gốc sau dấu @ (cùng cỡ với PNG).
 """
@@ -22,6 +23,7 @@ from PIL import Image, ImageDraw  # noqa: E402
 from introlib import COLORS, HEAVY, ROMAN, SERIF, SLANT, WF, Person, cracks, dots, font, mid, music, noise, on_beat, paste, solid, spatter, streaks, text  # noqa: E402  (nạp trước: thêm đường dẫn tới layerkit)
 from layerkit import Layer, blank, clamp, common, cv2, deliver, die, e_io, e_out, fade, load, media_dur, mix, over, place, rgb, seg, show_from  # noqa: E402
 from intropost import giant, gold, split  # noqa: E402
+from introtear import tear  # noqa: E402
 
 
 # ------------------------------------------------------------------ freeze: cảnh đứng hình, tách người, poster đổ vào
@@ -581,7 +583,7 @@ def _splits(words, k):
     return [[" ".join(words[:i])] + r for i in range(1, len(words) - k + 2) for r in _splits(words[i:], k - 1)]
 
 
-MODES = {"freeze": freeze, "moon": moon, "stage": stage, "giant": giant, "gold": gold, "split": split}
+MODES = {"freeze": freeze, "moon": moon, "stage": stage, "giant": giant, "gold": gold, "split": split, "tear": tear}
 
 
 def main():
@@ -606,6 +608,8 @@ def main():
     p.add_argument("--head", default="", help="giant, gold, split: đầu cao bao nhiêu phần ảnh người, mỗi người một số (0.16,0.25; ghi 0 là tự dò). Người bị phóng quá to thì tăng số này")
     p.add_argument("--duo", default="#FFFFFF,#000000", help="split: màu sáng, màu tối")
     p.add_argument("--no-branch", action="store_true", help="split: bỏ cành cây và con chim")
+    p.add_argument("--skin", default="#F4CFCD", help="tear: màu da bàn tay vẽ")
+    p.add_argument("--hand", help="tear: PNG bàn tay tách nền, ngón chỉ xuống, thay cho tay vẽ sẵn")
     p.add_argument("--music")
     p.add_argument("--music-in", type=float, default=0)
     p.add_argument("--bpm", type=float)
@@ -615,9 +619,10 @@ def main():
     if a.bpm is not None and not 40 <= a.bpm <= 240: die("--bpm từ 40 đến 240")
     if not 0.3 <= a.hold <= 30: die("--hold từ 0.3 đến 30 giây")
     if len(a.duo.split(",")) != 2: die("--duo cần đúng hai màu: màu sáng, màu tối")
-    for c in a.colors.split(",") + [a.moon, a.curtain] + a.duo.split(","):
+    for c in a.colors.split(",") + [a.moon, a.curtain, a.skin] + a.duo.split(","):
         if not re.fullmatch(r"#?[0-9a-fA-F]{6}", c.strip()): die(f"màu phải có dạng #RRGGBB, nhận '{c}'")
     a.people = [Person(s) for s in a.people]
+    a.colors_set = a.colors != COLORS
     try: shares = [float(v) for v in a.head.split(",")] if a.head else []
     except ValueError: die(f"--head là các số cách nhau bằng dấu phẩy, nhận '{a.head}'")
     if any(v and not 0.05 <= v <= 0.8 for v in shares): die("--head từ 0.05 đến 0.8")
