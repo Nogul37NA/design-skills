@@ -86,7 +86,7 @@ Mép tấm dốc 0,309, dòng chữ dốc 0,272 (lên bao nhiêu điểm khi san
 
 | Giây | Việc |
 |---|---|
-| 0-0,9 | giấy trắng kem, một khe xám như nét cọ chạy chéo từ (0, 0,62H) lên (1, 0,41H); đứng yên |
+| 0-0,9 | giấy trắng kem, một khe như mảng cọ xám loang tím, viền trắng và sợi mảnh phía trên, chạy chéo từ (0, 0,62H) lên (1, 0,41H); đứng yên |
 | 0,9-1,95 | đầu ngón tay thò dần ra: tay trái chỉ xuống ở x 0,13-0,33W, tay phải chỉ lên ở x 0,68-0,88W, đều đều, không nảy |
 | 2,10 và 2,17 | hai khung nhoè dọc xen một khung rõ: cú giật lấy đà |
 | 2,20-2,30 | xé: mỗi nửa giấy chạy 0,085 rồi 0,185 rồi 0,262 bề cao trong ba khung, nhoè dọc giảm dần |

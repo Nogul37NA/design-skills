@@ -14,37 +14,44 @@ from layerkit import Layer, blank, cv2, die, e_out, fade, from_pil, load, mix, o
 # giây tính từ đầu mỗi người, đo từng khung clip gốc
 FINGER, GRIP, RIP, POP, FLASH, POSTER = 0.92, 1.95, 2.20, 2.30, 2.6667, 2.80
 # đường khe giấy: (x, y) theo bề ngang khung dọc, y tính từ giữa khung
-OPEN = [(-.1, .20), (0, .155), (.138, .091), (.273, .049), (.382, .014), (.61, -.063), (.728, -.101), (.843, -.136), (1, -.175), (1.1, -.195)]      # đường giấy rách, sát mép trên của khe
-SLIT = [(-.1, .215), (0, .180), (.128, .128), (.256, .074), (.385, .030), (.526, -.030), (.667, -.077), (.769, -.105), (1, -.172), (1.1, -.198)]
+OPEN = [(-.1, .20), (0, .155), (.138, .091), (.273, .049), (.382, .014), (.61, -.063), (.728, -.101), (.843, -.136), (1, -.175), (1.1, -.195)]      # đường giấy rách
 GAP = [(2.20, .085), (2.2333, .185), (2.2667, .262), (2.30, .252)]                          # khe mở bao nhiêu phần bề cao, mỗi phía
 BLUR = [(0, 0), (2.10, .045), (2.1333, .008), (2.1667, .045), (2.20, .05), (2.2333, .022), (2.2667, 0)]      # từ giây nào thì nhoè dọc bao nhiêu
-# bàn tay dưới, đơn vị 1/780 bề ngang; gốc toạ độ là chỗ cổ tay chạm mép giấy
-PALM = [(303, 121), (283, 108), (262, 100), (235, 97), (205, 102), (175, 112), (145, 124), (122, 133), (110, 145), (118, 156), (140, 160), (165, 168), (188, 182),
-        (200, 178), (215, 169), (240, 163), (256, 156), (263, 148), (282, 135)]
-THUMB = [(104, 172), (148, 140), (180, 128), (205, 120), (226, 116), (234, 122), (229, 135), (211, 146), (190, 154), (172, 164), (150, 166), (125, 170)]      # lúc chưa xé: lòng bàn tay còn sau giấy, chỉ ngón cái nằm dọc khe
-FINGERS = [[(126, 132), (95, 143), (66, 151), (57, 166), (44, 191), (32, 213), (34, 219), (42, 217), (56, 200), (72, 181), (84, 167), (108, 160), (124, 148)],
-           [(142, 140), (112, 160), (87, 186), (76, 201), (70, 225), (67, 250), (70, 265), (78, 268), (84, 260), (89, 235), (99, 210), (114, 192), (140, 164), (156, 152)],
-           [(168, 148), (136, 182), (110, 204), (112, 221), (121, 245), (122, 264), (130, 270), (137, 264), (137, 240), (131, 215), (152, 190), (178, 166)],
-           [(190, 170), (176, 190), (158, 200), (152, 212), (157, 240), (159, 257), (166, 262), (172, 255), (173, 234), (172, 212), (187, 196), (204, 176)]]
-TIGHT = [(100, 150), (84, 175), (70, 205), (68, 228), (67, 250), (70, 265), (78, 268), (84, 260), (87, 235), (92, 212), (104, 188), (116, 166), (122, 150)], \
-        [(150, 140), (128, 166), (102, 197), (108, 221), (121, 245), (122, 264), (130, 270), (137, 264), (137, 240), (129, 215), (126, 198), (142, 172), (160, 150)], \
-        [(176, 150), (160, 172), (150, 196), (150, 215), (157, 240), (159, 257), (166, 262), (172, 255), (173, 234), (168, 212), (167, 190), (172, 172), (184, 158)]      # ngón 2, 3, 4 lúc chưa xé
+# bàn tay dưới, đơn vị 1/780 bề ngang; gốc toạ độ là chỗ cổ tay chạm mép giấy. Mỗi thế tay: (nét từng ngón, nét ngón cái, mảng mu bàn tay, khe tối giữa hai ngón)
+OPENED = ([[(121, 136), (96, 142), (67, 149), (57, 168), (41, 199), (31, 214), (34, 220), (43, 219), (53, 208), (68, 186), (80, 168), (97, 165)],
+           [(303, 121), (283, 109), (262, 101), (238, 98), (212, 101), (180, 111), (150, 120), (130, 129), (118, 141), (100, 161), (83, 184), (76, 206), (68, 233), (69, 252), (71, 267), (77, 269), (84, 262), (89, 239), (94, 217), (101, 199), (118, 183)],
+           [(141, 148), (128, 168), (119, 184), (108, 201), (113, 218), (119, 243), (122, 266), (127, 271), (134, 266), (138, 250), (137, 227), (133, 202), (150, 178), (159, 165), (166, 164)],
+           [(168, 157), (161, 181), (153, 206), (155, 237), (158, 258), (163, 262), (169, 256), (172, 240), (173, 209), (181, 192), (187, 180)]],
+          [(184, 183), (202, 177), (219, 169), (245, 166), (256, 160), (262, 148)],
+          [(303, 121), (283, 109), (262, 101), (238, 98), (212, 101), (180, 111), (150, 120), (130, 129), (112, 150), (102, 164), (118, 183), (141, 160), (166, 166), (186, 183), (202, 177), (219, 169), (245, 166), (256, 160), (262, 148), (280, 134)],
+          [(142, 147), (128, 163), (117, 184), (121, 181), (132, 166)])
+SHUT = ([[(46, 164), (40, 184), (33, 206), (28, 226), (33, 229), (40, 226), (47, 215), (55, 196), (64, 176), (72, 158)],
+         [(90, 150), (79, 171), (69, 189), (67, 214), (65, 236), (70, 254), (74, 268), (80, 268), (85, 261), (86, 244), (85, 225), (88, 204), (92, 192), (102, 176), (113, 158), (118, 148)],
+         [(120, 144), (113, 160), (105, 180), (98, 198), (106, 213), (116, 237), (122, 258), (127, 261), (133, 256), (135, 242), (131, 220), (121, 196), (131, 172), (137, 158), (144, 156)],
+         [(147, 142), (145, 160), (142, 180), (140, 197), (146, 213), (152, 236), (155, 246), (159, 246), (165, 238), (164, 222), (160, 205), (158, 192), (162, 177), (167, 166)]],
+        [(166, 169), (175, 164), (189, 154), (205, 147), (221, 141), (229, 133), (230, 118)],
+        [(100, 136), (150, 120), (230, 100), (230, 122), (229, 133), (221, 141), (205, 147), (189, 154), (175, 164), (166, 169), (156, 164), (144, 158), (128, 158), (100, 158)],
+        [(115, 154), (108, 168), (104, 179), (107, 175), (116, 158)])      # lúc chưa xé: mu bàn tay còn sau giấy, chỉ ngón cái nằm dọc khe
 
 
 def key(t, ks):
     return float(np.interp(t, [k[0] for k in ks], [k[1] for k in ks]))
 
 
-def smooth(pts, n=9):
-    """Đường cong khép kín đi qua các điểm."""
-    p = np.array(pts, np.float64)
-    a, b, c, d = np.roll(p, 1, 0), p, np.roll(p, -1, 0), np.roll(p, -2, 0)
-    u = np.linspace(0, 1, n, endpoint=False)[None, :, None]
-    a, b, c, d = (q[:, None] for q in (a, b, c, d))
-    return (0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u ** 2 + (3 * b - a - 3 * c + d) * u ** 3)).reshape(-1, 2)
+def bend(pts, r=7.0, closed=False):
+    """Đường gấp khúc bo góc nhẹ: khớp ngón gãy góc, đốt ngón thẳng, đúng kiểu tay truyện tranh."""
+    p, out = [np.array(q, np.float64) for q in pts], []
+    n = len(p)
+    for i, q in enumerate(p):
+        if not closed and i in (0, n - 1): out.append(q); continue
+        a, b = p[i - 1] - q, p[(i + 1) % n] - q
+        la, lb = max(1e-6, float(np.hypot(*a))), max(1e-6, float(np.hypot(*b)))
+        a, b = q + a / la * min(r, la / 2), q + b / lb * min(r, lb / 2)
+        out += [(1 - u) ** 2 * a + 2 * u * (1 - u) * q + u * u * b for u in np.linspace(0, 1, 9)]
+    return out
 
 
-def hand(U, skin, own, palm):
+def hand(U, skin, own, pose):
     """Bàn tay truyện tranh bám mép giấy, ngón chỉ xuống. Trả ảnh và vị trí gốc (cổ tay chạm mép giấy) trong ảnh."""
     if own:
         a = load(own, keep=True)
@@ -54,67 +61,124 @@ def hand(U, skin, own, palm):
         k = 0.24 * U / a.shape[0]
         a = cv2.resize(a, (max(1, round(a.shape[1] * k)), max(1, round(a.shape[0] * k))), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC)
         return a, (a.shape[1] * .85, a.shape[0] * .12)
-    k, S, x0, y0 = U / 780, 3, 20, 84
-    size = (round(300 * k * S), round(200 * k * S))
-    base, line = np.array(rgb(skin), np.float32), max(1.0, 1.9 * k * S)
-    pale, dark = np.clip(base * 1.02 + 6, 0, 255), base * np.array([.86, .80, .82])
+    k, S, x0, y0 = U / 780, 4, 20, 84
+    z = k * S
+    w, h = round(300 * z), round(200 * z)
+    fingers, thumb, palm, gap = pose
+    base = np.array(rgb(skin), np.float32)
+    pale = np.clip(base * np.array([1.005, 1.09, 1.05], np.float32), 0, 255)       # mu bàn tay ngả kem, ngón ngả hồng
+    dusk = base * np.array([.86, .78, .80], np.float32)
 
-    def at(pts): return [((x - x0) * k * S, (y - y0) * k * S) for x, y in pts]
-    im = Image.new("RGBA", size, (*(int(v) for v in base), 0))
-    d = ImageDraw.Draw(im)
-    ink, wide = (14, 10, 12, 255), round(line * 2)
+    def at(pts): return [((x - x0) * z, (y - y0) * z) for x, y in pts]
 
-    def fill(q, c, shade):
-        m = Image.new("L", size)
-        ImageDraw.Draw(m).polygon(q, fill=255)
-        layer = Image.new("RGBA", size, (*(int(v) for v in c), 255))
-        if shade:                                                        # cạnh phải ngón tay tối hơn
-            v = np.asarray(m, np.float32)
-            v = np.clip(v - cv2.warpAffine(v, np.float32([[1, 0, -4 * k * S], [0, 1, -1.2 * k * S]]), size), 0, 255).astype(np.uint8)
-            v[:round((178 - y0) * k * S)] = 0                           # gốc ngón liền với mu bàn tay, không đổ tối
-            layer.paste(tuple(int(v) for v in dark) + (255,), (0, 0), Image.fromarray(v))
-        im.paste(layer, (0, 0), m)
-    open_ = palm is PALM
-    f = [at(smooth(q)) for q in (FINGERS if open_ else (FINGERS[0], *TIGHT))]
-    p = at(smooth(palm))
-    d.line(f[0] + f[0][:2], fill=ink, width=wide, joint="curve")
-    d.line(p[:154] if open_ else p + p[:2], fill=ink, width=wide, joint="curve")      # cổ tay khuất sau giấy: không có viền
-    fill(f[0], base, True)
-    fill(p, pale, False)
-    for q, cut in zip(f[1:], (3, 2, 2)):                                 # ngón sau đè ngón trước, nét viền chạy vào mu bàn tay, gốc ngón để hở
-        d.line(q[:len(q) - 9 * cut + 1], fill=ink, width=wide, joint="curve")
-        fill(q, base, True)
-    return from_pil(im.resize((size[0] // S, size[1] // S), Image.LANCZOS)), ((303 - x0) * k, (121 - y0) * k)
+    def mask(q):
+        m = Image.new("L", (w, h))
+        ImageDraw.Draw(m).polygon(at(q), fill=255)
+        return np.asarray(m, np.float32) / 255
+    rgb_, al = np.zeros((h, w, 3), np.float32), np.zeros((h, w), np.float32)
+
+    def fill(q, tone, dx, dy, deep=1.0):
+        """Tô một mảng; mép phía (dx, dy) tối dần cho có khối."""
+        m = mask(q)
+        inner = cv2.GaussianBlur(cv2.warpAffine(m, np.float32([[1, 0, -dx * z], [0, 1, -dy * z]]), (w, h)), (0, 0), 1.3 * z)
+        s = np.clip(1.15 - inner * 1.3, 0, 1)[..., None] * deep
+        c = tone * (1 - s) + tone * (dusk / base) * s
+        rgb_[:] = rgb_ * (1 - m[..., None]) + c * m[..., None]
+        np.maximum(al, m, out=al)
+
+    def stroke(q, thick=1.9, taper=(1, 1)):
+        """Nét mực: đầu cuối thuôn nhọn."""
+        p = np.array(at(q))
+        d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+        t = np.arange(0, d[-1], max(.5, .35 * z))
+        x, y = np.interp(t, d, p[:, 0]), np.interp(t, d, p[:, 1])
+        r = np.full(len(t), thick * z / 2)
+        if taper[0]: r *= np.clip(.25 + t / (16 * z), 0, 1)
+        if taper[1]: r *= np.clip(.25 + (d[-1] - t) / (16 * z), 0, 1)
+        m = Image.new("L", (w, h))
+        dr = ImageDraw.Draw(m)
+        for a, b, c in zip(x, y, r): dr.ellipse((a - c, b - c, a + c, b + c), fill=255)
+        ink(np.asarray(m, np.float32) / 255)
+
+    def ink(m):
+        rgb_[:] = rgb_ * (1 - m[..., None]) + np.array([26, 14, 20], np.float32) * m[..., None]
+        np.maximum(al, m, out=al)
+    yy = (np.arange(h, dtype=np.float32) / z + y0)[:, None, None]
+    down_ = np.clip((yy - 146) / 44, 0, 1)
+    tone = pale * (1 - down_) + base * down_                             # hồng dần về đầu ngón
+    f = [bend(q) for q in fingers]
+    side = np.clip((np.arange(w, dtype=np.float32)[None, :, None] / z + x0 - 206) / 26, 0, 1)       # bóng chỉ ở mép dưới ngón cái, không vắt ngang gốc ngón
+    fill(f[0], np.broadcast_to(base, (h, w, 3)), 3.5, 1.5)
+    stroke(f[0], taper=(0, 0))
+    fill(f[1], tone, 3.5, 0, np.clip((yy - 178) / 12, 0, 1))
+    fill(bend(palm, 9, True), tone, 0, 3.5, .55 * side)
+    for q in f[2:]: fill(q, tone, 3.5, 0, np.clip((yy - 178) / 12, 0, 1))
+    ink(mask(gap))
+    for i, q in enumerate(f[1:]): stroke(q, taper=(i > 0 or pose is OPENED, 1))
+    stroke(bend(thumb, 9), taper=(1, 1))
+    a = np.dstack([rgb_ * al[..., None], al * 255])
+    a = cv2.resize(a, (round(300 * k), round(200 * k)), interpolation=cv2.INTER_AREA)
+    return np.clip(a, 0, 255).astype(np.uint8), ((303 - x0) * k, (121 - y0) * k)
 
 
-def sheet(W, H, U, slit, rng):
-    """Tờ giấy kem loang màu nước, giữa có khe là chùm nét cọ xám."""
+def ease(a, b, v): return (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
+
+
+def sheet(W, H, U, rift, rng):
+    """Tờ giấy kem loang màu nước; khe là mảng cọ xám loang tím, trên có viền trắng và vài sợi mảnh, dưới toả lông tơ."""
     warm, tone = noise(W, H, 3, rng, 3), noise(W, H, 5, rng, 5)
     x = np.linspace(0, 1, W, dtype=np.float32)[None]
     p = np.array([249, 248, 245], np.float32) + (tone[..., None] - .5) * np.array([5, 6, 8], np.float32)
     p += (np.clip(warm - .45, 0, 1) * np.clip(1 - x * 2.2, 0, 1))[..., None] * np.array([6, -14, -30], np.float32)
-    r0, r1 = max(0, int(float(slit(W - 1)) - .11 * H)), min(H, int(float(slit(0)) + .11 * H))      # chỉ vẽ trong dải quanh khe cho nhanh
-    band = p[r0:r1]
-    for i in range(260):
-        z = rng.normal(0, 1)
-        far = rng.random() < .38                                        # nét chì mảnh, còn lại là vệt cọ bản to
-        a0, a1 = sorted(rng.uniform(-.15, 1.15, 2))
-        if a1 - a0 < .3: a0, a1 = a0 - .2, a1 + .2
-        u = np.linspace(a0, a1, 60)
-        off = z * .021 + rng.uniform(-.045, .045) * (u - u.mean()) + rng.uniform(-.03, .03) * (u - u.mean()) ** 2
-        off *= np.clip(.35 + 2.2 * u, .35, 1)                           # đầu trái khe túm lại
-        pts = np.stack([u * W, slit(u * W) + off * H - r0], 1)
-        m = np.zeros((r1 - r0, W), np.uint8)
-        cv2.polylines(m, [np.round(pts * 8).astype(np.int32)], False, 255, max(1, round(U * (rng.uniform(.001, .0024) if far else rng.uniform(.003, .013)))), cv2.LINE_AA, 3)
-        m = cv2.blur(m, (round(U * .02) | 1, 1)).astype(np.float32) / 255
-        white = z > .2 and rng.random() < .45
-        c = np.array([250, 251, 252] if white else [172, 174, 180] if not far else [132, 133, 137], np.float32) + rng.uniform(-14, 14)
-        k = m[..., None] * (rng.uniform(.06, .26) if not far else rng.uniform(.25, .6))
-        band[:] = band * (1 - k) + c * k
-    y = np.arange(H, dtype=np.float32)[:, None]
-    core = np.exp(-((y - slit(np.arange(W))[None]) / (.0125 * H)) ** 2) * np.clip(np.minimum(x * 2.6, (1.12 - x) * 3), 0, 1)      # lòng khe tối hơn
-    k = (core * (.02 + .30 * noise(W, H, 7, rng, 3)))[..., None]
-    p = p * (1 - k) + np.array([112, 115, 124], np.float32) * k
+    mid_ = rift(np.arange(W))
+    r0, r1 = max(0, int(mid_.min() - .10 * U)), min(H, int(mid_.max() + .15 * U))
+    band, hh = p[r0:r1], r1 - r0
+    q = (np.arange(r0, r1, dtype=np.float32)[:, None] - mid_[None]) / U          # cách đường rách bao xa
+    X = np.repeat(x, hh, 0)
+
+    def brush(cu, cv, shear):
+        """Vân cọ chạy dọc khe: nhiễu kéo dài theo chiều khe."""
+        g = cv2.resize(rng.random((cv, cu)).astype(np.float32), (1024, 1024), interpolation=cv2.INTER_CUBIC)
+        return cv2.remap(g, X * 1023, np.clip((q + .11 + shear * (X - .5)) / .28 * 1023, 0, 1023).astype(np.float32), cv2.INTER_LINEAR)
+    n1, n2, n3 = brush(6, 34, .02), brush(11, 90, -.03), brush(5, 12, .05)
+    soft = lambda ks, vs: cv2.GaussianBlur(np.interp(x, ks, vs).astype(np.float32), (0, 0), .05 * W, borderType=cv2.BORDER_REPLICATE)
+    top = soft([0, .2, .5, .8, 1], [.002, -.008, -.036, -.032, -.026])
+    bot = soft([0, .12, .3, .5, .8, 1], [.080, .066, .046, .034, .030, .034])
+    env = soft([0, .10, .24, .8, 1], [.40, .62, 1, .95, .75])
+    v = q + (n3 - .5) * .022 + (n1 - .5) * .014
+
+    def lay(color, k):
+        nonlocal band
+        k = np.clip(k, 0, 1)[..., None]
+        band[:] = band * (1 - k) + color * k
+    grey = np.array([.985, .99, 1.02], np.float32)
+    fur = ease(-.012, .004, v - bot) * (1 - ease(.010, .078, v - bot))
+    lay((208 + (n1 - .5) * 54 + (n2 - .5) * 40)[..., None] * grey, fur * (.45 + .55 * n2) * env * .95)
+    core = ease(-.006, .006, v - top) * (1 - ease(-.012, .010, v - bot))
+    body = (166 + (n1 - .5) * 62 + (n2 - .5) * 48 + (n3 - .5) * 26)[..., None] * grey
+    lilac = np.clip((noise(W, hh, 6, rng, 3) - .54) * 3.2 + ease(.16, .02, X) * .5, 0, 1)[..., None]       # vệt loang tím nhạt
+    lay(body * (1 - lilac * .75) + np.array([206, 211, 229], np.float32) * lilac * .75, core * env * .88)
+    lay(np.array([253, 253, 252], np.float32), np.exp(-((v - top + .009) / .0065) ** 2) * .85 * np.clip(x * 5, 0, 1))
+    lay(np.array([252, 252, 253], np.float32), np.clip((brush(4, 40, .10) - .70) * 3, 0, 1) * fur * .55)
+
+    def hair(a, b, off, k, thick):
+        """Sợi mảnh hơi lệch hướng khe, hai đầu nhạt dần."""
+        u = np.linspace(a, b, 80)
+        c = np.stack([u * W, rift(u * W) + off(u) * U - r0], 1)
+        m = np.zeros((hh, W), np.uint8)
+        cv2.polylines(m, [np.round(c * 8).astype(np.int32)], False, 255, max(1, round(U * thick)), cv2.LINE_AA, 3)
+        e = np.clip(np.minimum(x[0] - a, b - x[0]) / (.22 * (b - a)), 0, 1)
+        lay(np.array([128, 129, 134], np.float32), cv2.blur(m, (5, 3)).astype(np.float32) / 255 * e[None] * k)
+    at_top = lambda u: np.interp(u, x[0], top[0])
+    wave = [rng.uniform(0, 6.3, 2) for _ in range(9)]
+
+    def near(i, base, slope, c): return lambda u: base(u) + slope * (u - c) + .0022 * np.sin(5 * u + wave[i][0]) + .0012 * np.sin(13 * u + wave[i][1])
+    flat = lambda u: np.zeros_like(u)
+    for i, (a, b, base, d, slope, k, thick) in enumerate([
+            (.06, .72, at_top, -.016, -.008, .50, .0014), (.30, 1.08, at_top, -.020, -.016, .42, .0016), (.14, .52, at_top, -.010, -.012, .35, .0022),
+            (.46, 1.08, at_top, -.006, -.040, .42, .0030), (.66, 1.08, at_top, .000, -.050, .40, .0042),
+            (.30, .46, flat, .064, -.07, .80, .0026), (.12, .40, flat, .086, -.03, .30, .0018), (.50, .94, flat, .052, .035, .30, .0024), (.24, .78, flat, .078, .02, .20, .0030)]):
+        hair(a, b, near(i, lambda u, f=base, d=d: f(u) + d, slope, a), k, thick)
     return np.clip(p, 0, 255)
 
 
@@ -208,8 +272,8 @@ def _tear(a, sh, p, i, T, each, red, W, H, U, land):
         v = np.interp(u, [q[0] for q in ks], [q[1] for q in ks])
         v = np.convolve(np.pad(v, 12, mode="reflect", reflect_type="odd"), np.hanning(27)[1:-1] / np.hanning(27).sum(), "valid")      # bớt góc gãy giữa các điểm đo
         return lambda x: (.515 * H + np.interp(np.asarray(x, np.float64) / W, u, v) * amp).astype(np.float32)
-    slit, rift = curve(SLIT), curve(OPEN)
-    whole = sheet(W, H, U, slit, rng)
+    rift = curve(OPEN)
+    whole = sheet(W, H, U, rift, rng)
     x, y = np.arange(W), np.arange(H, dtype=np.float32)[:, None]
     rough = np.interp(x, np.linspace(0, W, 90), rng.normal(0, .0004 * H, 90)) + np.interp(x, np.linspace(0, W, 14), rng.normal(0, .0009 * H, 14))
     up = np.clip(rift(x)[None] + rough[None] - y + .5, 0, 1)
@@ -217,7 +281,7 @@ def _tear(a, sh, p, i, T, each, red, W, H, U, land):
     paper = [solid(whole, m) for m in lip]
     dark = [cv2.GaussianBlur(cv2.copyMakeBorder(m.astype(np.float32), H // 3, H // 3, W // 8, W // 8, cv2.BORDER_REPLICATE), (0, 0), .017 * H)[H // 3:-(H // 3), W // 8:-(W // 8)] for m in lip]
     far = np.clip(np.array([228, 230, 234], np.float32) + (noise(W, H, 4, rng, 4)[..., None] - .5) * 9, 0, 255)
-    (h0, (ox, oy)), (h1, _) = (hand(U, a.skin, a.hand, q) for q in (PALM, THUMB))
+    (h0, (ox, oy)), (h1, _) = (hand(U, a.skin, a.hand, q) for q in (OPENED, SHUT))
     ax, ay = .388 * W, float(rift(.388 * W)) + .018 * H                  # cổ tay chạm mép giấy dưới
 
     def down(img, dy): return cv2.warpAffine(img, np.float32([[1, 0, 0], [0, 1, dy]]), (W, H), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0))

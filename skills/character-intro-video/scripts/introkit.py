@@ -608,7 +608,7 @@ def main():
     p.add_argument("--head", default="", help="giant, gold, split: đầu cao bao nhiêu phần ảnh người, mỗi người một số (0.16,0.25; ghi 0 là tự dò). Người bị phóng quá to thì tăng số này")
     p.add_argument("--duo", default="#FFFFFF,#000000", help="split: màu sáng, màu tối")
     p.add_argument("--no-branch", action="store_true", help="split: bỏ cành cây và con chim")
-    p.add_argument("--skin", default="#F4CFCD", help="tear: màu da bàn tay vẽ")
+    p.add_argument("--skin", default="#F6CFD0", help="tear: màu da bàn tay vẽ")
     p.add_argument("--hand", help="tear: PNG bàn tay tách nền, ngón chỉ xuống, thay cho tay vẽ sẵn")
     p.add_argument("--music")
     p.add_argument("--music-in", type=float, default=0)

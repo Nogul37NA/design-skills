@@ -59,7 +59,7 @@ Mỗi người là một cụm trong ngoặc kép: `tệp.png|Tên|Vai trò|Câu
 | `--head 0.16,0.33` | `giant`, `gold`, `split`: đầu (cả tóc, mũ) cao bao nhiêu phần ảnh người; tự dò sẵn, chỉnh khi người bị phóng quá to hoặc quá nhỏ. Ghi 0 để tự dò, `giant` nhiều dáng thì mỗi dáng một số |
 | `--thumbs`, `--label-box` | `giant`: tối đa 5 ảnh nhỏ (sản phẩm, kỹ năng), nhãn đầu hộp; bỏ trống thì cắt từ ảnh người |
 | `--no-flash` | `giant`: bỏ cú giật hình, cắt thẳng; `tear`: bỏ chớp cháy sáng |
-| `--skin "#F4CFCD"`, `--hand tay.png` | `tear`: màu da bàn tay vẽ sẵn, hoặc thay bằng PNG bàn tay của mình (ngón chỉ xuống, cổ tay ở góc trên bên phải; tay kia là bản xoay nửa vòng) |
+| `--skin "#F6CFD0"`, `--hand tay.png` | `tear`: màu da bàn tay vẽ sẵn, hoặc thay bằng PNG bàn tay của mình (ngón chỉ xuống, cổ tay ở góc trên bên phải; tay kia là bản xoay nửa vòng) |
 | `--duo "#D8052E,#0A0A0C"`, `--no-branch` | `split`: hai màu nền, bỏ cành cây và con chim |
 | `--size 1920x1080` | khung ngang như clip gốc; mặc định dọc 1080x1920 (`tear` gốc là khung dọc) |
 
