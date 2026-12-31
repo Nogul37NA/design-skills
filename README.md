@@ -1,6 +1,6 @@
 # Bộ skill design chuyên nghiệp cho Claude
 
-83 skill giúp Claude thiết kế như một designer: web/landing, motion, ảnh social/poster, video/storyboard, in ấn, sự kiện, bao bì, nhận diện thương hiệu, pixel art, minh hoạ, nghệ thuật, typography/lettering, bài thuyết trình, UI/ứng dụng, dàn trang ấn phẩm, infographic số liệu, 3D, chỉ đạo hình ảnh, biển báo/ định hướng, thời trang/ họa tiết vải, tiếp cận/ bản địa hoá, email, bản đồ, quảng cáo hiển thị, tài liệu doanh nghiệp, thực đơn, nghiên cứu người dùng, hệ thống icon, bàn giao thiết kế, hệ thống thiết kế, chữ giao diện, bìa sách, lịch/ văn phòng phẩm, gian hàng triển lãm, giao diện game, CV/ portfolio, thiết kế dịch vụ, áo/ vật phẩm in, sticker/ emoji và giấy chứng nhận/ voucher/ vé — dựa trên một skill nền chung.
+85 skill giúp Claude thiết kế như một designer: web/landing, motion, ảnh social/poster, video/storyboard, in ấn, sự kiện, bao bì, nhận diện thương hiệu, pixel art, minh hoạ, nghệ thuật, typography/lettering, bài thuyết trình, UI/ứng dụng, dàn trang ấn phẩm, infographic số liệu, 3D, chỉ đạo hình ảnh, biển báo/ định hướng, thời trang/ họa tiết vải, tiếp cận/ bản địa hoá, email, bản đồ, quảng cáo hiển thị, tài liệu doanh nghiệp, thực đơn, nghiên cứu người dùng, hệ thống icon, bàn giao thiết kế, hệ thống thiết kế, chữ giao diện, bìa sách, lịch/ văn phòng phẩm, gian hàng triển lãm, giao diện game, CV/ portfolio, thiết kế dịch vụ, áo/ vật phẩm in, sticker/ emoji và giấy chứng nhận/ voucher/ vé — dựa trên một skill nền chung.
 
 
 ## Cài đặt (Claude Code)
@@ -94,17 +94,19 @@ Cập nhật bản mới: `/plugin marketplace update design-skill`. Mở phiên
 | `vlog-intro` | Mở đầu vlog 2-4 giây (`vlogkit.py`): ảnh tách đôi như cửa mở, số năm phóng xuyên vào clip, giấy xé, viết tay lên kính sương | "Làm intro vlog Đà Lạt" |
 | `split-screen-video` | Chia màn hình (`splitkit.py`): trước sau có thanh kéo, 2-6 ô trượt vào theo phách, ảnh nhân đôi chớp theo phách, khung nhỏ đổi chỗ | "So sánh trước sau bằng thanh kéo" |
 | `hand-drawn-video` | Nét vẽ và chữ viết tay trên clip, ảnh (`penkit.py`): khoanh tròn, mũi tên, ghi chú viết tay tiếng Việt, chữ ký do vệt sáng viết ra | "Khoanh tròn sản phẩm và ghi chú" |
-| `photo-conveyor-video` | Băng ảnh và clip trôi (`beltkit.py`): băng cong kín khung, dải phim kèm lời nhạc và đĩa than, hành lang ảnh 3D, màn hình phối cảnh, vòng người quanh mặt đồng hồ | "Làm video ảnh kỷ niệm chạy băng" |
+| `photo-conveyor-video` | Băng ảnh và clip trôi (`beltkit.py`): băng cong kín khung, dải phim kèm lời nhạc và đĩa than, hành lang ảnh 3D, màn hình phối cảnh, tường ảnh cong soi bóng nước, vòng người quanh mặt đồng hồ | "Làm video ảnh kỷ niệm chạy băng" |
 | `motion-tracking-video` | Bám chuyển động (`trackkit.py`): hình vẽ hiện dần trên trang sổ, thay màn hình, chữ neon đứng trong cảnh, khoanh lô đất có radar, che biển số | "Ghép hình vào màn hình điện thoại đang quay" |
 | `freeze-frame-video` | Dừng hình (`freezekit.py`): cắt người thành nhãn dán, giới thiệu nhân vật, ảnh viền trắng ghép tường, phân thân, tàn ảnh | "Dừng hình giới thiệu từng người" |
-| `character-intro-video` | Giới thiệu nhân vật, thành viên, đội nhóm (`introkit.py`), sáu kiểu: đứng hình nền đỏ, bóng đen trước trăng đỏ, sân khấu rọi đèn, chữ khổng lồ sau lưng, dải chéo vàng kim, bóng hai người chia đôi đen trắng | "Giới thiệu 4 thành viên đội mình" |
-| `countdown-video` | Đếm ngược bằng đồng hồ lật (`countkit.py`): giao thừa có pháo hoa và số năm, giờ mở bán, khai trương, đếm lùi 10, 9, 8 | "Làm video đếm ngược giao thừa" |
-| `logo-intro-video` | Mở màn logo, tên kênh (`logokit.py`), năm kiểu: vòng cánh quạt gập thành nhãn, logo lắc kéo vệt chữ, vệt cam quét, khiên logo, khung đồng hồ cát | "Làm intro cho logo này" |
-| `product-ad-video` | Quảng cáo sản phẩm 16,5 giây từ ảnh tách nền và vài câu chữ (`adkit.py`): câu hỏi gợi nhu cầu, tiêu đề rơi từng chữ, sản phẩm bật lên cùng cú té, tường thẻ kêu gọi | "Làm quảng cáo cho chai nước ép này" |
+| `character-intro-video` | Giới thiệu nhân vật, thành viên, đội nhóm (`introkit.py`), bảy kiểu: đứng hình nền đỏ, bóng đen trước trăng đỏ, sân khấu rọi đèn, chữ khổng lồ sau lưng, dải chéo vàng kim, bóng hai người chia đôi đen trắng, tay xé giấy hiện nhân vật | "Giới thiệu 4 thành viên đội mình" |
+| `countdown-video` | Đếm ngược bằng đồng hồ lật (`countkit.py`): giao thừa có pháo hoa và số năm, giờ mở bán, khai trương, đếm lùi 10, 9, 8, máy bay kéo số năm cũ đi thả số mới | "Làm video đếm ngược giao thừa" |
+| `logo-intro-video` | Mở màn logo, tên kênh (`logokit.py`), mười kiểu: vòng cánh quạt gập thành nhãn, logo lắc kéo vệt chữ, vệt cam quét, khiên logo, khung đồng hồ cát, chấm sáng dội chữ, viên thuốc hoá chữ, bóng nảy, bản vẽ kỹ thuật, vầng trăng | "Làm intro cho logo này" |
+| `product-ad-video` | Quảng cáo sản phẩm 16,5 giây từ ảnh tách nền và vài câu chữ (`adkit.py`): câu hỏi gợi nhu cầu, tiêu đề rơi từng chữ, sản phẩm bật lên cùng cú té, tường thẻ kêu gọi; TVC Tết 25-30 giây (`tetkit.py`) | "Làm quảng cáo cho chai nước ép này" |
 | `fashion-promo-video` | Giới thiệu thời trang, lookbook, người mẫu kiểu poster đỏ đen, cắt nhanh 9,8 giây (`lookkit.py`) | "Làm video lookbook từ 5 ảnh này" |
 | `app-promo-video` | Giới thiệu ứng dụng, website, cửa hàng 14 giây (`appkit.py`): hạt tụ thành logo, trang chọn món có giá nhảy số, danh sách ưu đãi, màn kết có địa chỉ | "Làm video giới thiệu app đặt món" |
 | `artist-promo-video` | Giới thiệu ca sĩ, nghệ sĩ, KOL 46 hoặc 35 giây (`starkit.py`): logo trên mặt nước, tên phát sáng, vòng đĩa, thẻ số liệu, lịch diễn, thẻ ảnh treo dây | "Làm video profile ca sĩ" |
 | `course-promo-video` | Quảng bá khoá học, workshop, sự kiện 30 giây kiểu neon (`coursekit.py`): tên khoá, từng buổi kèm ảnh giảng viên, màn đăng ký | "Làm video tuyển sinh khoá dựng phim" |
+| `birthday-video` | Thiệp sinh nhật động khung dọc 60 giây, 17 cảnh (`bdaykit.py`): tên người nhận, ảnh, hình dán, lời chúc mỗi cảnh một kiểu chữ | "Làm video chúc mừng sinh nhật Minh Anh" |
+| `event-promo-video` | Quảng bá giải đấu, sự kiện, đêm nhạc (`eventkit.py`): khối neon đẩy ngang chữ nghiêng to, poster nhiều lớp có tia lửa | "Làm video giới thiệu giải bóng đá công ty" |
 
 Ghi chú: `motion-design` bổ sung cho skill `motion-web-design` sẵn có (website animation GSAP/Three.js) — không trùng.
 
@@ -195,17 +197,20 @@ skills/kinetic-text-video/scripts/textkit.py    chữ động mở màn (.mov tr
 skills/vlog-intro/scripts/vlogkit.py    mở đầu vlog (MP4 hoặc dự án CapCut)
 skills/split-screen-video/scripts/splitkit.py    chia màn hình (MP4 hoặc lớp CapCut)
 skills/hand-drawn-video/scripts/penkit.py    nét vẽ, chữ viết tay, chữ ký vệt sáng (MP4 hoặc lớp CapCut)
-skills/photo-conveyor-video/scripts/beltkit.py    belt, rise, hall, cinema, clock, bands, wall (MP4 hoặc lớp CapCut)
+skills/photo-conveyor-video/scripts/beltkit.py    belt, rise, hall, cinema, water, clock, bands, wall (MP4 hoặc lớp CapCut)
 skills/motion-tracking-video/scripts/trackkit.py    list, grid, surface, neon, label, zone, cover (MP4 hoặc lớp CapCut)
 skills/freeze-frame-video/scripts/freezekit.py    list, intro, snap, clones, trail (MP4 hoặc lớp CapCut)
-skills/character-intro-video/scripts/introkit.py    freeze, moon, stage, giant, gold, split (MP4 hoặc dự án CapCut)
-skills/countdown-video/scripts/countkit.py    đồng hồ lật đếm ngược, pháo hoa (MP4 hoặc dự án CapCut)
-skills/logo-intro-video/scripts/logokit.py    spin, flip, swoop, badge, hourglass (.mov trong suốt, MP4 hoặc dự án CapCut)
+skills/character-intro-video/scripts/introkit.py    freeze, moon, stage, giant, gold, split, tear (MP4 hoặc dự án CapCut)
+skills/countdown-video/scripts/countkit.py    đồng hồ lật đếm ngược, pháo hoa, máy bay đổi số năm (MP4 hoặc dự án CapCut)
+skills/logo-intro-video/scripts/logokit.py    spin, flip, swoop, badge, hourglass, comet, capsule, bounce, blueprint, moon (.mov trong suốt, MP4 hoặc dự án CapCut)
 skills/product-ad-video/scripts/adkit.py    quảng cáo sản phẩm (MP4 hoặc dự án CapCut)
+skills/product-ad-video/scripts/tetkit.py    TVC Tết (MP4 hoặc dự án CapCut)
 skills/fashion-promo-video/scripts/lookkit.py    giới thiệu thời trang (MP4 hoặc dự án CapCut)
 skills/app-promo-video/scripts/appkit.py    giới thiệu ứng dụng, cửa hàng (MP4 hoặc dự án CapCut)
 skills/artist-promo-video/scripts/starkit.py    giới thiệu nghệ sĩ (MP4 hoặc dự án CapCut)
 skills/course-promo-video/scripts/coursekit.py    quảng bá khoá học, sự kiện (MP4 hoặc dự án CapCut)
+skills/birthday-video/scripts/bdaykit.py    thiệp sinh nhật 60 giây (MP4 hoặc dự án CapCut)
+skills/event-promo-video/scripts/eventkit.py    blocks, poster (MP4 hoặc dự án CapCut)
 skills/apparel-merch/scripts/merchkit.py    check/ build (soát đơn in/ thêu áo - quần - túi, vẽ phiếu kỹ thuật SVG mặt trước - sau + spec.csv; quần: jogger/ shorts/ leggings), run (chia số lượng theo tỉ lệ size), dpi (độ phân giải ở cỡ in thật)
 skills/color-grading/scripts/gradekit.py    analyze (phơi sáng, cân trắng, bão hoà, màu da, bảng so khớp cảnh), scopes (waveform + vectorscope), lut (LUT .cube từ JSON hoặc 8 look), match (khớp theo ảnh mẫu), apply (áp LUT, ảnh so sánh trước - sau)
 skills/audio-podcast-editing/scripts/audiokit.py    analyze (LUFS, đỉnh thật, nền ồn, vỡ tiếng, lệch kênh), clean (làm sạch giọng 3 mức), tighten (rút khoảng lặng), mix (nhạc nền có ducking, mở/ kết), export (5 preset, thẻ ID3 + ảnh bìa), check (soát tệp giao)

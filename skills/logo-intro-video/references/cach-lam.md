@@ -1,6 +1,6 @@
 # Mở màn logo: mốc thời gian và cách làm tay
 
-Nguồn: kênh TikTok @edit.v53. Bốn clip dưới đây không có lời giảng; các bước rút từ hình màn hình dựng và từ kết quả xem từng khung. Thông số trong `logokit.py` đo trên các khung đó, tính từ lúc hình đầu tiên hiện ra.
+Nguồn: kênh TikTok @edit.v53. Các clip dưới đây không có lời giảng; các bước rút từ hình màn hình dựng và từ kết quả xem từng khung. Thông số trong `logokit.py` đo trên các khung đó, tính từ lúc hình đầu tiên hiện ra.
 
 ## spin: quạt xoay thành nhãn (7626244590336576776)
 
@@ -47,6 +47,85 @@ Làm tay: keyframe xoay cho logo; lật bằng co giãn ngang về 0 rồi âm; 
 | từ 3,2 | chữ màu nhấn chớp sáng lần lượt, mỗi chữ 0,1 giây |
 
 Làm tay: vệt cam là đường cong với hoạt ảnh "vẽ đường" và mặt nạ đuôi mờ; mỗi chữ cái một lớp, keyframe vị trí, xoay, co giãn; khoảng chữ khép bằng keyframe "khoảng cách ký tự".
+
+## comet: chấm sao chổi dội chữ (7601447101649718536)
+
+Toạ độ tính theo bề ngang khung 16:9, gốc ở giữa tên.
+
+| Giây | Chuyện xảy ra |
+|---|---|
+| 0-0,75 | chấm (đường kính 4,2%) từ giữa tung lên cao 20% rồi rơi về; đuôi loe xuống dưới, đậm nhất lúc chấm ở đỉnh |
+| 0,1-0,75 | logo xám mờ 30% hiện ở giữa khi chấm bay qua |
+| 0,8-1,27 | chữ bật ra từ tâm, chữ giữa trước, chữ đầu thì lăn vào từ bên trái và rõ dần |
+| 1,5; 1,53; 1,8; 1,87; 2,33 | từng chữ rơi vào chỗ rồi nhún nhỏ dần; chữ áp chót treo trên cao rồi nảy thêm một nhịp nên về sau cùng |
+| 2,25-4,5 | chấm vào từ góc trái trên, lượn một vòng theo chiều kim đồng hồ: phải 2,85, dưới 3,3, trái 3,95, đỉnh 4,45; đuôi luôn hướng về phía tâm tên và quay theo như kim đồng hồ |
+| 4,5-4,64 | chấm rơi vào giữa, tên đổi màu từ giữa ra hai bên |
+
+Làm tay: chấm là hình tròn, đuôi là tam giác bo mờ dần, gộp thành một clip ghép rồi đặt điểm xoay ở giữa tên và keyframe góc xoay. Mỗi chữ cái một lớp, keyframe vị trí và xoay.
+
+## capsule: viên thuốc hoá thành chữ (7597167904794086674)
+
+| Giây | Chuyện xảy ra |
+|---|---|
+| 0-0,65 | viên tím (dài 10%, thon hai đầu, có quầng) lượn từ góc phải trên xuống rồi vòng sang trái |
+| 0,63; 1,03; 1,65; 2,09; 2,8; 3,43 | mỗi viên hồng về tới chỗ thì thành một chữ đang lộn ngược |
+| sau đó 0-0,3 | chữ xoay về thẳng và bay lên cao 19% |
+| 0,3-0,6 | treo gần như yên |
+| 0,6-0,93 | rơi xuống, chạm chỗ rồi nhún hai nhịp nhỏ |
+| 3,6-4,25 | logo hiện dần bên trái tên |
+
+Làm tay: viên là hình thoi dài bo mờ, bật hoạt ảnh bám đường cong; chữ dùng keyframe vị trí, xoay. Luôn có hai viên cùng bay để hình không trống.
+
+## bounce: bóng nảy dựng cột (7582215015004998919)
+
+| Giây | Chuyện xảy ra |
+|---|---|
+| 0-0,2 | khối trắng mọc từ vạch chân, đẩy bóng bay lên |
+| 0,45-0,6 | khối bẹp còn một phần tư rồi phồng lại |
+| 1,05-1,15 | bóng rơi xuống làm mặt khối lõm, nảy thấp và treo trên khối |
+| 1,83-1,97 | khối bẹp mất, bóng chạm vạch chân |
+| 2,0-3,1 | bóng lăn sang trái; cột trắng, xanh xen kẽ mọc từ phải sang trái, ở giây 2,0; 2,23; 2,43; 2,53; 2,73 |
+| mỗi cột 0,27 + 0,1 + 0,23 | mọc, giữ, hạ xuống để lộ chữ từ trên xuống |
+| 3,17-3,6 | bóng nhích lên chậm rồi nhanh dần, chữ đầu chỉ lộ phần nằm dưới bóng |
+| 3,6-4,35 | bóng vọt cầu vồng qua cả tên, rơi cạnh chữ cuối |
+| 4,35-4,8 | bóng lăn nhanh dần rồi khuất sau một mép vô hình |
+
+Làm tay: cột là hình chữ nhật với mặt nạ tuyến tính đi lên rồi đi xuống, chữ dùng mặt nạ ngược lại. Chữ hẹp, đậm, giãn rộng.
+
+## blueprint: bản vẽ dựng thành logo (7568454482963533074)
+
+Clip gốc ngang 16:9 (dải giữa khung dọc). Góc xoay tính theo logo: 0° là logo đứng thẳng.
+
+| Giây | Chuyện xảy ra |
+|---|---|
+| 0-0,6 | giấy trắng, lấm tấm bóng xám nhạt |
+| 0,6-1,5 | máy quay sà xuống thấp, nét trục dài và nét phác logo cùng chạy ra; góc xoay 128° về 99° |
+| 1,5-2,3 | nét phác nhân thành chồng nhiều lớp; ba vệt đen nhoè lướt sát ống kính, mỗi vệt 0,15-0,2 giây |
+| 2,2-2,9 | cột đo và mũi tên mọc thẳng lên; chấm tròn, đầu mũi tên lớn lướt qua phía trước |
+| 2,65-4,5 | xoay từ 85° về 34°, máy quay chỉ cao khoảng 18-20° so với mặt giấy; chồng nét thấp dần, hiện khung dây hình trụ |
+| 3,9-5,3 | mảnh chữ nhật màu thật của logo lấp dần, từ một phần mười đến bảy phần mười khối |
+| 4,9-6,2 | từng chữ của tên dựng đứng thành chồng, xuất hiện lộn xộn |
+| 5,2-6,95 | máy quay nâng từ 29° lên 90°, góc xoay về 0°, bản vẽ nhạt từ 64% còn 15% |
+| 6,8-7,8 | khối và chữ xẹp phẳng, bản vẽ mất hẳn, máy quay lùi chậm |
+
+Làm tay: trong CapCut chỉ gần giống: đặt ảnh bản vẽ, dùng "3D xoay" (nghiêng X khoảng 70°, xoay Z từ 90° về 0°), nhân 8-10 lớp logo nét lệch nhau theo trục dọc rồi gộp clip ghép. Muốn khối thật thì dựng bằng phần mềm 3D.
+
+## moon: vòng sáng thành logo (7568946073352359186)
+
+| Giây | Chuyện xảy ra |
+|---|---|
+| 0,1-0,8 | đốm sáng ở phía trái dưới kéo thành cung, hắt vệt mờ ra ngoài |
+| 0,8-1,6 | cung sáng chạy theo chiều kim đồng hồ dọc miệng chụp tròn đang nghiêng; lòng chụp sáng gần miệng, có gân song song |
+| 1,6-2,2 | tấm sáng mờ trượt từ trái qua phải trong lòng chụp rồi tắt |
+| 2,5-3,1 | chụp xoay thẳng về phía người xem, vòng sáng ôm xuống dưới, thu nhỏ dần |
+| 3,1-3,7 | đĩa logo hiện như sau lớp kính mờ, độ rõ 30% lên 100% |
+| 3,75-5,5 | tên hiện nửa trên trước, chập chờn; quầng sáng chớp tắt theo nhịp không đều; viền trắng loé ở 4,8 và 5,45 |
+| 4,2-5,5; 5,65-6,6 | tia sáng xanh trắng nghiêng 28° lướt từ trên xuống, kéo theo lớp ửng tím |
+| từ 3,2 | cả khối thu nhỏ chậm, bề ngang đĩa từ 33% còn 18% khung ngang |
+
+Clip gốc giữ tên chỉ hiện nửa trên tới hết; ở đây tên rõ hẳn từ giây 5,5 để người xem đọc được.
+
+Làm tay: clip vòng đèn dùng hiệu ứng xoá nền đen (chế độ hoà trộn "Màn"), logo có mặt nạ tròn, keyframe độ mờ 30 lên 100 ở giây 3; quầng sáng là vòng tròn mờ viền với hoạt ảnh "nhấp nháy"; tia sáng đặt trên logo, chế độ "Màn", cùng mặt nạ tròn.
 
 ## badge: sọc màu đẩy khiên lên (7632251613259812104)
 

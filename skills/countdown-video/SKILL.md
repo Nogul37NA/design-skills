@@ -1,6 +1,6 @@
 ---
 name: countdown-video
-description: Video đếm ngược bằng đồng hồ lật (countkit.py) - giao thừa 23:59:55 tới 00:00:00 rồi pháo hoa bung, số năm nổ thành tia lửa; đếm tới giờ mở bán, khai trương, livestream; đếm lùi 10, 9, 8. Ra MP4 hoặc dự án CapCut nhiều lớp. Luôn dùng khi cần đếm ngược, countdown, đồng hồ lật, flip clock, chúc mừng năm mới, giao thừa, pháo hoa.
+description: Video đếm ngược, đổi số (countkit.py) - đồng hồ lật 23:59:55 tới giao thừa rồi pháo hoa bung; đếm tới giờ mở bán, livestream; đếm lùi 10, 9, 8; máy bay kéo số 6 đi thả số 7 vào, 2026 thành 2027 rồi lao xuyên qua số. Ra MP4 hoặc dự án CapCut nhiều lớp. Luôn dùng khi cần đếm ngược, countdown, đồng hồ lật, flip clock, chúc mừng năm mới, giao thừa, pháo hoa.
 ---
 
 # Đếm ngược
@@ -16,6 +16,7 @@ Liên quan: `beat-sync-editing` (cắt theo phách), `kinetic-text-video` (chữ
 | Giao thừa, chúc năm mới | `nam-moi --year 2027` | 23:59:55 lật tới 00:00:00, cả ba thẻ lật cùng lúc, thẻ xám hoá kính trong, pháo hoa bung, đồng hồ chạy tiếp 00:00:01… |
 | Giờ mở bán, khai trương, livestream | `gio "20:00:00"` | giờ thật chạy tới giờ đích, sau vạch 0 hiện sản phẩm (`--clip`) |
 | Đếm lùi trò chơi, chương trình, mở clip | `lui "10"` hoặc `lui "1:30"` | 10, 09, 08 … 00 rồi đứng ở 00; dưới 60 giây dùng một thẻ to |
+| Mở đầu đón năm mới, đổi giá, đổi mốc | `may-bay --year 2027` hoặc `may-bay "30%>50%"` | nền đen, cảnh pháo hoa nằm trong nét số; máy bay từ dưới bay lên húc văng số cũ, kéo số mới vào chỗ, rồi máy quay lao xuyên qua nét số ra trọn cảnh |
 
 ```bash
 python scripts/countkit.py nam-moi --year 2027 --sheet xem.jpg --draft                      # xem nhanh
@@ -23,6 +24,8 @@ python scripts/countkit.py nam-moi --year 2027 --end "2027|Chúc mừng năm m�
 python scripts/countkit.py nam-moi --year 2027 --clip phao-hoa.mp4 --capcut du-an/ --name "Giao thua"
 python scripts/countkit.py gio "20:00:00" --photo hop.jpg --clip san-pham.mp4 --glass "#000000" --say "Mở bán lúc 20 giờ|Vào mua thôi" --out mo-ban.mp4
 python scripts/countkit.py lui "10" --say "Chuẩn bị|Bắt đầu!" --out dem-10.mp4
+python scripts/countkit.py may-bay --year 2027 --clip phao-hoa.mp4 --say "Chúc mừng năm mới" --out 2027.mp4
+python scripts/countkit.py may-bay "30%>50%" --clip san-pham.mp4 --pull tui-qua.png --out giam-gia.mp4
 ```
 
 ## Khoá hay dùng
@@ -39,6 +42,8 @@ python scripts/countkit.py lui "10" --say "Chuẩn bị|Bắt đầu!" --out dem
 | `--fire "#00E5FF,#FFFFFF"` | màu pháo hoa theo thương hiệu |
 | `--card`, `--color`, `--glass` | màu thẻ, màu số, màu kính sau vạch 0 (cảnh sáng dùng `#000000`) |
 | `--scale`, `--cy`, `--cards 1-3` | cỡ, vị trí dọc, số thẻ |
+
+Riêng `may-bay`: `--clip` là cảnh nằm trong nét số suốt từ đầu (dài `3 + --after` giây, nên là pháo hoa quay thật); bỏ trống thì tự vẽ pháo hoa trên dãy phố xa bên sông. `--photo` đặt ảnh của bạn làm cảnh dưới đất: ảnh chụp đêm có trời tối phía trên (tự tìm vùng trời để bắn pháo hoa) hoặc PNG đã xoá trời; công trình nên nằm trong một phần ba dưới. `--fire` nhận bốn màu theo thứ tự: màu nền chớp, chấm sáng, chùm tia, loạt cuối. `--pull` thay máy bay bằng ảnh tách nền đầu hướng lên (tên lửa, túi quà), `--dive` đổi giây phóng xuyên, `--say` tối đa hai câu hiện sau khi phóng xong, `--drop` là giây nhạc rơi đúng lúc phóng.
 
 ## Quy trình
 
@@ -59,6 +64,7 @@ Mốc thời gian đo từ clip gốc và cách làm tay trong CapCut: `referenc
 
 ## Soát trước khi gửi
 
+- [ ] `may-bay`: đọc rõ số cũ trước giây 0,5 và số mới từ giây 1,6; cảnh trong nét số không quá tối.
 - [ ] Đúng năm, đúng thứ, đúng giờ mở bán. Ngày âm đã tra lịch.
 - [ ] Nhạc bùng đúng lúc 00:00:00.
 - [ ] Đọc được số và lời khi pháo hoa sáng nhất.

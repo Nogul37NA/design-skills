@@ -1,9 +1,11 @@
 ---
 name: product-ad-video
-description: Video quảng cáo sản phẩm 16,5 giây kiểu đồ hoạ chuyển động (adkit.py), chỉ cần ảnh PNG tách nền và vài câu chữ - câu hỏi gợi nhu cầu, tấm màu trượt, tiêu đề rơi từng chữ, sản phẩm bật lên cùng cú té, vuốt nhanh, tường thẻ kêu gọi. Ra MP4 hoặc dự án CapCut, ngang và dọc. Luôn dùng khi cần quảng cáo sản phẩm, đồ uống, đồ ăn, mỹ phẩm, TVC ngắn, promo.
+description: Video quảng cáo sản phẩm từ ảnh PNG tách nền và vài câu chữ, ra MP4 hoặc dự án CapCut, ngang và dọc. Hai kiểu - đồ hoạ 16,5 giây (adkit.py - câu hỏi, sản phẩm bật lên cùng cú té, tường thẻ) và TVC Tết 30 giây (tetkit.py - người cầm sản phẩm, hộp quà, ruy băng, hoa mai, ba gương mặt, trao quà). Luôn dùng khi cần quảng cáo sản phẩm, đồ uống, mỹ phẩm, quà Tết, TVC, promo.
 ---
 
 # Video quảng cáo sản phẩm
+
+Hai kiểu: **đồ hoạ 16,5 giây** (`adkit.py`, phần dưới) và **TVC Tết khoảng 30 giây** (`tetkit.py`, mục "TVC Tết").
 
 `scripts/adkit.py` dựng trọn một quảng cáo từ **một ảnh sản phẩm** và **sáu câu ngắn**. Mốc thời gian đo theo từng khung hình của clip gốc (quảng cáo cà phê, kênh edit.v53).
 
@@ -44,6 +46,22 @@ Khoá khác: `--ink` màu chữ mạnh, `--prop hat.png` vật bay riêng (`bean
 5. Có ảnh món, ảnh cửa hàng thật thì đưa vào `--cards a.jpg,b.jpg,...` (ảnh ngang): thay lần lượt các thẻ tự vẽ.
 6. Thêm tiếng theo bảng mốc trong `references/moc-thoi-gian.md`. Nhạc cần quyền dùng thương mại.
 
+## TVC Tết
+
+`scripts/tetkit.py` dựng quảng cáo nhiều cảnh từ một tệp mô tả: người cầm sản phẩm và lợi ích, dàn sản phẩm cùng khẩu hiệu viết tay, hộp quà bay vào với ruy băng và hoa mai, ba gương mặt trong khung chéo, trao quà cho gia đình, mây trắng mở ra logo.
+
+```bash
+python scripts/tetkit.py --mau tet.json                     # tệp mẫu, sửa chữ và tên ảnh
+python scripts/tetkit.py tet.json --sheet xem.jpg --draft   # xem nhanh, thêm --at 1,5,9 để chọn giây
+python scripts/tetkit.py tet.json --out tet.mp4             # ngang 1920x1080; dọc: --size 1080x1920
+python scripts/tetkit.py tet.json --capcut du-an/ --name "TVC Tet"   # chạy riêng, không kèm --out
+```
+
+- Chưa có ảnh người: chỉ cần `dan-hang` + `hop-qua` + `logo` là đủ một video 10 giây.
+- Chưa có ảnh hộp: script tự dựng hộp ba mặt mang tên thương hiệu và chữ của cảnh `hop-qua`.
+- Khoá từng cảnh, mốc thời gian, tiếng động, cách làm tay: đọc `references/tet.md`.
+- Bản dọc: mọi cảnh tự xếp lại, xem lại cỡ chữ của cảnh có nhãn dài.
+
 ## Giới hạn
 
 - Sản phẩm là ảnh phẳng: bản gốc có cảm giác ly xoay 3D, ở đây hai bản sao nghiêng và đổi chỗ. Cần xoay thật thì dùng `3d-design`.
@@ -56,4 +74,5 @@ Khoá khác: `--ink` màu chữ mạnh, `--prop hat.png` vật bay riêng (`bean
 - [ ] Thực phẩm chức năng, mỹ phẩm, thuốc: đủ câu bắt buộc theo quy định quảng cáo.
 - [ ] Sản phẩm không che mất chữ cuối của tiêu đề và dòng phụ sau giây 9,5.
 - [ ] Logo, tên thương hiệu đọc được trên nền màu.
+- [ ] TVC Tết: dấu tròn, khiên chỉ ghi chứng nhận có giấy tờ; người trong ảnh đã đồng ý, tên và chức danh đúng.
 - [ ] Đoạn vuốt nhanh có chớp sáng tối: tránh lặp lại nhiều lần liền nhau.

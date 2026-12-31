@@ -2,6 +2,20 @@
 
 Theo [Semantic Versioning](https://semver.org/lang/vi/): `MAJOR.MINOR.PATCH`. Đổi số phiên bản bằng `python tools/bump_version.py <X.Y.Z|minor|patch>`.
 
+## 1.8.0 - 2026-12-31
+
+### Thêm
+2 skill video dựng lại theo từng khung hình của các clip hướng dẫn công khai trên kênh TikTok edit.v53, ra MP4 hoặc dự án CapCut:
+- `birthday-video`: thiệp sinh nhật động khung dọc khoảng 60 giây, 17 cảnh (`bdaykit.py`).
+- `event-promo-video`: quảng bá giải đấu, sự kiện, đêm nhạc, hai kiểu `blocks`, `poster` (`eventkit.py`).
+
+Kiểu mới cho skill đã có:
+- `countdown-video`: `may-bay` (máy bay kéo số cũ đi, thả số mới vào, pháo hoa).
+- `logo-intro-video`: `comet`, `capsule`, `bounce`, `blueprint`, `moon`.
+- `character-intro-video`: `tear` (tay cạy khe giấy, nhân vật xé ra thành poster).
+- `product-ad-video`: TVC Tết 25-30 giây (`tetkit.py`).
+- `photo-conveyor-video`: `water` (tường ảnh cong trôi ngang soi bóng mặt nước), `--night` ám đêm cho ảnh sáng.
+
 ## 1.7.0 - 2026-12-29
 
 ### Thêm
