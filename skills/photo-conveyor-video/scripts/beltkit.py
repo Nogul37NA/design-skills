@@ -1,10 +1,11 @@
-"""Băng ảnh trôi: băng cong, dải dọc kèm lời nhạc, hành lang ảnh 3D, màn hình phối cảnh có dải phim, vòng ảnh đồng hồ, tường nghiêng.
+"""Băng ảnh trôi: băng cong, dải dọc kèm lời nhạc, hành lang ảnh 3D, màn hình phối cảnh có dải phim, tường ảnh soi bóng nước, vòng ảnh đồng hồ, tường nghiêng.
 
     python beltkit.py list
     python beltkit.py belt   anh/*.jpg --enter --text "SINCE 2019|MÙA HÈ" --sparkle --out bang.mp4
     python beltkit.py rise   anh/*.jpg --enter --lyrics loi.srt --disc --music nhac.mp3 --out dai-doc.mp4
     python beltkit.py hall   anh/*.jpg --bg san.jpg --logo logo.png --out hanh-lang.mp4
     python beltkit.py cinema canh/*.mp4 --bg chinh.mp4 --lyrics loi.srt --out man-hinh.mp4
+    python beltkit.py water anh/*.jpg --enter --size 1920x1080 --out soi-nuoc.mp4
     python beltkit.py bands canh1.mp4 canh2.mp4 anh/*.jpg --bg chinh.mp4 --out phim.mp4
     python beltkit.py wall  anh/*.jpg --cols 3 --tilt 38,-16 --out tuong.mp4
     python beltkit.py clock nguoi/*.png --bg pho.jpg --text "Yêu em nhiều" --after a.jpg b.jpg --music nhac.mp3 --out dong-ho.mp4
@@ -387,8 +388,8 @@ def clock(c):
     return ls
 
 
-MODES = {"belt": belt, "rise": rise, "hall": S.hall, "cinema": lambda c: S.cinema(c, Belt), "bands": bands, "wall": wall, "clock": clock}
-EACH = {"belt": 1.6, "rise": 1.7, "hall": 0.24, "cinema": 1.1, "bands": 1.2, "wall": 1.6, "clock": 0.5}
+MODES = {"belt": belt, "rise": rise, "hall": S.hall, "cinema": lambda c: S.cinema(c, Belt), "water": lambda c: S.water(c, Belt), "bands": bands, "wall": wall, "clock": clock}
+EACH = {"belt": 1.6, "rise": 1.7, "hall": 0.24, "cinema": 1.1, "water": 1.0, "bands": 1.2, "wall": 1.6, "clock": 0.5}
 
 
 # ---------------------------------------------------------------- lớp phủ
@@ -460,7 +461,7 @@ def background(c):
         if ln < c.total - 0.05: die(f"--bg từ giây {a.start:g} còn {max(0, ln):.1f}s, cần {c.total:.1f}s. Ghi --dur {max(1, math.floor(ln * 10) / 10):g} hoặc giảm --each")
         v = Clip(a.bg, W, H, c.fps, a.start, c.total, a.focus)
         return Layer("nen", 0, c.total, v.at, src=a.bg, src_in=a.start)
-    if a.bg or a.mode in ("belt", "wall"): im = blank(W, H, a.bg or a.panel)
+    if a.bg or a.mode in ("belt", "wall", "water"): im = blank(W, H, a.bg or a.panel)
     else:
         im = Clip(a.items[0], W, H, c.fps, 0, 1, a.focus).at(0)
         im = cv2.convertScaleAbs(cv2.GaussianBlur(im, (0, 0), min(W, H) * 0.09), alpha=0.38)
@@ -481,14 +482,15 @@ def main():
     p.add_argument("--start", type=float, default=0, help="lấy clip nền từ giây thứ mấy")
     p.add_argument("--each", type=float, help="giây mỗi ô (clock: giây mỗi ảnh khi không có nhạc)")
     p.add_argument("--dur", type=float, help="tổng số giây; bỏ trống là đúng một vòng, lặp kín")
-    p.add_argument("--enter", action="store_true", help="belt, rise, bands, cinema: ảnh đi từ ngoài khung vào rồi ra hết, không lặp vòng")
+    p.add_argument("--enter", action="store_true", help="belt, rise, bands, cinema, water: ảnh đi từ ngoài khung vào rồi ra hết, không lặp vòng")
     p.add_argument("--lyrics", help="rise, cinema: lời bài hát .srt, .lrc hoặc .txt")
     p.add_argument("--disc", action="store_true", help="rise: đĩa than quay cạnh lời")
     p.add_argument("--holes", action="store_true", help="rise: viền phim đục lỗ thay vì viền mảnh vạch cam")
     p.add_argument("--logo", help="hall: PNG ở giữa; không có thì dùng --text")
     p.add_argument("--tint", help="hall: màu từng ảnh, cách nhau dấu phẩy; none để giữ màu gốc")
     p.add_argument("--no-flash", dest="flash", action="store_false", help="hall: bỏ loé trắng cuối")
-    p.add_argument("--wave", default="#3FA0FF", help="cinema: màu sóng hạt")
+    p.add_argument("--wave", default="#3FA0FF", help="cinema: màu sóng hạt; water: màu khói")
+    p.add_argument("--night", type=float, default=0, help="water: ám đêm tím xanh cho ảnh sáng, 0-1")
     p.add_argument("--after", nargs="+", default=[], help="clock: ảnh lớn kín khung đổi theo phách sau khi đủ vòng")
     p.add_argument("--sub", default="", help="belt: dòng chữ nhỏ ở mép dưới, | để xuống dòng")
     p.add_argument("--step", action="store_true", help="belt, rise, bands: đi từng nấc rồi dừng, thay vì trôi đều")
@@ -501,7 +503,7 @@ def main():
     p.add_argument("--tilt", default="38,-16", help="wall: ngả sau, xoay nghiêng (độ)")
     p.add_argument("--angle", type=float, help="rise: độ nghiêng dải")
     p.add_argument("--cx", type=float, help="rise: tâm dải theo chiều ngang, 0-1")
-    p.add_argument("--cy", type=float, default=0.5, help="belt, clock: tâm theo chiều cao, 0-1")
+    p.add_argument("--cy", type=float, default=0.5, help="belt, clock: tâm theo chiều cao, 0-1; water: chân tường")
     p.add_argument("--plain", action="store_true", help="rise, bands: bỏ viền phim đục lỗ")
     p.add_argument("--no-edge", dest="edge", action="store_false", help="wall: bỏ viền ảnh")
     p.add_argument("--hand", action="store_true", help="clock: thêm kim")
@@ -525,18 +527,18 @@ def main():
     p.add_argument("--seed", type=int, default=3)
     a = p.parse_args()
     if a.mode == "list":
-        for k, f in MODES.items(): print(f"{k:<8}{(S.cinema if k == 'cinema' else f).__doc__.splitlines()[0]}")
+        for k, f in MODES.items(): print(f"{k:<8}{({'cinema': S.cinema, 'water': S.water}.get(k, f)).__doc__.splitlines()[0]}")
         return
     need = 4 if a.mode in ("clock", "hall") else 3
     if not Path(a.font_lyric).is_file(): a.font_lyric = a.font
     if len(a.items) < need: die(f"{a.mode} cần ít nhất {need} ảnh hoặc clip, đang có {len(a.items)}")
     for f in [*a.items, *([a.bg] if a.bg and not a.bg.startswith("#") else []), *([a.music] if a.music else []), *([a.logo] if a.logo else []), *a.after, a.font, a.font_number]:
         if not Path(f).is_file(): die(f"không thấy tệp {f}")
-    for k, lo, hi in (("thick", 0.1, 0.9), ("ratio", 0.3, 3), ("curve", 0, 0.3), ("cols", 2, 8), ("cx", 0, 1), ("cy", 0.1, 0.9), ("angle", -30, 30), ("focus", 0, 1), ("each", 0.15, 20), ("beats", 1, 16), ("turn", 0, 60), ("text_y", 0, 1)):
+    for k, lo, hi in (("thick", 0.1, 0.9), ("ratio", 0.3, 3), ("curve", 0, 0.3), ("cols", 2, 8), ("cx", 0, 1), ("cy", 0.1, 0.9), ("angle", -30, 30), ("focus", 0, 1), ("each", 0.15, 20), ("beats", 1, 16), ("turn", 0, 60), ("text_y", 0, 1), ("night", 0, 1)):
         v = getattr(a, k)
         if v is not None and not lo <= v <= hi: die(f"--{k.replace('_', '-')} từ {lo} đến {hi}")
-    if a.step and (a.enter or a.mode in ("wall", "hall", "cinema")): die("--step chỉ cho belt, rise, bands và không đi cùng --enter")
-    if a.enter and a.mode in ("wall", "hall", "clock"): die("--enter chỉ cho belt, rise, bands, cinema")
+    if a.step and (a.enter or a.mode in ("wall", "hall", "cinema", "water")): die("--step chỉ cho belt, rise, bands và không đi cùng --enter")
+    if a.enter and a.mode in ("wall", "hall", "clock"): die("--enter chỉ cho belt, rise, bands, cinema, water")
     if a.mode == "hall" and a.music and not a.each: a.each = 30 / (a.bpm or detect_beats(a.music, a.music_in)[0])  # mỗi nửa phách một tấm
     a.step = a.step or a.mode == "clock"
     sh = show_from(a, f"bang anh {a.mode}")
@@ -560,7 +562,7 @@ def main():
         total = beats[n + max(a.turn, 4)]
         if a.after: total += len(a.after) * 2 * a.each
     elif a.mode == "hall": total = a.each * (n + 1.5) + 0.55 + 1.35
-    elif a.enter: total = a.each * (n + (2.2 if a.mode == "rise" else 1.2 if a.mode == "belt" else 4))
+    elif a.enter: total = a.each * (n + (2.2 if a.mode == "rise" else 1.2 if a.mode == "belt" else (2.2 if sh.W > sh.H * 1.3 else 1.9 if sh.W > sh.H * .8 else 1.4) if a.mode == "water" else 4))
     elif a.step: total = n * a.each
     elif a.mode == "wall": total = a.each * max(math.ceil(n / (a.cols or (3 if sh.H > sh.W else 5))), min(4, n))
     else: total = n * a.each
@@ -586,7 +588,7 @@ def main():
         for i, x in enumerate(q): sh.texts.append({"text": x, "start": 0, "duration": total, "x": 0.5, "y": (a.text_y or top) + (i - (len(q) - 1) / 2) * g * 1.1, "size": size * (1.35 if i and i == len(q) - 1 else 0.85 if len(q) > 1 else 1.2), "width": 0.6, "color": a.color, "font": a.font_number})
         if a.sub: sh.texts.append({"text": a.sub.replace("|", "\n"), "start": 0, "duration": total, "x": 0.5, "y": low, "size": size * 0.62, "width": 0.6, "color": a.color, "font": a.font_number})
     elif a.text and a.mode not in ("clock", "hall"):
-        y = a.text_y if a.text_y is not None else {"rise": 0.92, "bands": 0.5, "wall": 0.5, "cinema": 0.92}[a.mode]
+        y = a.text_y if a.text_y is not None else {"rise": 0.92, "bands": 0.5, "wall": 0.5, "cinema": 0.92, "water": 0.76}[a.mode]
         sh.texts.append({"text": a.text.replace("|", "\n"), "start": 0, "duration": total, "x": 0.5, "y": y, "size": a.text_size or (20 if a.mode == "wall" else 14), "width": 0.86, "color": a.color, "font": a.font})
     if a.music:
         have = media_dur(a.music) - a.music_in

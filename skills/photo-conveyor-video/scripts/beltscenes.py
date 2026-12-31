@@ -1,4 +1,4 @@
-"""Các cảnh dựng cho beltkit.py: hành lang ảnh 3D, màn hình phối cảnh kèm dải phim, cột lời nhạc, đĩa than. Không chạy trực tiếp."""
+"""Các cảnh dựng cho beltkit.py: hành lang ảnh 3D, màn hình phối cảnh kèm dải phim, tường ảnh soi bóng nước, cột lời nhạc, đĩa than. Không chạy trực tiếp."""
 import math
 import re
 import sys
@@ -290,3 +290,118 @@ def cinema(c, Belt):
     ls = [("song-hat", waves(c, y0, h), False), ("man-hinh", screen, False), ("dai-phim", film, False)]
     if a.lyrics: ls.append(("loi", lyric_column(c, W * 0.15, y0 + h * 0.31, h * 0.088, h * 0.036, W * 0.24, 2, 2) if W > H else lyric_column(c, W / 2, H * 0.13, W * 0.085, W * 0.045, W * 0.8, 1, 1), False))
     return ls
+
+
+# ---------------------------------------------------------------- tường ảnh soi bóng nước
+def tile_noise(r, n, fx, fy, gain=0.55):
+    """Nhiễu lặp kín cạnh, cỡ n x n, trung bình 0. fx, fy: số gợn theo ngang và dọc."""
+    f = np.fft.fftfreq(n, 1 / n).astype(np.float32)
+    kx, ky = np.meshgrid(f, f)
+    q = np.hypot(kx / fx, ky / fy)
+    g = np.fft.ifft2(np.fft.fft2(r.normal(0, 1, (n, n))) * np.exp(-(q ** gain) * 2.2) * (q > 0.25)).real
+    return (g / g.std()).astype(np.float32)
+
+
+def dust(c, y0, y1):
+    """Khói xanh loang và bụi sáng xanh ngọc bay xiên, phủ trên cùng, lặp kín."""
+    r, W, H = np.random.default_rng(c.a.seed + 5), c.W, c.H
+    u, col = min(W, H), np.array(rgb(c.a.wave), np.float32) / 255
+    n = round(46 * max(1, c.total / 8) * clamp(W * H / (u * u * 1.78), 0.6, 1.4))
+    x, y, sz, th = r.uniform(-0.05, 1.05, n), r.uniform(0, 1, n), 0.0025 + 0.012 * r.random(n) ** 3, r.normal(1.05, 0.35, n)
+    ph, sp = r.uniform(0, 1, n), r.integers(1, 4, n)
+    tone = np.array([(70, 225, 235), (60, 150, 255), (90, 255, 190), (150, 235, 255)], np.float32)[r.integers(0, 4, n)]
+    big = np.argsort(sz)[-max(2, n // 24):]
+    fog, w, h = tile_noise(r, 256, 4, 5, 0.62), W // 8, H // 8
+    gy, gx = np.mgrid[0:h, 0:w].astype(np.float32)
+    spot = np.exp(-(((gx / w - 0.56) / 0.36) ** 2 + ((gy / h - 0.60) / 0.30) ** 2))
+    turns = max(1, round(c.total / 9))
+
+    def fn(t):
+        k = t / c.total
+        m = cv2.remap(fog, gx / w * 120 + k * 256 * turns, gy / w * 120 + 30 * math.sin(2 * math.pi * k), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+        m = np.clip(0.28 + 0.42 * m, 0, 1.3) * spot * 0.38
+        out = cv2.resize(m[..., None] * col[None, None] * np.array([90, 190, 255], np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+        lay = np.zeros((H, W, 3), np.uint8)
+        for i in range(n):
+            q = (y[i] + k * sp[i] * max(1, round(c.total / 5))) % 1
+            a = math.sin(math.pi * q) ** 0.5 * (0.45 + 0.55 * math.sin(2 * math.pi * (k * 5 * sp[i] + ph[i])) ** 2)
+            X, Y = (x[i] - 0.10 * q + 0.012 * math.sin(9 * q + 6 * ph[i])) * W, (y0 + (y1 - y0) * (q * 1.1 - 0.05)) * H
+            g, d = th[i] + 0.4 * math.sin(5 * q + 9 * ph[i]), sz[i] * u * (1.6 if i in big else 1) / 2 * 1.6
+            p = (int((X - math.cos(g) * d) * 8), int((Y - math.sin(g) * d) * 8)), (int((X + math.cos(g) * d) * 8), int((Y + math.sin(g) * d) * 8))
+            cv2.line(lay, p[0], p[1], tuple(int(v * a) for v in tone[i]), max(1, round(u * (0.0022 + sz[i] * 0.16))), cv2.LINE_AA, 3)
+        out = cv2.add(cv2.convertScaleAbs(out), cv2.convertScaleAbs(cv2.GaussianBlur(lay, (0, 0), max(0.6, u * 0.0009)), alpha=1.15))
+        a, b, e = cv2.split(out)
+        return cv2.merge([a, b, e, cv2.max(cv2.max(a, b), e)])
+    return fn
+
+
+def dusk(im, k):
+    """Ám đêm tím xanh, tăng tương phản: ảnh chụp ban ngày cũng hợp cảnh nước tối. k: 0..1."""
+    x = np.arange(256, dtype=np.float32) / 255
+    deep = (np.clip(x, 0, 1) ** 1.75 * 255).astype(np.uint8)
+    pts = np.array([(2, 3, 24), (22, 18, 120), (66, 50, 236), (160, 112, 255), (250, 238, 255)], np.float32)
+    duo = np.stack([np.interp(x ** 1.1, [0, 0.28, 0.55, 0.80, 1], pts[:, i]) for i in range(3)], 1).astype(np.uint8)
+    g = cv2.cvtColor(im[..., :3], cv2.COLOR_RGB2GRAY)
+    a = cv2.LUT(cv2.merge([g, g, g]), duo[None])
+    out = im.copy()
+    out[..., :3] = cv2.addWeighted(cv2.LUT(im[..., :3], deep), 1 - 0.55 * k, a, 0.55 * k, 0)
+    g = cv2.merge([cv2.cvtColor(out[..., :3], cv2.COLOR_RGB2GRAY)] * 3)
+    out[..., :3] = cv2.addWeighted(out[..., :3], 1 + 0.45 * k, g, -0.45 * k, 0)      # đẩy đậm màu
+    return cv2.min(out, cv2.merge([im[..., 3]] * 4))
+
+
+def water(c, Belt):
+    """Tường ảnh cong lõm trôi ngang, bên dưới là mặt nước gợn soi ngược cả bức tường, khói xanh và bụi sáng."""
+    a, W, H = c.a, c.W, c.H
+    HZ, LOW = a.cy - 0.002, a.cy + 0.031                                    # chân tường và mép nước, đo theo clip gốc
+    Z, KU, KV = 0.955, 0.11, 0.236                                       # ống kính góc rộng: thu giữa, nở dần ra rìa
+    w2, top = round(W * 1.08) // 2 * 2, round(H * HZ)
+    belt = Belt(c, a.items, round(H * max(HZ, 1 - LOW) * 1.0), True, 0.015, 0, a.ratio or (16 / 9 if W > H * 1.3 else 1.15 if W > H * 0.8 else 0.92))
+    th = belt.th
+    r = np.random.default_rng(a.seed)
+    low = round(H * LOW)
+    n = H - low + round(H * 0.04)                                        # số hàng mặt nước (dư một chút cho mép cong)
+    # gợn nước: hai lớp nhiễu trải theo phối cảnh, trôi ngược nhau
+    N = 1024
+    tex = [tile_noise(r, N, 11, 40, 0.75), tile_noise(r, N, 34, 110, 0.9), tile_noise(r, N, 60, 300, 1.0)]
+    full = np.mgrid[0:n, 0:w2].astype(np.float32)[1]
+    gy, gx = np.mgrid[0:n, 0:w2 // 3].astype(np.float32)                  # gợn dài theo ngang nên chỉ tính một phần ba bề ngang
+    gx *= 3
+    d = gy / (H * 0.47)                                                  # 0 ở chân tường, 1 ở mép dưới khung
+    zz = 1 / (d + 0.16)
+    px, py = (gx - w2 / 2) / H * 210 * (0.55 + 0.45 * zz / 3), 260 * np.log1p(d * 9) / math.log(10) * 1.25
+    ay = H * (0.007 + 0.044 * np.minimum(d, 0.6) ** 0.8)                 # chỉ xô dọc: vạch ngăn giữa các ảnh vẫn thẳng như clip gốc
+    spin = max(1, round(c.total / 7))
+    dim = cv2.resize(0.96 - 0.18 * np.clip(d, 0, 1.1), (w2, n))
+    dim = (cv2.merge([dim * 0.90, dim * 0.95, dim, np.ones_like(dim)]) * 255).astype(np.uint8)
+    # ống kính: từ điểm trên khung tìm điểm trên tấm phẳng
+    v, u = np.mgrid[0:H, 0:W].astype(np.float32)
+    v, u = (v + 0.5) / H - a.cy, (u + 0.5) / W - 0.5
+    k = u * u
+    top_edge = 0.070 - 0.052 * (2 * u) ** 2               # mép trên bị mảng elip đen che, võng ở giữa
+    trim = np.clip((v + a.cy - top_edge) * H + 0.5, 0, 1)
+    su, sv = u / Z, v / Z
+    for _ in range(6):
+        f = Z * (1 + KU * su * su + KV * sv * sv)
+        su, sv = u / f, v / f
+    mx, my = su * W + w2 / 2 - 0.5, (sv + a.cy) * H - 0.5
+    trim = cv2.merge([(trim * 255).astype(np.uint8)] * 4)
+
+    def fn(t):
+        s = belt.window(c.offset(belt, t, w2, a.reverse), w2, t)
+        if a.night: s = dusk(s, a.night)
+        flat = np.zeros((low + n, w2, 4), np.uint8)
+        m = min(th, top)
+        flat[top - m:top] = s[th - m:]
+        g = 2 * math.pi * t / c.total * spin                              # nước lững lờ đi vòng nhỏ nên cuối nối khít vào đầu
+        q, o = 11 * math.sin(g), 11 * math.cos(g)
+        n1 = cv2.remap(tex[0], px + o, py - q, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+        n2 = cv2.remap(tex[1], px * 1.3 - q * 1.4, py * 1.2 + o * 1.3, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+        n3 = cv2.remap(tex[2], px * 1.1 + q * 1.8, py * 0.8 - o * 1.2, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)      # vằn ngang mảnh
+        yy = th - 1 - (gy * min(1, th / n * 1.04) + (n1 + 0.62 * n2 + 0.42 * n3) * ay)
+        yy = cv2.resize(np.abs(yy), (w2, n), interpolation=cv2.INTER_LINEAR)      # quá đỉnh ảnh thì soi ngược lại, không hở đen
+        im = cv2.remap(cv2.blur(s, (1, max(1, round(H * 0.011)))), full, yy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+        flat[low:] = cv2.multiply(im, dim, scale=1 / 255)
+        return cv2.multiply(cv2.remap(flat, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0)), trim, scale=1 / 255)
+    c.pitch = belt.L / len(belt.tiles) / W
+    return [("tuong-nuoc", fn, False), ("khoi-bui", dust(c, 0.0, 1.0), False)]
